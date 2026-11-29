@@ -2767,7 +2767,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291759', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291802', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6033,25 +6033,28 @@
   // 11/29 정윤 «질문함 B»: 메일함 꼴. 왼쪽 목록(전체·질문·필기·선생님 정리 거르기) · 오른쪽 고른 것 펼침. 폰은 목록 아래에 펼친 것
   // 11/29 «질문 내용을 보면 과목이 뭔 줄 알 텐데»: 질문·필기·정리마다 제목·고른 글자·내용으로 과목을 알아내요 (저장 칸은 그대로)
   const QB_SJ = [['한국사', /한국사|광복|좌익|우익|독립당|민주당|냉전|조선|고려|일제|임시 정부|신탁|정부 수립|6·25|분단/], ['통합과학', /통합과학|과학|화학|중화|해류|해수|순환|무역풍|편서풍|극동풍|지구|원소|산화|환원|생명|세포|에너지|대기|기후|판 구조|화학/], ['통합사회', /통합사회|사회|인권|시장|정의|경제|문화|국제|헌법|복지/], ['국어', /국어|소설|춘향|문학|화자|문법|독서|사또|시어|음운|품사|운문|산문/], ['영어', /올림포스|천일문|Unit|Practice|무관한 문장|수능 대비|영어|단어|모의고사|[A-Za-z]{4,}/]];
-  const qbSubj = (x) => { if (x.q && x.q.sj === 'hist') return '한국사';
+  // 선생님 정리는 내용을 읽고 과목을 정해 둬요 (여러 과목이면 그 과목마다 다 보여요)
+  const QB_ALL = ['한국사', '국어', '영어', '통합과학', '통합사회'];
+  const QB_FIX = { ask26: ['영어'], rep25e: ['영어'], rep25: QB_ALL, mk25: ['한국사', '국어', '통합과학', '통합사회'], p82: ['영어'], sc25b: ['통합과학'], p1124: QB_ALL, r1124: QB_ALL, pe24x: ['체육'], pe24: ['체육'], e14: ['영어'], k1123: ['통합과학', '통합사회', '국어', '영어'], lr: ['한국사'], tmp: ['앱 사용'], hcw: ['한국사'], bny: ['한국사'], pfx: ['국어', '체육'], tgc: QB_ALL, or: ['국어'], cm: ['통합과학'], vc: ['영어'], if: ['영어'], ec: ['영어'], wh: ['영어'] };
+  const qbSubj = (x) => { if (x.q && QB_FIX[x.q.id]) return QB_FIX[x.q.id]; if (x.q && x.q.sj === 'hist') return ['한국사']; if (x.q && x.q.sj === 'eng') return ['영어'];
     const head = [x.e && x.e.title, x.q && x.q.t].filter(Boolean).join(' '), sub = (x.q && x.q.sub) || '', sel = (x.e && x.e.sel) || '', body = (x.e && x.e.body) || '';
-    if (/올림포스|천일문|Unit|Practice|무관한 문장|수능 대비/.test(head + ' ' + sub)) return '영어';
-    const lat = (sel.match(/[A-Za-z]/g) || []).length, han = (sel.match(/[가-힣]/g) || []).length; if (sel && lat > han * 2) return '영어';
-    const named = [/한국사|역사/, /국어/, /영어/, /과학/, /사회/].filter((re) => re.test(head + ' ' + sub)).length; if (named >= 2 && !/^[^·]*(한국사|국어|영어|과학|사회)/.test(head)) return '여러 과목';
-    for (const T of [head, sel, sub, body]) { if (!T) continue; const m = QB_SJ.find(([, re]) => re.test(T)); if (m) return m[0]; }
-    return '기타'; };
+    if (/올림포스|천일문|Unit|Practice|무관한 문장|수능 대비|문단 \d+ \(\d+쪽\)/.test(head + ' ' + sub)) return ['영어'];
+    const lat = (sel.match(/[A-Za-z]/g) || []).length, han = (sel.match(/[가-힣]/g) || []).length; if (sel && lat > han * 2) return ['영어'];
+    for (const T of [head, sel, sub, body]) { if (!T) continue; const m = QB_SJ.find(([, re]) => re.test(T)); if (m) return [m[0]]; }
+    return ['기타']; };
+  const qbSjTag = (A) => (A.length >= QB_ALL.length ? '전 과목' : A.length > 2 ? `${A.length}과목` : A.join('·'));
   function qnaBox() {
     const AK = S.ask || [], f = UI.qbF || 'all', fj = UI.qbJ || 'all';
     const all = [...AK.map((e) => ({ key: 'a:' + e.id, kind: e.k === 'q' ? 'q' : 'n', t: e.sel || e.body, d: `${md(dateOf(e.at))}${e.title ? ' · ' + e.title : ''}`, at: e.at, e })),
       ...QNA.map((q) => ({ key: 'q:' + q.id, kind: 't', t: q.t, d: `${md(q.date)} · ${q.sub}`, at: Date.parse(q.date + 'T12:00:00'), q }))].sort((a, b) => b.at - a.at);
     all.forEach((x) => (x.sj = qbSubj(x)));
-    const SJS = ['한국사', '통합과학', '통합사회', '국어', '영어', '여러 과목', '기타'].filter((j) => all.some((x) => x.sj === j));
-    const L = all.filter((x) => (f === 'all' || x.kind === f) && (fj === 'all' || x.sj === fj)), cur = L.find((x) => x.key === UI.qbSel) || L[0];
+    const SJS = ['한국사', '국어', '영어', '통합과학', '통합사회', '체육', '앱 사용', '기타'].filter((j) => all.some((x) => x.sj.includes(j)));
+    const L = all.filter((x) => (f === 'all' || x.kind === f) && (fj === 'all' || x.sj.includes(fj))), cur = L.find((x) => x.key === UI.qbSel) || L[0];
     const TG = { q: ['질문', 'blue'], n: ['필기', ''], t: ['선생님 정리', 'green'] };
     const chips = [['all', '전체'], ['q', '질문'], ['n', '필기'], ['t', '선생님 정리']].filter(([k]) => k === 'all' || all.some((x) => x.kind === k))
       .map(([k, n]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-qbf="${k}">${n} <span class="num">${k === 'all' ? all.length : all.filter((x) => x.kind === k).length}</span></button>`).join('')
-      + (SJS.length > 1 ? `<span class="qb-sep" aria-hidden="true"></span>${[['all', '모든 과목'], ...SJS.map((j) => [j, j])].map(([k, n]) => `<button type="button" class="chip ${fj === k ? 'on' : ''}" data-qbj="${esc(k)}">${n}${k === 'all' ? '' : ` <span class="num">${all.filter((x) => x.sj === k).length}</span>`}</button>`).join('')}` : '');
-    const list = L.map((x, k) => `<button type="button" class="qb-row ${cur && x.key === cur.key ? 'on' : ''}" data-qbs="${esc(x.key)}" style="--k:${k}"><span class="tag ${TG[x.kind][1]}">${TG[x.kind][0]}</span><span class="tag qb-sj">${esc(x.sj)}</span><b>${esc(x.t)}</b><span class="tiny">${esc(x.d)}</span></button>`).join('');
+      + (SJS.length > 1 ? `<span class="qb-sep" aria-hidden="true"></span>${[['all', '모든 과목'], ...SJS.map((j) => [j, j])].map(([k, n]) => `<button type="button" class="chip ${fj === k ? 'on' : ''}" data-qbj="${esc(k)}">${n}${k === 'all' ? '' : ` <span class="num">${all.filter((x) => x.sj.includes(k)).length}</span>`}</button>`).join('')}` : '');
+    const list = L.map((x, k) => `<button type="button" class="qb-row ${cur && x.key === cur.key ? 'on' : ''}" data-qbs="${esc(x.key)}" style="--k:${k}"><span class="tag ${TG[x.kind][1]}">${TG[x.kind][0]}</span><span class="tag qb-sj">${esc(qbSjTag(x.sj))}</span><b>${esc(x.t)}</b><span class="tiny">${esc(x.d)}</span></button>`).join('');
     let det = `<div class="empty"><b>아직 없어요</b><span>공부하다가 글자를 끌면 「질문」「필기」가 떠요</span></div>`;
     if (cur && cur.e) { const e = cur.e;
       det = `<div class="qb-h"><span class="tag ${TG[cur.kind][1]}">${TG[cur.kind][0]}</span><span class="tiny">${esc(cur.d)}</span></div><span class="esx-lab">고른 글자</span><p class="ask-sel">${esc(e.sel)}</p><p class="ask-b">${esc(e.body)}</p>${e.k === 'q' ? `<span class="esx-lab">선생님 답</span><div class="ask-a">${e.a ? esc(e.a).replace(/\n/g, '<br>') : '<span class="tiny">아직 답이 없어요. 선생님이 보고 답해 줄게요</span>'}</div>` : ''}<div class="ask-f"><button class="btn sm" type="button" data-askdel="${e.id}">지우기</button><button class="btn sm primary" type="button" data-askgo="${e.id}">그 화면으로 돌아가기 ›</button></div>`; }
@@ -10406,7 +10409,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291759'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291802'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
