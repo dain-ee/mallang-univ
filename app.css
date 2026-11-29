@@ -5890,3 +5890,11 @@ a.dy-home .pm-h-t { color: var(--t1, #191f28); }
 .qwrap.xp-wrap { grid-template-columns: minmax(0, 1fr); }
 .xp-ht { width: 100%; table-layout: fixed; }
 @media (max-width: 600px) { .xp-ht th, .xp-ht td { white-space: normal !important; } }
+/* 11/29 진행 막대 눌러 문제 이동 */
+.progress-dots[data-dj] i { cursor: pointer; position: relative; }
+.progress-dots[data-dj] i::after { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px; }
+.progress-dots[data-dj] i:active { transform: scaleY(1.6); }
+.pk-card { margin-bottom: 12px; }
+.pk-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pk-list button { padding: 8px 12px; border: 0; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.pk-list button:active { transform: scale(.96); }

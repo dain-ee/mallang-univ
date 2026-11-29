@@ -2441,6 +2441,13 @@
       $('[data-dpok]', el).onclick = () => { const at = Date.now(); $$('[data-dpli]', el).forEach((li) => { const v = (S.drop || {})[li.dataset.dpli]; if (v) v.fin = at; }); save('drop'); toast('지웠어요'); done(); };
     });
   }
+  // 11/29 «바를 누르면 해당 문제로 이동»: 문제 위 진행 막대(점)를 누르면 그 문제로 가요 (정윤·윤건·주아 공통)
+  document.addEventListener('click', (e) => {
+    const d = e.target.closest('.progress-dots[data-dj] i[data-k]'); if (!d || !UI.run) return;
+    const f = d.parentNode.dataset.dj, k = +d.dataset.k; if (Number.isNaN(k)) return;
+    if (f === 'show') UI.run.show = k; else { UI.run.i = k; if (f === 'sci') UI.run.rv = 1; }
+    UI.run.es = null; render(); window.scrollTo(0, 0);
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-drop],[data-undrop]'); if (!b) return; e.stopPropagation(); e.preventDefault();
     if (b.dataset.undrop) { const k = b.dataset.undrop; if (S.drop) delete S.drop[k]; save('drop'); render(); toast('다시 넣었어요'); return; }
@@ -2715,7 +2722,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291313', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291319', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3299,7 +3306,7 @@
     }
     const q = qs[i], a = A[i] && A[i].pick != null ? A[i] : null;
     return `<div class="qwrap" style="max-width:720px;margin:0 auto">${head}<details class="hw-more" style="margin:8px 0 0"><summary>개념 다시 보기</summary>${finRead(c)}</details>
-      <div class="progress-dots">${qs.map((x, k) => `<i class="${A[k] && A[k].pick != null ? (A[k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="progress-dots" data-dj="i">${qs.map((x, k) => `<i data-k="${k}" class="${A[k] && A[k].pick != null ? (A[k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="card"><div class="q-no">${i + 1}번</div><div style="margin-top:8px">${qBody(q)}${[].concat(q.img || []).map((src) => `<img class="q-img" style="margin-top:12px" src="${esc(src)}" alt="문제 그림" loading="lazy">`).join('')}</div></div>${choicesHtml(q, a ? a.pick : null)}${a ? verdict(a.ok) + (q.exp ? `<div class="explain"><b>해설</b><br>${rich(q.exp)}</div>` : '') + (r.rv ? `<div class="cta-bar nx-rvbar">${i > 0 ? '<button class="btn big" id="rv-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="rv-next" type="button">${i < qs.length - 1 ? '다음 문제 ›' : '결과로 돌아가기'}</button></div>` : '<div class="cta-bar"><button class="btn primary big block" id="fr-next" type="button">다음</button></div>') : ''}</div>`;
   }
   function bindFin() {
@@ -3481,7 +3488,7 @@
     if (st === 'q') {
       const i = r.i != null ? r.i : Math.max(0, qs.findIndex((q, k) => !A['q' + k])), q = qs[i], a = A['q' + i] || null;
       if (r.pk !== 'q' + i) { r.pk = 'q' + i; r.put = []; }
-      const dots = `<div class="progress-dots">${qs.map((y, k) => `<i class="${A['q' + k] ? (A['q' + k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>`;
+      const dots = `<div class="progress-dots" data-dj="i">${qs.map((y, k) => `<i data-k="${k}" class="${A['q' + k] ? (A['q' + k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>`;
       return wrap(`${seg}${dots}<div class="r2-qh row between"><div class="q-no">${i + 1}번 · ${esc(q.kind || '')}${lvTag(q)}</div>${i > 0 ? '<button class="btn sm" data-qprev type="button">‹ 이전 문제</button>' : ''}</div>${r2QHtml(q, a, r)}${a ? `<div style="margin-top:12px">${r2After(q, a)}</div><div class="row" style="margin-top:12px">${r1Btn}</div><div class="cta-bar r2-cta">${i > 0 ? '<button class="btn big" id="r2-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="r2-next" type="button">${i < qs.length - 1 ? '다음 문제 ›' : r.rv ? '돌아가기' : `다음: 핵심 문장 ${key.length}개 쓰기 ›`}</button></div>` : '<p class="tiny" style="margin:12px 0 0;text-align:center">1회독 때 본 것은 문제를 풀고 나서 볼 수 있어요</p>'}`);
     }
     if (st === 'k') {
@@ -3688,7 +3695,7 @@
     if (st === 'q') {
       const i = r.i != null ? r.i : Math.max(0, qs.findIndex((q, k) => !A['q' + k])), q = qs[i], a = A['q' + i] || null;
       if (r.pk !== 'q' + i) { r.pk = 'q' + i; r.put = []; }
-      const dots = `<div class="progress-dots">${qs.map((y, k) => `<i class="${A['q' + k] ? (A['q' + k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>`;
+      const dots = `<div class="progress-dots" data-dj="i">${qs.map((y, k) => `<i data-k="${k}" class="${A['q' + k] ? (A['q' + k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>`;
       return wrap(`${seg}${dots}<div class="r2-qh row between"><div class="q-no">${i + 1}번 · ${esc(q.kind || '')}${lvTag(q)}</div>${i > 0 ? '<button class="btn sm" data-qprev type="button">‹ 이전 문제</button>' : ''}</div>${r2QHtml(q, a, r)}${a ? `<div style="margin-top:12px">${r2After(q, a)}</div><div class="row" style="margin-top:12px">${r1Btn}</div><div class="cta-bar r2-cta">${i > 0 ? '<button class="btn big" id="r3-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="r3-next" type="button">${i < qs.length - 1 ? '다음 문제 ›' : r.rv ? '돌아가기' : rd.length ? `다음: 2회독에서 틀렸던 것 ${rd.length}개 ›` : '결과 보기 ›'}</button></div>` : '<p class="tiny" style="margin:12px 0 0;text-align:center">1회독 때 본 것은 문제를 풀고 나서 볼 수 있어요</p>'}`);
     }
     if (st === 'x' && (rd.length || r.xa)) {
@@ -3960,9 +3967,11 @@
     const lim = U.who === '정윤' ? 50 : 45, tmr = done ? '' : `<div class="xp-tmr"><span>${esc(r2sNm(x))} 모고 · ${qs.length}문항</span><b id="xp-tm" data-t0="${t0}" data-lim="${lim}">${Math.max(0, lim - mins)}분 남음</b><div class="xp-nums" id="xp-nums">${qs.map((q, i) => `<button type="button" data-xpn="${i}" class="${(q.type === 'mc' ? pk[i] != null : (es[i] || '').trim()) ? 'a' : ''}">${i + 1}</button>`).join('')}</div></div>`;
     return `${res}${tmr}${PG.map((pg, n) => `<div class="xp-paper ${done ? 'graded' : ''}">${n ? '' : head}<div class="xp-cols">${n ? '' : note.replace('{NP}', PG.length)}${pg.map(gHtml).join('')}</div>${foot(n + 1)}</div>`).join('')}<div style="height:96px"></div>${bar}`;
   }
-  function r2sRun() {
-    const r = UI.run, x = r2sOf(r.cid); if (!x) { UI.run = null; UI.tab = 'hw'; return hwView(); }
-    const X = x.x, A = r2sGet(x.id), auto = r2sSt(x), qs = X.qs, key = X.key || [], st = r.st || auto, wr = r2sWrong(x), end = r2sEnd(x.sj);
+  function r2sRun(PX) {
+    // 11/29 «2회독 3회독 할 때 1회독 개념 보기 하면 나오게»: 다시 보기에서 1회독 세트를 누르면 그 개념 화면(r.peek)을 같은 꼴로 보여 줘요
+    if (!PX && UI.run && UI.run.peek) { const PP = r2sOf(UI.run.peek); if (PP) return r2sRun(PP); UI.run.peek = null; }
+    const peek = !!PX, r = UI.run, x = PX || r2sOf(r.cid); if (!x) { UI.run = null; UI.tab = 'hw'; return hwView(); }
+    const X = x.x, A = r2sGet(x.id), auto = r2sSt(x), qs = X.qs, key = X.key || [], st = peek ? 'rd' : r.st || auto, wr = r2sWrong(x), end = r2sEnd(x.sj);
     const ORD = ['rc', 'rd', 'q', 'k', 'x'], reach = auto === 'fin' ? 5 : ORD.indexOf(auto);
     const head = `<div class="row between"><button class="btn sm" data-r2sback type="button">‹ 숙제</button><span class="tiny">${md(x.day)} 몫 · ${r2sLab(x)} 끝 ${md(end)}까지 ${ddTxt(end)}</span></div><p class="eyebrow" style="margin:16px 0 4px">${ic(R2S_SUBJ[x.sj].ic)} ${esc(r2sNm(x))} ${esc(r2sRd(x.sj))}</p><h1 class="h1" style="margin:0 0 8px">${esc(X.title)}</h1>`;
     // 11/25 «2회독 때부터 이 선생님 스타일상 이거 나올 것 같아요, 1학기 기준으로 봤을 때 이렇다» → 세트의 pred(올해 시험지 근거)를 문제 풀 때 말고 보여 줘요
@@ -3984,20 +3993,24 @@
       const cards = x.cs.map((c) => { const done = finDone(c); return `<div class="r2s-c"><div class="row between" style="margin:20px 0 8px"><h3 class="r2s-ct">${esc(c.title)}</h3>${done ? '' : '<span class="tag">1회독 전</span>'}</div>${done ? '' : `<div class="ls-box warn" style="margin:0 0 12px"><b>이 개념은 1회독을 아직 안 했어요</b><p>여기서 1회독 내용을 읽는 것으로 대신해요. 천천히 읽고 넘어가요</p></div>${c.sum && !(/^hist/.test(x.sj) && (X.study || []).length) ? finRead(c) : ''}`}${finSumHtml(c)}${(done || (/^hist/.test(x.sj) && (X.study || []).length)) && c.sum ? `<details class="hw-more"><summary><b>교과서 풀이 다시 읽기</b></summary>${finRead(c)}</details>` : ''}</div>`; }).join('');
       const blk = (b) => `<section class="card r2s-study" style="margin-top:12px">${b.h ? `<h3 class="r2s-ct" style="margin:0 0 8px">${esc(b.h)}</h3>` : ''}${b.rows ? spCard(b) : ''}${b.map === 'cur' ? cmHtml() : b.img ? `<img src="${esc(b.img)}" alt="${esc(b.h || '그림')}" loading="lazy" style="width:100%;border-radius:12px;display:block">` : ''}${b.cap && b.map !== 'cur' ? `<p class="tiny" style="margin:6px 0 0">${esc(b.cap)}</p>` : ''}${(b.p || []).map((t) => `<p style="margin:8px 0 0;line-height:1.75">${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}${(b.figs || []).map((f, fi) => `<figure class="r2s-fig" style="--i:${fi}"><img src="${esc(f.img)}" alt="${esc(f.cap || '그림')}" loading="lazy"><figcaption>${esc(f.cap || '')}</figcaption></figure>`).join('')}${(b.pts || []).length ? `<ol class="r2s-rules">${b.pts.map((q, i) => `<li style="--i:${i}"><span class="r2s-rn">${i + 1}</span><div><b>${r2sHl(q.t)}</b>${(q.d || []).map((t) => `<span>${r2sHl(t)}</span>`).join('')}</div></li>`).join('')}</ol>` : ''}${b.table ? `<div class="tbl-wrap" style="margin-top:8px"><table class="q-tbl r2s-tbl">${b.table.map((row, ri) => `<tr>${row.map((c) => (ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table></div>` : ''}</section>`;
       // 11/29 «역사 Y»: 1회독 개념 보기는 왼쪽 줄기 · 읽은 장은 접히고 지금 장만 펼쳐요 (r.sb = 지금 장)
-      const SB = X.study || [], hy = r2sFirst(x) && !X.lesson && SB.length > 1, hx = hy && !/^hist/.test(x.sj), sb = hy ? Math.min(SB.length - 1, r.sb || 0) : 0, sbMax = A.rd ? SB.length - 1 : Math.max(sb, r.sbm || 0);
+      const SB = X.study || [], hy = r2sFirst(x) && !X.lesson && SB.length > 1, hx = hy && !/^hist/.test(x.sj), sb = hy ? Math.min(SB.length - 1, (peek ? r.psb : r.sb) || 0) : 0, sbMax = A.rd || peek ? SB.length - 1 : Math.max(sb, r.sbm || 0);
       // 11/29 «과학 · 위 줄기 + 한 장»: 역사 말고는 위에 줄기 칩, 아래엔 지금 장 한 장만
       const nmB = (b, i) => esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+[^)]*\)\s*$/, ''));
-      const rail = hx ? `<div class="hy-top"><span class="tiny">오늘 처음 보는 개념이에요. 한 장씩 읽어요</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hx-strip">${SB.map((b, i) => `<button type="button" class="${i === sb ? 'on' : i <= sbMax ? 'dn' : ''}" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}>${nmB(b, i)}</button>`).join('')}</div><div id="hy-on">${blk(SB[sb]).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : hy ? `<div class="hy-top"><span class="tiny">${r2sFirst(x) ? '오늘 처음 보는 개념이에요. 한 장씩 읽어요' : ''}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hy-rail">${SB.map((b, i) => i === sb ? `<div class="hy-st on" id="hy-on">${blk(b).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : `<div class="hy-st ${i < sb || i <= sbMax ? 'dn' : ''}"><button type="button" class="hy-mini" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}><span>${esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+\)\s*$/, ''))}</span><small>${i <= sbMax && i !== sb ? '읽음' : '다음'}</small></button></div>`).join('')}</div>` : '';
+      const rail = hx ? `<div class="hy-top"><span class="tiny">${peek ? '1회독 때 본 개념이에요' : '오늘 처음 보는 개념이에요. 한 장씩 읽어요'}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hx-strip">${SB.map((b, i) => `<button type="button" class="${i === sb ? 'on' : i <= sbMax ? 'dn' : ''}" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}>${nmB(b, i)}</button>`).join('')}</div><div id="hy-on">${blk(SB[sb]).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : hy ? `<div class="hy-top"><span class="tiny">${peek ? '1회독 때 본 개념이에요' : '오늘 처음 보는 개념이에요. 한 장씩 읽어요'}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hy-rail">${SB.map((b, i) => i === sb ? `<div class="hy-st on" id="hy-on">${blk(b).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : `<div class="hy-st ${i < sb || i <= sbMax ? 'dn' : ''}"><button type="button" class="hy-mini" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}><span>${esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+\)\s*$/, ''))}</span><small>${i <= sbMax && i !== sb ? '읽음' : '다음'}</small></button></div>`).join('')}</div>` : '';
       const study = X.lesson ? `<iframe class="r2s-lesson" src="${esc(X.lesson)}" title="개념 보기" style="width:100%;height:1400px;border:0;display:block;margin-top:12px;background:transparent"></iframe>` : (hy ? '' : (X.study || []).map(blk).join(''));  // 11/29 블록 그리기는 blk 로 뺐어요  // 11/15 해류: 교과서 지도 + 외우는 규칙 · 11/21 lesson 있으면 탭 화면(iframe)
+      const base = String(x.sj).replace(/\d+$/, ''), FIRST = !r2sFirst(x) && !peek ? R2S.filter((y) => y.sj === base && r2sFirst(y) && (y.x.study || []).length) : [];
+      const peekC = FIRST.length ? `<section class="card pk-card"><span class="rc-lab" style="color:var(--blue)">1회독 개념 다시 보기</span><p class="tiny" style="margin:4px 0 10px">헷갈리면 눌러서 1회독 때 본 개념 화면으로 가요</p><div class="pk-list">${FIRST.map((y) => `<button type="button" data-r2speek="${esc(y.id)}">${esc(String(y.x.title).replace(/\s*\((교과서 )?[\d~·쪽 ]+[^)]*\)\s*$/, ''))}</button>`).join('')}</div></section>` : '';
       const MS = rcMiss(A.rc), missC = MS.length ? `<section class="card rc-missed"><span class="rc-lab">떠올리기에서 놓친 ${MS.length}줄</span>${MS.map((i) => `<p>${esc(MUST[i])}</p>`).join('')}</section>` : '';
-      return wrap(`${seg}${missC}${hy ? '' : `<p class="sub" style="margin:0">${r2sFirst(x) ? (X.rdSub || (/^eng[tn]/.test(x.sj) ? '① 오늘 처음 읽는 글이에요. 어디서 나오는 글인지 보고, 한 문장씩 읽으며 해석과 맞춰 본 다음 문제로 가요' : '① 오늘 처음 보는 개념이에요. 위에서부터 이야기처럼 천천히 읽고, 헷갈리는 것까지 본 다음 문제로 가요')) : study ? (X.rdSub || (/^(eng[tn]|math)/.test(x.sj) ? '② 원문과 정리를 다시 보면서 떠올리기에서 빠뜨린 것을 찾아봐요' : (/^hist/.test(x.sj) ? '② 왜 일어났고 어떻게 됐는지 카드 순서대로 다시 봐요. 떠올리기에서 빠뜨린 것을 찾아봐요' : '② 지도와 규칙을 보면서 떠올리기에서 빠뜨린 것을 찾아봐요'))) : '② 1회독 때 본 정리를 다시 훑어봐요. 떠올리기에서 빠뜨린 것을 눈으로 찾아봐요'}</p>`}${rail}${study}${hy && sb < SB.length - 1 ? '' : cards || (study || hy ? '' : '<section class="card"><p class="sub">이 덩어리의 1회독 카드를 찾지 못했어요</p></section>')}${hy && sb < SB.length - 1 ? `<div class="cta-bar r2-cta">${sb ? '<button class="btn big" data-hysb="' + (sb - 1) + '" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" data-hysb="${sb + 1}" type="button">다음 장 ›</button></div>` : `<div class="cta-bar"><button class="btn primary big block" data-r2sgo="q" type="button">${A.rd && auto !== 'q' ? '다음 ›' : `다 봤어요 · 학교 꼴 문제 ${qs.length}개 풀기 ›`}</button></div>`}`);
+      if (peek) { const ox = r2sOf(r.cid), back = `<button class="btn sm" data-r2speekx type="button">‹ ${esc(ox ? ox.x.title : '돌아가기')}로 돌아가기</button>`;
+        return `<div class="qwrap r2s-run" style="max-width:760px;margin:0 auto">${back}<p class="eyebrow" style="margin:16px 0 4px">${ic(R2S_SUBJ[x.sj].ic)} ${esc(r2sNm(x))} 1회독 개념</p><h1 class="h1" style="margin:0 0 12px">${esc(X.title)}</h1>${rail}${hy ? '' : study}${hy && sb < SB.length - 1 ? `<div class="cta-bar r2-cta">${sb ? '<button class="btn big" data-hysb="' + (sb - 1) + '" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" data-hysb="${sb + 1}" type="button">다음 장 ›</button></div>` : `<div class="cta-bar"><button class="btn primary big block" data-r2speekx type="button">다 봤어요 · 돌아가기</button></div>`}</div>`; }
+      return wrap(`${seg}${missC}${peekC}${hy ? '' : `<p class="sub" style="margin:0">${r2sFirst(x) ? (X.rdSub || (/^eng[tn]/.test(x.sj) ? '① 오늘 처음 읽는 글이에요. 어디서 나오는 글인지 보고, 한 문장씩 읽으며 해석과 맞춰 본 다음 문제로 가요' : '① 오늘 처음 보는 개념이에요. 위에서부터 이야기처럼 천천히 읽고, 헷갈리는 것까지 본 다음 문제로 가요')) : study ? (X.rdSub || (/^(eng[tn]|math)/.test(x.sj) ? '② 원문과 정리를 다시 보면서 떠올리기에서 빠뜨린 것을 찾아봐요' : (/^hist/.test(x.sj) ? '② 왜 일어났고 어떻게 됐는지 카드 순서대로 다시 봐요. 떠올리기에서 빠뜨린 것을 찾아봐요' : '② 지도와 규칙을 보면서 떠올리기에서 빠뜨린 것을 찾아봐요'))) : '② 1회독 때 본 정리를 다시 훑어봐요. 떠올리기에서 빠뜨린 것을 눈으로 찾아봐요'}</p>`}${rail}${study}${hy && sb < SB.length - 1 ? '' : cards || (study || hy ? '' : '<section class="card"><p class="sub">이 덩어리의 1회독 카드를 찾지 못했어요</p></section>')}${hy && sb < SB.length - 1 ? `<div class="cta-bar r2-cta">${sb ? '<button class="btn big" data-hysb="' + (sb - 1) + '" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" data-hysb="${sb + 1}" type="button">다음 장 ›</button></div>` : `<div class="cta-bar"><button class="btn primary big block" data-r2sgo="q" type="button">${A.rd && auto !== 'q' ? '다음 ›' : `다 봤어요 · 학교 꼴 문제 ${qs.length}개 풀기 ›`}</button></div>`}`);
     }
     if (st === 'q' && X.mock && !r.xpErr && (!A.paper || qs.every((q, k) => q.type === 'mc' || A['q' + k]))) { try { return `<div class="qwrap xp-wrap">${head}${seg}${r2sPaper(x, xpLoad(x), r)}</div>`; } catch (e) { r.xpErr = 1; console.error('xp', e); } }
     if (st === 'q') {
       const i = r.i != null ? r.i : Math.max(0, qs.findIndex((q, k) => !A['q' + k])), q = qs[i], a = A['q' + i] || null;
       if (r.pk !== 'q' + i) { r.pk = 'q' + i; r.es = null; }
       if (X.mock && q.type === 'essay' && !a && !r.es && ((A.pp || {}).e || {})[i]) r.es = { v: A.pp.e[i], m: [] };
-      const dots = `<div class="progress-dots">${qs.map((y, k) => `<i class="${A['q' + k] ? (A['q' + k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>`;
+      const dots = `<div class="progress-dots" data-dj="i">${qs.map((y, k) => `<i data-k="${k}" class="${A['q' + k] ? (A['q' + k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>`;
       return wrap(`${seg}${dots}<div class="r2-qh row between"><div class="q-no">${i + 1}번 · ${esc(q.kind || '')}${lvTag(q)}</div>${i > 0 ? '<button class="btn sm" data-qprev type="button">‹ 이전 문제</button>' : ''}</div>${r2sQHtml(q, a, r)}${a ? `<div style="margin-top:12px">${r2sAfter(q, a)}</div><div class="cta-bar r2-cta">${i > 0 ? '<button class="btn big" id="r2s-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="r2s-next" type="button">${i < qs.length - 1 ? '다음 문제 ›' : r.rv ? '돌아가기' : `다음: 핵심 쓰기 ${key.length}개 ›`}</button></div>` : ''}`);
     }
     if (st === 'k') {
@@ -4027,7 +4040,9 @@
     const auto = () => { r.st = r2sSt(x); r.i = null; r.rv = 0; r.xa = null; r.xi = null; r.es = null; top(); cheer(); };
     $$('[data-r2sback]').forEach((b) => (b.onclick = () => { UI.run = null; UI.tab = 'hw'; top(); }));
     $$('[data-r2sst]').forEach((b) => (b.onclick = () => { const k = b.dataset.r2sst; r.st = k; r.xa = null; r.es = null; r.rv = k === 'q' && qs.every((q, i) => r2sGet(x.id)['q' + i]) ? 1 : 0; r.i = r.rv ? 0 : null; top(); }));
-    $$('[data-hysb]').forEach((b) => (b.onclick = () => { r.sb = +b.dataset.hysb; r.sbm = Math.max(r.sbm || 0, r.sb); render(); const o = $('#hy-on'); if (o) { const t = o.getBoundingClientRect().top + scrollY - (($('.top') || {}).offsetHeight || 0) - 70; window.scrollTo({ top: Math.max(0, t), behavior: RM() ? 'auto' : 'smooth' }); } }));
+    $$('[data-r2speek]').forEach((b) => (b.onclick = () => { r.peek = b.dataset.r2speek; r.psb = 0; render(); window.scrollTo(0, 0); }));
+    $$('[data-r2speekx]').forEach((b) => (b.onclick = () => { r.peek = null; render(); window.scrollTo(0, 0); }));
+    $$('[data-hysb]').forEach((b) => (b.onclick = () => { if (r.peek) r.psb = +b.dataset.hysb; else { r.sb = +b.dataset.hysb; r.sbm = Math.max(r.sbm || 0, r.sb); } render(); const o = $('#hy-on'); if (o) { const t = o.getBoundingClientRect().top + scrollY - (($('.top') || {}).offsetHeight || 0) - 70; window.scrollTo({ top: Math.max(0, t), behavior: RM() ? 'auto' : 'smooth' }); } }));
     $$('[data-r2srv]').forEach((b) => (b.onclick = () => { r.st = 'q'; r.rv = 1; r.i = 0; top(); }));
     $$('[data-r2sgo]').forEach((b) => (b.onclick = () => { const k = b.dataset.r2sgo; if (k === 'q' && !r2sGet(x.id).rd) { r2sA(x.id).rd = { at: Date.now() }; save('r2s'); } if (k === 'auto') return auto(); if (k === 'q' && r2sSt(x) !== 'q') return auto(); r.st = k; r.i = null; r.rv = 0; top(); }));
     const st = r.st || r2sSt(x);
@@ -4227,7 +4242,7 @@
     if (i < 0) { const ok = qs.filter((q) => ans[q.id] && ans[q.id].ok).length; return `<div class="qwrap" style="max-width:720px;margin:0 auto">${head}${doneCard(ok, qs.length, ok === qs.length ? '이 개념은 이제 내 거예요' : '틀린 문제는 오답 노트에 들어갔어요', '<button class="btn primary big block" data-lib="sci" type="button">다른 개념 보기</button><button class="btn big block" id="cr-redo" type="button">처음부터 다시</button>' + RV_BTN)}</div>`; }
     const q = qs[i], a = ans[q.id];
     return `<div class="qwrap" style="max-width:720px;margin:0 auto">${head}<details class="hw-more" style="margin:8px 0 0"><summary>개념 다시 보기</summary>${lessonHtml(c)}</details>
-      <div class="progress-dots">${qs.map((x, k) => `<i class="${ans[x.id] ? (ans[x.id].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="progress-dots" data-dj="i">${qs.map((x, k) => `<i data-k="${k}" class="${ans[x.id] ? (ans[x.id].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="card"><div class="q-no">${i + 1}번 ${i >= (c.base || []).length ? '<span class="tag">깊게</span>' : ''}</div><div style="margin-top:8px">${qBody(q)}</div></div>${choicesHtml(q, a ? a.pick : null)}${a ? verdict(a.ok) + (q.exp ? `<div class="explain"><b>해설</b><br>${esc(q.exp)}</div>` : '') + (UI.run.rv ? rvBar(UI.run, i, qs.length) : '<div class="cta-bar"><button class="btn primary big block" id="cr-next" type="button">다음</button></div>') : ''}</div>`;
   }
   function bindConcept() {
@@ -4306,7 +4321,7 @@
     UI.run = { kind: 'sci', i, showing: !!a, rv };
     return `<div class="qwrap" style="max-width:720px;margin:0 auto">
       <div class="row between"><button class="btn sm" data-go="hw" type="button">‹ 숙제</button><span class="tiny">${esc(unitOf(c.unit).title)} · ${esc(c.title || '')}</span></div>${d.one ? `<details class="hw-more" style="margin:8px 0 0"><summary>개념 다시 보기</summary>${lessonHtml(c)}</details>` : ''}
-      <div class="progress-dots">${list.map((x, k) => `<i class="${d.ans[x.q] ? (d.ans[x.q].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="progress-dots" data-dj="sci">${list.map((x, k) => `<i data-k="${k}" class="${d.ans[x.q] ? (d.ans[x.q].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="card"><div class="q-no">${it.kind === 'base' ? `${list.slice(0, i + 1).filter((x) => x.kind === 'base').length}번` : '더 깊게'} ${it.kind !== 'base' ? '<span class="tag blue">개념 쪼개 보기</span>' : ''}</div>
         ${it.kind !== 'base' && it.first ? `<div class="deep" style="margin:12px 0"><div class="eyebrow">${ic('bulb')} 개념 다시 보기</div><p>${esc(c.summary || '')}</p></div>` : ''}
         <div style="margin-top:8px">${qBody(q)}</div></div>
@@ -4374,7 +4389,7 @@
     const q = qs[cur], a = store[cur];
     const isOrder = q.words && q.answerText;
     return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}
-      <div class="progress-dots">${ids.map((k) => `<i class="${store[k] ? (store[k].ok ? 'ok' : 'no') : k === cur ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="progress-dots" data-dj="show">${ids.map((k) => `<i data-k="${k}" class="${store[k] ? (store[k].ok ? 'ok' : 'no') : k === cur ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="card"><div class="q-no">문제 ${ids.indexOf(cur) + 1} <span class="tag">${esc(q.type || '')}</span></div><div style="margin-top:8px">${qBody(q)}</div></div>
       ${isOrder ? `<div class="card"><div id="ord-out" class="q-text" style="min-height:32px">${a ? esc(a.text) : ''}</div><div class="chips" style="flex-wrap:wrap;margin-top:12px" id="ord-in">${a ? '' : sshuffle(q.words.map((w, k) => [w, k]), 'ord:' + q.words.join(' ')).map(([w, k]) => `<button class="chip" data-w="${k}" type="button">${esc(w)}</button>`).join('')}</div>${a ? '' : '<div class="row" style="margin-top:12px"><button class="btn" id="ord-reset" type="button">다시</button><button class="btn primary" id="ord-ok" type="button">확인</button></div>'}</div>`
         : q.choices ? choicesHtml(q, a ? a.pick : null) : `<div class="card"><textarea class="inp" id="free" placeholder="답을 써 보세요" ${a ? 'disabled' : ''}>${a ? esc(a.text || '') : ''}</textarea>${a ? '' : '<button class="btn primary block" style="margin-top:12px" id="free-ok" type="button">확인</button>'}</div>`}
@@ -5043,7 +5058,7 @@
     const head = `<div class="row between"><button class="btn sm" data-go="hw" type="button">‹ 숙제</button><span class="tiny">${esc(SUBJ_NAMES[d.subj] || d.subj)} · ${esc(d.area || '')}</span></div>`;
     if (i < 0) { const ok = Object.values(ans).filter((x) => x.ok).length; return `<div class="qwrap" style="max-width:720px;margin:0 auto">${head}${doneCard(ok, d.qs.length, ok === d.qs.length ? '이 영역은 이제 괜찮아요' : '틀린 문제는 오답 노트에 들어갔어요', '<button class="btn primary big block" data-go="hw" type="button">숙제로</button><button class="btn big block" data-go="wrong" type="button">오답 노트</button>' + RV_BTN)}</div>`; }
     const q = d.qs[i], a = ans[i]; UI.run.i = i;
-    return `<div class="qwrap" style="max-width:720px;margin:0 auto">${head}<div class="progress-dots">${d.qs.map((_, k) => `<i class="${ans[k] ? (ans[k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+    return `<div class="qwrap" style="max-width:720px;margin:0 auto">${head}<div class="progress-dots" data-dj="i">${d.qs.map((_, k) => `<i data-k="${k}" class="${ans[k] ? (ans[k].ok ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="card"><div class="q-no">${i + 1}번 <span class="tag blue">${esc(d.title || '선생님이 낸 문제')}</span></div>${q.img ? `<img class="q-img" style="margin-top:12px" src="${esc(q.img)}" alt="">` : ''}<div style="margin-top:8px">${qBody(q)}</div></div>
       ${choicesHtml(q, a ? a.pick : null)}${a ? verdict(a.ok) + (q.exp ? `<div class="explain"><b>해설</b><br>${esc(q.exp)}</div>` : '') + (UI.run.rv ? rvBar(UI.run, i, d.qs.length) : `<div class="cta-bar"><button class="btn primary big block" id="next" type="button">${d.qs.some((_, k) => !ans[k]) ? '다음 문제' : '결과 보기'}</button></div>`) : ''}</div>`;
   }
@@ -7076,7 +7091,7 @@
     return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}${!qs.some((x) => jgRec(u, x)) ? lesson : ''}
       <div class="row between" style="margin-bottom:8px"><span class="tiny">${qs.filter((x) => jgRec(u, x)).length} / ${qs.length} 풀었어요</span><button class="btn sm ${r.omr ? 'soft' : ''}" data-jgomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button></div>
       ${r.omr ? `<div class="card nx-omr"><div class="nb-g">${qs.map((x, k) => { const z = jgRec(u, x); return `<button class="nb ${z ? (z.ok ? 'ok' : 'no') : ''} ${k === cur ? 'cur' : ''}" data-jgj="${k}" type="button">${k + 1}</button>`; }).join('')}</div></div>` : ''}
-      <div class="progress-dots">${qs.map((x, k) => { const z = jgRec(u, x); return `<i class="${z ? (z.ok ? 'ok' : 'no') : k === cur ? 'cur' : ''}"></i>`; }).join('')}</div>
+      <div class="progress-dots" data-dj="show">${qs.map((x, k) => { const z = jgRec(u, x); return `<i data-k="${k}" class="${z ? (z.ok ? 'ok' : 'no') : k === cur ? 'cur' : ''}"></i>`; }).join('')}</div>
       <div class="card"><div class="q-no">${cur + 1} / ${qs.length} <span class="tag">${esc(q.section || '')}</span></div><div class="q-text jg-q">${q.prompt}</div>${box}</div>
       ${a ? `${verdict(a.ok)}${a.ok ? '' : `<div class="explain"><b>정답</b> ${esc(q.answers[0])}</div>`}${q.why ? `<div class="explain"><b>해설</b> ${esc(q.why)}</div>` : ''}<div class="cta-bar jg-cta"><button class="btn primary big block" id="next" type="button">${qs.some((x) => !jgRec(u, x)) ? '다음 문제' : '결과 보기'}</button></div>` : ''}
       ${qs.some((x) => jgRec(u, x)) && lesson ? `<details class="jg-again"><summary>설명 다시 보기</summary>${lesson}</details>` : ''}</div>`;
@@ -10011,7 +10026,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291313'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291319'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
