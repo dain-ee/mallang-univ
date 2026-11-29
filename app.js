@@ -2733,7 +2733,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291652', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291704', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -8154,7 +8154,7 @@
     if (s.qs.length && s.qs.every((q) => q.t === 'para')) { const st = nxStore(s, r), bl = (x) => (String(x.s).match(/\{[^}]+\}/g) || []).length; let N = 0, D = 0;
       for (const q of s.qs) { const t = q.ps.reduce((u, x) => u + bl(x), 0); N += t; if (st[q.i]) D += t; else if (typeof NXPG !== 'undefined' && NXPG[q.i]) D += q.ps.reduce((u, x, j) => u + (NXPG[q.i].sc[j] != null ? bl(x) : 0), 0); }
       if (N) { k = D; n = N; unit = "<small>빈칸</small> "; if (bar < 1) bar = D / N; } }
-    return `<div class="nx-top${s.tmr ? ' tm-top' : ''}"><button class="nx-x" data-nxexit type="button" aria-label="나가기">‹</button><div class="nx-tt"><b>${esc(s.tmr ? s.title.replace(/^외우기 · /, '') : s.title)}</b><span>${esc(sub)}</span></div><span class="nx-cnt num">${unit}<b>${k}</b> / ${n}</span>${nxHasL(s) && !(r || {}).inLearn ? '<button class="btn sm" data-nxlearn type="button">개념 다시 보기</button>' : ''}${extra}</div><div class="nx-bar" role="progressbar" aria-valuenow="${Math.round(bar * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${bar * 100}%"></i></div>`;
+    return `<div class="nx-top${s.tmr ? ' tm-top' : ''}"><button class="nx-x" data-nxexit type="button" aria-label="나가기">‹</button><div class="nx-tt"><b>${esc(s.tmr ? s.title.replace(/^외우기 · /, '') : s.title)}</b><span>${esc(sub)}</span></div><span class="nx-cnt num">${unit}<b>${k}</b> / ${n}</span>${nxHasL(s) && !s.tk && !(r || {}).inLearn ? '<button class="btn sm" data-nxlearn type="button">개념 다시 보기</button>' : ''}${extra}</div><div class="nx-bar" role="progressbar" aria-valuenow="${Math.round(bar * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${bar * 100}%"></i></div>`;
   }
   // 11/8 «개념도 없이 하면 어떡해, 아예 배우지 않은 건데»: 외우기 숙제(learn 있는 세트)는 배우는 화면 먼저 → 「다 읽었어요」 뒤 문제
   function nxLearn(s, r) {
@@ -8246,7 +8246,8 @@
   }
   function nxRun() {
     const r = UI.run, s = NXSETS[r.id]; if (!s) { UI.run = null; return examView(); }
-    r.inLearn = !!(nxHasL(s) && (r.learn || !((nxS().st[s.id] || {}).learned) || (s.learn.nk === 'comm' && !(nxS().st[s.id] || {}).dlg))); if (r.inLearn) return nxLearn(s, r);  // 11/17 대화문 없이 넘긴 읽기 화면은 한 번 더 (푼 칸은 그대로)
+    r.inLearn = !s.tk && !!(nxHasL(s) && (r.learn || !((nxS().st[s.id] || {}).learned) || (s.learn.nk === 'comm' && !(nxS().st[s.id] || {}).dlg))); if (r.inLearn) return nxLearn(s, r);  // 11/17 대화문 없이 넘긴 읽기 화면은 한 번 더 (푼 칸은 그대로)
+    if (s.tk && !r.only && !r.rv) { const kh = tkRun(s, r); if (kh) return kh; }
     const x = nxS(), store = nxStore(s, r), qs = r.only ? s.qs.filter((q) => r.only.includes(q.i)) : s.qs, n = qs.length;
     let cur = r.cur != null && r.cur < n ? r.cur : qs.findIndex((q) => !store[q.i]);
     const dn = qs.filter((q) => store[q.i]).length, sub = r.only ? '틀린 것만 다시' : s.sub || (s.subj ? NX_SN[s.subj] : '');
@@ -8260,7 +8261,7 @@
       const bars = areas.length > 1 ? `<div class="nx-areas"><div class="eyebrow">영역별로 맞힌 비율</div><div class="sw-chart">${areas.slice(0, 8).map(([c, [o, t]]) => `<div class="sw-row"><span class="sw-n">${esc(c)}</span><div class="sw-track"><div class="sw-bar" style="width:100%;background:var(--fill)"><i style="width:${(o / t) * 100}%;background:${o === t ? 'var(--blue)' : o / t >= 0.6 ? 'var(--blue-l)' : 'var(--red)'}"></i></div></div><span class="sw-v num"><b>${o}</b> / ${t}</span></div>`).join('')}</div></div>` : '';
       const fxd = (q) => !r.tmp && nxFx(q.i, store[q.i]), fxN = qs.filter(fxd).length;
       const wr = qs.filter((q) => !store[q.i].ok && !fxd(q)).length, ps = nxBl(qs, store) || nxPs(qs, store), sc = Math.round((ps ? ps[0] / ps[1] : (ok + fxN) / n) * 100);
-      return `<div class="nx-wrap">${nxTop(s, n, n, sub, 1)}${doneCard(ps ? ps[0] : ok + fxN, ps ? ps[1] : n, `<b class="nx-score num">${sc}점</b>${ps ? ` · 빈칸 ${ps[1]}개 중 ${ps[0]}개` : ''}${tm ? ` · 걸린 시간 ${tm}` : ''}${fxN && !ps ? ` · 처음엔 ${ok}문제 맞혔고 틀린 ${fxN}문제는 다시 풀어서 ${wr ? '' : '다 '}고쳤어요` : ''}${wr && !r.tmp ? ` · ${fxN ? `남은 ${wr}문제` : '틀린 문제'}는 오답 노트에 들어갔어요` : ''}`, (() => { const hwRun = r.back === 'study' && UI.stOnly, back = r.back === 'hw' ? '숙제 목록으로' : hwRun ? (UI.stOnly.endsWith(':run') ? '숙제 목록으로' : '이어서 하기 ›') : r.back === 'study' ? (UI.clRun ? '수업 목록으로' : '공부로') : '수업 목록으로';  // 11/4 숙제에서 연 문제는 끝나면 숙제로 (이어서 = 같은 숙제의 다음 칸, 다 했으면 결과 카드)  // 단추는 큰 것 하나 + 작은 글자 단추만 (10/31 «뭐가 이렇게 버튼이 많냐»)
+      return `<div class="nx-wrap${s.tk ? ' tmw' : ''}">${nxTop(s, n, n, sub, 1)}${s.tk && !r.only ? tkTabs(s, r, store, 'q') : ''}${doneCard(ps ? ps[0] : ok + fxN, ps ? ps[1] : n, `<b class="nx-score num">${sc}점</b>${ps ? ` · 빈칸 ${ps[1]}개 중 ${ps[0]}개` : ''}${tm ? ` · 걸린 시간 ${tm}` : ''}${fxN && !ps ? ` · 처음엔 ${ok}문제 맞혔고 틀린 ${fxN}문제는 다시 풀어서 ${wr ? '' : '다 '}고쳤어요` : ''}${wr && !r.tmp ? ` · ${fxN ? `남은 ${wr}문제` : '틀린 문제'}는 오답 노트에 들어갔어요` : ''}`, (() => { const hwRun = r.back === 'study' && UI.stOnly, back = r.back === 'hw' ? '숙제 목록으로' : hwRun ? (UI.stOnly.endsWith(':run') ? '숙제 목록으로' : '이어서 하기 ›') : r.back === 'study' ? (UI.clRun ? '수업 목록으로' : '공부로') : '수업 목록으로';  // 11/4 숙제에서 연 문제는 끝나면 숙제로 (이어서 = 같은 숙제의 다음 칸, 다 했으면 결과 카드)  // 단추는 큰 것 하나 + 작은 글자 단추만 (10/31 «뭐가 이렇게 버튼이 많냐»)
         // 숙제로 연 단원(국어·역사·과학·영어·매3영 다 같음)의 한 칸을 끝내면: 같은 숙제의 다음 칸으로 바로, 다 했으면 「숙제 마무리」 → 결과 카드 (11/4 «역사 국어 과학 다른 영어 다 마찬가지»)
         const hl = hwRun && !UI.stOnly.endsWith(':run') ? (() => { const at = UI.stOnly.lastIndexOf(':'), hu = NXU[UI.stOnly.slice(0, at)], L = hu && stLessons(hu).find((x) => 'L' + x.k === UI.stOnly.slice(at + 1)); if (!L) return null;
           const nx = [L.c, L.q].find((id) => id && id !== s.id && NXSETS[id] && NXSETS[id].qs.some((q) => !nxS().a[q.i]));
@@ -8279,12 +8280,118 @@
     const cta = r.rv && rec ? `<div class="cta-bar nx-rvbar">${cur > 0 ? '<button class="btn big" id="nx-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="nx-next" type="button">${cur < n - 1 ? '다음 문제 ›' : '결과로 돌아가기'}</button></div>`
       : rec ? `<div class="cta-bar"><button class="btn primary big block" id="nx-next" type="button">${left ? '다음 문제' : '결과 보기'}</button></div>` : '';
     const side = v.side + (!rec && /^w(ko|en)$/.test(q.t) ? '<div class="nx-acts"><button class="nx-link" id="nx-give" type="button">모르겠어요</button></div>' : '');
-    return `<div class="nx-wrap ${v.psg ? 'wide' : ''}${q.tm ? ' tmw' : ''}">${nxTop(s, cur + 1, n, sub, dn / n, `<button class="btn sm ${r.omr ? 'soft' : ''}" data-nxomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button>`)}${omr}
+    return `<div class="nx-wrap ${v.psg ? 'wide' : ''}${q.tm ? ' tmw' : ''}">${nxTop(s, cur + 1, n, sub, dn / n, `<button class="btn sm ${r.omr ? 'soft' : ''}" data-nxomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button>`)}${omr}${s.tk && !r.only && !r.rv ? tkTabs(s, r, store, 'q') : ''}
       ${v.psg ? `<div class="nx-split ${fresh ? 'nx-in' : ''}">${v.psg}<div class="nx-side">${side}</div></div>` : `<div class="nx-one ${fresh ? 'nx-in' : ''}">${side}</div>`}${cta}</div>`;
   }
   // 11/29 «윤건이 용어 … 역사 B′+C · 과학 B+C · 국어 B+C»: 용어 문제 화면 (빌드가 q.tm 을 붙여요 · 채점·기록은 예전 그대로 data-nxin / data-nxp)
   //   tl 연표(지난 칸 한 줄 · 지금 칸 큰 카드 · 다음 칸 흐리게) · cmp 헷갈리는 짝 비교표 · pair 짝 카드 · fig 교과서 그림 · ex 교과서 예문 · box 글자 칸 · card 뜻 카드
   //   1회독(s.tmr 1)은 힌트가 처음부터 보이고 짝 문제는 고르기, 2·3회독은 힌트를 눌러야 보이고 다 쓰기
+  // 11/29 «윤건 국어 용어 D·E·F 셋 다»: 국어 3단원 용어 세트(s.tk) = F 개념 지도(용어 문제를 이 꼴로) · D 분류 판 · E 바꿔 쓰기
+  //   1회독은 F → D, 2·3회독은 D → E → 용어 쓰기, 개념 지도는 위 탭에서 언제든. 분류 판·바꿔 쓰기 기록은 nx.st[세트].tk (용어 문제 기록은 예전 그대로)
+  const TK_BIN = [['① 피동 접미사', '능동사 어간 + ‘-이-, -히-, -리-, -기-’', ['피동 접미사', '피동사']], ['② ‘-아/-어지다’', '능동사 + ‘-아/-어지다’', ['피동 표현']], ['③ ‘-되다’', '‘-하다’ 동사 → ‘-되다’', ['피동 표현']], ['④ 이중 피동 (틀린 말)', '피동 접사 + ‘-아지다/-어지다’를 함께 씀', ['이중 피동']]];
+  const TK_RWG = ['능동문 → 피동문', '직접 인용 → 간접 인용', '간접 인용 → 직접 인용'], TK_RWT = ['피동문', '간접 인용 표현', '직접 인용 표현'], TK_RWD = [['피동 표현', '피동 접미사'], ['간접 인용 표현'], ['직접 인용 표현']];
+  const tkG = (s) => ((nxS().st[s.id] || {}).tk) || { p: {}, m: 0, rw: {} };
+  const tkW = (s) => { const x = nxS(), st = (x.st[s.id] = x.st[s.id] || {}); return (st.tk = st.tk || { p: {}, m: 0, rw: {} }); };
+  const tkNm = (q) => String(q.t === 'mc' ? q.ch[q.a] : q.a[0]);
+  const tkN = (v) => String(v || '').replace(/[“”″„"]/g, '"').replace(/[‘’']/g, "'").replace(/[\s.。]/g, '');
+  const tkHit = (need, v) => { const nv = tkN(v); return need.some((w) => (w === 'noq' ? !/"/.test(nv) : w === 'q' ? /"/.test(nv) : nv.includes(tkN(w)))); };
+  function tkStage(s, r, store) {
+    if (r.kst) return r.kst;
+    const t = tkG(s), qd = s.qs.every((q) => store[q.i]);
+    if (s.tmr === 1) return qd && !t.sf ? 'sort' : 'q';
+    return !t.sf ? 'sort' : !t.rf ? 'rw' : 'q';
+  }
+  function tkTabs(s, r, store, k) {
+    const t = tkG(s), T = s.tk, sn = Object.keys(t.p).length, rn = Object.keys(t.rw).length, qn = s.qs.filter((q) => store[q.i]).length;
+    const A = [['q', s.tmr === 1 ? '개념 지도 · 용어' : '용어 쓰기', `${qn}/${s.qs.length}`], ['sort', '분류 판', `${sn}/${T.sort.length}`], ['rw', '바꿔 쓰기', `${rn}/${T.rw.length}`]];
+    const O = s.tmr === 1 ? A : [A[1], A[2], A[0], ['map', '개념 지도', '']];
+    return `<div class="tk-tabs" role="tablist">${O.map(([id, nm, c], j) => `<button type="button" role="tab" data-kst="${id}" class="${id === k ? 'on' : ''}" aria-selected="${id === k}"><i>${id === 'map' ? '◎' : j + 1}</i>${nm}${c ? ` <small class="num">${c}</small>` : ''}</button>`).join('')}</div>`;
+  }
+  // 단원 나무: q = 이 세트 용어를 누르면 그 문제로(지금 문제·2·3회독 안 푼 것은 이름을 가려요) · map = 다 보이고 누르면 오른쪽에 뜻
+  function tkTree(s, qs, store, cur, sel, mode) {
+    const T = s.tk, idx = {}; qs.forEach((q, k) => { idx[tkNm(q)] = k; });
+    const inT = new Set(T.tree.flatMap(([, L]) => L)), extra = qs.map(tkNm).filter((nm) => !inT.has(nm));
+    const nd = (nm) => { const k = idx[nm], rec = k != null ? store[qs[k].i] : null;
+      if (mode === 'map') return `<button type="button" class="tk-nd ${nm === sel ? 'on' : ''} ${rec ? (rec.ok ? 'dn' : 'x') : ''}" data-kmt="${esc(nm)}">${esc(nm)}${rec ? `<em>${rec.ok ? '✓' : '다시'}</em>` : ''}</button>`;
+      if (k == null) return `<span class="tk-nd off">${esc(nm)}</span>`;
+      const now = k === cur, hide = !rec && (now || s.tmr !== 1);
+      return `<button type="button" class="tk-nd ${now ? 'on' : ''} ${rec ? (rec.ok ? 'dn' : 'x') : ''}" data-nxj="${k}">${hide ? (now ? '지금 이 용어' : '?') : esc(nm)}${(now && !hide) || rec ? `<em>${now ? '지금' : rec.ok ? '✓' : '다시'}</em>` : ''}</button>`; };
+    const G = T.tree.concat(extra.length ? [['그 밖의 용어', extra]] : []);
+    return `<div class="tk-root">${esc(s.tmr === 1 ? '피동 표현과 인용 표현 · 3단원' : '3단원 용어 지도')}</div>${G.map(([h, L]) => `<div class="tk-br"><b>${esc(h)}</b><div class="tk-ln">${L.map(nd).join('')}</div></div>`).join('')}`;
+  }
+  function tkDet(s, nm, o) {
+    const T = s.tk, d = T.defs[nm] || '', ex = [].concat(T.ex[nm] || []), g = (T.g || []).find((y) => y.includes(nm)) || [], sec = (T.tree.find(([, L]) => L.includes(nm)) || ['그 밖의 용어'])[0];
+    return `<div class="card tk-det ${o.hide ? '' : 'open'}"><span class="tk-lab">${esc(sec)} › ${o.hide ? '?' : esc(nm)}</span><h3>${o.hide ? '이 용어는 무엇일까요?' : esc(nm)}</h3><p class="tk-d1">${esc(tmD(d))}</p>
+      ${ex.length ? `<div class="tk-ex"><small>교과서 예</small>${ex.map((e) => `<div>${esc(e).replace(/\{([^}]+)\}/g, '<u>$1</u>')}</div>`).join('')}</div>` : ''}
+      ${g.length > 1 && !o.hide ? `<div class="tk-sub">헷갈리는 짝</div><div class="tk-vs" style="--n:${Math.min(3, g.length)}">${g.map((y) => `<div class="${y === nm ? 'on' : ''}"><b>${esc(y)}</b><span>${esc(tmD(T.defs[y] || ''))}</span></div>`).join('')}</div>` : ''}</div>`;
+  }
+  function tkRun(s, r) {
+    const store = nxStore(s, r), k = tkStage(s, r, store); r.kstNow = k;
+    if (k === 'q') return null;
+    const T = s.tk, t = tkG(s), tabs = tkTabs(s, r, store, k), wrap = (top, body) => `<div class="nx-wrap tmw tk-wrap">${top}${tabs}${body}</div>`;
+    if (k === 'map') { const nms = T.tree.flatMap(([, L]) => L), sel = r.kmt && T.defs[r.kmt] ? r.kmt : nms.find((nm) => T.defs[nm]) || '';
+      const dn = s.qs.filter((q) => store[q.i]).length;
+      return wrap(nxTop(s, dn, s.qs.length, '개념 지도 · 용어를 누르면 뜻·교과서 예·짝', dn / s.qs.length), `<div class="tkf"><div class="card tk-tree">${tkTree(s, s.qs, store, -1, sel, 'map')}</div><div class="tk-main">${tkDet(s, sel, {})}</div></div>`); }
+    if (k === 'sort') {
+      const W = T.sort, n = W.length, pl = t.p, left = W.map((w, j) => j).filter((j) => pl[j] == null), pk = r.kpk != null && pl[r.kpk] == null ? r.kpk : left.length ? left[0] : null, fb = r.kfb || null;
+      r.kcur = pk; const dn = n - left.length;
+      const top = nxTop(s, dn, n, '분류 판 · 교과서 125·129쪽 낱말', dn / n, '<span class="tk-kh kb-hint">숫자키 1~4로 칸 고르기</span>');
+      if (!left.length) return wrap(top, `<div class="card tk-done"><span class="tk-lab">분류 판</span><h3>${n}개 다 나눴어요</h3><p>${t.m ? `처음에 다른 칸에 넣은 게 ${t.m}번 있었어요` : '한 번도 안 틀리고 다 넣었어요'}</p><div class="tk-bins tk-bins-sm">${TK_BIN.map(([h], b) => `<div class="tk-bin ${b === 3 ? 'bad' : ''}"><h4>${h}</h4><span class="tk-in">${W.map((w, j) => (pl[j] === b ? `<span class="ok">${w[2] ? `<em>${esc(w[2])}</em>` : ''}${esc(w[0])}</span>` : '')).join('')}</span></div>`).join('')}</div>
+        <div class="tk-btns"><button class="btn" data-kreset="sort" type="button">처음부터 다시</button><button class="btn primary big" data-kst="${s.tmr === 1 ? 'q' : 'rw'}" type="button">${s.tmr === 1 ? '용어 결과 보기' : '바꿔 쓰기'} ›</button></div></div>`);
+      const last = fb ? TK_BIN[W[fb.w][1]] : null, P = pk != null ? W[pk] : null;
+      return wrap(top, `<div class="tk-sort"><div class="tk-col"><div class="card"><span class="tk-lab">교과서 낱말 · 어느 칸일까요?</span><div class="tk-tray">${W.map((w, j) => `<button type="button" class="${pl[j] != null ? 'u' : ''} ${j === pk ? 'pick' : ''}" data-kpk="${j}" ${pl[j] != null ? 'disabled' : ''}>${esc(w[0])}</button>`).join('')}</div>
+          ${P ? `<p class="tk-mut">고른 낱말: <b>${esc(P[0])}</b>${P[1] !== 3 ? ` · ${esc(P[3])}` : ''}</p>` : ''}</div>
+          <div class="card ${fb ? (fb.ok ? 'tk-fb ok' : 'tk-fb no') : ''}"><span class="tk-lab">${fb ? (fb.ok ? `${fb.give ? '이 칸이에요' : '맞았어요'} · ${esc(W[fb.w][0])} → ${last[0]}` : `아쉬워요 · ${esc(W[fb.w][0])} → 정답 칸 ${last[0]}`) : '넣은 칸의 용어'}</span>${fb ? `${W[fb.w][2] ? `<p class="tk-mut" style="margin:6px 0 0">${esc(W[fb.w][3])}</p>` : ''}${last[2].map((nm) => `<div class="tk-tc"><b>${esc(nm)}</b> · ${esc(tmD(T.defs[nm] || ''))}</div>`).join('')}` : '<p class="tk-mut" style="margin:6px 0 0">낱말을 칸에 넣으면 그 칸의 용어 뜻이 여기 떠요</p>'}</div></div>
+        <div class="tk-col"><div class="tk-bins">${TK_BIN.map(([h, sm], b) => `<button type="button" class="tk-bin ${b === 3 ? 'bad' : ''} ${fb && fb.b === b ? (fb.ok ? 'hit' : 'shake') : ''} ${fb && !fb.ok && W[fb.w][1] === b ? 'blink' : ''}" data-kbin="${b}" data-kb="${b + 1}" ${pk == null ? 'disabled' : ''}><h4>${h}</h4><small>${sm}</small><span class="tk-in">${W.map((w, j) => (pl[j] === b ? `<span class="ok ${fb && fb.w === j ? 'new' : ''}">${w[2] ? `<em>${esc(w[2])}</em>` : ''}${esc(w[0])}</span>` : '')).join('')}<span class="drop">여기 넣기</span></span></button>`).join('')}</div>
+          <div class="tk-btns"><button class="btn" data-kgive type="button">모르겠어요</button></div></div></div>`);
+    }
+    // rw 바꿔 쓰기
+    const R = T.rw, n = R.length, dn = Object.keys(t.rw).length;
+    const g = r.kg != null ? r.kg : (R.find((x, j) => !t.rw[j]) || R[0]).g, ks = R.map((x, j) => j).filter((j) => R[j].g === g);
+    let kk = r.kk != null && R[r.kk] && R[r.kk].g === g ? r.kk : ks.find((j) => !t.rw[j]); if (kk == null) kk = ks[0];
+    r.kcur = kk; const it = R[kk], rec = t.rw[kk] && !r.kedit ? t.rw[kk] : null;
+    const src = esc(it.src).replace(/\{([^|}]+)\|([^}]*)\}/g, (m0, a, b) => `<span class="tk-p" data-t="${b}"><small>${b}</small>${a}</span>`);
+    const nms = [...new Set(TK_RWD[g].concat(it.chg.map((c) => c[0])))].filter((nm) => T.defs[nm]);
+    const top = nxTop(s, dn, n, '바꿔 쓰기 · 교과서 125·129·131쪽 문장', dn / n, '<span class="tk-kh kb-hint">Enter 비교</span>');
+    const fin = dn === n ? `<div class="card tk-done tk-done-s"><div><b>${n}문장 다 바꿔 썼어요</b><span class="tk-mut"> · 교과서 답과 같은 것 ${R.filter((x, j) => t.rw[j] && t.rw[j].ok).length}개</span></div><button class="btn primary" data-kst="q" type="button">${s.tmr === 1 ? '용어 결과 보기' : '용어 쓰기'} ›</button></div>` : '';
+    const ok = rec && rec.ok, best = rec ? (it.ans.find((a) => tkN(a) === tkN(rec.v)) || it.ans[0]) : '';
+    const right = rec ? `<div class="tm-res ${ok ? 'ok' : 'no'}"><b>${ok ? '교과서 답과 같아요' : '다른 곳이 있어요'}</b></div><div class="tk-mine">${rec.give ? '<span class="tk-mut">모르겠어요</span>' : ok ? esc(rec.v) : r2Diff(best, rec.v)}</div>
+        <ul class="tk-chg">${it.chg.map((c, j) => { const hit = !rec.give && tkHit(c[2], rec.v); return `<li class="${hit ? '' : 'no'}" style="--i:${j}"><b>${hit ? '✓' : '!'}</b><span class="tg">${esc(c[0])}</span><span>${esc(c[1])}</span></li>`; }).join('')}</ul>
+        <p class="tk-mut" style="margin:12px 0 0">교과서 답: ${it.ans.map(esc).join(' / ')}</p>
+        <div class="tk-btns"><button class="btn" data-kre type="button">다시 쓰기</button><button class="btn primary big" data-knx data-kb="Enter" type="button">${dn === n ? '처음 문장부터 보기' : '다음 문장'} ›</button></div>`
+      : `<textarea class="inp tk-in" id="tk-in" rows="2" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="바꾼 문장을 써요 · Enter 비교">${esc(r.kdraft || '')}</textarea><div class="tk-btns"><button class="nx-link" id="tk-give" type="button">모르겠어요</button><button class="btn primary big" id="tk-go" type="button">교과서 답과 비교</button></div>`;
+    return wrap(top, `${fin}<div class="tk-g">${[0, 1, 2].map((G) => { const L = R.map((x, j) => j).filter((j) => R[j].g === G); return `<button type="button" data-kg="${G}" class="${G === g ? 'on' : ''}">${TK_RWG[G]} <small class="num">${L.filter((j) => t.rw[j]).length}/${L.length}</small></button>`; }).join('')}</div>
+      <div class="tk-rw"><div class="tk-col"><div class="card"><span class="tk-lab">${esc(it.pg)} · ${esc(['능동문', '직접 인용 표현', '간접 인용 표현'][g])}</span><div class="tk-src">${src}</div><div class="tk-arrow">${TK_RWT[g]}으로 바꾸면 바뀌는 것 ${it.chg.length}가지</div><ul class="tk-hint">${it.chg.map((c) => `<li>${esc(c[3])}</li>`).join('')}</ul></div>
+        <div class="card"><span class="tk-lab">이 문장에 나오는 용어</span>${nms.map((nm) => `<div class="tk-tc"><b>${esc(nm)}</b> · ${esc(tmD(T.defs[nm]))}</div>`).join('')}</div></div>
+      <div class="tk-col"><div class="card tk-wr"><span class="tk-lab">${it.who ? esc(it.who) + ' · ' : ''}${TK_RWT[g]}으로 바꿔 써요 · ${ks.indexOf(kk) + 1} / ${ks.length}</span>${right}</div></div></div>`);
+  }
+  function tkBind(s, r) {
+    $$('[data-kst]').forEach((b) => (b.onclick = () => { r.kst = b.dataset.kst; r.kfb = null; r.kedit = 0; if (r.kst === 'q') r.cur = null; render(); window.scrollTo(0, 0); }));
+    const k = r.kstNow; if (!k || k === 'q') { const on = $('.tk-tree .tk-nd.on'); if (on && innerWidth < 900) on.scrollIntoView({ block: 'nearest', inline: 'center' }); return false; }
+    const T = s.tk;
+    if (k === 'map') { $$('[data-kmt]').forEach((b) => (b.onclick = () => { r.kmt = b.dataset.kmt; render(); if (innerWidth < 900) { const d = $('.tk-det'); if (d) d.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); } })); return true; }
+    if (k === 'sort') {
+      const W = T.sort, put = (b, give) => { const pk = r.kcur; if (pk == null) return; const tw = tkW(s), ok = W[pk][1] === b;
+        if (ok || give) { tw.p[pk] = W[pk][1]; if (give) tw.m++; if (W.every((w, j) => tw.p[j] != null)) tw.sf = Date.now(); } else tw.m++;
+        r.kfb = { b: give ? W[pk][1] : b, ok: ok || !!give, w: pk, give: give ? 1 : 0 }; r.kpk = null; save('nx'); render(); };
+      $$('[data-kpk]').forEach((b) => (b.onclick = () => { r.kpk = +b.dataset.kpk; r.kfb = null; render(); }));
+      $$('[data-kbin]').forEach((b) => (b.onclick = () => put(+b.dataset.kbin)));
+      const gv = $('[data-kgive]'); if (gv) gv.onclick = () => put(-1, true);
+      const rs = $('[data-kreset]'); if (rs) rs.onclick = () => { const tw = tkW(s); tw.p = {}; tw.m = 0; delete tw.sf; r.kfb = null; r.kpk = null; save('nx'); render(); window.scrollTo(0, 0); };
+      return true;
+    }
+    const R = T.rw, kk = r.kcur, it = R[kk];
+    $$('[data-kg]').forEach((b) => (b.onclick = () => { r.kg = +b.dataset.kg; r.kk = null; r.kedit = 0; r.kdraft = ''; render(); }));
+    const sub = (give) => { const inp = $('#tk-in'), v = give ? '' : (inp ? inp.value : '').trim(); if (!give && !v) { if (inp) inp.focus(); return; }
+      const tw = tkW(s); tw.rw[kk] = { v, ok: !give && it.ans.some((a) => tkN(a) === tkN(v)), at: Date.now(), ...(give ? { give: 1 } : {}) }; if (R.every((x, j) => tw.rw[j])) tw.rf = tw.rf || Date.now();
+      r.kk = kk; r.kg = it.g; r.kedit = 0; r.kdraft = ''; save('nx'); render(); };
+    const inp = $('#tk-in'); if (inp) { inp.oninput = () => { r.kdraft = inp.value; }; inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sub(); } }; if (innerWidth >= 900) inp.focus(); }
+    const go = $('#tk-go'); if (go) go.onclick = () => sub();
+    const gv = $('#tk-give'); if (gv) gv.onclick = () => sub(true);
+    const re = $('[data-kre]'); if (re) re.onclick = () => { r.kedit = 1; r.kdraft = ''; render(); };
+    const nx = $('[data-knx]'); if (nx) nx.onclick = () => { const t = tkG(s), j = R.findIndex((x, i) => i > kk && !t.rw[i]), j2 = j >= 0 ? j : R.findIndex((x, i) => !t.rw[i]), to = j2 >= 0 ? j2 : (kk + 1) % R.length; r.kg = R[to].g; r.kk = to; r.kedit = 0; render(); window.scrollTo(0, 0); };
+    return true;
+  }
   const tmK = (x) => String(x || '').replace(/\s+/g, '');
   const tmD = (d) => String(d || '').replace(/\s*\(\d{4}(?:\.\s?\d{1,2}\.)?\)\s*$/, '');
   function tmView(s, q, rec, qs, store, cur) {
@@ -8305,6 +8412,8 @@
     const wr = (b) => ({ side: `<div class="tm tmv-${q.tm}">${b}</div>`, psg: '' });
     // 11/29 «아이패드·PC가 주»: 넓은 폭(≥900px)에선 왼쪽 자료 · 오른쪽 문제 2단, 폰에선 1단 (CSS .tm-2 / .tm-tlw)
     const two = (ref, ask) => (ref ? `<div class="tm-2"><div class="tm-ref">${ref}</div><div class="tm-ask">${ask}</div></div>` : ask);
+    if (s.tk) { const ask = `<div class="card tk-ask"><span class="tk-lab">한 문제 · ${q.t === 'mc' ? '고르기' : '용어 쓰기'}</span><p class="tk-qt">${q.t === 'mc' ? '이 뜻의 용어는?' : '뜻을 보고 용어를 써요 · Enter 채점'}</p>${q.t === 'mc' ? chs() : boxes() + hint() + go()}${res()}</div>`;
+      return wr(`<div class="tkf"><div class="card tk-tree">${tkTree(s, qs, store, cur, T, 'q')}</div><div class="tk-main">${tkDet(s, T, { hide: !rec })}${ask}</div></div>`); }
     if (q.tm === 'tl') {
       const nm = (y) => String(y.t === 'mc' ? y.ch[y.a] : y.a[0]), past = qs.slice(0, cur), nx = qs.slice(cur + 1, cur + 7), OLD = Math.max(0, past.length - 4), OW = Math.max(0, past.length - 6);
       const row = (y, cls, txt) => `<div class="tm-d ${cls}"><small>${esc(y.yr || '')}</small><b>${txt}</b></div>`;
@@ -8497,6 +8606,7 @@
     const s = NXSETS[r.id]; if (!s) return;
     { const b = $('[data-nxlearned]'); if (b) b.onclick = () => { const x = nxS(), st = (x.st[s.id] = x.st[s.id] || {}); st.learned = Date.now(); if (s.learn && s.learn.nk === 'comm') st.dlg = 1; save('nx'); r.learn = false; render(); window.scrollTo(0, 0); }; const a = $('[data-nxlearn]'); if (a) a.onclick = () => { r.learn = true; render(); window.scrollTo(0, 0); }; const sv = $('[data-nxsv]'); if (sv) sv.onclick = () => { UI.nxSv = !UI.nxSv; render(); }; if (r.inLearn) return; }
     if (r.kind === 'nxw') return nxwBind(s);
+    if (s.tk && !r.only && !r.rv && tkBind(s, r)) return;
     const x = nxS(), store = nxStore(s, r), qs = r.only ? s.qs.filter((q) => r.only.includes(q.i)) : s.qs;
     if ($('main .nxp-paper')) return nxpBind(s, r, qs);
     const om = $('[data-nxomr]'); if (om) om.onclick = () => { r.omr = !r.omr; render(); };
@@ -10135,7 +10245,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291652'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291704'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
