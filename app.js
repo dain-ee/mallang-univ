@@ -414,6 +414,8 @@
   // 11/14 정윤 올림포스 2회독: 책 순서대로 하루 2지문. 11/15(일) 한 번만 일요일에 시작하고 그 뒤는 월~토 (11/22·11/29 일요일은 새 몫 없음) → 12/2 에 끝나요. 11/15 «너무 느린데, 양을 늘려서 시험 14일 전에 끝내고 7일 동안 3회독» → 하루 3지문, 11/26 에 끝나요
   // 문제 파일(D.olp2, source/jy_olp2)이 아직 없는 지문은 숙제에 안 떠요. 날짜는 지문 자리로 정해져서 파일이 늦게 와도 안 흔들려요
   const R2_ON = !TUTOR && U.who === '정윤';
+  // 11/29 선생님 «윤건이 한국사 1회독 했는데 20%밖에 안 들어왔대 · 정윤이처럼 거의 똑같이» → 윤건 역사·과학도 정윤 회독 덩어리(R2S)·백지 노트(BN)
+  const YG_RS = U.who === '윤건', RS_ON = R2_ON || YG_RS;
   // 11/16 «너무 바로 붙는 건 말이 안 돼»: 1회독(11/24·11/25) 바로 뒤라 2회독을 사흘 뒤로
   const R2_MOVE = { 'eng-p109': '2026-11-27', 'eng-p110': '2026-11-28' };
   // 11/19 «정윤 영어 좀 줄이거나 늦춰»: 2회독 8개가 밀려 하루 영어가 2시간 넘었어요. 핵심 문장 쓰기(7지문 모두 0/2, 3회독에서 또 다시 쓰기)는 빼고,
@@ -439,7 +441,8 @@
   const R3M = !R2_ON ? [] : (D.olp3m || []).filter((m) => m && Array.isArray(m.qs) && m.qs.length).map((m) => { const y = /^y\d/.test(m.id), no = y ? +m.id.slice(1) : m.id === 'mock2' ? 2 : 1; return { id: m.id, m, no, y, day: m.day || (m.id === 'mock2' ? '2026-12-11' : '2026-12-10'), lb: y ? `3회독 올해 꼴 ${'①②③④⑤⑥⑦'[no - 1] || no}` : `올림포스 모고 ${no}회` }; });  // 11/25 «올해 3회독은 원래 모의고사 전까지» → 올해 선생님 꼴 문제(source/jy_olp3y)를 모고 화면으로
   // 11/15 국어·통합사회 2회독 (덩어리 방식): 과목마다 하루 한 덩어리, 11/16(월)부터 날마다(일요일 11/22 포함) → 11/26 에 끝나요. 과목을 더 붙이려면 이 표에 한 줄 (한국사·과학 예정)
   // 날짜는 덩어리 번호(K01 → 첫날)로 정해져요. 문제 파일(D.r2s, source/jy_r2s/<과목>/)이 없는 덩어리는 숙제에 안 떠요
-  const R2S_SUBJ = { kor: { name: '국어', ic: 'books', start: '2026-11-16' }, soc: { name: '통합사회', ic: 'books', start: '2026-11-16' }, hist: { name: '한국사', ic: 'scroll', start: '2026-11-16' }, sci: { name: '통합과학', ic: 'sci', start: '2026-11-15', rd: '1회독' },
+  const R2S_SUBJ = YG_RS ? { hist: { name: '역사', ic: 'scroll', start: '2026-11-30', rd: '1회독' }, hist2: { name: '역사', ic: 'scroll', start: '2026-12-04', rd: '2회독' }, hist3: { name: '역사', ic: 'scroll', start: '2026-12-10', rd: '3회독' },
+    sci: { name: '과학', ic: 'sci', start: '2026-11-30', rd: '1회독' }, sci2: { name: '과학', ic: 'sci', start: '2026-12-04', rd: '2회독' }, sci3: { name: '과학', ic: 'sci', start: '2026-12-11', rd: '3회독' } } : { kor: { name: '국어', ic: 'books', start: '2026-11-16' }, soc: { name: '통합사회', ic: 'books', start: '2026-11-16' }, hist: { name: '한국사', ic: 'scroll', start: '2026-11-16' }, sci: { name: '통합과학', ic: 'sci', start: '2026-11-15', rd: '1회독' },
     // 11/16 선생님 «선생님이 어떤 방식인지 해서 과학 1회독 2회독 3회독 다 해야 돼» → 2학기 1차 시험지 분석(영역마다 7문항, 있는 대로 82%, 한 낱말 바꿔치기)대로
     //   11/16 과목 전체 다시 맞춤: 2회독은 그 범위 1회독 뒤 3일 넘게(K11 11/27·S10 11/26·S11 11/28·올림포스 p109 11/27·p110 11/28), 모고는 하루 하나꼴(올림포스 12/2·12/3, 과학 X5 12/4, 국어 L07·한국사 B7 12/5(토), 사회 T07 12/7, 과학 X6 12/8), 12/9 틀린 것 다시
     //   1회독 22~28강 개념(G22~G28, 11/17~11/24, 해류 C1~C5 포함) · 2회독 자료 해석(P1~P6, 11/16 «2회독 앞당겨»·«너무 바로 붙는 건 말이 안 돼»·«2회독은 1~3개 3회독은 1~5개 아우르는 것» → 묶음 범위를 1회독에서 다 본 뒤: 22~24강 묶음 P1~P3 11/20·21·23, 25~28강 묶음 P4~P6 11/25·26·27) · 3회독 함정(X1~X4, 11/28~12/2, 같은 영역 2회독 뒤 4일 넘게) · 모고 28문항 두 번(X5·X6, 12/4·12/8), 12/9는 틀린 것 다시
@@ -504,11 +507,12 @@
   //   국어: 1학기 1차 정답표 서답형 0점, 담당 교사 세 분이 2학기와 같아요 → 쓰기 빼요
   //   통합사회: 1학기 1차에 논술형 3문항 10점이 실제로 나왔어요 → 그대로 · 한국사: 2학기 중간 시험지를 못 봐서 확인 전까지 그대로 · 영어: 서술형 20점, 그대로
   const R2S_NOWRITE = { kor: 1, hist: 1, kor3: 1, hist3: 1, sci2: 1, sci3: 1 };  // 11/16 과학 2학기 1차도 28문항 모두 선택형 (sci 는 해류 C1~C5 이름 쓰기가 이미 진행 중이라 그대로, G22~ 는 선택형만)  // 11/15 선생님(정윤 확인) «국어 한국사 서술형 없대»
-  const R2S = !R2_ON || !R2S_ON ? [] : Object.entries(R2S_SUBJ).flatMap(([sj, m]) => ((D.r2s || {})[sj] || []).filter((x) => x && x.id && Array.isArray(x.qs) && x.qs.length && x.recall).map((x0) => { const x = R2S_NOWRITE[sj] ? { ...x0, qs: x0.qs.filter((q) => q.type === 'mc'), key: [] } : x0; const d = new Date(m.start + 'T00:00:00'); d.setDate(d.getDate() + Math.max(0, (parseInt(String(x.id).replace(/\D/g, ''), 10) || 1) - 1)); return { id: x.id, sj, x, day: /^\d{4}-\d\d-\d\d$/.test(x0.day || '') ? x0.day : fmtDay(d), cs: (x.cids || []).map((id) => FIN_ALL.find((c) => c.id === id)).filter(Boolean) }; }));
+  const R2S = !RS_ON || !R2S_ON ? [] : Object.entries(R2S_SUBJ).flatMap(([sj, m]) => ((D.r2s || {})[sj] || []).filter((x) => x && x.id && Array.isArray(x.qs) && x.qs.length && x.recall).map((x0) => { const x = R2S_NOWRITE[sj] ? { ...x0, qs: x0.qs.filter((q) => q.type === 'mc'), key: [] } : x0; const d = new Date(m.start + 'T00:00:00'); d.setDate(d.getDate() + Math.max(0, (parseInt(String(x.id).replace(/\D/g, ''), 10) || 1) - 1)); return { id: x.id, sj, x, day: /^\d{4}-\d\d-\d\d$/.test(x0.day || '') ? x0.day : fmtDay(d), cs: (x.cids || []).map((id) => FIN_ALL.find((c) => c.id === id)).filter(Boolean) }; }));
   const r2sEnd = (sj) => R2S.reduce((m, x) => (x.sj === sj && x.day > m ? x.day : m), '');
   // 11/15 한국사 백지 노트: 정윤 «한국사는 애들 다 백지 노트 하는 게 제일 도움 된다는데, 컴터에서 백지 노트를 할 수 있나» · 선생님 «1부터 겹쳐서 해도 돼, 어차피 복습이니까» → 2회독과 따로 A1부터 하루 하나
   const BN_START = '2026-11-16', BN_MAX = 4000;
-  const BN = !R2_ON ? [] : [...((D.r2s || {}).hist || []).filter((x) => x && x.id && x.mem && (x.mem.cards || []).length).map((x) => { const d = new Date(BN_START + 'T00:00:00'); d.setDate(d.getDate() + Math.max(0, (parseInt(String(x.id).replace(/\D/g, ''), 10) || 1) - 1)); return { id: x.id, sj: 'hist', x, day: /^\d{4}-\d\d-\d\d$/.test(x.day || '') ? x.day : fmtDay(d) }; }), ...((D.r2s || {}).perf || []).filter((x) => x && x.id && x.day && x.mem && (x.mem.cards || []).length).map((x) => ({ id: x.id, sj: 'perf', x, get day() { return pfDay(this); } }))];  // 11/16 수행평가 외우기(춘향전 답 통암기·체육 빈칸)도 같은 외우기 판 (source/jy_r2s/perf, 파일마다 day·lab·ic)
+  const ygBnDay = (d) => { const n = new Date(d + 'T00:00:00'); n.setDate(n.getDate() + (n.getDay() === 5 ? 2 : 1)); return fmtDay(n); };  // 윤건 백지 노트는 1회독 다음 날(토요일 수업 날이면 일요일)
+  const BN = !RS_ON ? [] : [...((D.r2s || {}).hist || []).filter((x) => x && x.id && x.mem && (x.mem.cards || []).length).map((x) => { const d = new Date(BN_START + 'T00:00:00'); d.setDate(d.getDate() + Math.max(0, (parseInt(String(x.id).replace(/\D/g, ''), 10) || 1) - 1)); return { id: x.id, sj: 'hist', x, day: YG_RS && x.day ? ygBnDay(x.day) : /^\d{4}-\d\d-\d\d$/.test(x.day || '') ? x.day : fmtDay(d) }; }), ...((D.r2s || {}).perf || []).filter((x) => x && x.id && x.day && x.mem && (x.mem.cards || []).length).map((x) => ({ id: x.id, sj: 'perf', x, get day() { return pfDay(this); } }))];  // 11/16 수행평가 외우기(춘향전 답 통암기·체육 빈칸)도 같은 외우기 판 (source/jy_r2s/perf, 파일마다 day·lab·ic)
   // 11/16 선생님 «며칠까진데 이렇게 해? 그냥 하나로 해, D-day 정해 달라 하고, 넌 모르잖아» → 수행평가마다 숙제 한 줄: 단계를 하나 끝내면 다음 날 다음 단계 (날짜가 빠듯하면 바로 이어서)
   //   날짜는 정윤이가 배너에서 넣어요 (S.r2s.a.pfd = { chj, pe })
   const pfG = (x) => (String(x.id).startsWith('PC') ? 'chj' : 'pe'), PF_NM = { chj: '춘향전(국어)', pe: '체육 운동 손상' };
@@ -771,7 +775,7 @@
     const sn = seasonNow(), hi = sn && sn.day === today() ? sn.hi : '';
     const main = `<h1 class="h1">${hi ? ic(sn.i) + ' ' : ''}<mark class="hl-g">${nameCall()}</mark>,<br class="br-m"> ${hi || greet()}</h1>
       <div class="row between wrap" style="gap:8px;margin-bottom:16px;min-height:36px"><p class="sub" style="margin:0">${homeLine()}</p></div>
-      <div class="grid">${ptCard('c12')}${TUTOR ? lessonHero() : ''}${TUTOR ? `${appCard()}${gdCard()}` : `${chkCard()}${jyRepBand()}${gnBand()}`}${TUTOR ? `${ygFront()}${ygFinCard()}${giftHome()}${upCard()}${fireNews()}${juaRepCard()}${juaLinks()}${kmlaCard()}${midCard()}${lagCard()}${careerCard()}${noteCard()}${giftCard()}${growCard('c12')}${pomoCard('c12 rail-inline')}${tNewsCard('c12')}${railCards(true)}` : `${careerCard()}${missCard()}${giftHome()}${upCard()}${seasonCard()}${noteCard()}${giftCard()}${hero}${pos}${hwGo}${qlogCard()}${railCards(true)}${winCard()}${perfCard()}${rngCard()}${finCard()}${appCard()}${gdCard()}${admitCard('c12')}${lagCard()}${pomoCard('c12 rail-inline')}${diaryCard()}${growCard('c12')}${walletCard('c12')}${hotCard('c12 rail-inline')}${insightCard('c7')}${schedCard('c5')}`}</div>${owned().length ? '<div class="home-set"><button type="button" data-homeset><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg>홈 화면 설정</button></div>' : ''}`;
+      <div class="grid">${ptCard('c12')}${TUTOR ? lessonHero() : ''}${TUTOR ? `${appCard()}${gdCard()}` : `${chkCard()}${jyRepBand()}${gnBand()}`}${TUTOR ? `${ygFront()}${ygRsCard()}${ygFinCard()}${giftHome()}${upCard()}${fireNews()}${juaRepCard()}${juaLinks()}${kmlaCard()}${midCard()}${lagCard()}${careerCard()}${noteCard()}${giftCard()}${growCard('c12')}${pomoCard('c12 rail-inline')}${tNewsCard('c12')}${railCards(true)}` : `${careerCard()}${missCard()}${giftHome()}${upCard()}${seasonCard()}${noteCard()}${giftCard()}${hero}${pos}${hwGo}${qlogCard()}${railCards(true)}${winCard()}${perfCard()}${rngCard()}${finCard()}${appCard()}${gdCard()}${admitCard('c12')}${lagCard()}${pomoCard('c12 rail-inline')}${diaryCard()}${growCard('c12')}${walletCard('c12')}${hotCard('c12 rail-inline')}${insightCard('c7')}${schedCard('c5')}`}</div>${owned().length ? '<div class="home-set"><button type="button" data-homeset><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg>홈 화면 설정</button></div>' : ''}`;
     return `<div class="layout has-rail"><div>${main}</div><aside class="rail">${railCards(false)}</aside></div>`;
   }
   // 11/8 «정윤이 너무 홈이 너무 지저분해»
@@ -1252,7 +1256,7 @@
   const MANS = D.mathans || {};
   const EB_EXAM = (() => { const d = ((D.events || []).find((e) => /기말/.test(e.title || '') && e.date >= '2026-11-01') || {}).date; return d && d >= '2026-12-14' ? d : '2026-12-14'; })();
   // 11/24 «여기 반영된 거 맞아?» 기말 회독 카드가 모든 과목을 한 날짜(12/10)로 재서 「기말보다 늦어요」가 잘못 떴어요 → 과목마다 실제 시험 날 (학교 공지 12/14~18)
-  const EX_SJ = { hist: '2026-12-14', soc: '2026-12-15', eng: '2026-12-16', engt: '2026-12-16', engtb: '2026-12-16', engn: '2026-12-16', kor: '2026-12-17', sci: '2026-12-18' }, exOf = (sj) => EX_SJ[String(sj || '').replace(/\d+$/, '')] || EB_EXAM;  // 11/24 학교 공지(경기 광주 경화여고 교육통신): 1학년 2학기 2차 정기시험 12/14~12/18. 12/10은 다른 학교(대구) 계획서에서 온 잘못된 날짜
+  const EX_SJ = YG_RS ? { hist: '2026-12-17', sci: '2026-12-16' } : { hist: '2026-12-14', soc: '2026-12-15', eng: '2026-12-16', engt: '2026-12-16', engtb: '2026-12-16', engn: '2026-12-16', kor: '2026-12-17', sci: '2026-12-18' }, exOf = (sj) => EX_SJ[String(sj || '').replace(/\d+$/, '')] || EB_EXAM;  // 11/24 학교 공지(경기 광주 경화여고 교육통신): 1학년 2학기 2차 정기시험 12/14~12/18. 12/10은 다른 학교(대구) 계획서에서 온 잘못된 날짜
   // ───────── 인강: 정윤이가 고른 강의를 요일·하루 몇 강으로 나눠 오늘 할 일에 넣어요 (2026-10-25) ─────────
   // 강의 상태는 사이트에서 읽어 온 진도로 시작하고, 앱에서 「들었어요 / 안 들을래요」로 바꿔요. 순서대로 안 들어도 돼요
   const INK = (D.inkang && D.inkang.courses) || [];
@@ -2698,7 +2702,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291053', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291134', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3033,6 +3037,8 @@
     const of = (n, w, L, isD) => { if (!L.length) return ''; const ds = L.map((x) => x.day).sort(); return line(n, w, L.filter(isD).length, L.length, ds[ds.length - 1], ds[0]); };
     if (sj === 'engtb') { const A = (k) => R2S.filter((x) => x.sj === k), dn = (x) => !!r2sDoneDay(x);  // 11/25 «기말 회독에 영어 교과서도»
       return `<div class="yf-rs">${[of('1회독', '', A('engt'), dn), of('2회독', '', A('engt2'), dn), of('3회독', '', A('engt3'), dn), of('논술형', '', A('engn').filter((x) => /^EN/.test(x.id) && /교과서/.test(x.x.title || '')), dn)].join('')}</div>`; }
+    if (YG_RS) { const A = (k) => R2S.filter((x) => x.sj === k), dn = (x) => !!r2sDoneDay(x), T3 = A(sj + '3');  // 11/29 윤건 역사·과학: 1회독 → 백지 노트(역사) → 2회독 → 3회독 → 모고
+      return `<div class="yf-rs">${[of('1회독', '', A(sj), dn), sj === 'hist' ? of('백지', '노트', BN, (x) => !!bnDoneDay(x)) : '', of('2회독', '', A(sj + '2'), dn), of('3회독', '', T3.filter((x) => !x.x.mock), dn), of('모고', '', T3.filter((x) => x.x.mock), dn)].join('')}</div>`; }
     if (sj === 'sci') { const A = (k) => R2S.filter((x) => x.sj === k), dn = (x) => !!r2sDoneDay(x), T3 = A('sci3');
       return `<div class="yf-rs">${[of('1회독', '', A('sci'), dn), of('2회독', '', A('sci2'), dn), of('3회독', '', T3.filter((x) => !x.x.mock), dn), of('모고', '', T3.filter((x) => x.x.mock), dn)].join('')}</div>`; }
     const z = finLag(sj), R = [line('1회독', '', k1, n1, z ? z.end : t)];
@@ -3098,6 +3104,17 @@
     const O = ttOf('engtb'), td = { length: O.n }, tl = O.left, lag = O.lag, k = L.filter(r2sDone).length;
     const nx = L.filter((x) => !r2sDone(x)).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))[0];
     return `<div class="li btnlike" ${nx ? `data-task="r2s:${esc(nx.id)}"` : ''}><div class="ico">${ic(nx ? 'books' : 'ok')}</div><div class="body"><div class="t">영어 교과서${tsTg([lag ? [`밀림 ${lag}개`, 'red'] : null])}</div><div class="d">${td.length ? (tl ? `오늘 ${tl}개 남았어요` : '오늘 것 끝') : '오늘은 없어요'}${nx ? ` · 다음 ${esc(r2sLab(nx))} · ${esc(nx.x.title)}` : ' · 다 끝냈어요'}</div>${finRounds('engtb')}</div>${tsEnd(k, L.length)}</div>`;
+  }
+  // 11/29 윤건 기말 회독 카드: 역사·과학 한 줄씩 (정윤 기말 회독 카드와 같은 꼴)
+  function ygRsCard() {
+    if (!YG_RS || !R2S.length) return '';
+    try { FIN_TT = todayTasks().tasks; } catch (e) { FIN_TT = []; }
+    const ex = Object.values(EX_SJ).sort()[0], x0 = ex ? dday(ex) : null;
+    const row = (sj, nm, ico) => { const L = [...R2S.filter((x) => x.sj.startsWith(sj)), ...(sj === 'hist' ? BN : [])]; if (!L.length) return '';
+      const isD = (x) => (BN.includes(x) ? !!bnDoneDay(x) : r2sDone(x)), O = ttOf(sj), tl = O.left, lag = O.lag, k = L.filter(isD).length;
+      const nx = R2S.filter((x) => x.sj.startsWith(sj) && !r2sDone(x)).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))[0];
+      return `<div class="li btnlike" ${nx ? `data-task="r2s:${esc(nx.id)}"` : ''}><div class="ico">${ic(nx ? ico : 'ok')}</div><div class="body"><div class="t">${nm}${tsTg([lag ? [`밀림 ${lag}개`, 'red'] : null])}</div><div class="d">${O.n ? (tl ? `오늘 ${tl}개 남았어요` : '오늘 것 끝') : '오늘은 없어요'}${nx ? ` · 다음 ${esc(r2sLab(nx))} · ${esc(nx.x.title)}` : ' · 다 끝냈어요'}</div>${finRounds(sj)}</div>${tsEnd(k, L.length)}</div>`; };
+    return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 기말 회독</h2>${x0 != null && x0 >= 0 ? `<span class="tag">기말 D-${x0}</span>` : ''}</div><div class="list">${row('hist', '역사', 'scroll')}${row('sci', '과학', 'sci')}</div></section>`;
   }
   function sciFinRow() {
     const L = R2S.filter((x) => /^sci/.test(x.sj)); if (!L.length) return '';
@@ -9098,7 +9115,7 @@
     // 학습지 세트는 계획 나누기가 끝난 뒤 정한 날에 붙여요 (다른 줄 날짜는 그대로)
     const WSI = Object.entries(NXD.wsd || {}).flatMap(([d, L]) => L.map((s0) => NXSETS['pp:' + s0.id]).filter(Boolean).map((S0) => ({ id: S0.id, subj: 'eng', p: 'rv', qs: S0.qs, title: S0.title, sub: S0.sub, day: d })));
     // 11/19 선생님 «윤건이 영어 줄여 · 8과 5·6 단어 의사소통은 내지 마 · 숙제 학습지는 아예 빼, 수업 시간으로» → NXD.ecut 줄은 from 날부터 숙제에서 빼요 (학습지는 토요일 수업 카드 NXD.wscl)
-    const EC = NXD.ecut, ecR = EC ? (EC.drop || []).map((x) => new RegExp(x)) : [], ecA = EC ? (EC.all || []).map((x) => new RegExp(x)) : [], ecD2 = EC && EC.drop2 ? { from: EC.drop2.from, re: EC.drop2.re.map((x) => new RegExp(x)) } : null, ecOut = (it) => EC && ((it.day >= EC.from && ecR.some((r) => r.test(String(it.id)))) || ecA.some((r) => r.test(String(it.id))) || (ecD2 && ecD2.re.some((r) => r.test(String(it.id))) && (it.day >= ecD2.from || !(it.qs || []).some((q) => nxS().a[q.i]))));  // 11/27 «영어 문제는 수업으로 · 윤건이는 본문만 외우면 돼» → drop2: from 날부터(안 건드린 밀림까지) 영어 문제 세트를 숙제에서 빼요  // all: 지난 날 몫(밀림)까지
+    const EC = NXD.ecut, ecR = EC ? (EC.drop || []).map((x) => new RegExp(x)) : [], ecA = EC ? (EC.all || []).map((x) => new RegExp(x)) : [], ecD2 = EC && EC.drop2 ? { from: EC.drop2.from, re: EC.drop2.re.map((x) => new RegExp(x)) } : null, ecD3 = EC && EC.drop3 ? { from: EC.drop3.from, re: EC.drop3.re.map((x) => new RegExp(x)) } : null, ecOut = (it) => EC && ((ecD3 && it.day >= ecD3.from && ecD3.re.some((r) => r.test(String(it.id)))) || (it.day >= EC.from && ecR.some((r) => r.test(String(it.id)))) || ecA.some((r) => r.test(String(it.id))) || (ecD2 && ecD2.re.some((r) => r.test(String(it.id))) && (it.day >= ecD2.from || !(it.qs || []).some((q) => nxS().a[q.i]))));  // 11/27 «영어 문제는 수업으로 · 윤건이는 본문만 외우면 돼» → drop2: from 날부터(안 건드린 밀림까지) 영어 문제 세트를 숙제에서 빼요  // all: 지난 날 몫(밀림)까지
     return OUT.filter((it) => !(it.day > '2026-11-17' && /^pp:(mw7|mc7|mg7b)(?![a-z0-9])/.test(String(it.id)))).concat(WSI).filter((it) => !ecOut(it)).map((it) => { const mv = EC && (EC.move || {})[String(it.id).replace(/^pp:/, '')]; return mv && it.day >= EC.from ? { ...it, day: mv } : it; })
       .map((it) => (EC && EC.satSun && it.day >= EC.satSun && dowOf(it.day) === 6 ? { ...it, day: addD(it.day, 1) } : it));  // 11/21 윤건 토요일(수업 날)은 밀린 것만, 그 몫은 일요일로
   })();
@@ -9187,7 +9204,7 @@
   if (SR_TEST) window.__ui = UI, window.__render = () => render();  // 테스트 탭: 날짜 옮겨 보기
   if (SR_TEST) window.__ypq = (id) => { const it = YP.find((x) => x.id === id), st = NXSETS[id]; return JSON.stringify({ it: it && { day: it.day, p: it.p, n: it.qs.length, qs: it.qs.map((q) => [q.i, !!nxS().a[q.i], q.t, String(q.q || '').slice(0, 30)]) }, set: st && { nav: st.nav, n: st.qs.length, unit: st.unit } }); };
   if (SR_TEST) window.__olp = () => { finRe(); return JSON.stringify({ f: FIN_ORDER.filter((c) => c.subj === 'eng').map((c) => [c.id, addD(FIN_START, c.fday), finDone(c) ? 1 : 0]), r2: R2.map((x) => [x.id, x.day, r2Done(x) ? 1 : 0, x.x.key.length]), r3: R3.map((x) => [x.id, x.day, x.x.qs.length]) }); };
-  if (SR_TEST) window.__ypi = (d0) => JSON.stringify(YP.filter((it) => !d0 || it.day >= d0).map((it) => [it.day, it.id, it.title, it.qs.length]));
+  if (SR_TEST || location.hostname === '127.0.0.1') window.__ypi = (d0) => JSON.stringify(YP.filter((it) => !d0 || it.day >= d0).map((it) => [it.day, it.id, it.title, it.qs.length]));
   if (SR_TEST) window.__yp = () => { const D = {}; for (const it of YP) { const d = (D[it.day] = D[it.day] || { n: 0, s: {} }); d.n += it.qs.length; d.s[it.subj] = (d.s[it.subj] || 0) + it.qs.length; (d.t = d.t || []).push(`${it.title} (${it.qs.length})`); } return JSON.stringify(D); };  // 테스트 탭: 날마다 몫
   // 천일문 유닛은 원래 기록(S.eng.ua)으로 끝났는지 봐요. 끝났으면 계획 칸(nx.a)에도 표시해 두어 진행 숫자가 맞게
   const ppChDone = (i) => { const un = CH_UNITS[i]; if (!un) return false; const st = (S.eng.ua || {})[uKey(un)] || {}, ids = qIds(un); return ids.length > 0 && ids.every((k) => st[k]); };
@@ -9954,7 +9971,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291053'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291134'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
