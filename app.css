@@ -6324,3 +6324,8 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .bk-gnb img { width: 28px; height: 28px; border-radius: 7px; display: block; }
 .bk-gnb b { display: block; font-size: 14px; }
 .bk-gnb small { font-size: 12px; color: var(--t3); }
+
+/* 11/29 좁은 화면에서 두 칸 화면이 옆으로 잘리지 않게 · 단어가 중간에 끊기지 않게 */
+.cu-2g > *, .wm-2 > *, .mm-2 > * { min-width: 0; }
+.wm-t td:nth-child(2) { white-space: nowrap; }
+.wm-t table { width: 100%; }
