@@ -2698,7 +2698,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291034', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291041', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9954,7 +9954,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291034'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291041'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -10467,7 +10467,7 @@
       <div class="d-bars">${M.map((m) => `<div class="d-bar"><span class="d-bn"><i class="sv-dot" style="--sc:${esc(sColor(m.x.r))}"></i>${esc(m.x.r.name)}</span><span class="d-bt"><i style="width:${Math.round((m.plan * m.fee / mx) * 100)}%;opacity:.25;background:${esc(sColor(m.x.r))}"></i><i style="width:${Math.round((m.done * m.fee / mx) * 100)}%;background:${esc(sColor(m.x.r))}"></i></span><span class="d-bv num">${m.done}/${m.plan}회 · ${wonT(m.done * m.fee)}</span></div>`).join('')}</div></section>`;
     const N = ((D.news && D.news.items) || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
     const newsC = N.length ? `<section class="card c12"><div class="card-h"><h2>${ic('news')} 소식</h2><button class="more" data-tgo="news" type="button">전체 보기</button></div><div class="list d-news">${N.map((n) => `<div class="li btnlike" data-news="${esc(n.id)}"><div class="ico">${ic(nIcon(n))}</div><div class="body"><div class="t">${esc(n.title)}</div><div class="d">${esc(md(n.date))} · ${esc(n.scope || '')}</div></div><span class="chev"></span></div>`).join('')}</div></section>` : '';
-    const stuC = `<section class="card tight"><div class="card-h"><h3>학생</h3><button class="more" data-tgo="tstu" type="button">전체</button></div><div class="list">${info.map((x) => `<div class="li btnlike" data-dl="${esc(x.r.name)}">${sAv(x.r)}<div class="body"><div class="t">${esc(x.r.name)}</div><div class="d">${loading(x) ? '불러오는 중' : agoTxt(x.last)}</div></div><b class="num" style="font-size:14px">${loading(x) ? '' : x.week + '문제'}</b></div>`).join('')}</div></section>`;
+    const stuC = `<section class="card tight"><div class="card-h"><h3>학생</h3><button class="more" data-tgo="tstu" type="button">전체</button></div><div class="list">${info.map((x) => `<div class="li btnlike" data-dl="${esc(x.r.name)}">${sAv(x.r)}<div class="body"><div class="t">${esc(x.r.name)}</div><div class="d">${loading(x) ? '불러오는 중' : agoTxt(x.last)}</div></div><b class="num" style="font-size:14px">${loading(x) ? '' : (() => { const td = x.d && x.d.tdc; return td && td.d === today() && td.n ? `오늘 ${td.k}/${td.n}` : ''; })()}</b></div>`).join('')}</div></section>`;
     const h = new Date().getHours();
     const main = `<h1 class="h1">${tBday() === 0 ? `${esc(TP.name)}, 생일 축하해요` : `${esc(TP.name)}, ${h < 12 ? '좋은 아침이에요' : h < 18 ? '오후도 힘내요' : '오늘도 수고했어요'}`}</h1><p class="sub">${up.some((u) => u.date === t) ? `오늘 ${up.filter((u) => u.date === t).map((u) => u.x.r.name).join(' · ')} 수업이 있어요` : '오늘은 수업이 없어요'}${asks.length ? ` · 확인할 것 ${asks.length}개` : ''}</p>
       <div class="grid">${appCard()}${askC}${upC}${moneyC}${dMsgCard(info)}${newsC}</div>`;
@@ -10882,7 +10882,7 @@
     const row = (x) => { const r = x.r; return `<div class="st-r">
       <div class="st-who">${sAv(r)}<div><b>${esc(r.name)}</b> <span class="tag">${esc(r.level || '')}</span>${r.edition === 'english' ? ' <span class="tag">말랑영어</span>' : ''}<small>${[`코드 ${esc(r.alias || '-')}`, x.lz.parent ? `리포트 ${esc(x.lz.parent)}` : '', loading(x) ? '불러오는 중' : '접속 ' + agoTxt(x.last)].filter(Boolean).join(' · ')}</small></div></div>
       <div class="st-c st-w"><small>${x.tutor ? '수업' : r.iv ? '준비' : '목표'}</small><b>${r.iv ? '수시 2차 면접 · 세종대 11/21' : sub(x)}</b></div>
-      <div class="st-c st-n"><small>이번 주</small><b>${loading(x) ? '…' : x.week + '문제'}</b></div>
+      <div class="st-c st-n"><small>오늘 숙제</small><b>${loading(x) ? '…' : (() => { const td = x.d && x.d.tdc; return td && td.d === today() ? (td.n ? `<span class="${td.k >= td.n ? 'blue' : ''}">${td.k}</span>/${td.n}개` : '쉬는 날') : '아직 안 열었어요'; })()}</b></div>
       <div class="st-act">${hasRep(x) ? `<button class="btn sm primary" data-dl="${esc(r.name)}" type="button">리포트</button>` : '<button class="btn sm primary" type="button" tabindex="-1" aria-hidden="true" style="visibility:hidden">리포트</button>'}<button class="btn sm soft" data-dh="${esc(r.name)}" type="button">숙제</button><button class="btn sm" data-dgo="${esc(r.name)}|peek" type="button">화면 보기</button></div></div>`; };
     return `<h1 class="h1">학생</h1><p class="sub">코드는 학생이 처음 들어올 때 넣는 번호예요</p><section class="card st-l">${info.map(row).join('')}</section>`;
   }
@@ -11721,9 +11721,16 @@
     $$('[data-pday]').forEach((b) => (b.onclick = () => { UI.parDay = b.dataset.pday; const y = scrollY; parRender(); scrollTo(0, y); }));
     $$('[data-parpush]').forEach((b) => (b.onclick = parPushOn)); $$('[data-parpushhow]').forEach((b) => (b.onclick = parPushHow));
   }
+  // 11/29 «선생님 화면에서 오늘 숙제를 몇 개 중에 몇 개 했는지»: 학생 기기가 오늘 숫자만 작게 남겨요(바뀔 때만 저장)
+  function tdcSave() {
+    if (PEEK || ROLE_T || DAY_OFF()) return;
+    try { const real = todayTasks().tasks.filter((t) => t.icon !== 'party' && !t.memo), o = { d: today(), n: real.length, k: real.filter((t) => t.done).length }, w = S.tdc || {};
+      if (w.d !== o.d || w.n !== o.n || w.k !== o.k) { S.tdc = o; save('tdc'); } } catch (e) {}
+  }
   function render() {
     if (PAR) return parRender();
     setTimeout(allDoneCheck, 700); setTimeout(taskDoneCheck, 450);
+    setTimeout(tdcSave, 600);
     finRe();  // 11/8 기말 예습 새 계획 먼저
     if (UI.jyBack && !UI.run) { if (UI.tab === 'hw' || UI.tab === 'qna') UI.tab = 'study'; UI.jyBack = 0; }  // 11/20 공부 탭에서 연 것은 닫으면 공부 탭으로
     hwRunFin(); setTimeout(autoTm, 0); if (PHONE) setTimeout(ptScan, 900);
