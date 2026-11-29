@@ -6358,3 +6358,5 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .mk-note .nt, .mk-sum-r .nt { display: block; }
 .nt-in { position: relative; }
 .nt ul { list-style: disc outside; } .nt ol { list-style: decimal outside; } .nt li { display: list-item; }
+/* 11/29 폰에서 회독 줄이 오른쪽 숫자·막대와 겹쳐요 → 좁은 화면은 숫자를 제목 줄 오른쪽 위에 두고 회독 줄은 아래로 넓게 */
+@media (max-width: 600px) { .li:has(.yf-rs) { position: relative; align-items: flex-start; } .li:has(.yf-rs) .ts-end { position: absolute; top: 14px; right: 0; width: 56px; gap: 4px; } .li:has(.yf-rs) .body { padding-right: 0; } .li:has(.yf-rs) .body > .t, .li:has(.yf-rs) .body > .d { padding-right: 64px; } }
