@@ -2582,9 +2582,9 @@
   }
   // 달력용: 앱 안 계획 숙제(윤건 기말·매일 영어)는 dayItems 에 안 잡혀서 지난 날 칸이 비고, 밀린 것도 안 보였어요 (11/5 «어제 밀린 거 왜 안 나오지 · 당일만 개수가 없어»)
   // 11/16 선생님 «끝났으면 정확히 시간도 기록해줘»: 끝낸 줄에 끝낸 시각과 걸린 시간 (첫 답 → 마지막 답)
-  const ypAt0 = (it) => { const a = nxS().a; if (it.p === 'ch') return (a[it.id] || {}).at || 0; let m = 0; for (const q of it.qs || []) { const v = a[q.i]; if (v && v.at && (!m || v.at < m)) m = v.at; } return m; };
+  const ypAt0 = (it) => { const a = nxS().a, s0 = nxS().st[it.id] || {}; if (it.p === 'ch') return (a[it.id] || {}).at || 0; let m = Math.min(...[s0.op, s0.t0, s0.learned].filter((t) => t > 0), Infinity); if (m === Infinity) m = 0; for (const q of it.qs || []) { const v = a[q.i]; if (v && v.at && (!m || v.at < m)) m = v.at; } return m; };
   const ypClock = (t) => { const d = new Date(t), h = d.getHours(), mi = String(d.getMinutes()).padStart(2, '0'); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${mi}`; };
-  const ypTimeTxt = (it) => { const b = ypAt(it); if (!b) return ''; const a = ypAt0(it), m = a && b > a ? Math.round((b - a) / 60000) : 0; return ` · ${atDay(b) === today() ? '' : md(atDay(b)) + ' '}${ypClock(b)}에 ${it.day && atDay(b) < it.day ? '미리 ' : ''}끝${m >= 1 && m <= 180 ? ` (${m}분 걸림)` : ''}`; };  // 11/16 «어제 끝난 게 왜 오늘?» → 계획한 날보다 먼저 끝냈으면 「미리」
+  const ypTimeTxt = (it) => { const b = ypAt(it); if (!b) return ''; const a = ypAt0(it), m = a && b > a ? Math.round((b - a) / 60000) : 0; return ` · ${atDay(b) === today() ? '' : md(atDay(b)) + ' '}${ypClock(b)}에 ${it.day && atDay(b) < it.day ? '미리 ' : ''}끝${a && b > a && m < 1 ? ' (1분 안에)' : m >= 1 && m <= 240 ? ` (${m}분 걸림)` : ''}`; };  // 11/16 «어제 끝난 게 왜 오늘?» → 계획한 날보다 먼저 끝냈으면 「미리」
   const tmTxt = (V, day) => { const T = V.map((v) => (v && v.at) || 0).filter(Boolean); if (!T.length) return ''; const a = Math.min(...T), b = Math.max(...T), m = b > a ? Math.round((b - a) / 60000) : 0; return ` · ${atDay(b) === today() ? '' : md(atDay(b)) + ' '}${ypClock(b)}에 ${day && atDay(b) < day ? '미리 ' : ''}끝${m >= 1 && m <= 180 ? ` (${m}분 걸림)` : ''}`; };
   const ypAt = (it) => { const a = nxS().a, tf = NXSETS[it.id] && NXSETS[it.id].tk && (nxS().st[it.id] || {}).fin; if (tf) return tf; if (it.p === 'ch') return (a[it.id] || {}).at || 0; let m = 0; for (const q of it.qs || []) { const v = a[q.i]; if (v && v.at > m) m = v.at; } return m; };
   const ypPl = (it) => it.id.startsWith('pp:mt') ? '기말 외우기' : it.id.startsWith('pp:') ? '매일 영어' : '기말 계획';
@@ -2767,7 +2767,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291802', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611292240', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -8391,6 +8391,8 @@
   }
   function nxRun() {
     const r = UI.run, s = NXSETS[r.id]; if (!s) { UI.run = null; return examView(); }
+    // 11/29 «몇 분 만에 했는지 보이게»: 처음 연 시각(op)을 남겨 읽기 화면부터 잰 걸린 시간을 보여 줘요
+    if (!r.tmp && !r.rv && !r.only) { const st0 = (nxS().st[s.id] = nxS().st[s.id] || {}); if (!st0.op && !st0.fin) st0.op = Date.now(); }
     r.inLearn = !s.tk && !!(nxHasL(s) && (r.learn || !((nxS().st[s.id] || {}).learned) || (s.learn.nk === 'comm' && !(nxS().st[s.id] || {}).dlg))); if (r.inLearn) return nxLearn(s, r);  // 11/17 대화문 없이 넘긴 읽기 화면은 한 번 더 (푼 칸은 그대로)
     if (s.tk && !r.only && !r.rv) { const kh = tkRun(s, r); if (kh) return kh; }
     const x = nxS(), store = nxStore(s, r), qs = r.only ? s.qs.filter((q) => r.only.includes(q.i)) : s.qs, n = qs.length;
@@ -9995,7 +9997,7 @@
     const hide = () => { bar.hidden = true; cur = null; };
     // 11/24 «밑줄 하이라이트 두 개 있게, 밑줄 누르면 하이라이트로 바뀌지 말고» → 형광펜 줄과 밑줄 줄을 따로
     const draw = () => { const row = (u, lb) => `<div class="mk-row"><span class="mk-lb">${lb}</span>${MK_C.map((c, i) => `<button type="button" class="mk-sw mk-${c}${u ? ' mk-u' : ''}" data-mkc="${c}" data-mku="${u}" aria-label="${lb} 색 ${i + 1}"><i>가</i></button>`).join('')}</div>`;
-      bar.innerHTML = `${row(0, '형광펜')}${row(1, '밑줄')}<div class="mk-row mk-acts">${U.who === '윤건' ? '' : '<button type="button" class="mk-md mk-ask" data-mka="q">질문</button>'}<button type="button" class="mk-md" data-mka="m">필기</button>${m3Ctx ? '<button type="button" class="mk-md" data-mka="put">+ 담기</button>' : ''}</div>`; bar.dataset.mode = ''; };
+      bar.innerHTML = `${row(0, '형광펜')}${row(1, '밑줄')}<div class="mk-row mk-acts">${(ST.name || U.who) === '정윤' ? '<button type="button" class="mk-md mk-ask" data-mka="q">질문</button>' : ''}<button type="button" class="mk-md" data-mka="m">필기</button>${m3Ctx ? '<button type="button" class="mk-md" data-mka="put">+ 담기</button>' : ''}</div>`; bar.dataset.mode = ''; };
     const form = (k) => { bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><p class="mk-sel">${esc(cur.sel.slice(0, 80))}${cur.sel.length > 80 ? '…' : ''}</p><textarea id="mk-ta" rows="3" placeholder="${k === 'q' ? '이 부분에서 궁금한 것을 적어요' : '이 문장 옆에 적을 필기를 써요'}"></textarea><div class="mk-fb"><button type="button" class="mk-md" data-mkx>취소</button><button type="button" class="mk-md mk-go" data-mksend="${k}">${k === 'q' ? '질문 보내기' : '필기 붙이기'}</button></div></div>`; place(cur.rect); setTimeout(() => { const t = $('#mk-ta', bar); if (t) t.focus(); }, 50); };
     const addMark = (c, nid) => { const key = mkKey(); S.mk = S.mk || {}; const L = (S.mk[key] || []).slice(), rg = cur.rg, G = new Map(), root = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { if (!rg.intersectsNode(n)) continue; const blk = mkBlk(n); if (!blk) continue; const a = n === rg.startContainer ? rg.startOffset : 0, z = n === rg.endContainer ? rg.endOffset : n.nodeValue.length; if (z <= a) continue; if (!G.has(blk)) G.set(blk, { t: '', first: n, a }); G.get(blk).t += n.nodeValue.slice(a, z); }
@@ -10409,7 +10411,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291802'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611292240'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
