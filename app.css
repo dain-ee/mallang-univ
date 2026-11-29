@@ -6329,3 +6329,5 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .cu-2g > *, .wm-2 > *, .mm-2 > * { min-width: 0; }
 .wm-t td:nth-child(2) { white-space: nowrap; }
 .wm-t table { width: 100%; }
+.qb-sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; align-self: center; }
+.tag.qb-sj { background: var(--fill2); color: var(--t2); }
