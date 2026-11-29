@@ -665,9 +665,10 @@
       old.innerHTML = html; old.scrollTop = 0; old.classList.remove('swap-f', 'swap-b'); void old.offsetWidth; old.classList.add(back ? 'swap-b' : 'swap-f');
       const h1 = old.offsetHeight; if (!RM() && Math.abs(h1 - h0) > 4) old.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
     } else root.innerHTML = `<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-    const close = closeSheet;
-    $('.sheet-bg', root).onclick = close;
-    $('.sh-x', root).onclick = close;
+    const close = closeSheet, must = !!sheet.must;
+    $('.sheet-bg', root).onclick = must ? null : close;
+    $('.sh-x', root).onclick = close; if (must) $('.sh-x', root).style.visibility = 'hidden';
+    if (sheet.badge) { const sh = $('.sheet', root), nv = $('.sh-nav', sh); if (nv && !$('.ask-n', sh)) nv.insertAdjacentHTML('afterend', `<span class="gdm-n ask-n">${esc(sheet.badge)}</span>`); sheet.badge = ''; }
     const sb = $('.sh-back', root); if (sb) sb.onclick = () => { const p = sheet.stack.pop(); sheet.back = true; sheet.cur = null; sheet(p.html, p.onMount); };
     document.body.style.overflow = 'hidden';
     if (onMount) onMount($('.sheet', root), close);
@@ -677,12 +678,13 @@
   function closeSheet() {
     if (closeSheet.lock) return;
     const root = $('#sheet-root'); if (!root.firstChild || root.classList.contains('out')) return;
+    sheet.must = false;
     document.body.style.overflow = '';
     if (sheet.dirty) { sheet.dirty = false; const y = scrollY; render(); scrollTo(0, y); }
     if (RM()) { root.innerHTML = ''; return; }
     root.classList.add('out'); closeSheet.t = setTimeout(() => { root.innerHTML = ''; root.classList.remove('out'); }, 230);
   }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#sheet-root .sheet')) closeSheet(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#sheet-root .sheet') && !sheet.must) closeSheet(); });
   function profileSheet() {
     const p = S.profile; let pick = p.uni;
     sheet(`<h2>내 정보</h2><p class="sub">목표 대학을 고르면 홈 맨 위에 크게 붙어 있어요</p>
@@ -2733,7 +2735,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291708', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291714', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6008,11 +6010,11 @@
   }
   const GD = {
     // 11/16 선생님 «국어 4단원 나 몰라, 윤건이가 그런지 아닌지 배너에서 맞다 아니다 선택할 수 있게» → 고른 건 학생 기록 gdi(k4y·k4n)에 남아요
-    k4: { tutor: 1, on: () => U.who === '윤건' && !TEACHER && !gdHas('k4y') && !gdHas('k4n'), ic: 'books', cls: 'r2-ban', b: '국어 4단원 「읽고 분석하고」도 기말 범위예요?', d: '맞다 아니다만 눌러 주면 돼요 · 범위면 계획에 넣어 줄게요', go0: '고르기', keep: 1, open: () => sheet(`<h2>국어 4단원도 기말 범위예요?</h2><p class="sub">4단원 「읽고 분석하고」 (점검·조정, 읽기 과정)<br>학교에서 들은 대로 골라 주세요</p><div class="k4-btns" style="display:flex;gap:8px;margin-top:14px"><button class="btn primary big" style="flex:1" type="button" data-k4="y">맞아요, 범위예요</button><button class="btn big" style="flex:1" type="button" data-k4="n">아니에요</button></div><p class="tiny" style="margin-top:10px">잘 모르겠으면 내일 선생님께 여쭤보고 골라도 돼요</p>`, (el, close) => { $$('[data-k4]', el).forEach((b) => (b.onclick = () => { gdMark(b.dataset.k4 === 'y' ? 'k4y' : 'k4n'); close(); toast(b.dataset.k4 === 'y' ? '알려 줘서 고마워요 · 4단원도 계획에 넣을게요' : '알려 줘서 고마워요 · 3단원만 할게요'); setTimeout(() => { const g = document.querySelector('.gd-card[data-gdopen="k4"]'); if (g) cardBye(g, render); else render(); }, 260); })); }) },
+    k4: { ask: 1, tutor: 1, on: () => U.who === '윤건' && !TEACHER && !gdHas('k4y') && !gdHas('k4n'), ic: 'books', cls: 'r2-ban', b: '국어 4단원 「읽고 분석하고」도 기말 범위예요?', d: '맞다 아니다만 눌러 주면 돼요 · 범위면 계획에 넣어 줄게요', go0: '고르기', keep: 1, open: () => sheet(`<h2>국어 4단원도 기말 범위예요?</h2><p class="sub">4단원 「읽고 분석하고」 (점검·조정, 읽기 과정)<br>학교에서 들은 대로 골라 주세요</p><div class="k4-btns" style="display:flex;gap:8px;margin-top:14px"><button class="btn primary big" style="flex:1" type="button" data-k4="y">맞아요, 범위예요</button><button class="btn big" style="flex:1" type="button" data-k4="n">아니에요</button></div><p class="tiny" style="margin-top:10px">골라야 다음으로 넘어가요</p>`, (el, close) => { $$('[data-k4]', el).forEach((b) => (b.onclick = () => { gdMark(b.dataset.k4 === 'y' ? 'k4y' : 'k4n'); close(); toast(b.dataset.k4 === 'y' ? '알려 줘서 고마워요 · 4단원도 계획에 넣을게요' : '알려 줘서 고마워요 · 3단원만 할게요'); setTimeout(() => { const g = document.querySelector('.gd-card[data-gdopen="k4"]'); if (g) cardBye(g, render); else render(); }, 260); })); }) },
     // 11/16 정윤 카톡 «이거 답 통암기 해야 되는데 어떻게 할 수 있을까» · «이거는 빈칸» → 선생님 «배너에 하고 숙제로 넣어 놔, 어제 해류처럼»
-    pfd: { keep: 1, on: () => pfNeed(), ic: 'books', cls: 'r2-ban', b: '수행평가 날짜를 알려 줄래요?', d: `${pfGs().map((g) => PF_NM[g]).join(' · ')} 외우기를 넣었어요 · 날짜를 넣으면 그날까지 맞춰 줄게요`, go0: '날짜 넣기', open: () => pfAsk() },
+    pfd: { ask: 1, keep: 1, on: () => pfNeed() && !(() => { try { return localStorage.getItem('mu:pfask') === today(); } catch (e) { return false; } })(), ic: 'books', cls: 'r2-ban', b: '수행평가 날짜를 알려 줄래요?', d: `${pfGs().map((g) => PF_NM[g]).join(' · ')} 외우기를 넣었어요 · 날짜를 넣으면 그날까지 맞춰 줄게요`, go0: '날짜 넣기', open: () => pfAsk() },
   // (pfAsk 는 아래 함수)
-    scr: { on: () => U.who === '정윤' && !TEACHER && !(exS().sciAsk || {}).at, ic: 'sci', cls: 'r2-ban', b: '과학 기말 범위, 이게 맞는지 봐 줄래요?', d: '인강 들은 걸로 짐작했어요 · 맞는 것만 남기면 과학 계획을 짜 줄게요', go0: '확인', keep: 1, open: () => sciAskSheet() },
+    scr: { ask: 1, on: () => U.who === '정윤' && !TEACHER && !(exS().sciAsk || {}).at, ic: 'sci', cls: 'r2-ban', b: '과학 기말 범위, 이게 맞는지 봐 줄래요?', d: '인강 들은 걸로 짐작했어요 · 맞는 것만 남기면 과학 계획을 짜 줄게요', go0: '확인', keep: 1, open: () => sciAskSheet() },
     // 11/15 정윤 카톡 «능수동 좀 약해서 이거 왜 능동이고 수동인지 설명 좀 더 자세히» → 문장 분석 포인트 97개를 「왜」까지 고치고 배너로 알려요
     vc: { on: () => U.who === '정윤' && today() <= '2026-11-22', ic: 'think', cls: 'r2-ban', b: '능동·수동, 왜 그런지까지 적었어요', d: '올림포스 문장 분석에 -ing인지 p.p.인지 까닭을 붙였어요', go0: '보기',
       open: () => sheet(`<h2>능동·수동, 이렇게 가려요</h2>${GD_VC}<button class="btn primary big block" id="vc-ok" type="button" style="margin-top:20px">알겠어요</button>`, (el, close) => { $('#vc-ok', el).onclick = () => close(); }) },
@@ -6023,7 +6025,7 @@
     sci: { on: () => U.who === '정윤' && R2S.some((x) => x.sj === 'sci' && !r2sDone(x)), ic: 'sci', cls: 'r2-ban', b: '과학 해류, 외우는 법 만들었어요', d: '한류 난류 헷갈린다고 했지요? 규칙 세 개로 오늘부터 5번에 나눠 외워요', go0: '시작', open: () => { const L = R2S.filter((x) => x.sj === 'sci' && !r2sDone(x)), x = L.find((y) => y.day <= today()) || L[0]; if (x) r2sStart(x.id); } },
     // 11/14 정윤 올림포스 2회독 배너 둘: 시험 분석(알겠어요 누르면 사라져요) · 선생님께 알려 주기(네 가지를 다 적으면 사라져요)
     r2a: { on: () => R2_ON, ic: 'score', cls: 'r2-ban', b: '영어, 지난 시험을 분석했어요', d: '학교 선생님이 원문을 어떻게 바꾸는지, 그래서 어떻게 공부하면 되는지 알려 줄게요', go0: '보기', keep: 1, open: () => r2AnaSheet() },
-    r2q: { on: () => R2_ON && !r2AskDone(), ic: 'write', cls: 'r2-ban', b: '선생님께 알려 주면 더 정확해져요', d: '영어 시험 날짜, 범위, 중간고사 틀린 번호 네 가지만 적어 주세요', go0: '적기', keep: 1, open: () => r2AskSheet() },
+    r2q: { ask: 1, on: () => R2_ON && !r2AskDone(), ic: 'write', cls: 'r2-ban', b: '선생님께 알려 주면 더 정확해져요', d: '영어 시험 날짜, 범위, 중간고사 틀린 번호 네 가지만 적어 주세요', go0: '적기', keep: 1, open: () => r2AskSheet() },
     iq: { on: () => U.who === '정윤' && today() <= '2026-11-26', ic: 'think', b: 'if 절 두 개가 겹친 문장, 정리했어요', d: '오늘 물어본 올림포스 9강 문장 · 질문 탭에 차곡차곡 모여요', go0: '보기', open: () => qnaOpen('if') },
     add: { on: () => U.who === '정윤' && !TEACHER, ic: 'write', b: '오늘 숙제에 더 넣고 싶나요?', d: '인강이나 문제집을 오늘 할 일에 직접 넣을 수 있어요', h: '오늘 할 일에 직접 넣는 법', sub: '선생님 숙제 말고 내가 더 하고 싶은 것도 오늘 할 일에 넣고 지울 수 있어요', go: '지금 넣기', act: () => myAddSelf(),
       steps: [['「숙제」 탭 「내 숙제」 칸에서 「+ 숙제 넣기」를 눌러요', '', '+ 숙제 넣기'], ['맨 위에서 「내가 더 할 것」을 골라요', '수업 이름들 맨 끝에 있어요', '내가 더 할 것'], ['「무엇을 해요?」에 적어요', '예: 사회 인강 3강, 수학 개념 영상 2개'], ['「언제까지?」는 오늘 그대로 두고 「넣기」', '오늘 할 일에 생겨요. 다 하면 눌러서 끝내요', '넣기'], ['이미 들은 인강은 「인강」 칸 「들은 강의 적기」로 적어도 돼요', '오늘 한 것과 공부 기록에 들어가요']] },
@@ -6037,7 +6039,7 @@
   for (const q of QNA) GD['q_' + q.id] = { on: () => !TEACHER && q.date >= addD(today(), -7) && !(GD_QOLD[q.id] && gdHas(GD_QOLD[q.id])), ic: 'think', cls: 'r2-ban', del: 1, q, b: q.ban || `물어본 것 정리했어요: ${q.t}`, d: `${q.sub} · 질문 탭에 차곡차곡 모여요`, go0: '보기', open: () => qnaOpen(q.id) };  // 11/24 «삭제하라는 말을 써 주든지» → 지우기 단추
   delete GD.iq; delete GD.vc;
   const gdList = () => (ROLE_T && !PEEK) ? [] : Object.keys(GD).filter((k) => (!TUTOR || GD[k].tutor) && !gdHas(k) && GD[k].on());  // 11/16 과외 학생(윤건)은 tutor 표시한 배너만
-  const gdNext = () => gdList()[0];
+  const gdNext = () => gdList().filter((k) => !GD[k].ask)[0];
   // 11/13 «배너도 아주 사랑스럽게 이 컨셉으로 만들어서 들어가고 싶게 해 정윤이한테만» → 다이어리(my-diary)로 가는 배너. 표지의 십자수 리본·레이스 그대로
   const DIARY_URL = /github\.io$/.test(location.hostname) ? '/my-diary/' : 'https://dain-ee.github.io/my-diary/';
   function diaryCard() {  // 11/25 «배너가 아니라 토마토 타이머처럼, 아래에다가»
@@ -6063,12 +6065,24 @@
       const bg = $('.sheet-bg'); if (bg) bg.addEventListener('click', () => { gdModal.skip = true; gdModal.on = false; });
     });
   }
+  // 11/29 «이런 건 이렇게 띄우지 말고 모달로 첫 진입 때 해서 안 고르면 못 넘어가게»: 학생이 답해야 하는 질문(범위 확인 rng · GD 의 ask)은
+  //   홈 카드 대신 들어오자마자 창으로, 바깥 누르기·Esc·닫기 없이. 여러 개면 차례로(질문 1/2). 선생님·미리 보기·어머니 화면에선 막지 않아요
+  function askList() {
+    if (ROLE_T || PAR || PEEK) return [];
+    return [...rngOpen().map((a) => ({ k: 'rng:' + a.id, rng: 1 })), ...Object.keys(GD).filter((k) => GD[k].ask && (!TUTOR || GD[k].tutor) && !gdHas(k) && GD[k].on()).map((k) => ({ k }))];
+  }
+  function askModal() {
+    if (UI.run || UI.tab !== 'home' || sheetOn()) return; const L = askList(); if (!L.length) { askModal.n = 0; return; }
+    const n = (askModal.n = Math.max(askModal.n || 0, L.length)), i = n - L.length + 1, a = L[0];
+    if (a.rng) { rngModal.skip = false; rngModal(); return; }
+    sheet.must = true; sheet.badge = n > 1 ? `질문 ${i} / ${n}` : '질문'; GD[a.k].open(); if (!sheetOn()) { sheet.must = false; sheet.badge = ''; }
+  }
   function gdCard() {
     // 11/10 새로 만든 안내(정리·가이드)는 둘 다 보여요. 예전 안내는 하나씩
     // 11/24 «배너가 아니라 처음 들어왔을 때 모달로, 확인하면 다음 모달» → 알림(q_)은 배너 대신 차례로 뜨는 창으로. 질문 탭에는 그대로 남아요
-    if (rngOpen().length && !rngModal.skip && !rngModal.on && !gdModal.on && !UI.run) { setTimeout(rngModal, 500); } else if (!gdModal.on && !rngModal.on && jrNeed()) { setTimeout(jrModal, 500); } else if (!gdModal.on && !rngModal.on && gnNeed()) { setTimeout(gnModal, 500); } else {
+    if (askList().length && !gdModal.on && !UI.run) { setTimeout(askModal, 450); } else if (!gdModal.on && !rngModal.on && jrNeed()) { setTimeout(jrModal, 500); } else if (!gdModal.on && !rngModal.on && gnNeed()) { setTimeout(gnModal, 500); } else {
     const NQ = gdList().filter((k) => GD[k].del && GD[k].q); if (NQ.length && !gdModal.skip && !gdModal.on && !UI.run) setTimeout(gdModal, 500); else if (!gdModal.on && !UI.run) { setTimeout(pfAuto, 600); setTimeout(dropAuto, 900); } }
-    const L = gdList().filter((k) => !(GD[k].del && GD[k].q)), ks = L.filter((k) => k.startsWith('q_') || k === 'scr' || k === 'k4' || k === 'pfd' || k === 'vc' || k === 'tm' || k === 'sci' || k === 'iq' || k === 'add' || k === 'r2a' || k === 'r2q'); const show = ks.length ? ks : L.slice(0, 1);
+    const L = gdList().filter((k) => !(GD[k].del && GD[k].q) && !GD[k].ask), ks = L.filter((k) => k.startsWith('q_') || k === 'scr' || k === 'k4' || k === 'pfd' || k === 'vc' || k === 'tm' || k === 'sci' || k === 'iq' || k === 'add' || k === 'r2a' || k === 'r2q'); const show = ks.length ? ks : L.slice(0, 1);
     return show.map((k) => { const g = GD[k]; return `<button type="button" class="c12 ts-band gd-card ${g.del ? 'gd-del' : ''} ${g.cls || ''}" data-gdopen="${k}"><span class="ts-band-ic">${ic(g.ic)}</span><span class="ts-band-t"><b>${esc(g.b)}</b><span>${esc(g.d)}</span></span><span class="ts-band-go">${esc(g.go0 || '방법 보기')}</span>${g.del ? `<i class="gd-row"><em class="gd-x" role="button" tabindex="0" data-gdx="${k}">확인했어요 · 지우기</em></i>` : ''}</button>`; }).join('');  // 11/8 «이 부분이 너무 정신없어» → 토스 띠 배너
   }
   function gdOpen(e) {
@@ -10250,7 +10264,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291708'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291714'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
