@@ -2767,7 +2767,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291743', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291746', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -8427,7 +8427,9 @@
   const tkHit = (need, v) => { const nv = tkN(v); return need.some((w) => (w === 'noq' ? !/"/.test(nv) : w === 'q' ? /"/.test(nv) : nv.includes(tkN(w)))); };
   // 11/29 «마지막 문제 결과도 안 보이고 끝나 · 분류 판·바꿔 쓰기 안 했는데 숙제가 끝났대»: 세 단계(1회독 개념 지도 → 분류 판 → 바꿔 쓰기, 2·3회독 분류 판 → 바꿔 쓰기 → 용어 쓰기)가 다 끝나야 끝
   const TK_NM = (s, k) => ({ q: s.tmr === 1 ? '개념 지도 · 용어' : '용어 쓰기', sort: '분류 판', rw: '바꿔 쓰기' })[k];
-  const tkNext = (s) => { const t = tkG(s), a = nxS().a, qd = s.qs.every((q) => a[q.i]), L = s.tmr === 1 ? [['q', qd], ['sort', t.sf], ['rw', t.rf]] : [['sort', t.sf], ['rw', t.rf], ['q', qd]]; const f = L.find(([, d]) => !d); return f ? f[0] : null; };
+  // 11/29 «옛 화면에서 이미 끝낸 용어 숙제는 그대로 끝»: 새 규칙(세 단계 다)은 이 시각 뒤에 시작한 세트만. 그 전에 시작한 건 용어 문제만 다 풀면 끝
+  const TK0 = Date.parse('2026-11-29T17:45:00+09:00'), tkOld = (s) => { const a = nxS().a, T = s.qs.map((q) => (a[q.i] || {}).at || 0).filter(Boolean); return T.length > 0 && Math.min(...T) < TK0; };
+  const tkNext = (s) => { const t = tkG(s), a = nxS().a, qd = s.qs.every((q) => a[q.i]); if (qd && tkOld(s)) return null; const L = s.tmr === 1 ? [['q', qd], ['sort', t.sf], ['rw', t.rf]] : [['sort', t.sf], ['rw', t.rf], ['q', qd]]; const f = L.find(([, d]) => !d); return f ? f[0] : null; };
   const tkOpen = (it) => { const s = (it && NXSETS[it.id]) || it; return !!(s && s.tk && s.qs && tkNext(s)); };  // 용어 세트인데 분류 판·바꿔 쓰기가 남았으면 아직 안 끝난 것
   const tkFin = (s) => { if (tkNext(s)) return; const a = nxS().a; nxFinish(s, s.qs.filter((q) => (a[q.i] || {}).ok).length, s.qs.length); };
   function tkStage(s, r, store) {
@@ -10391,7 +10393,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291743'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291746'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
