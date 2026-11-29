@@ -2698,7 +2698,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611290008', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291034', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9954,7 +9954,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611290008'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291034'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -9971,7 +9971,7 @@
       ${canShare ? '<button class="btn primary big block" id="rp-share" type="button">카톡으로 보내기</button>' : ''}
       <button class="btn ${canShare ? '' : 'primary'} big block" id="rp-copy" type="button" style="margin-top:8px">그림 복사</button>
       <a class="btn big block" id="rp-save" style="text-decoration:none;margin-top:8px" href="${url}" download="${esc(file.name)}">그림 저장</a>`, (el) => {
-      const sh = $('#rp-share', el); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file] }); sent(); toast('보냈어요'); } catch (e) { if (e && e.name !== 'AbortError') toast('공유가 안 돼요. 그림 복사로 보내 주세요'); } };
+      const sh = $('#rp-share', el); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file] }); sent(); toast('보냈어요'); } catch (e) { if (e && e.name === 'AbortError') { sent(); toast('보낸 걸로 표시했어요'); } else toast('공유가 안 돼요. 그림 복사로 보내 주세요'); } };  /* 11/29 맥 공유창에서 카톡으로 넘기면 AbortError 가 와서 보낸 표시가 안 남았어요 */
       $('#rp-copy', el).onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); sent(); toast(`복사했어요. 카톡 ${who} 방에 붙여 넣어요`); } catch (e) { toast('복사가 안 돼요. 그림 저장으로 보내 주세요'); } };
       $('#rp-save', el).onclick = () => setTimeout(sent, 300);
     });
@@ -10627,7 +10627,7 @@
     const rp = UI.drep && UI.drep.n === n ? UI.drep : null;
     if (rp) $$('[data-rp]').forEach((b) => (b.onclick = async (e) => {
       const k = b.dataset.rp;
-      if (k === 'share') { try { await navigator.share({ files: [rp.file] }); rp.sent(); toast('보냈어요'); } catch (er) { if (er && er.name !== 'AbortError') toast('공유가 안 돼요. 그림 복사로 보내 주세요'); } }
+      if (k === 'share') { try { await navigator.share({ files: [rp.file] }); rp.sent(); toast('보냈어요'); } catch (er) { if (er && er.name === 'AbortError') { rp.sent(); toast('보낸 걸로 표시했어요'); } else toast('공유가 안 돼요. 그림 복사로 보내 주세요'); } }
       else if (k === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': rp.blob })]); rp.sent(); toast('복사했어요. 카톡에 붙여 넣어요'); } catch (er) { toast('복사가 안 돼요. 그림 저장으로 보내 주세요'); } }
       else setTimeout(rp.sent, 300);
     }));
