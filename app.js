@@ -441,8 +441,8 @@
   const R3M = !R2_ON ? [] : (D.olp3m || []).filter((m) => m && Array.isArray(m.qs) && m.qs.length).map((m) => { const y = /^y\d/.test(m.id), no = y ? +m.id.slice(1) : m.id === 'mock2' ? 2 : 1; return { id: m.id, m, no, y, day: m.day || (m.id === 'mock2' ? '2026-12-11' : '2026-12-10'), lb: y ? `3회독 올해 꼴 ${'①②③④⑤⑥⑦'[no - 1] || no}` : `올림포스 모고 ${no}회` }; });  // 11/25 «올해 3회독은 원래 모의고사 전까지» → 올해 선생님 꼴 문제(source/jy_olp3y)를 모고 화면으로
   // 11/15 국어·통합사회 2회독 (덩어리 방식): 과목마다 하루 한 덩어리, 11/16(월)부터 날마다(일요일 11/22 포함) → 11/26 에 끝나요. 과목을 더 붙이려면 이 표에 한 줄 (한국사·과학 예정)
   // 날짜는 덩어리 번호(K01 → 첫날)로 정해져요. 문제 파일(D.r2s, source/jy_r2s/<과목>/)이 없는 덩어리는 숙제에 안 떠요
-  const R2S_SUBJ = YG_RS ? { hist: { name: '역사', ic: 'scroll', start: '2026-11-30', rd: '1회독' }, hist2: { name: '역사', ic: 'scroll', start: '2026-12-04', rd: '2회독' }, hist3: { name: '역사', ic: 'scroll', start: '2026-12-10', rd: '3회독' },
-    sci: { name: '과학', ic: 'sci', start: '2026-11-30', rd: '1회독' }, sci2: { name: '과학', ic: 'sci', start: '2026-12-04', rd: '2회독' }, sci3: { name: '과학', ic: 'sci', start: '2026-12-11', rd: '3회독' } } : { kor: { name: '국어', ic: 'books', start: '2026-11-16' }, soc: { name: '통합사회', ic: 'books', start: '2026-11-16' }, hist: { name: '한국사', ic: 'scroll', start: '2026-11-16' }, sci: { name: '통합과학', ic: 'sci', start: '2026-11-15', rd: '1회독' },
+  const R2S_SUBJ = YG_RS ? { hist: { name: '역사', ic: 'scroll', start: '2026-11-29', rd: '1회독' }, hist2: { name: '역사', ic: 'scroll', start: '2026-12-04', rd: '2회독' }, hist3: { name: '역사', ic: 'scroll', start: '2026-12-10', rd: '3회독' },
+    sci: { name: '과학', ic: 'sci', start: '2026-11-29', rd: '1회독' }, sci2: { name: '과학', ic: 'sci', start: '2026-12-04', rd: '2회독' }, sci3: { name: '과학', ic: 'sci', start: '2026-12-11', rd: '3회독' } } : { kor: { name: '국어', ic: 'books', start: '2026-11-16' }, soc: { name: '통합사회', ic: 'books', start: '2026-11-16' }, hist: { name: '한국사', ic: 'scroll', start: '2026-11-16' }, sci: { name: '통합과학', ic: 'sci', start: '2026-11-15', rd: '1회독' },
     // 11/16 선생님 «선생님이 어떤 방식인지 해서 과학 1회독 2회독 3회독 다 해야 돼» → 2학기 1차 시험지 분석(영역마다 7문항, 있는 대로 82%, 한 낱말 바꿔치기)대로
     //   11/16 과목 전체 다시 맞춤: 2회독은 그 범위 1회독 뒤 3일 넘게(K11 11/27·S10 11/26·S11 11/28·올림포스 p109 11/27·p110 11/28), 모고는 하루 하나꼴(올림포스 12/2·12/3, 과학 X5 12/4, 국어 L07·한국사 B7 12/5(토), 사회 T07 12/7, 과학 X6 12/8), 12/9 틀린 것 다시
     //   1회독 22~28강 개념(G22~G28, 11/17~11/24, 해류 C1~C5 포함) · 2회독 자료 해석(P1~P6, 11/16 «2회독 앞당겨»·«너무 바로 붙는 건 말이 안 돼»·«2회독은 1~3개 3회독은 1~5개 아우르는 것» → 묶음 범위를 1회독에서 다 본 뒤: 22~24강 묶음 P1~P3 11/20·21·23, 25~28강 묶음 P4~P6 11/25·26·27) · 3회독 함정(X1~X4, 11/28~12/2, 같은 영역 2회독 뒤 4일 넘게) · 모고 28문항 두 번(X5·X6, 12/4·12/8), 12/9는 틀린 것 다시
@@ -1063,7 +1063,8 @@
     const wordsDone = Object.keys(ed.wans || {}).length >= Math.min(10, wordsFor(ed.words).length) && wordsFor(ed.words).length;
     const unitDone = uDone(ed);
     const tasks = [...wqTasks()];
-    if (TUTOR) { for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); if (WR_CAP) { const q = todayWr(), t0 = today(), nw = q.filter((id) => atDay(S.wrong[id].at || wrFirst(S.wrong[id])) >= t0).length, dn = wrDayN(), left = todayWrAll().length - q.length; if (q.length || dn) tasks.push({ k: 'wrong', icon: 'retry', t: q.length ? `오답 ${q.length}문제 다시 풀기` : '오답 다시 풀기', d: q.length ? `오답 노트 · ${[nw ? `오늘 틀린 ${nw}개` : '', q.length - nw ? `전에 쌓인 것 ${q.length - nw}개` : ''].filter(Boolean).join(' + ')}${left ? ` · 나머지 ${left}개는 다음 날에` : ''}` : `오답 노트 · 오늘 몫 끝냈어요${left ? ` · 전에 쌓인 ${left}개는 내일부터` : ''}`, done: !q.length }); } for (const h of HWL().filter((x) => !hwDone(x) && !(x.grp && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); return { tasks, off: false }; }
+    if (TUTOR) { if (YG_RS && (R2S.length || BN.length)) tasks.push(...r2sTasks(), ...bnTasks());  // 11/29 윤건 역사·과학 회독 덩어리
+      for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); if (WR_CAP) { const q = todayWr(), t0 = today(), nw = q.filter((id) => atDay(S.wrong[id].at || wrFirst(S.wrong[id])) >= t0).length, dn = wrDayN(), left = todayWrAll().length - q.length; if (q.length || dn) tasks.push({ k: 'wrong', icon: 'retry', t: q.length ? `오답 ${q.length}문제 다시 풀기` : '오답 다시 풀기', d: q.length ? `오답 노트 · ${[nw ? `오늘 틀린 ${nw}개` : '', q.length - nw ? `전에 쌓인 것 ${q.length - nw}개` : ''].filter(Boolean).join(' + ')}${left ? ` · 나머지 ${left}개는 다음 날에` : ''}` : `오답 노트 · 오늘 몫 끝냈어요${left ? ` · 전에 쌓인 ${left}개는 내일부터` : ''}`, done: !q.length }); } for (const h of HWL().filter((x) => !hwDone(x) && !(x.grp && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); return { tasks, off: false }; }
     const off = !anyTask(new Date()) && !S.sci.days[today()] && !S.eng.days[today()];
     const has = (k) => !off && (onDay(k) || (!!(k === 'sci' ? S.sci.days[today()] : S.eng.days[today()]) && !(planEnd(k) && planEnd(k) < today())));  // 11/9 그만하기로 한 과제는 그날 기록이 있어도 안 내요
     // 지난번에 다 못 한 건 그대로 이어서 나와요 · 어제와 같은 숙제처럼 보이지 않게 알려 줘요
@@ -2702,7 +2703,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291134', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291150', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9156,7 +9157,8 @@
     });
     return keep.concat(out);
   }
-  const YP = ypRe(YP0);
+  // 11/29 윤건 역사·과학은 회독 덩어리로: 예전 계획 줄은 토요일→일요일·다시 나누기를 다 거친 뒤 날짜로 빼요(다 끝낸 것은 기록으로 남겨요)
+  const YP = ((L) => { const D3 = (NXD.ecut || {}).drop3; if (!D3) return L; const re = D3.re.map((x) => new RegExp(x)); return L.filter((it) => !(it.day >= D3.from && re.some((r) => r.test(String(it.id))) && !((it.qs || []).length && it.qs.every((q) => nxS().a[q.i])))); })(ypRe(YP0));
   // 천일문·매3영 매일 (11/1~11/15, 수업 날 토요일도 숙제): 하루에 천일문 한 유닛 + 매3영 지문 3개(지문마다 단어 → 문제 → 문장 구조)
   //   (10/31 «천일문 매 unit 하고 문제 풀기, 매3영도 하루에 3-4개, 단어 먼저·문제 먼저·문장 하나씩 구조 분석»)
   function ppBuild() {
@@ -9971,7 +9973,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291134'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291150'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
