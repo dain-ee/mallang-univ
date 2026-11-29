@@ -2722,7 +2722,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291322', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291634', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3998,7 +3998,7 @@
       const nmB = (b, i) => esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+[^)]*\)\s*$/, ''));
       const rail = hx ? `<div class="hy-top"><span class="tiny">${peek ? '1회독 때 본 개념이에요' : '오늘 처음 보는 개념이에요. 한 장씩 읽어요'}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hx-strip">${SB.map((b, i) => `<button type="button" class="${i === sb ? 'on' : i <= sbMax ? 'dn' : ''}" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}>${nmB(b, i)}</button>`).join('')}</div><div id="hy-on">${blk(SB[sb]).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : hy ? `<div class="hy-top"><span class="tiny">${peek ? '1회독 때 본 개념이에요' : '오늘 처음 보는 개념이에요. 한 장씩 읽어요'}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hy-rail">${SB.map((b, i) => i === sb ? `<div class="hy-st on" id="hy-on">${blk(b).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : `<div class="hy-st ${i < sb || i <= sbMax ? 'dn' : ''}"><button type="button" class="hy-mini" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}><span>${esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+\)\s*$/, ''))}</span><small>${i <= sbMax && i !== sb ? '읽음' : '다음'}</small></button></div>`).join('')}</div>` : '';
       const study = X.lesson ? `<iframe class="r2s-lesson" src="${esc(X.lesson)}" title="개념 보기" style="width:100%;height:1400px;border:0;display:block;margin-top:12px;background:transparent"></iframe>` : (hy ? '' : (X.study || []).map(blk).join(''));  // 11/29 블록 그리기는 blk 로 뺐어요  // 11/15 해류: 교과서 지도 + 외우는 규칙 · 11/21 lesson 있으면 탭 화면(iframe)
-      const base = String(x.sj).replace(/\d+$/, ''), FIRST = !r2sFirst(x) && !peek ? R2S.filter((y) => y.sj === base && r2sFirst(y) && (y.x.study || []).length) : [];
+      const base = String(x.sj).replace(/\d+$/, ''), FIRST = U.who === '윤건' && /^(hist|sci)\d/.test(String(x.sj)) && !r2sFirst(x) && !peek ? R2S.filter((y) => y.sj === base && r2sFirst(y) && (y.x.study || []).length) : [];
       const peekC = FIRST.length ? `<section class="card pk-card"><span class="rc-lab" style="color:var(--blue)">1회독 개념 다시 보기</span><p class="tiny" style="margin:4px 0 10px">헷갈리면 눌러서 1회독 때 본 개념 화면으로 가요</p><div class="pk-list">${FIRST.map((y) => `<button type="button" data-r2speek="${esc(y.id)}">${esc(String(y.x.title).replace(/\s*\((교과서 )?[\d~·쪽 ]+[^)]*\)\s*$/, ''))}</button>`).join('')}</div></section>` : '';
       const MS = rcMiss(A.rc), missC = MS.length ? `<section class="card rc-missed"><span class="rc-lab">떠올리기에서 놓친 ${MS.length}줄</span>${MS.map((i) => `<p>${esc(MUST[i])}</p>`).join('')}</section>` : '';
       if (peek) { const ox = r2sOf(r.cid), back = `<button class="btn sm" data-r2speekx type="button">‹ ${esc(ox ? ox.x.title : '돌아가기')}로 돌아가기</button>`;
@@ -4476,14 +4476,15 @@
   }
   function wrongView() {
     const all = wrongList().filter((w) => !wrGone(w)); const f = UI.wrongSubj;  // 교재가 바뀌어 없어진 문제는 목록에도 안 보여요
-    const subs = [...new Set(all.map((w) => w.subj).filter(Boolean))].map((k) => [k, (all.find((w) => w.subj === k && w.subjName) || {}).subjName || SUBJ_NAMES[k] || k]);  // 11/8 매3영·역사처럼 SUBJ_NAMES 에 없는 과목도 알약으로
-    const L = all.filter((w) => f === 'all' || w.subj === f);
+    const wsN = (k) => (all.find((w) => w.subj === k && w.subjName) || {}).subjName || SUBJ_NAMES[k] || k;  // 11/29 정윤 오답 칩이 국어·영어·통합사회·통합과학 두 번씩: 과목 키가 달라도 이름이 같으면 한 칩
+    const subs = [...new Set(all.map((w) => w.subj).filter(Boolean))].map((k) => [k, wsN(k)]).filter(([k, n], i, A) => A.findIndex((y) => y[1] === n) === i);  // 11/8 매3영·역사처럼 SUBJ_NAMES 에 없는 과목도 알약으로
+    const L = all.filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));
     const open = L.filter((w) => !w.cleared), done = L.filter((w) => w.cleared);
     const item = (w) => `<div class="li btnlike" data-wr="${esc(w.id)}"><div class="ico">${ic(w.cleared ? 'ok' : w.src === 'mock' ? 'score' : w.src === 'word' ? 'books' : w.src === 'eng' || w.src === 'jg' || w.src === 'r2' || w.src === 'r3' ? 'eng' : w.src === 'nx' ? (w.subj === 'hist' ? 'scroll' : w.subj === 'sci' ? 'sci' : 'eng') : 'sci')}</div><div class="body"><div class="t">${esc(w.title || w.sub || '')}</div><div class="d">${esc(w.subjName || SUBJ_NAMES[w.subj] || '')} · ${esc(w.area || '')}${w.times > 1 ? ` · ${w.times}번 틀림` : ''}</div></div>${w.cleared ? '<span class="tag blue">다시 맞힘</span>' : '<span class="tag">다시 풀기</span>'}</div>`;
     return `<h1 class="h1">오답 노트</h1><p class="sub">${WR_CAP ? `하루에 ${WR_CAP}문제씩만 나와요` : '하루에 두세 문제씩만 다시 풀어요'}. 다시 맞히면 파란색이 돼요</p>
       <div class="chips" style="margin-bottom:16px"><button class="chip ${f === 'all' ? 'on' : ''}" data-ws="all" type="button">전체</button>${subs.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-ws="${k}" type="button">${n}</button>`).join('')}</div>
       <div class="grid">${myWrongCard('c12')}
-        ${(() => { const td = todayWr().filter((id) => S.wrong[id]).map((id) => ({ ...S.wrong[id], id })).filter((w) => f === 'all' || w.subj === f);  /* 11/8 «과목별로 선택해도 분류가 안 돼» → 오늘 풀 오답도 고른 과목만 */  /* id 를 꼭 붙여요 (없으면 「다시 풀기」가 안 눌렸어요 10/28) */ const nx = HWL().filter((h) => hwWr(h).length && !hwDone(h) && h.due > today()).sort((a, b) => a.due.localeCompare(b.due))[0];
+        ${(() => { const td = todayWr().filter((id) => S.wrong[id]).map((id) => ({ ...S.wrong[id], id })).filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));  /* 11/8 «과목별로 선택해도 분류가 안 돼» → 오늘 풀 오답도 고른 과목만 */  /* id 를 꼭 붙여요 (없으면 「다시 풀기」가 안 눌렸어요 10/28) */ const nx = HWL().filter((h) => hwWr(h).length && !hwDone(h) && h.due > today()).sort((a, b) => a.due.localeCompare(b.due))[0];
           return `<section class="card c7 col-card"><div class="card-h"><h2>오늘 풀 오답</h2></div>${td.length ? `<div class="list">${td.map(item).join('')}</div>` : `<div class="empty">${gh('yay', 'gh-empty')}<b>${WR_CAP && open.length ? '오늘 몫 오답은 끝!' : '오늘 오답은 끝!'}</b>${nx ? `<span>다음 오답은 ${md(nx.due)}에 나와요</span>` : WR_CAP && open.length ? `<span>전에 쌓인 ${open.length}개는 내일부터 ${WR_CAP}개씩 나와요</span>` : ''}</div>`}
           ${td.length || open.length ? `<div class="wr-acts">${td.length ? `<button class="btn primary big" id="wr-today" type="button">${td.length}문제 풀기</button>` : ''}${open.length ? `<button class="btn big soft" type="button" onclick="const l=this.closest('section').querySelector('.wr-all');l.hidden=!l.hidden;this.textContent=l.hidden?'모아 둔 오답 보기':'접기'">모아 둔 오답 보기</button>` : ''}</div>` : ''}
           ${open.length ? `<div class="list wr-all" hidden style="margin-top:12px">${open.slice(0, 60).map(item).join('')}</div>` : ''}</section>`; })()}
@@ -8086,7 +8087,7 @@
     if (s.qs.length && s.qs.every((q) => q.t === 'para')) { const st = nxStore(s, r), bl = (x) => (String(x.s).match(/\{[^}]+\}/g) || []).length; let N = 0, D = 0;
       for (const q of s.qs) { const t = q.ps.reduce((u, x) => u + bl(x), 0); N += t; if (st[q.i]) D += t; else if (typeof NXPG !== 'undefined' && NXPG[q.i]) D += q.ps.reduce((u, x, j) => u + (NXPG[q.i].sc[j] != null ? bl(x) : 0), 0); }
       if (N) { k = D; n = N; unit = "<small>빈칸</small> "; if (bar < 1) bar = D / N; } }
-    return `<div class="nx-top"><button class="nx-x" data-nxexit type="button" aria-label="나가기">‹</button><div class="nx-tt"><b>${esc(s.title)}</b><span>${esc(sub)}</span></div><span class="nx-cnt num">${unit}<b>${k}</b> / ${n}</span>${nxHasL(s) && !(r || {}).inLearn ? '<button class="btn sm" data-nxlearn type="button">개념 다시 보기</button>' : ''}${extra}</div><div class="nx-bar" role="progressbar" aria-valuenow="${Math.round(bar * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${bar * 100}%"></i></div>`;
+    return `<div class="nx-top${s.tmr ? ' tm-top' : ''}"><button class="nx-x" data-nxexit type="button" aria-label="나가기">‹</button><div class="nx-tt"><b>${esc(s.tmr ? s.title.replace(/^외우기 · /, '') : s.title)}</b><span>${esc(sub)}</span></div><span class="nx-cnt num">${unit}<b>${k}</b> / ${n}</span>${nxHasL(s) && !(r || {}).inLearn ? '<button class="btn sm" data-nxlearn type="button">개념 다시 보기</button>' : ''}${extra}</div><div class="nx-bar" role="progressbar" aria-valuenow="${Math.round(bar * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${bar * 100}%"></i></div>`;
   }
   // 11/8 «개념도 없이 하면 어떡해, 아예 배우지 않은 건데»: 외우기 숙제(learn 있는 세트)는 배우는 화면 먼저 → 「다 읽었어요」 뒤 문제
   function nxLearn(s, r) {
@@ -8204,16 +8205,57 @@
         if (hl) return `${wr ? `<button class="btn primary big block" data-nxwr type="button">틀린 것만 다시 · ${wr}문제</button>` : ''}${hl}<div class="done-more">${rvB}</div>`;
         return `${wr ? `<button class="btn primary big block" data-nxwr type="button">틀린 것만 다시 · ${wr}문제</button>` : `<button class="btn primary big block" data-nxexit type="button">${back}</button>`}<div class="done-more">${rvB}${s.kind === 'lesson' ? '' : '<button class="btn sm ghost" data-nxre type="button">처음부터 다시</button>'}${wr ? `<button class="btn sm ghost" data-nxexit type="button">${back}</button>` : ''}</div>`; })(), bars)}</div>`;
     }
-    const q = qs[cur], rec = store[q.i], v = nxView(q, rec, s.kind === 'mock' ? q.n || cur + 1 : s.kind === 'lesson' ? cur + 1 : null);
+    const q = qs[cur], rec = store[q.i], v = q.tm ? tmView(s, q, rec, qs, store, cur) : nxView(q, rec, s.kind === 'mock' ? q.n || cur + 1 : s.kind === 'lesson' ? cur + 1 : null);
     const fresh = render.nxq !== q.i; render.nxq = q.i;
     const left = qs.some((y, k) => k !== cur && !store[y.i]);
     const omr = r.omr ? `<div class="card nx-omr"><div class="nb-g">${qs.map((y, k) => `<button class="nb ${store[y.i] ? (store[y.i].ok || (!r.tmp && nxFx(y.i, store[y.i])) ? 'ok' : 'no') : ''} ${k === cur ? 'cur' : ''}" data-nxj="${k}" type="button">${k + 1}</button>`).join('')}</div></div>` : '';
     const cta = r.rv && rec ? `<div class="cta-bar nx-rvbar">${cur > 0 ? '<button class="btn big" id="nx-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="nx-next" type="button">${cur < n - 1 ? '다음 문제 ›' : '결과로 돌아가기'}</button></div>`
       : rec ? `<div class="cta-bar"><button class="btn primary big block" id="nx-next" type="button">${left ? '다음 문제' : '결과 보기'}</button></div>` : '';
     const side = v.side + (!rec && /^w(ko|en)$/.test(q.t) ? '<div class="nx-acts"><button class="nx-link" id="nx-give" type="button">모르겠어요</button></div>' : '');
-    return `<div class="nx-wrap ${v.psg ? 'wide' : ''}">${nxTop(s, cur + 1, n, sub, dn / n, `<button class="btn sm ${r.omr ? 'soft' : ''}" data-nxomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button>`)}${omr}
+    return `<div class="nx-wrap ${v.psg ? 'wide' : ''}${q.tm ? ' tmw' : ''}">${nxTop(s, cur + 1, n, sub, dn / n, `<button class="btn sm ${r.omr ? 'soft' : ''}" data-nxomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button>`)}${omr}
       ${v.psg ? `<div class="nx-split ${fresh ? 'nx-in' : ''}">${v.psg}<div class="nx-side">${side}</div></div>` : `<div class="nx-one ${fresh ? 'nx-in' : ''}">${side}</div>`}${cta}</div>`;
   }
+  // 11/29 «윤건이 용어 … 역사 B′+C · 과학 B+C · 국어 B+C»: 용어 문제 화면 (빌드가 q.tm 을 붙여요 · 채점·기록은 예전 그대로 data-nxin / data-nxp)
+  //   tl 연표(지난 칸 한 줄 · 지금 칸 큰 카드 · 다음 칸 흐리게) · cmp 헷갈리는 짝 비교표 · pair 짝 카드 · fig 교과서 그림 · ex 교과서 예문 · box 글자 칸 · card 뜻 카드
+  //   1회독(s.tmr 1)은 힌트가 처음부터 보이고 짝 문제는 고르기, 2·3회독은 힌트를 눌러야 보이고 다 쓰기
+  const tmK = (x) => String(x || '').replace(/\s+/g, '');
+  const tmD = (d) => String(d || '').replace(/\s*\(\d{4}(?:\.\s?\d{1,2}\.)?\)\s*$/, '');
+  function tmView(s, q, rec, qs, store, cur) {
+    const r1 = s.tmr === 1, T = String(q.t === 'mc' ? q.ch[q.a] : q.a[0]), ok = !!(rec && rec.ok), K = tmK(T);
+    const mine = rec ? String(rec.v == null ? '' : rec.v) : '', pk = rec && q.t === 'mc' && /^\d+$/.test(mine) ? +mine : null;
+    const hint = () => { const H = [[`첫 글자 「${esc(K[0] || '')}」`, '첫 글자 보기'], [`글자 수 ${K.length}`, '글자 수 보기']].slice(0, /^(ex|box)$/.test(q.tm) && q.t !== 'mc' ? 1 : 2);  // 글자 칸은 칸 수가 곧 글자 수
+      return rec ? '' : `<div class="tm-h">${H.map(([v, b]) => (r1 ? `<span>${v}</span>` : `<button type="button" data-tmh data-v="${esc(v)}">${b}</button>`)).join('')}</div>`; };
+    const boxes = () => { const C = [...T]; let n = 0;
+      return `<div class="tm-box ${rec ? (ok ? 'ok' : 'no') : ''}">${rec ? '' : '<input class="tm-bx-in" data-nxin="0" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="용어를 써요">'}<div class="tm-bxs">${C.map((c) => { if (/\s/.test(c)) return '<i class="sp"></i>'; const k = n++; return `<i class="${!rec && k === 0 ? 'cur' : ''}"${!rec && r1 && k === 0 ? ` data-g="${esc(c)}"` : ''}>${rec ? esc(c) : ''}</i>`; }).join('')}</div></div>`; };
+    const field = () => (rec ? '' : `<input class="inp tm-in" data-nxin="0" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="용어를 써요 · Enter">`);
+    const go = () => (rec ? '' : q.t === 'mc' ? '' : `<div class="tm-acts"><button class="nx-link" id="nx-give" type="button">모르겠어요</button><button class="btn primary big" id="nx-go" type="button">확인</button></div>`);
+    const chs = () => (q.t !== 'mc' ? '' : `<div class="tm-ch">${q.ch.map((c, k) => `<button class="tm-c ${!rec ? '' : k === q.a ? 'good' : k === pk ? 'bad' : 'dim'}" data-nxp="${k}" type="button" ${rec ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`);
+    const res = () => (!rec ? '' : `<div class="tm-res ${ok ? 'ok' : 'no'}"><b>${ok ? '맞았어요' : '아쉬워요'}</b><span>정답 <b>${esc(T)}</b>${!ok && mine && pk == null ? ` · 내 답 ${esc(mine.replace(/ ‖ /g, ' '))}` : ''}</span></div>`);
+    const G = q.grp || [], cmp = () => (G.length ? `<table class="tm-cmp"><tr><th>용어</th><th>뜻</th></tr>${G.map(([t, d]) => `<tr class="${rec && t === T ? 'on' : ''}"><td>${esc(t)}</td><td>${esc(tmD(d))}</td></tr>`).join('')}</table>` : '');
+    const pair = () => (G.length ? `<div class="tm-pair" style="--n:${Math.min(3, G.length)}">${G.map(([t, d]) => `<div class="${rec && t === T ? 'on' : ''}"><b>${esc(t)}</b><span>${esc(tmD(d))}</span></div>`).join('')}</div>` : '');
+    const exs = () => [].concat(q.ex || []).map((e) => `<div class="tm-ex">${esc(e).replace(/\{([^}]+)\}/g, '<u>$1</u>')}</div>`).join('');
+    const askC = (lab, body) => `<div class="tm-q"><span class="tm-k">${lab}</span><p>${esc(tmD(q.q))}</p>${body}</div>`;
+    const wr = (b) => ({ side: `<div class="tm tmv-${q.tm}">${b}</div>`, psg: '' });
+    // 11/29 «아이패드·PC가 주»: 넓은 폭(≥900px)에선 왼쪽 자료 · 오른쪽 문제 2단, 폰에선 1단 (CSS .tm-2 / .tm-tlw)
+    const two = (ref, ask) => (ref ? `<div class="tm-2"><div class="tm-ref">${ref}</div><div class="tm-ask">${ask}</div></div>` : ask);
+    if (q.tm === 'tl') {
+      const nm = (y) => String(y.t === 'mc' ? y.ch[y.a] : y.a[0]), past = qs.slice(0, cur), nx = qs.slice(cur + 1, cur + 7), OLD = Math.max(0, past.length - 4), OW = Math.max(0, past.length - 6);
+      const row = (y, cls, txt) => `<div class="tm-d ${cls}"><small>${esc(y.yr || '')}</small><b>${txt}</b></div>`;
+      return wr(`<div class="tm-tlw"><div class="tm-tl"><div class="tm-cap">연표 · ${cur + 1} / ${qs.length}</div>${OLD ? `<div class="tm-d dn more"><small></small><span>앞에서 ${OLD}개 했어요</span></div>` : ''}${OW ? `<div class="tm-d dn morew"><small></small><span>앞에서 ${OW}개 했어요</span></div>` : ''}${past.map((y, k) => (k < OW ? '' : row(y, `dn${store[y.i] && !store[y.i].ok ? ' x' : ''}${k < OLD ? ' old' : ''}`, esc(nm(y))))).join('')}
+        ${row(q, 'cur', rec ? esc(T) : '지금 이 칸')}${nx.map((y, k) => row(y, `nx${k >= 2 ? ' far' : ''}`, '?')).join('')}${qs.length > cur + 7 ? `<div class="tm-d nx far"><small></small><span>뒤에 ${qs.length - cur - 7}개 더</span></div>` : ''}</div>
+        <div class="tm-now"><span class="tm-k">${q.yr ? esc(q.yr) + ' · ' : ''}${rec ? '이 칸은' : '이 칸은 무엇일까요?'}</span>${rec ? `<h3 class="tm-ans">${esc(T)}</h3>` : ''}<p>${esc(tmD(q.q))}</p>${field()}${hint()}${go()}${res()}${rec && G.length ? `<div class="tm-sub">헷갈리는 짝</div>${cmp()}` : ''}</div></div>`);
+    }
+    if (q.tm === 'cmp') return wr(two(`<h3 class="tm-t">이름이 비슷한 용어 ${G.length}개</h3>${cmp()}`, `${askC('이 뜻의 용어는?', chs())}${res()}`));
+    if (q.tm === 'pair') return wr(two(r1 || rec ? `<h3 class="tm-t">짝으로 보기</h3>${pair()}` : '', `${askC(r1 ? '둘 중 어느 쪽일까요?' : '이 뜻의 용어는?', q.t === 'mc' ? chs() : field() + hint() + go())}${res()}`));
+    if (q.tm === 'fig') return wr(two(`<figure class="tm-fig"><img src="${esc(q.fig)}" alt="교과서 그림" loading="lazy"><span class="tm-tag">? 용어</span></figure>`, `${askC('그림을 보고 용어를 써요', field() + hint() + go())}${res()}${rec ? pair() : ''}`));
+    if (q.tm === 'ex') return wr(two(`<h3 class="tm-t">교과서 예문</h3>${exs()}`, `${askC(q.t === 'mc' ? '밑줄 친 말과 이어지는 용어는?' : '이 뜻의 용어는?', q.t === 'mc' ? chs() : boxes() + hint() + go())}${res()}${rec ? cmp() : ''}`));
+    if (q.tm === 'box') return q.t === 'mc' ? wr(two(`<h3 class="tm-t">헷갈리는 용어 ${G.length}개</h3>${cmp()}`, `${askC('이 뜻의 용어는?', chs())}${res()}`)) : wr(two(rec && G.length ? `<h3 class="tm-t">헷갈리는 용어</h3>${cmp()}` : '', `${askC('뜻', boxes() + hint() + go())}${res()}`));
+    return wr(two(rec && G.length ? `<h3 class="tm-t">짝으로 보기</h3>${pair()}` : '', `${askC('이 뜻의 용어는?', field() + hint() + go())}${res()}`));
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-tmh]'); if (!b) return; b.textContent = b.dataset.v; b.classList.add('on'); b.disabled = true; });
+  const tmBx = (x) => { const C = [...x.value.replace(/\s+/g, '')], B = [...x.parentNode.querySelectorAll('.tm-bxs i:not(.sp)')]; B.forEach((b, k) => { b.textContent = C[k] || ''; b.classList.toggle('cur', k === Math.min(C.length, B.length - 1) && document.activeElement === x); b.classList.toggle('fl', !!C[k]); }); };
+  document.addEventListener('input', (e) => { const x = e.target && e.target.closest && e.target.closest('.tm-bx-in'); if (x) tmBx(x); });
+  document.addEventListener('focusin', (e) => { const x = e.target && e.target.closest && e.target.closest('.tm-bx-in'); if (x) tmBx(x); });
   // 한 문제 기록 (한 문제씩 풀 때와 학습지 한 장 채점이 같이 써요): 기록 칸 · 시작 시각 · 오답 노트
   function nxRec(s, r, q, ok, v, sc) {
     const store = nxStore(s, r), x = nxS();  // 누를 때 다시 찾아요 (서버 맞춤 뒤 옛 기록에 적지 않게 10/26)
@@ -10026,7 +10068,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291322'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291634'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
