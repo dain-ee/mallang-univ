@@ -2426,8 +2426,20 @@
   const dropOk = (t) => U.who === '정윤' && !TEACHER && !t.done && !t.hw && /^(r2s|r3|r2):/.test(t.k || '');
   function dropList() {
     if (U.who !== '정윤') return '';
-    const L = Object.entries(S.drop || {}).sort((a, b) => b[1].at - a[1].at); if (!L.length) return '';
+    const L = Object.entries(S.drop || {}).filter(([k, v]) => !v.fin).sort((a, b) => b[1].at - a[1].at); if (!L.length) return '';  // 11/29 «2일 있다가 사라지고 모달로 진짜 삭제되는 게 맞나요 확인»: 확인한 것(fin)은 목록에서 빠져요
     return `<details class="hw-more td-dropped"><summary><b>뺀 숙제 ${L.length}개</b> <span class="tiny">눌러서 되돌릴 수 있어요</span></summary><div class="list">${L.map(([k, v]) => `<div class="li"><div class="body"><div class="t" style="color:var(--t2)">${esc(v.t || k)}</div><div class="d">${md(dateOf(v.at))}에 뺐어요</div></div><button type="button" class="btn sm" data-undrop="${esc(k)}">되돌리기</button></div>`).join('')}</div></details>`;
+  }
+  // 11/29 뺀 지 2일 지난 숙제는 홈에 들어오면 창으로 「정말 지울까요」를 묻고, 확인하면 「뺀 숙제」 목록에서 사라져요(숙제는 계속 빠진 채)
+  const dropOld = () => Object.entries(S.drop || {}).filter(([k, v]) => !v.fin && Date.now() - (v.at || 0) >= 2 * 864e5);
+  function dropAuto() {
+    if (dropAuto.on || UI.run || UI.tab !== 'home' || U.who !== '정윤' || TEACHER || PEEK || pfAuto.on || gdModal.on || !dropOld().length) return;
+    dropAuto.on = true;
+    const L = dropOld();
+    sheet(`<h2>뺀 숙제를 정말 지울까요?</h2><p class="sub">뺀 지 2일이 지났어요. 지우면 「뺀 숙제」 목록에서도 사라지고 다시 나오지 않아요</p><div class="list" style="margin-top:12px">${L.map(([k, v]) => `<div class="li" data-dpli="${esc(k)}"><div class="body"><div class="t">${esc(v.t || k)}</div><div class="d">${md(dateOf(v.at))}에 뺐어요</div></div><button type="button" class="btn sm" data-dpun="${esc(k)}">되돌리기</button></div>`).join('')}</div><button class="btn primary big block" style="margin-top:20px" type="button" data-dpok>네, 지울게요</button>`, (el, close) => {
+      const done = () => { dropAuto.on = false; close(); render(); };
+      $$('[data-dpun]', el).forEach((b) => (b.onclick = () => { const k = b.dataset.dpun; if (S.drop) delete S.drop[k]; save('drop'); const li = b.closest('[data-dpli]'); if (li) li.remove(); toast('다시 넣었어요'); if (!$$('[data-dpli]', el).length) done(); }));
+      $('[data-dpok]', el).onclick = () => { const at = Date.now(); $$('[data-dpli]', el).forEach((li) => { const v = (S.drop || {})[li.dataset.dpli]; if (v) v.fin = at; }); save('drop'); toast('지웠어요'); done(); };
+    });
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-drop],[data-undrop]'); if (!b) return; e.stopPropagation(); e.preventDefault();
@@ -2703,7 +2715,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611291249', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611291313', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5972,7 +5984,7 @@
     // 11/10 새로 만든 안내(정리·가이드)는 둘 다 보여요. 예전 안내는 하나씩
     // 11/24 «배너가 아니라 처음 들어왔을 때 모달로, 확인하면 다음 모달» → 알림(q_)은 배너 대신 차례로 뜨는 창으로. 질문 탭에는 그대로 남아요
     if (rngOpen().length && !rngModal.skip && !rngModal.on && !gdModal.on && !UI.run) { setTimeout(rngModal, 500); } else if (!gdModal.on && !rngModal.on && jrNeed()) { setTimeout(jrModal, 500); } else if (!gdModal.on && !rngModal.on && gnNeed()) { setTimeout(gnModal, 500); } else {
-    const NQ = gdList().filter((k) => GD[k].del && GD[k].q); if (NQ.length && !gdModal.skip && !gdModal.on && !UI.run) setTimeout(gdModal, 500); else if (!gdModal.on && !UI.run) setTimeout(pfAuto, 600); }
+    const NQ = gdList().filter((k) => GD[k].del && GD[k].q); if (NQ.length && !gdModal.skip && !gdModal.on && !UI.run) setTimeout(gdModal, 500); else if (!gdModal.on && !UI.run) { setTimeout(pfAuto, 600); setTimeout(dropAuto, 900); } }
     const L = gdList().filter((k) => !(GD[k].del && GD[k].q)), ks = L.filter((k) => k.startsWith('q_') || k === 'scr' || k === 'k4' || k === 'pfd' || k === 'vc' || k === 'tm' || k === 'sci' || k === 'iq' || k === 'add' || k === 'r2a' || k === 'r2q'); const show = ks.length ? ks : L.slice(0, 1);
     return show.map((k) => { const g = GD[k]; return `<button type="button" class="c12 ts-band gd-card ${g.del ? 'gd-del' : ''} ${g.cls || ''}" data-gdopen="${k}"><span class="ts-band-ic">${ic(g.ic)}</span><span class="ts-band-t"><b>${esc(g.b)}</b><span>${esc(g.d)}</span></span><span class="ts-band-go">${esc(g.go0 || '방법 보기')}</span>${g.del ? `<i class="gd-row"><em class="gd-x" role="button" tabindex="0" data-gdx="${k}">확인했어요 · 지우기</em></i>` : ''}</button>`; }).join('');  // 11/8 «이 부분이 너무 정신없어» → 토스 띠 배너
   }
@@ -9999,7 +10011,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291249'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611291313'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
