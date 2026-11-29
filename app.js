@@ -2767,7 +2767,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611292240', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611292249', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3180,7 +3180,9 @@
     return `<div class="li btnlike" ${nx ? `data-task="r2s:${esc(nx.id)}"` : ''}><div class="ico">${ic(nx ? 'books' : 'ok')}</div><div class="body"><div class="t">영어 교과서${tsTg([lag ? [`밀림 ${lag}개`, 'red'] : null])}</div><div class="d">${td.length ? (tl ? `오늘 ${tl}개 남았어요` : '오늘 것 끝') : '오늘은 없어요'}${nx ? ` · 다음 ${esc(r2sLab(nx))} · ${esc(nx.x.title)}` : ' · 다 끝냈어요'}</div>${finRounds('engtb')}</div>${tsEnd(k, L.length)}</div>`;
   }
   // 11/29 윤건 기말 회독 카드: 역사·과학 한 줄씩 (정윤 기말 회독 카드와 같은 꼴)
-  function ygRsCard() {
+  // 11/29 «왜 이게 나눠진 거야 학교 내신이 기말인데»: 따로 카드로 안 그리고 「기말 공부」 한 카드 안의 역사·과학 줄로 들어가요 (ygFinCard)
+  function ygRsCard(rowsOnly) {
+    if (!rowsOnly) return '';
     if (!YG_RS || !R2S.length) return '';
     try { FIN_TT = todayTasks().tasks; } catch (e) { FIN_TT = []; }
     const ex = Object.values(EX_SJ).sort()[0], x0 = ex ? dday(ex) : null;
@@ -3188,7 +3190,7 @@
       const isD = (x) => (BN.includes(x) ? !!bnDoneDay(x) : r2sDone(x)), O = ttOf(sj), tl = O.left, lag = O.lag, k = L.filter(isD).length;
       const nx = R2S.filter((x) => x.sj.startsWith(sj) && !r2sDone(x)).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))[0];
       return `<div class="li btnlike" ${nx ? `data-task="r2s:${esc(nx.id)}"` : ''}><div class="ico">${ic(nx ? ico : 'ok')}</div><div class="body"><div class="t">${nm}${tsTg([lag ? [`밀림 ${lag}개`, 'red'] : null])}</div><div class="d">${O.n ? (tl ? `오늘 ${tl}개 남았어요` : '오늘 것 끝') : '오늘은 없어요'}${nx ? ` · 다음 ${esc(r2sLab(nx))} · ${esc(nx.x.title)}` : ' · 다 끝냈어요'}</div>${finRounds(sj)}</div>${tsEnd(k, L.length)}</div>`; };
-    return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 기말 회독</h2>${x0 != null && x0 >= 0 ? `<span class="tag">기말 D-${x0}</span>` : ''}</div><div class="list">${row('hist', '역사', 'scroll')}${row('sci', '과학', 'sci')}</div></section>`;
+    return { hist: row('hist', '역사', 'scroll'), sci: row('sci', '과학', 'sci') };
   }
   function sciFinRow() {
     const L = R2S.filter((x) => /^sci/.test(x.sj)); if (!L.length) return '';
@@ -6054,10 +6056,10 @@
     const chips = [['all', '전체'], ['q', '질문'], ['n', '필기'], ['t', '선생님 정리']].filter(([k]) => k === 'all' || all.some((x) => x.kind === k))
       .map(([k, n]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-qbf="${k}">${n} <span class="num">${k === 'all' ? all.length : all.filter((x) => x.kind === k).length}</span></button>`).join('')
       + (SJS.length > 1 ? `<span class="qb-sep" aria-hidden="true"></span>${[['all', '모든 과목'], ...SJS.map((j) => [j, j])].map(([k, n]) => `<button type="button" class="chip ${fj === k ? 'on' : ''}" data-qbj="${esc(k)}">${n}${k === 'all' ? '' : ` <span class="num">${all.filter((x) => x.sj.includes(k)).length}</span>`}</button>`).join('')}` : '');
-    const list = L.map((x, k) => `<button type="button" class="qb-row ${cur && x.key === cur.key ? 'on' : ''}" data-qbs="${esc(x.key)}" style="--k:${k}"><span class="tag ${TG[x.kind][1]}">${TG[x.kind][0]}</span><span class="tag qb-sj">${esc(qbSjTag(x.sj))}</span><b>${esc(x.t)}</b><span class="tiny">${esc(x.d)}</span></button>`).join('');
+    const list = L.map((x, k) => `<button type="button" class="qb-row ${cur && x.key === cur.key ? 'on' : ''}" data-qbs="${esc(x.key)}" style="--k:${k}"><span class="tag ${TG[x.kind][1]}">${TG[x.kind][0]}</span><span class="tag qb-sj">${esc(qbSjTag(x.sj))}</span><b>${esc(notePlain(x.t))}</b><span class="tiny">${esc(x.d)}</span></button>`).join('');
     let det = `<div class="empty"><b>아직 없어요</b><span>공부하다가 글자를 끌면 「질문」「필기」가 떠요</span></div>`;
     if (cur && cur.e) { const e = cur.e;
-      det = `<div class="qb-h"><span class="tag ${TG[cur.kind][1]}">${TG[cur.kind][0]}</span><span class="tiny">${esc(cur.d)}</span></div><span class="esx-lab">고른 글자</span><p class="ask-sel">${esc(e.sel)}</p><p class="ask-b">${esc(e.body)}</p>${e.k === 'q' ? `<span class="esx-lab">선생님 답</span><div class="ask-a">${e.a ? esc(e.a).replace(/\n/g, '<br>') : '<span class="tiny">아직 답이 없어요. 선생님이 보고 답해 줄게요</span>'}</div>` : ''}<div class="ask-f"><button class="btn sm" type="button" data-askdel="${e.id}">지우기</button><button class="btn sm primary" type="button" data-askgo="${e.id}">그 화면으로 돌아가기 ›</button></div>`; }
+      det = `<div class="qb-h"><span class="tag ${TG[cur.kind][1]}">${TG[cur.kind][0]}</span><span class="tiny">${esc(cur.d)}</span></div><span class="esx-lab">고른 글자</span><p class="ask-sel">${esc(e.sel)}</p><div class="ask-b nt">${noteHtml(e.body)}</div>${e.k === 'q' ? `<span class="esx-lab">선생님 답</span><div class="ask-a nt">${e.a ? noteHtml(e.a) : '<span class="tiny">아직 답이 없어요. 선생님이 보고 답해 줄게요</span>'}</div>` : ''}<div class="ask-f"><button class="btn sm" type="button" data-askdel="${e.id}">지우기</button><button class="btn sm" type="button" data-askedit="${e.id}">고치기</button><button class="btn sm primary" type="button" data-askgo="${e.id}">그 화면으로 돌아가기 ›</button></div>`; }
     else if (cur) { const q = cur.q;
       det = `<div class="qb-h"><span class="tag green">선생님 정리</span><span class="tiny">${md(q.date)}</span></div><h2 class="qb-t">${esc(q.t)}</h2><p class="sub" style="margin:0 0 12px">${esc(q.sub)}</p><div class="qb-body">${q.html}</div>${(q.links || []).filter(qnaLinkOk).map((l, i) => `<button class="btn ${i ? '' : 'primary'} big block" data-qnago="${q.id}:${i}" type="button" style="margin-top:12px">${esc(l.t)} ›</button>`).join('')}`; }
     return `<h1 class="h1">질문</h1><p class="sub">선생님께 물어본 것을 정리해서 모아 둬요 · ${all.length}개</p>
@@ -6074,7 +6076,7 @@
   function qnaView() {
     if (U.who === '정윤') return qnaBox();
     const AK = S.ask || [];
-    const mine = AK.length ? `<section class="card c12 ask-card"><div class="row between"><h3 style="margin:0">내 질문·필기</h3><span class="tiny">${AK.length}개 · 글자를 끌면 남길 수 있어요</span></div><div class="ask-list">${AK.map((e, k) => `<div class="ask-it" style="--k:${k}"><div class="row between"><span class="tag ${e.k === 'q' ? 'blue' : ''}">${e.k === 'q' ? '질문' : '필기'}</span><span class="tiny">${md(dateOf(e.at))}${e.title ? ' · ' + esc(e.title) : ''}</span></div><p class="ask-sel">${esc(e.sel)}</p><p class="ask-b">${esc(e.body)}</p>${e.k === 'q' ? `<div class="ask-a">${e.a ? esc(e.a).replace(/\n/g, '<br>') : '<span class="tiny">아직 답이 없어요. 선생님이 보고 답해 줄게요</span>'}</div>` : ''}<div class="ask-f"><button class="btn sm" type="button" data-askdel="${e.id}">지우기</button><button class="btn sm primary" type="button" data-askgo="${e.id}">그 화면으로 돌아가기 ›</button></div></div>`).join('')}</div></section>` : `<section class="card c12 ask-card"><h3 style="margin:0 0 4px">내 질문·필기</h3><p class="tiny" style="margin:0">공부하다가 글자를 끌면 형광펜 옆에 「질문」「필기」가 떠요. 남긴 것은 여기에 모여요</p></section>`;
+    const mine = AK.length ? `<section class="card c12 ask-card"><div class="row between"><h3 style="margin:0">내 질문·필기</h3><span class="tiny">${AK.length}개 · 글자를 끌면 남길 수 있어요</span></div><div class="ask-list">${AK.map((e, k) => `<div class="ask-it" style="--k:${k}"><div class="row between"><span class="tag ${e.k === 'q' ? 'blue' : ''}">${e.k === 'q' ? '질문' : '필기'}</span><span class="tiny">${md(dateOf(e.at))}${e.title ? ' · ' + esc(e.title) : ''}</span></div><p class="ask-sel">${esc(e.sel)}</p><div class="ask-b nt">${noteHtml(e.body)}</div>${e.k === 'q' ? `<div class="ask-a nt">${e.a ? noteHtml(e.a) : '<span class="tiny">아직 답이 없어요. 선생님이 보고 답해 줄게요</span>'}</div>` : ''}<div class="ask-f"><button class="btn sm" type="button" data-askdel="${e.id}">지우기</button><button class="btn sm" type="button" data-askedit="${e.id}">고치기</button><button class="btn sm primary" type="button" data-askgo="${e.id}">그 화면으로 돌아가기 ›</button></div></div>`).join('')}</div></section>` : `<section class="card c12 ask-card"><h3 style="margin:0 0 4px">내 질문·필기</h3><p class="tiny" style="margin:0">공부하다가 글자를 끌면 형광펜 옆에 「질문」「필기」가 떠요. 남긴 것은 여기에 모여요</p></section>`;
     return `<h1 class="h1">질문</h1><p class="sub">선생님께 물어본 것을 정리해서 차곡차곡 모아 둬요 · ${QNA.length}개</p>
       <div class="grid">${mine}<section class="card c12"><div class="list">${QNA.map((q, k) => `<div class="li btnlike" data-qna="${q.id}" style="--k:${k}"><div class="ico">${ic('think')}</div><div class="body"><div class="t">${esc(q.t)}</div><div class="d">${md(q.date)} · ${esc(q.sub)}</div></div><span class="tag">${k === 0 && q.date >= addD(today(), -1) ? '새 질문' : '보기'}</span></div>`).join('')}</div></section></div>`;
   }
@@ -8877,7 +8879,7 @@
   // 1~5 로 고르기 · Enter 로 다음 (글자를 쓰는 중에는 숫자를 가로채지 않아요)
   document.addEventListener('keydown', (e) => {
     if (!UI.run || !['nx', 'nxw', 'retry'].includes(UI.run.kind) || $('.sheet') || e.metaKey || e.ctrlKey || e.altKey) return;
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || !!(document.activeElement || {}).isContentEditable;
     if (!typing && /^[1-5]$/.test(e.key)) { const b = $(`main [data-nxp="${+e.key - 1}"], main [data-pick="${UI.run.kind === 'retry' && UI.run.q && UI.run.q.mock ? +e.key : +e.key - 1}"]`); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
     else if (e.key === 'Enter' && !typing) { const n = $('#nx-next') || $('#next'); if (n) { e.preventDefault(); n.click(); } }
   });
@@ -9967,6 +9969,64 @@
       const r = document.createRange(); r.setStart(n, Math.max(0, at - a)); r.setEnd(n, Math.min(n.nodeValue.length, end - a)); const mk = document.createElement('mark'); mk.className = `mk mk-${m.c}${m.u ? ' mk-u' : ''}`; mk.dataset.mk = m.id; try { r.surroundContents(mk); } catch (e) { /* 겹친 표시는 건너뛰어요 */ } }
     return true;
   }
+
+  // 11/29 «underline bold 불렛 번호 … **강조** 이런 식으로 마크다운이 아닌 정말 이미 강조가 되어 있는 것처럼»
+  //   필기·질문·AI 답은 글(문자열) 그대로 저장하고 가벼운 표기만 써요: **굵게** · __밑줄__ · 줄머리 「- 」 글머리 · 「1. 」 번호 · ### 머리 · 탭으로 나뉜 줄은 표
+  //   보일 때는 이 표기를 진짜 굵게·밑줄·목록·표로 그려요(별표·샵이 글자로 안 보이게). 쓰는 칸은 같은 꼴로 그린 contenteditable + 도구 줄
+  const ntIn = (t) => t.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '').replace(/__([^_\n]+?)__/g, '<u>$1</u>');  // 짝 없는 ** 는 지워요
+  function noteHtml(src) {
+    const L = String(src || '').replace(/\r/g, '').replace(/ /g, ' ').split('\n'); let o = '', i = 0;
+    const BU = /^\s*[-•*]\s+/, NU = /^\s*\d+[.)]\s+/;
+    while (i < L.length) { const l = L[i]; let m;
+      if (/\t/.test(l)) { const R = []; while (i < L.length && /\t/.test(L[i])) R.push(L[i++].split('\t')); o += `<table class="nt-t"><tbody>${R.map((r) => `<tr>${r.map((c) => `<td>${ntIn(esc(c.trim()))}</td>`).join('')}</tr>`).join('')}</tbody></table>`; continue; }
+      if ((m = l.match(/^\s*#{1,6}\s+(.*)$/))) { o += `<h4 class="nt-h">${ntIn(esc(m[1].replace(/\*\*/g, '')))}</h4>`; i++; continue; }
+      if (BU.test(l)) { const T = []; while (i < L.length && BU.test(L[i])) T.push(L[i++].replace(BU, '')); o += `<ul>${T.map((x) => `<li>${ntIn(esc(x))}</li>`).join('')}</ul>`; continue; }
+      if (NU.test(l)) { const T = [], st = +l.match(/\d+/)[0]; while (i < L.length && NU.test(L[i])) T.push(L[i++].replace(NU, '')); o += `<ol${st > 1 ? ` start="${st}"` : ''}>${T.map((x) => `<li>${ntIn(esc(x))}</li>`).join('')}</ol>`; continue; }
+      o += `<div>${ntIn(esc(l)) || '<br>'}</div>`; i++; }
+    return o.replace(/(<div><br><\/div>)+$/, '');
+  }
+  const notePlain = (src) => String(src || '').replace(/\*\*|__/g, '').replace(/^\s*#{1,6}\s+/gm, '').replace(/\t+/g, ' · ').replace(/\s*\n\s*/g, ' ');
+  // 편집 칸 → 표기 글. 위험한 태그는 글자만 꺼내요(HTML 은 저장 안 함)
+  function noteSer(root) {
+    const out = [];
+    const inl = (n) => { let s = ''; for (const c of n.childNodes) { if (c.nodeType === 3) { s += c.nodeValue; continue; } if (c.nodeType !== 1) continue; const t = c.tagName; if (t === 'BR') { s += '\n'; continue; }
+        const x = inl(c), st = c.style || {}, b = t === 'B' || t === 'STRONG' || /^(bold|[6-9]00)$/.test(st.fontWeight || ''), u = t === 'U' || /underline/.test(st.textDecoration || st.textDecorationLine || ''); let y = x;
+        if (y.trim()) { const lead = y.match(/^\s*/)[0], tail = y.match(/\s*$/)[0], core = y.trim(); y = core; if (u) y = `__${y}__`; if (b) y = `**${y}**`; y = lead + y + tail; } s += y; } return s; };
+    const blk = (n) => { let buf = ''; const push = () => { if (buf !== '') { out.push(...buf.replace(/\n$/, '').split('\n')); buf = ''; } };
+      for (const c of n.childNodes) {
+        if (c.nodeType === 1 && /^(DIV|P|UL|OL|TABLE|H[1-6]|BLOCKQUOTE|PRE)$/.test(c.tagName)) { push(); const t = c.tagName;
+          if (t === 'UL' || t === 'OL') [...c.children].filter((x) => x.tagName === 'LI').forEach((li, k) => out.push((t === 'UL' ? '- ' : `${(+c.getAttribute('start') || 1) + k}. `) + inl(li).replace(/\s*\n\s*/g, ' ').trim()));
+          else if (t === 'TABLE') c.querySelectorAll('tr').forEach((tr) => out.push([...tr.cells].map((td) => inl(td).replace(/\s+/g, ' ').trim()).join('\t')));
+          else if (/^H/.test(t)) out.push('### ' + inl(c).replace(/\*\*/g, '').trim());
+          else if (c.querySelector('div,p,ul,ol,table,h1,h2,h3,h4,h5,h6')) blk(c);
+          else out.push(...inl(c).replace(/\n$/, '').split('\n'));
+        } else if (c.nodeType === 3) buf += c.nodeValue; else if (c.nodeType === 1) buf += c.tagName === 'BR' ? '\n' : inl({ childNodes: [c] });
+      } push(); };
+    blk(root);
+    return out.join('\n').replace(/ /g, ' ').replace(/\*\*\*\*|____/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  const NT_TOOLS = [['bold', '<b>B</b>', '굵게'], ['underline', '<u>U</u>', '밑줄'], ['insertUnorderedList', '•', '글머리'], ['insertOrderedList', '1.', '번호']];
+  const noteEd = (id, val, ph) => `<div class="nt-ed"><div class="nt-tools" role="toolbar" aria-label="글자 꾸미기">${NT_TOOLS.map(([c, h, n]) => `<button type="button" class="nt-tb" data-ntc="${c}" aria-label="${n}" title="${n}">${h}</button>`).join('')}</div><div class="nt-in nt" id="${id}" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${esc(ph || '')}">${noteHtml(val)}</div></div>`;
+  function ntBind(root) {
+    for (const ed of $$('.nt-ed', root)) { if (ed.dataset.on) continue; ed.dataset.on = 1; const box = $('.nt-in', ed);
+      try { document.execCommand('styleWithCSS', false, false); document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (x) {}
+      const sync = () => { for (const b of $$('[data-ntc]', ed)) { let on = false; try { on = document.activeElement === box && document.queryCommandState(b.dataset.ntc); } catch (x) {} b.classList.toggle('on', on); } box.classList.toggle('empty', !box.textContent.trim() && !box.querySelector('li,table')); };
+      for (const b of $$('[data-ntc]', ed)) { b.addEventListener('mousedown', (e) => e.preventDefault()); b.addEventListener('pointerdown', (e) => e.preventDefault());
+        b.addEventListener('click', (e) => { e.preventDefault(); if (document.activeElement !== box) { box.focus(); const r = document.createRange(); r.selectNodeContents(box); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } try { document.execCommand(b.dataset.ntc, false, null); } catch (x) {} b.animate([{ transform: 'scale(.88)' }, { transform: 'none' }], { duration: 160 }); sync(); }); }
+      box.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); try { document.execCommand('insertText', false, t); } catch (x) { box.textContent += t; } });
+      box.addEventListener('drop', (e) => e.preventDefault());
+      box.addEventListener('keyup', sync); box.addEventListener('mouseup', sync); box.addEventListener('input', sync); box.addEventListener('focus', sync); box.addEventListener('blur', () => setTimeout(sync, 0)); sync(); }
+  }
+  document.addEventListener('selectionchange', () => { const a = document.activeElement; if (a && a.classList && a.classList.contains('nt-in')) { const ed = a.closest('.nt-ed'); if (ed) for (const b of $$('[data-ntc]', ed)) { let on = false; try { on = document.queryCommandState(b.dataset.ntc); } catch (x) {} b.classList.toggle('on', on); } } });
+  // 질문함에서 필기·질문 고치기 (같은 꼴로 편집 칸에)
+  function noteEdit(id) {
+    const e = (S.ask || []).find((x) => x.id === id); if (!e) return;
+    sheet(`<h2>${e.k === 'q' ? '질문 고치기' : '필기 고치기'}</h2>${e.sel ? `<p class="ask-sel">${esc(e.sel)}</p>` : ''}${noteEd('nt-edit', e.body, e.k === 'q' ? '궁금한 것을 적어요' : '필기를 써요')}<div class="row" style="margin-top:16px;gap:8px"><button class="btn big" style="flex:1" data-x type="button">취소</button><button class="btn primary big" style="flex:2" id="nt-save" type="button">고친 대로 두기</button></div>`, () => {
+      const el = $('#sheet-root'); ntBind(el); const box = $('#nt-edit', el);
+      $('#nt-save', el).onclick = () => { const v = noteSer(box); if (!v) { toast('내용을 적어 주세요'); box.focus(); return; } S.ask = (S.ask || []).map((x) => (x.id === id ? { ...x, body: v.slice(0, 1200), ed: Date.now() } : x)); save('ask'); closeSheet(); render(); toast('고쳤어요'); };
+    });
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-askedit]'); if (b) noteEdit(b.dataset.askedit); });
   function mkApply() {
     const L = ((S.mk || {})[mkKey()]) || []; const main = $('main'); if (!main) return; if (!L.length) { for (const x of $$('.mk-note, .mk-n, .mk-sum', main)) x.parentNode.removeChild(x); return; }
     const B = $$(MK_BL, main);
@@ -9982,12 +10042,12 @@
       const last = ms[ms.length - 1], blk = last.closest(MK_BL) || last.parentNode; n++;
       const sup = document.createElement('sup'); sup.className = 'mk-n'; sup.textContent = n; last.after(sup);
       const d = document.createElement('span'); d.className = 'mk-note' + (e.k === 'q' ? ' mk-note-q' : ''); d.dataset.n = e.id;
-      d.innerHTML = `<button type="button" class="mk-nx" data-mknx="${e.id}" aria-label="필기 지우기">×</button><b>${n}</b><span>${e.k === 'q' ? '<em>질문</em> ' : ''}${esc(e.body)}${e.k === 'q' ? `<i>${e.a ? esc(e.a).replace(/\n/g, '<br>') : '아직 답이 없어요'}</i>` : ''}</span>`;
+      d.innerHTML = `<button type="button" class="mk-nx" data-mknx="${e.id}" aria-label="필기 지우기">×</button><b>${n}</b><span>${e.k === 'q' ? '<em>질문</em> ' : ''}<span class="nt">${noteHtml(e.body)}</span>${e.k === 'q' ? `<i>${e.a ? `<span class="nt">${noteHtml(e.a)}</span>` : '아직 답이 없어요'}</i>` : ''}</span>`;
       blk.appendChild(d); rows.push([n, e, ms[0]]);
     }
     if (!rows.length) return;
     const sec = document.createElement('section'); sec.className = 'card mk-sum';
-    sec.innerHTML = `<h3>내 필기 ${rows.length}개</h3><p class="tiny">번호를 누르면 그 문장으로 가요</p>${rows.map(([k, e]) => `<button type="button" class="mk-sum-r" data-mksum="${k - 1}"><b>${k}</b><span><u>${esc(e.sel.slice(0, 60))}</u>${esc(e.body)}</span></button>`).join('')}`;
+    sec.innerHTML = `<h3>내 필기 ${rows.length}개</h3><p class="tiny">번호를 누르면 그 문장으로 가요</p>${rows.map(([k, e]) => `<button type="button" class="mk-sum-r" data-mksum="${k - 1}"><b>${k}</b><span><u>${esc(e.sel.slice(0, 60))}</u><span class="nt">${noteHtml(e.body)}</span></span></button>`).join('')}`;
     (main.querySelector('.qwrap') || main).appendChild(sec);
     for (const b of $$('[data-mksum]', sec)) b.onclick = () => { const t = rows[+b.dataset.mksum][2]; t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('mk-new'); void t.offsetWidth; t.classList.add('mk-new'); };
   }
@@ -9998,7 +10058,7 @@
     // 11/24 «밑줄 하이라이트 두 개 있게, 밑줄 누르면 하이라이트로 바뀌지 말고» → 형광펜 줄과 밑줄 줄을 따로
     const draw = () => { const row = (u, lb) => `<div class="mk-row"><span class="mk-lb">${lb}</span>${MK_C.map((c, i) => `<button type="button" class="mk-sw mk-${c}${u ? ' mk-u' : ''}" data-mkc="${c}" data-mku="${u}" aria-label="${lb} 색 ${i + 1}"><i>가</i></button>`).join('')}</div>`;
       bar.innerHTML = `${row(0, '형광펜')}${row(1, '밑줄')}<div class="mk-row mk-acts">${(ST.name || U.who) === '정윤' ? '<button type="button" class="mk-md mk-ask" data-mka="q">질문</button>' : ''}<button type="button" class="mk-md" data-mka="m">필기</button>${m3Ctx ? '<button type="button" class="mk-md" data-mka="put">+ 담기</button>' : ''}</div>`; bar.dataset.mode = ''; };
-    const form = (k) => { bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><p class="mk-sel">${esc(cur.sel.slice(0, 80))}${cur.sel.length > 80 ? '…' : ''}</p><textarea id="mk-ta" rows="3" placeholder="${k === 'q' ? '이 부분에서 궁금한 것을 적어요' : '이 문장 옆에 적을 필기를 써요'}"></textarea><div class="mk-fb"><button type="button" class="mk-md" data-mkx>취소</button><button type="button" class="mk-md mk-go" data-mksend="${k}">${k === 'q' ? '질문 보내기' : '필기 붙이기'}</button></div></div>`; place(cur.rect); setTimeout(() => { const t = $('#mk-ta', bar); if (t) t.focus(); }, 50); };
+    const form = (k) => { bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><p class="mk-sel">${esc(cur.sel.slice(0, 80))}${cur.sel.length > 80 ? '…' : ''}</p>${noteEd('mk-ta', '', k === 'q' ? '이 부분에서 궁금한 것을 적어요' : '이 문장 옆에 적을 필기를 써요')}<div class="mk-fb"><button type="button" class="mk-md" data-mkx>취소</button><button type="button" class="mk-md mk-go" data-mksend="${k}">${k === 'q' ? '질문 보내기' : '필기 붙이기'}</button></div></div>`; place(cur.rect); ntBind(bar); setTimeout(() => { const t = $('#mk-ta', bar); if (t) t.focus(); }, 50); };
     const addMark = (c, nid) => { const key = mkKey(); S.mk = S.mk || {}; const L = (S.mk[key] || []).slice(), rg = cur.rg, G = new Map(), root = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { if (!rg.intersectsNode(n)) continue; const blk = mkBlk(n); if (!blk) continue; const a = n === rg.startContainer ? rg.startOffset : 0, z = n === rg.endContainer ? rg.endOffset : n.nodeValue.length; if (z <= a) continue; if (!G.has(blk)) G.set(blk, { t: '', first: n, a }); G.get(blk).t += n.nodeValue.slice(a, z); }
       for (const [blk, g] of G) { if (!g.t.trim()) continue; const T = mkTexts(blk); let off = 0; for (const x of T) { if (x === g.first) break; off += x.nodeValue.length; } off += g.a; const full = T.map((x) => x.nodeValue).join(''); let o = 0, at = full.indexOf(g.t); while (at >= 0 && at < off) { o++; at = full.indexOf(g.t, at + 1); }
@@ -10020,23 +10080,24 @@
     }
     setTimeout(async () => { if (TEACHER || PEEK) return; for (const e of (S.ask || []).filter((x) => x.k === 'q' && !x.a && Date.now() - x.at < 7 * 864e5 && (x.tries || 0) < 6).slice(0, 5)) { const a = await askAi(e); if (a && UI.tab === 'qna') render(); } }, 6000);
     async function send(k) {
-      const body = ($('#mk-ta', bar).value || '').trim(); if (!body) { toast(k === 'q' ? '궁금한 것을 적어 주세요' : '필기를 적어 주세요'); return; }
+      const body = noteSer($('#mk-ta', bar)); if (!body) { toast(k === 'q' ? '궁금한 것을 적어 주세요' : '필기를 적어 주세요'); return; }
       const blk = mkBlk(cur.rg.startContainer), ctx = blk ? ((blk.closest('section, .card, .qwrap') || blk).textContent || '').replace(/\s+/g, ' ').trim().slice(0, 3000) : '';
-      const e = { id: 'a' + Date.now().toString(36), at: Date.now(), k, sel: cur.sel.slice(0, 300), body: body.slice(0, 600), title: scrTitle(), tab: UI.tab, run: UI.run ? JSON.parse(JSON.stringify(UI.run)) : null };
+      const e = { id: 'a' + Date.now().toString(36), at: Date.now(), k, sel: cur.sel.slice(0, 300), body: body.slice(0, 1200), title: scrTitle(), tab: UI.tab, run: UI.run ? JSON.parse(JSON.stringify(UI.run)) : null };
       S.ask = [e, ...(S.ask || [])].slice(0, 60); addMark(k === 'q' ? 'b' : 'y', e.id); save('ask', 'mk'); mkApply(); window.getSelection().removeAllRanges();
       if (k === 'm') { bar.dataset.mode = ''; hide(); toast('필기를 문장 아래에 붙였어요'); return; }
-      bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><p class="mk-sel">${esc(e.body)}</p><p class="mk-wait"><i></i><i></i><i></i> 답을 쓰고 있어요</p></div>`;
+      bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><div class="mk-sel nt">${noteHtml(e.body)}</div><p class="mk-wait"><i></i><i></i><i></i> 답을 쓰고 있어요</p></div>`;
       const a = await askAi(e, ctx);
-      bar.innerHTML = `<div class="mk-form"><p class="mk-sel">${esc(e.body)}</p><div class="mk-ans">${a ? esc(a).replace(/\n/g, '<br>') : '지금은 바로 답을 못 받았어요. 질문은 질문 탭에 남겨 뒀고, 선생님이 보고 답해 줄게요.'}</div><div class="mk-fb"><button type="button" class="mk-md" data-mkx>닫기</button><button type="button" class="mk-md mk-go" data-mkqna>질문 탭에서 보기</button></div></div>`; if (cur && cur.rect) place(cur.rect);
+      bar.innerHTML = `<div class="mk-form"><div class="mk-sel nt">${noteHtml(e.body)}</div><div class="mk-ans nt">${a ? noteHtml(a) : '지금은 바로 답을 못 받았어요. 질문은 질문 탭에 남겨 뒀고, 선생님이 보고 답해 줄게요.'}</div><div class="mk-fb"><button type="button" class="mk-md" data-mkx>닫기</button><button type="button" class="mk-md mk-go" data-mkqna>질문 탭에서 보기</button></div></div>`; if (cur && cur.rect) place(cur.rect);
     }
     const place = (r) => { bar.hidden = false; const w = bar.offsetWidth || 280; bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; bar.style.top = Math.min(innerHeight - 64, r.bottom + 12) + 'px'; };
     document.addEventListener('selectionchange', () => { clearTimeout(bar.t); bar.t = setTimeout(() => {
-      const sel = window.getSelection(), t = sel && String(sel).trim(); if (!t || !sel.rangeCount || sel.isCollapsed) { if (!(cur && cur.id) && bar.dataset.mode !== 'form') hide(); return; }
+      const sel = window.getSelection(); { const an = sel && sel.anchorNode, ae = an && (an.nodeType === 1 ? an : an.parentElement); if (ae && ae.closest('.nt-ed, .mk-bar')) return; }  // 필기 칸 안에서 글자를 고를 땐 표시 막대가 끼어들지 않게
+      const t = sel && String(sel).trim(); if (!t || !sel.rangeCount || sel.isCollapsed) { if (!(cur && cur.id) && bar.dataset.mode !== 'form') hide(); return; }
       const rg = sel.getRangeAt(0); if (!mkBlk(rg.startContainer) || !mkBlk(rg.endContainer)) return hide();
       if (bar.dataset.mode === 'form') return;
       cur = { rg: rg.cloneRange(), sel: t, rect: rg.getBoundingClientRect() }; draw(); place(cur.rect);
     }, 180); });
-    bar.addEventListener('pointerdown', (e) => { if (!e.target.closest('textarea')) e.preventDefault(); });
+    bar.addEventListener('pointerdown', (e) => { if (!e.target.closest('textarea, [contenteditable]')) e.preventDefault(); });
     bar.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b || !cur) return;
       if (b.dataset.mka === 'put') { const c = m3Ctx; bar.dataset.mode = ''; hide(); window.getSelection().removeAllRanges(); if (c) m3Add(c.u, c.lt, c.t, '', c.si); return; }
@@ -10411,7 +10472,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611292240'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611292249'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -11568,20 +11629,24 @@
   }
   // 11/3 윤건 «숙제는 늘 그날그날 띄워 주고 홈에 앞쪽에 써 줘, 맨날 까먹어» → 홈 맨 위: 다음 수업 시험 + 오늘 숙제
   // 11/4 «홈에 학교 내신 공부는 이 속도라면 며칠 안에 끝나고 몇 개 남았는지 정윤이처럼»
+  // 영어는 학교 본문·문법 외우기(매일 영어)도 기말 공부예요
+  const ygInc = (x) => !x.id.startsWith('pp:') || (x.subj === 'eng' && !x.id.startsWith('pp:mt'));
   function ygFinCard() {
     if (U.who !== '윤건' || typeof YP === 'undefined' || !YP.length) return '';
-    const t = today(), NM = { eng: '영어', kor: '국어', hist: '역사', sci: '과학' }, SJ = Object.keys(NM).filter((k) => YP.some((x) => x.subj === k && !x.id.startsWith('pp:')));
-    if (!SJ.length) return '';
+    const RS = ygRsCard(true) || {};  // 역사·과학은 새 기말 회독(1·2·3회독·모고) 줄로
+    const t = today(), NM = { eng: '영어', kor: '국어', hist: '역사', sci: '과학' }, SJ = Object.keys(NM).filter((k) => !RS[k] && YP.some((x) => x.subj === k && ygInc(x)));
+    if (!SJ.length && !RS.hist && !RS.sci) return '';
     const endOf = (L) => { const days = [...new Set(L.map((x) => x.day))].sort(), beh = L.filter((x) => x.day < t && !ypDone(x)).length, per = Math.max(1, L.length / Math.max(1, days.length)); let d = days[days.length - 1], k = Math.ceil(beh / per); while (k > 0) { d = addD(d, 1); if (!(YF.off || []).includes(new Date(d + 'T00:00:00').getDay())) k--; } return { d, beh }; };
     /* 11/13 «1회독 며칠 전, 2회독 며칠 전, 3회독 며칠 전 이게 있어야»: 범위를 한 번씩 도는 세 바퀴(소단원 개념·문제 → 실전·선생님 유형 → 심화)가 각각 언제 끝나는지 */
     const isL = (x) => x.p === 'L' || x.p === 'Lh';  // 11/15 윤건 «과학 1회독 끝났다는데 아니잖아»: 반으로 나눈 소단원(Lh)도 1회독이에요 (예전엔 실전으로 셌어요)
     const rounds = (L) => { const G = [['개념', L.filter(isL)], ['실전', L.filter((x) => !isL(x) && !x.hd)], ['심화', L.filter((x) => x.hd)]].filter((g) => g[1].length).map((g, i) => [`${i + 1}회독`, ...g]);
       return `<div class="yf-rs">${G.map(([n, w, X]) => { const dn = X.filter(ypDone).length, fin = dn >= X.length, e = fin ? null : endOf(X), gap = fin ? 0 : Math.round((new Date(YF.from + 'T00:00:00') - new Date(e.d + 'T00:00:00')) / 864e5);
         return `<span class="yf-r ${fin ? 'on' : ''}"><b>${n}</b><i>${w}</i>${fin ? '끝 ✓' : `<span class="num">${dn}/${X.length}</span> · ${+e.d.slice(5, 7)}/${+e.d.slice(8)} · ${gap > 0 ? `기말 <b class="num">${gap}일</b> 전` : '<b class="red">기말보다 늦어요</b>'}`}</span>`; }).join('')}</div>`; };
-    const row = (sj) => { const L = YP.filter((x) => x.subj === sj && !x.id.startsWith('pp:')), k = L.filter(ypDone).length, td = L.filter((x) => x.day === t && !ypDone(x)).length, e = endOf(L), left = Math.max(0, Math.round((new Date(e.d + 'T00:00:00') - new Date(t + 'T00:00:00')) / 864e5));
+    const row = (sj) => { const L = YP.filter((x) => x.subj === sj && ygInc(x)), k = L.filter(ypDone).length, td = L.filter((x) => x.day === t && !ypDone(x)).length, e = endOf(L), left = Math.max(0, Math.round((new Date(e.d + 'T00:00:00') - new Date(t + 'T00:00:00')) / 864e5));
       return `<div class="li btnlike" data-go="study"><div class="ico">${ic(k >= L.length ? 'ok' : sj === 'hist' ? 'scroll' : sj === 'sci' ? 'sci' : 'books')}</div><div class="body"><div class="t">${NM[sj]}${tsTg([e.beh ? [`밀림 ${e.beh}개`, 'red'] : null])}</div><div class="d">${td ? `오늘 ${td}개` : '오늘은 없어요'} · ${k >= L.length ? '다 끝냈어요' : `<span class="nw">${md(e.d)}에 다 끝나요</span>`}</div>${k >= L.length ? '' : rounds(L)}</div>${tsEnd(k, L.length)}</div>`; };
-    const A = YP.filter((x) => SJ.includes(x.subj) && !x.id.startsWith('pp:')), ak = A.filter(ypDone).length, ae = endOf(A);
-    return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 학교 내신 공부</h2><span class="tiny">${A.length - ak ? `기말 ${md(YF.from)} · ${ddTxt(YF.from)}` : '다 끝냈어요'}</span></div><div class="list">${SJ.map(row).join('')}</div></section>`;
+    const A = YP.filter((x) => SJ.includes(x.subj) && ygInc(x)), ak = A.filter(ypDone).length, ae = endOf(A);
+    const ORD = ['hist', 'sci', 'kor', 'eng'], rows = ORD.map((k) => RS[k] || (SJ.includes(k) ? row(k) : '')).join('');
+    return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 기말 공부</h2><span class="tiny">기말 ${md(YF.from)} · ${ddTxt(YF.from)}</span></div><div class="list">${rows}</div></section>`;
   }
   function ygFront() {
     if (U.who !== '윤건' || typeof ygPlan !== 'function') return '';

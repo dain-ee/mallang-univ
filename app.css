@@ -6331,3 +6331,30 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .wm-t table { width: 100%; }
 .qb-sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; align-self: center; }
 .tag.qb-sj { background: var(--fill2); color: var(--t2); }
+
+/* 11/29 필기 꾸미기 · 굵게·밑줄·글머리·번호·표가 진짜 그 꼴로 */
+.nt { display: block; }
+.nt > div { min-height: 1.2em; }
+.nt strong { font-weight: 800; color: inherit; background: none; min-width: 0; height: auto; border-radius: 0; font-size: inherit; line-height: inherit; text-align: inherit; display: inline; }
+.nt u { display: inline; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; color: inherit; font-size: inherit; }
+.nt ul, .nt ol { margin: 4px 0; padding-left: 1.4em; }
+.nt li { margin: 2px 0; }
+.nt ul li::marker { color: var(--t3); }
+.nt ol li::marker { color: var(--t3); font-weight: 700; }
+.nt .nt-h { margin: 8px 0 4px; font-size: 1.02em; font-weight: 800; }
+.nt .nt-h:first-child { margin-top: 0; }
+.nt-t { width: 100%; margin: 6px 0; border-collapse: collapse; font-size: .95em; display: block; overflow-x: auto; }
+.nt-t td { padding: 6px 10px; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); white-space: nowrap; vertical-align: top; }
+.nt-t tr:first-child td { font-weight: 700; }
+.ask-b.nt { font-weight: 500; }
+.nt-ed { display: grid; gap: 6px; }
+.nt-tools { display: flex; gap: 4px; }
+.nt-tb { min-width: 40px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--fill2, #f2f4f6); color: var(--t1, #191f28); font: inherit; font-size: 15px; cursor: pointer; touch-action: manipulation; transition: background .15s, color .15s; }
+.nt-tb b { font-weight: 800; } .nt-tb u { text-decoration: underline; }
+.nt-tb.on { background: var(--blue, #3182f6); color: #fff; }
+.nt-in { min-height: 84px; max-height: 40vh; overflow-y: auto; padding: 10px 12px; border: 1px solid #e5e8eb; border-radius: 12px; background: #fff; font-size: 16px; line-height: 1.6; outline: none; -webkit-user-select: text; user-select: text; word-break: keep-all; text-align: left; }
+.nt-in:focus { border-color: var(--blue, #3182f6); }
+.nt-in.empty::before { content: attr(data-ph); color: var(--t4, #b0b8c1); pointer-events: none; position: absolute; }
+.mk-note .nt, .mk-sum-r .nt { display: block; }
+.nt-in { position: relative; }
+.nt ul { list-style: disc outside; } .nt ol { list-style: decimal outside; } .nt li { display: list-item; }
