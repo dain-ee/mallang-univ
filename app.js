@@ -352,6 +352,8 @@
   const lastMock = () => { const r = examRows().filter((x) => avgOf(x.g) != null); return r[r.length - 1] || null; };
   // 내신 (2022 개정: 5등급)
   const SEMS = ['1-1', '1-2', '2-1', '2-2', '3-1'];
+  // 11/30 「정보」는 대구 학교 과목이었어요 → 우리 학교(school.json) 예체능·선택 과목을 그대로 읽어요 (체육·음악 연주와 창작·운동과 건강·미술)
+  const SCH_EXTRA = [...new Set(((D.school && D.school.subjects) || []).map((x) => String(x.name || '').replace(/\d+$/, '')).filter((n) => n && !/국어|수학|영어|한국사|통합사회|통합과학|과학탐구실험/.test(n)))];
   const NS_SUBJ = (D.school && D.school.subjects && D.school.subjects.length) ? D.school.subjects : [
     { name: '공통국어', credits: 4 }, { name: '공통수학', credits: 4 }, { name: '공통영어', credits: 4 }, { name: '한국사', credits: 3 }, { name: '통합사회', credits: 4 }, { name: '통합과학', credits: 4 }, { name: '과학탐구실험', credits: 1, noGrade: true }, { name: '정보', credits: 2 },
   ];
@@ -450,7 +452,7 @@
     // 11/15 선생님 «정윤이가 100점 맞게 하는 게 너의 목표야»: 2회독 다음 3회독(11/27~12/2, 헷갈린 짝·정윤이 실제로 틀린 꼴 새 문제) + 12/3 실전 모의시험
     engt: { name: '영어 교과서', ic: 'eng', start: '2026-11-25', rd: '1회독' }, engt2: { name: '영어 교과서', ic: 'eng', start: '2026-12-01', rd: '2회독' }, engt3: { name: '영어 교과서', ic: 'eng', start: '2026-12-05', rd: '3회독' }, engn: { name: '영어', ic: 'eng', start: '2026-12-03', rd: '논술형' }, kor3: { name: '국어', ic: 'books', start: '2026-11-27', rd: '3회독' }, soc3: { name: '통합사회', ic: 'books', start: '2026-11-27', rd: '3회독' }, hist3: { name: '한국사', ic: 'scroll', start: '2026-11-27', rd: '3회독' }, math2: { name: '수학', ic: 'books', start: '2026-11-25', rd: '2회독' }, math3: { name: '수학', ic: 'books', start: '2026-12-02', rd: '3회독' },
     // 11/30 번외 문제집(굿노트 「번외 오투·완자·마더텅」과 같은 세트·날짜): 책 문제 그대로, 떠올리기·다시 보기 없이 바로 문제. amb 문제는 「범위가 애매해요」 창
-    wbot: { name: '통합과학', ic: 'sci', start: '2026-12-02', rd: '번외' }, wbwj: { name: '통합과학', ic: 'sci', start: '2026-12-07', rd: '번외' }, wbmdt: { name: '국어', ic: 'books', start: '2026-12-05', rd: '번외' } };  // 11/15 정윤 카톡 «해류를 다 외우라는데 한류 난류 구분하기 어려워, 어케 외워야 될지 모르겠어» → 5번에 나눠 (11/15~11/19)
+    wbwj: { name: '통합과학', ic: 'sci', start: '2026-12-02', rd: '번외' }, wbot: { name: '통합과학', ic: 'sci', start: '2026-12-07', rd: '번외' }, wbmdt: { name: '국어', ic: 'books', start: '2026-12-05', rd: '번외' } };  // 11/15 정윤 카톡 «해류를 다 외우라는데 한류 난류 구분하기 어려워, 어케 외워야 될지 모르겠어» → 5번에 나눠 (11/15~11/19)
   const r2sHl = (t) => esc(t).replace(/(난류)/g, '<em class="r2s-warm">$1</em>').replace(/(한류)/g, '<em class="r2s-cold">$1</em>');  // 해류: 지도 색 그대로 난류 빨강 · 한류 파랑
 
   // ───────── 11/15 해류 지도 놀이 («이 그림에서 초반에 채울 수 있게, 애니메이션으로 풍향을 해 준다거나»)
@@ -1266,7 +1268,7 @@
   const MANS = D.mathans || {};
   const EB_EXAM = (() => { const d = ((D.events || []).find((e) => /기말/.test(e.title || '') && e.date >= '2026-11-01') || {}).date; return d && d >= '2026-12-14' ? d : '2026-12-14'; })();
   // 11/24 «여기 반영된 거 맞아?» 기말 회독 카드가 모든 과목을 한 날짜(12/10)로 재서 「기말보다 늦어요」가 잘못 떴어요 → 과목마다 실제 시험 날 (학교 공지 12/14~18)
-  const EX_SJ = YG_RS ? { hist: '2026-12-17', sci: '2026-12-16' } : { hist: '2026-12-14', soc: '2026-12-15', eng: '2026-12-16', engt: '2026-12-16', engtb: '2026-12-16', engn: '2026-12-16', kor: '2026-12-17', sci: '2026-12-18' }, exOf = (sj) => EX_SJ[String(sj || '').replace(/\d+$/, '')] || EB_EXAM;  // 11/24 학교 공지(경기 광주 경화여고 교육통신): 1학년 2학기 2차 정기시험 12/14~12/18. 12/10은 다른 학교(대구) 계획서에서 온 잘못된 날짜
+  const EX_SJ = YG_RS ? { hist: '2026-12-17', sci: '2026-12-16' } : { hist: '2026-12-14', soc: '2026-12-15', eng: '2026-12-16', engt: '2026-12-16', engtb: '2026-12-16', engn: '2026-12-16', kor: '2026-12-17', sci: '2026-12-18', math: '2026-12-14' }, exOf = (sj) => EX_SJ[String(sj || '').replace(/\d+$/, '')] || EB_EXAM;  // 11/24 학교 공지(경기 광주 경화여고 교육통신): 1학년 2학기 2차 정기시험 12/14~12/18. 12/10은 다른 학교(대구) 계획서에서 온 잘못된 날짜
   // ───────── 인강: 정윤이가 고른 강의를 요일·하루 몇 강으로 나눠 오늘 할 일에 넣어요 (2026-10-25) ─────────
   // 강의 상태는 사이트에서 읽어 온 진도로 시작하고, 앱에서 「들었어요 / 안 들을래요」로 바꿔요. 순서대로 안 들어도 돼요
   const INK = (D.inkang && D.inkang.courses) || [];
@@ -2609,6 +2611,9 @@
   // 그날 몫인데 못 한 것: 윤건 기말 계획·매일 영어(YP), 정윤 기말 예습·올림포스(FIN)
   const calMiss = (d) => { if (d >= today()) return []; const out = HWL().filter((h) => h.due === d && !hwDone(h)).map((h) => ({ i: 'pin', t: h.title, d: '선생님 숙제 · 못 했어요', go: 'hwid:' + h.id })).concat(HWL().filter((h) => h.due === d && hwDone(h) && hwDoneAt(h) && atDay(hwDoneAt(h)) > d).map((h) => ({ i: 'pin', t: h.title, d: `선생님 숙제 · ${md(atDay(hwDoneAt(h)))}에 했어요`, go: 'hwid:' + h.id, moved: 1 }))).concat(YP.filter((it) => it.day === d && !ypDone(it)).map((it) => ({ i: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: ypT(it), d: `${ypPl(it)} · 못 했어요`, go: it.id }))); if (FIN_ON) for (const c of FIN_ORDER) if (addD(FIN_START, c.fday) === d && !finDone(c)) out.push({ i: c.subj === 'hist' ? 'scroll' : 'books', t: `${(c.subj === 'eng' ? '올림포스' : c.sname) + ' 1회독'} · ${c.title}`, d: '1회독 · 못 했어요', go: 'fincid:' + c.id }); for (const x of R2) if (x.day === d) { const dd = r2DoneDay(x); if (!dd) out.push({ i: 'eng', t: `올림포스 2회독 · ${r2Short(x)}`, d: '올림포스 2회독 · 못 했어요', go: 'r2:' + x.id }); else if (dd > d) out.push({ i: 'eng', t: `올림포스 2회독 · ${r2Short(x)}`, d: `올림포스 2회독 · ${md(dd)}에 했어요`, go: 'r2:' + x.id, moved: 1 }); } for (const x of R2S) if (x.day === d) { const dd = r2sDoneDay(x), t = `${r2sNm(x)} 2회독 · ${x.x.title}`; if (!dd) out.push({ i: R2S_SUBJ[x.sj].ic, t, d: `${r2sNm(x)} 2회독 · 못 했어요`, go: 'r2s:' + x.id }); else if (dd > d) out.push({ i: R2S_SUBJ[x.sj].ic, t, d: `${r2sNm(x)} 2회독 · ${md(dd)}에 했어요`, go: 'r2s:' + x.id, moved: 1 }); } for (const x of BN) if (x.day === d) { const dd = bnDoneDay(x), t = `한국사 백지 노트 · ${x.x.title}`; if (!dd) out.push({ i: 'scroll', t, d: '백지 노트 · 못 했어요', go: 'bn:' + x.id }); else if (dd > d) out.push({ i: 'scroll', t, d: `백지 노트 · ${md(dd)}에 했어요`, go: 'bn:' + x.id, moved: 1 }); } for (const x of R3) if (x.day === d) { const dd = r3DoneDay(x); if (!dd) out.push({ i: 'eng', t: `올림포스 3회독 · ${r2Short(x)}`, d: '올림포스 3회독 · 못 했어요', go: 'r3:' + x.id }); else if (dd > d) out.push({ i: 'eng', t: `올림포스 3회독 · ${r2Short(x)}`, d: `올림포스 3회독 · ${md(dd)}에 했어요`, go: 'r3:' + x.id, moved: 1 }); } for (const z of R3M) if (z.day === d) { const f = mkGet(z.id).fin; if (!f) out.push({ i: 'score', t: `${z.lb}`, d: `${z.y ? '올림포스 3회독' : '올림포스 모고'} · 못 했어요`, go: 'r3m:' + z.id }); else if (atDay(f.at) > d) out.push({ i: 'score', t: `${z.lb}`, d: `${z.y ? '올림포스 3회독' : '올림포스 모고'} · ${md(atDay(f.at))}에 했어요`, go: 'r3m:' + z.id, moved: 1 }); } if (!TUTOR) for (const it of myS().items) { const m = myMissOn(it, d); if (m) out.push({ i: 'write', t: it.book, d: `${myCls(it.cls).name} · ${m.did ? `이날 몫 ${m.want}${m.u} 중 ${m.did}${m.u} 했어요 · ${m.miss}${m.u} 남음` : `이날 몫 ${m.want}${m.u} 못 했어요`}`, go: 'my:' + it.id }); } return out; };
   const calLeft = () => { try { return todayTasks().tasks.filter((t) => t.icon !== 'party' && !t.memo && !t.done).length; } catch (e) { return 0; } };
+  // 11/30 «여기에도 해놓고» → 정윤 숙제 달력 시험 날 칸에 「시험」 + 과목 (날짜는 EX_SJ 한곳에서)
+  const EX_NM = { math: '수학', hist: '한국사', soc: '통합사회', eng: '영어', kor: '국어', sci: '통합과학' };
+  const examOn = (d) => (U.who === '정윤' && !TUTOR ? Object.keys(EX_NM).filter((k) => EX_SJ[k] === d).map((k) => EX_NM[k]) : []);
   function hwCal() {
     const m = UI.calM || today().slice(0, 7), [Y, M] = m.split('-').map(Number), first = new Date(Y, M - 1, 1), n = new Date(Y, M, 0).getDate(), pad = first.getDay();
     const cells = [...Array(pad).fill(null), ...Array.from({ length: n }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`)];
@@ -2616,8 +2621,8 @@
     const mo = sSum(m + '-01', m + '-31');
     const prev = new Date(Y, M - 2, 1).toLocaleDateString('sv').slice(0, 7), next = new Date(Y, M, 1).toLocaleDateString('sv').slice(0, 7);
     return `<section class="card c4 col-card hcal-card"><div class="card-h"><h2>${ic('cal')} 숙제 달력</h2><div class="row" style="gap:2px"><button class="btn sm ghost" type="button" data-calm="${prev}" aria-label="지난달">‹</button><b class="num" style="min-width:44px;text-align:center">${M}월</b><button class="btn sm ghost" type="button" data-calm="${next}" aria-label="다음 달" ${next > addD(today().slice(0, 7) + '-15', 62).slice(0, 7) ? 'disabled' : ''}>›</button></div></div>
-      <p class="tiny" style="margin:0 0 12px">${dn ? `이번 달 ${dn}일 동안 ${tot}개 했어요${mo ? ` · 공부 ${hm(mo)}` : ''}` : '숙제를 하면 그날 칸에 쌓여요'} · 날짜를 누르면 왼쪽에 그날 것이 나와요</p><div class="hcal-key"><span><i class="ok"></i>다 했어요</span><span><i class="miss"></i>덜 했어요</span><span><i class="today"></i>오늘</span><span><i class="fut"></i>앞으로</span></div>
-      <div class="hcal-g">${'일월화수목금토'.split('').map((w) => `<span class="hcal-w">${w}</span>`).join('')}${cells.map((d) => { if (!d) return '<i></i>'; const c = cnt[d] || 0, st = sMin(d), fut = d > today(), isT = d === today(), pl = fut ? planItems(d).length : isT ? left : 0, ms = !fut && !isT ? calMiss(d).filter((x) => !x.moved).length : 0, ok = !fut && !isT && !ms && c > 0, kd = fut ? 'fut' : isT ? (pl ? 'today' : 'today ok') : ms ? 'miss' : ok ? 'ok' : ''; return `<button type="button" class="hcal-d ${kd} ${UI.hwDay === d ? 'sel' : ''}" data-day="${d}"><span class="hc-n num">${ok || (isT && !pl) ? '✓ ' : ''}${+d.slice(8)}</span>${fut ? (pl ? `<span class="hc-p">할 것 ${pl}</span>` : '') : c || ms || pl ? `<span class="hc-c num">${c}/${c + ms + pl}</span>` : ''}${st ? `<span class="hc-h">${st >= 60 ? (st / 60).toFixed(1) + '시간' : st + '분'}</span>` : ''}</button>`; }).join('')}</div></section>`;
+      <p class="tiny" style="margin:0 0 12px">${dn ? `이번 달 ${dn}일 동안 ${tot}개 했어요${mo ? ` · 공부 ${hm(mo)}` : ''}` : '숙제를 하면 그날 칸에 쌓여요'} · 날짜를 누르면 왼쪽에 그날 것이 나와요</p><div class="hcal-key"><span><i class="ok"></i>다 했어요</span><span><i class="miss"></i>덜 했어요</span><span><i class="today"></i>오늘</span><span><i class="fut"></i>앞으로</span>${U.who === '정윤' && !TUTOR ? '<span><i class="exam"></i>시험</span>' : ''}</div>
+      <div class="hcal-g">${'일월화수목금토'.split('').map((w) => `<span class="hcal-w">${w}</span>`).join('')}${cells.map((d) => { if (!d) return '<i></i>'; const c = cnt[d] || 0, st = sMin(d), fut = d > today(), isT = d === today(), pl = fut ? planItems(d).length : isT ? left : 0, ms = !fut && !isT ? calMiss(d).filter((x) => !x.moved).length : 0, ok = !fut && !isT && !ms && c > 0, kd = fut ? 'fut' : isT ? (pl ? 'today' : 'today ok') : ms ? 'miss' : ok ? 'ok' : ''; const EX = examOn(d); return `<button type="button" class="hcal-d ${kd} ${EX.length ? 'exam' : ''} ${UI.hwDay === d ? 'sel' : ''}" data-day="${d}"><span class="hc-n num">${ok || (isT && !pl) ? '✓ ' : ''}${+d.slice(8)}</span>${EX.map((x) => `<span class="hc-x">${x.replace(/^통합(.+)$/, '통합<wbr>$1')}</span>`).join('')}${fut ? (pl ? `<span class="hc-p">할 것 ${pl}</span>` : '') : c || ms || pl ? `<span class="hc-c num">${c}/${c + ms + pl}</span>` : ''}${st ? `<span class="hc-h">${st >= 60 ? (st / 60).toFixed(1) + '시간' : st + '분'}</span>` : ''}</button>`; }).join('')}</div></section>`;
   }
   // 앞날: 기말 계획(윤건)·기말 예습(정윤)에 잡힌 것 (10/30 «왜 11월 넘어가지가 않냐»)
   function planItems(d) {
@@ -2634,9 +2639,10 @@
   }
   // 숙제 달력에서 날짜를 누르면 왼쪽 「오늘 할 것」 자리에 그날 것이 떠요 (10/31 «모달이 아니라 이 왼쪽에 뜨는 게 좋을 것 같은데»)
   // 지난 날 = 그날 체크리스트: 한 것은 줄을 긋고(is-done), 못 한 것은 그대로 두고 「오늘로 밀림」 (11/5 «했으면 왼쪽에 줄이 쫙 그어져 있고 안 한 두 개는 오늘로 생기면서 밀림 표시»)
-  const dayRows = (d) => { const fut = d > today(); if (fut) return planItems(d).map((x) => ({ ...x, st: '' })); const M = calMiss(d).map((x) => ({ ...x, st: x.moved ? 'moved' : 'miss' })); return [...calDone(d).map((x) => ({ ...x, st: 'done' })), ...M]; };
+  const dayRows = (d) => { const ex = examOn(d).map((nm) => ({ i: 'flag', t: `기말고사 · ${nm}`, d: '시험 보는 날이에요', st: '' })), fut = d > today(); if (fut) return [...ex, ...planItems(d).map((x) => ({ ...x, st: '' }))]; const M = calMiss(d).map((x) => ({ ...x, st: x.moved ? 'moved' : 'miss' })); return [...calDone(d).map((x) => ({ ...x, st: 'done' })), ...M]; };
   const dayRowHtml = (x) => `<div class="li ${x.go ? 'btnlike' : ''} ${x.st === 'done' || x.st === 'moved' ? 'is-done' : ''}" ${x.go ? `data-dgo="${esc(x.go)}" role="button" tabindex="0"` : ''}><div class="ico">${ic(x.st === 'done' ? 'ok' : x.i)}</div><div class="body"><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div></div>${x.late ? '<span class="tag red" style="flex:none">밀림</span>' : ''}${x.st === 'moved' ? '<span class="tag red" style="flex:none">밀림</span>' : x.st === 'miss' ? '<span class="tag red" style="flex:none">오늘로 밀림</span>' : x.go ? '<span class="chev"></span>' : ''}</div>`;
-  const daySub = (d, R) => { if (d > today()) return R.length ? `${R.length}개 · 미리 해도 돼요` : dowOf(d) === 0 ? '밀린 것 하는 날' : '쉬는 날'; const dn = R.filter((x) => x.st === 'done').length, mv = R.filter((x) => x.st === 'moved').length, ms = R.length - dn - mv; return R.length ? `${dn}개 했어요${mv ? ` · ${mv}개는 밀려서 뒤에 했어요` : ''}${ms ? ` · ${ms}개는 오늘로 밀렸어요` : ''}` : '기록이 없어요'; };
+  const daySub = (d, R) => { const ex = examOn(d), t = daySub0(d, R.filter((x) => !String(x.t).startsWith('기말고사 · '))); return ex.length ? `기말고사 ${ex.join('·')} 보는 날${R.length > ex.length ? ` · ${t}` : ''}` : t; };
+  const daySub0 = (d, R) => { if (d > today()) return R.length ? `${R.length}개 · 미리 해도 돼요` : dowOf(d) === 0 ? '밀린 것 하는 날' : '쉬는 날'; const dn = R.filter((x) => x.st === 'done').length, mv = R.filter((x) => x.st === 'moved').length, ms = R.length - dn - mv; return R.length ? `${dn}개 했어요${mv ? ` · ${mv}개는 밀려서 뒤에 했어요` : ''}${ms ? ` · ${ms}개는 오늘로 밀렸어요` : ''}` : '기록이 없어요'; };
   function hwDayCard(d) {
     const fut = d > today(), R = dayRows(d), wk = '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
     return `<section class="card c8 hw-daycard"><div class="card-h"><h2>${md(d)}(${wk}) ${fut ? '할 것' : '숙제'}</h2><button class="btn sm soft" data-hwday="" type="button">오늘로</button></div>
@@ -2783,7 +2789,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611302129', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611302144', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5231,7 +5237,7 @@
   }
   function sgbSheet(id, pre) {
     const it = id ? (S.sgb || []).find((x) => x.id === id) : { id: 'g' + Date.now(), area: UI.sgbArea !== 'all' ? UI.sgbArea : 'setuk', subj: '', kind: '발표', topic: '', motive: '', process: '', concept: '', result: '', next: '', final: '', at: Date.now(), ...(pre || {}) };
-    const subjOpts = ['국어', '수학', '영어', '한국사', '통합사회', '통합과학', '과학탐구실험', '정보', '기타'];
+    const subjOpts = ['국어', '수학', '영어', '한국사', '통합사회', '통합과학', '과학탐구실험', ...SCH_EXTRA, '기타'];
     sheet(`<h2>${id ? '활동 기록' : '새 활동 기록'}</h2><p class="sub">편하게 말하듯 적으면 초안이 생겨요</p>
       <div class="row" style="gap:12px"><div class="field" style="flex:1"><label>영역</label><select class="inp" id="g-area">${AREAS.map((a) => `<option value="${a.key}" ${it.area === a.key ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div><div class="field" style="flex:1" id="g-subj-w"><label>과목</label><select class="inp" id="g-subj"><option value="">-</option>${subjOpts.map((s) => `<option ${it.subj === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div></div>
       <div class="row" style="gap:12px"><div class="field" style="flex:2"><label>주제</label><input class="inp" id="g-topic" value="${esc(it.topic)}" placeholder="예) 효소의 작용과 온도"></div><div class="field" style="flex:1"><label>무엇을</label><select class="inp" id="g-kind">${['발표', '탐구 보고서', '토론', '실험', '독서 활동', '프로젝트', '글쓰기'].map((k) => `<option ${it.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div></div>
@@ -5355,7 +5361,7 @@
   }
 
   // ───────── 매일 한 줄 기록 (생기부 재료) ─────────
-  const LOG_SUBJ = ['국어', '수학', '영어', '한국사', '통합사회', '통합과학', '과학탐구실험', '정보', '자율·자치', '동아리', '진로', '기타'];
+  const LOG_SUBJ = ['국어', '수학', '영어', '한국사', '통합사회', '통합과학', '과학탐구실험', ...SCH_EXTRA, '자율·자치', '동아리', '진로', '기타'];
   const LOG_KIND = ['발표', '토론', '모둠활동', '수행평가', '질문', '실험', '글쓰기', '그냥 든 생각'];
   const semOf = (d) => { const [y, m] = String(d).split('-').map(Number); return m >= 8 || m <= 1 ? '2' : '1'; };
   const logAreaOf = (s) => (s === '자율·자치' ? 'auto' : s === '동아리' ? 'club' : s === '진로' ? 'career' : 'setuk');
@@ -5579,8 +5585,10 @@
     const tl = (PICKS.timeline || []).map((x, i) => ({ date: x.when, month: x.when.length === 7, t: x.title, tag: x.kind || '입시', pi: i, k: 'pick' })).filter((o) => /^\d{4}-\d{2}/.test(o.date));
     // 같은 날 수능이 두 번 나오지 않게
     const out = ev.filter((e) => !(/수학능력/.test(e.t) && tl.some((o) => o.date === e.date && /수능/.test(o.t))));
+    // 11/30 학교 일정과 진로 픽 일정에 같은 날 같은 이름(예: 12/14 2학기 기말고사)이 있으면 학교 것 하나만
+    const tl2 = tl.filter((o) => !out.some((e) => e.date === o.date && e.t.replace(/\s/g, '') === o.t.replace(/\s/g, '')));
     const mine = (S.myEvents || []).map((e) => ({ date: e.date, t: e.t, tag: e.kind || '내 일정', k: 'mine', mid: e.id }));
-    return [...out, ...tl, ...mine];
+    return [...out, ...tl2, ...mine];
   }
   const schedRow = (e) => `<div class="li ${e.pi != null || e.mid ? 'btnlike' : ''}" ${e.pi != null ? `data-pk="timeline:${e.pi}"` : e.mid ? `data-me-ev="${esc(e.mid)}"` : ''}><span class="cal-bar k-${e.k}"></span><div class="body"><div class="t" style="font-size:15px">${esc(e.t)}</div><div class="d">${esc(e.tag)}</div></div>${e.pi != null || e.mid ? '<span class="chev"></span>' : ''}</div>`;
   function myEventSheet(id, date) {
@@ -6197,7 +6205,7 @@
   const qnaBack = () => { const f = UI.qnaFrom; return f && UI.run && ((UI.run.kind === 'fin' && UI.run.cid === f.cid) || (UI.run.kind === 'unit' && UI.run.back === 'qna')) ? f.id : null; };
   // 11/20 선생님 «정윤이도 공부 탭, 과목마다 다시 볼 수 있게 · 숙제 했던 거 다시 찾기 어려워 · 요약·개념 설명 파트» → 과목 고르기 → 개념 설명(질문 탭 것) · 단원별 개념 정리(1회독) · 푼 회독 다시 보기
   const JY_STUDY = U.who === '정윤' && !TUTOR && FIN_ON;
-  const JY_SJ = [['hist', '한국사', 'scroll', ['hist', 'hist3'], '한국사'], ['soc', '통합사회', 'books', ['soc', 'soc3'], '사회'], ['kor', '국어', 'books', ['kor', 'kor3', 'wbmdt'], '국어'], ['sci', '통합과학', 'sci', ['sci', 'sci2', 'sci3', 'wbot', 'wbwj'], '과학'], ['eng', '영어', 'eng', [], '영어']];
+  const JY_SJ = [['hist', '한국사', 'scroll', ['hist', 'hist3'], '한국사'], ['soc', '통합사회', 'books', ['soc', 'soc3'], '사회'], ['kor', '국어', 'books', ['kor', 'kor3', 'wbmdt'], '국어'], ['sci', '통합과학', 'sci', ['sci', 'sci2', 'sci3', 'wbwj', 'wbot'], '과학'], ['eng', '영어', 'eng', [], '영어']];
   function jyStudyView() {
     const sj = JY_SJ.find((x) => x[0] === UI.jyS) || JY_SJ[0], [k, nm, icn, rs, tm] = sj;
     const row = (go, t, d, done, i, tag) => `<div class="li btnlike" data-jygo="${esc(go)}" style="--k:${i}"><div class="ico">${ic(done ? 'ok' : icn)}</div><div class="body"><div class="t">${esc(t)}</div><div class="d">${d}</div></div><span class="tag">${tag || (done ? '다시 보기' : '보기')}</span></div>`;
@@ -10573,7 +10581,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611302129'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611302144'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

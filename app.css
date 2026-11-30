@@ -6372,3 +6372,10 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .mk-ne { position: absolute; top: 4px; right: 30px; height: 24px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; font-size: 12px; font-weight: 600; color: #8b95a1; cursor: pointer; }
 .mk-ne:active { background: rgba(0,0,0,.06); }
 .mk-note { padding-right: 84px; }
+
+/* 11/30 정윤 숙제 달력: 시험 날은 칸 전체를 연분홍 세로 둥근 칸으로, 날짜 분홍 굵게 + 과목 한 줄에 하나 (사용자 그림) */
+.hcal-g .hcal-d.exam { background: var(--blue-soft); border-radius: 16px; padding: 8px 2px 10px; box-shadow: none; outline: none; }
+.hcal-g .hcal-d.exam.sel { box-shadow: 0 0 0 2px var(--t1); }
+.hcal-g .hcal-d.exam .hc-n { color: var(--blue); font-weight: 800; }
+.hcal-d .hc-x { font-size: 11px; font-weight: 700; line-height: 1.25; color: var(--t1); text-align: center; word-break: keep-all; overflow-wrap: anywhere; max-width: 100%; }
+.hcal-key i.exam { background: var(--blue-soft); border-radius: 4px; }
