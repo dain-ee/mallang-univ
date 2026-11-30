@@ -268,6 +268,7 @@ img.ic { width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
 .progress-dots i.ok { background: var(--blue); }
 .progress-dots i.no { background: var(--red); }
 .progress-dots i.cur { background: var(--t1); }
+.progress-dots i.sk { background: var(--t3); opacity: .5; }  /* 11/30 범위가 애매해서 건너뛴 문제 */
 @keyframes pop { 0% { transform: scale(.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 /* 폼 */
