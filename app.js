@@ -1719,7 +1719,7 @@
       const x = myToday(it), doneT = !!(it.log && it.log[t]);
       // 수행평가 전날: 「수행 준비하기」가 꼭 할 일로 올라와요
       if (/수행/.test(myCls(it.cls).name + it.book) && !myFin(it) && dday(it.due) === 1) out.push({ k: 'myprep:' + it.id, icon: 'target', t: `수행 준비하기: ${it.book}`, d: `내일 ${myCls(it.cls).name} · 준비 끝나면 눌러요`, done: it.prep === t });
-      if (isPlan(it)) { const dd = dday(it.due); if (dd >= 0 && (!myFin(it) || doneT)) out.push({ k: 'my:' + it.id, icon: 'cal', t: it.book, d: `${myCls(it.cls).name} 일정 · ${md(it.due)} ${DOW[dowOf(it.due)]}요일`, tg: [[dd === 0 ? '오늘' : `D-${dd}`, dd === 0 ? 'blue' : '']], done: myFin(it), memo: true }); continue; }  // 일정: 끝날 때까지 늘 보이지만 오늘 할 일 셈에는 안 들어가요
+      if (isPlan(it)) { const dd = dday(it.due); if (dd >= 0 && (dd <= 1 || doneT) && (!myFin(it) || doneT)) out.push({ k: 'my:' + it.id, icon: 'cal', t: it.book, d: `${myCls(it.cls).name} · ${md(it.due)} ${DOW[dowOf(it.due)]}요일 마감`, tg: [dd === 0 ? ['오늘 마감', 'red'] : [`D-${dd}`, '']], done: myFin(it) }); continue; }  // 일정: 마감 전날·당일에 숙제 탭 「오늘 할 것」에 숙제로 올라와요(11/30 정윤 «여기 마감 날짜 전날에 숙제에 올려줘»). 그 전엔 「내 숙제」 칸에만 D-day로
       if (myFin(it) && !doneT) continue; if (!x.n && !doneT) continue;
       if (it.unit === '건' && !doneT && dday(it.due) > 1) continue;  // 한 번에 끝내는 일은 마감 전날·당일에만 오늘 할 일로 (그 전엔 「내 숙제」 칸에 D-day로)
       const dd = dday(it.due), ld = myLastDay(it), lm = ld && !doneT ? myMissOn(it, ld) : null;
@@ -2801,7 +2801,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611302214', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611302335', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10593,7 +10593,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611302214'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611302335'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
