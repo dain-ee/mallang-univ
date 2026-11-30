@@ -74,8 +74,10 @@
     for (const [id, w] of Object.entries(S.wrong || {}).filter(([id, w]) => !w.cleared && !wrGone(w) && w.src !== 'mock' && !String(id).startsWith('mock:') && !out.includes(id)).sort((a, b) => wrFirst(a[1]) - wrFirst(b[1]))) out.push(id); return out; };
   // 11/11 윤건 «오답을 너무 안 해서 이번 주에 나눠서, 5개씩»: 기말 계획 학생은 하루 5문제만 나와요. 오늘 다시 푼 것(맞혔든 또 틀렸든)은 오늘 몫에서 빠지고, 또 틀린 건 다른 날 다시 나와요
   let WR_CAP = 0;
-  const wrDayN = () => { const t = today(); return Object.values(S.wrong || {}).filter((w) => !wrGone(w) && atDay(wrFirst(w)) < t && (w.cleared ? atDay(w.clearedAt || 0) === t : atDay(w.rt || 0) === t)).length; };
-  const todayWr = () => { const all = todayWrAll(); if (!WR_CAP) return all; const t = today(); const left = all.filter((id) => atDay(S.wrong[id].rt || 0) !== t), isNew = (id) => atDay(S.wrong[id].at || wrFirst(S.wrong[id])) >= t; return [...left.filter(isNew), ...left.filter((id) => !isNew(id)).slice(0, Math.max(0, WR_CAP - wrDayN()))]; };
+  const wrDayN = () => { const t = today(); return Object.values(S.wrong || {}).filter((w) => !w.clr && !wrGone(w) && atDay(wrFirst(w)) < t && (w.cleared ? atDay(w.clearedAt || 0) === t : atDay(w.rt || 0) === t)).length; };
+  // 11/30 윤건 «오늘 틀린 걸 그냥 무조건 오늘 다 풀게 … 마지막에 이 숙제를 해야 해 … 중간에 오답으로 먼저 풀어 버린 거 있으면 굳이 여기에 담길 필요 없고»
+  //   기말 계획 학생(WR_CAP)은 하루 상한 없이 아직 못 맞힌 오답을 다 내요 (11/30 전 것은 선생님 정리 clr:'reset1130'). 못 끝낸 건 다음 날 「밀림」으로 같이 나와요
+  const todayWr = () => todayWrAll();
   const hwNow = () => HWL().filter((h) => !hwDone(h) && (!h.due || h.due <= today()));
   const rich = (t) => esc(t).replace(/&lt;(\/?)(b|u|i|em|strong)&gt;/g, '<$1$2>').replace(/&lt;br\s*\/?&gt;/g, '<br>');
   const fmt1 = (x) => (x == null || isNaN(x) ? '-' : (Math.round(x * 10) / 10).toFixed(1));
@@ -1065,6 +1067,16 @@
   }
   // 오른쪽 칸 (PC) · 휴대폰에서는 본문 안에
   // 오늘 할 일 하나의 목록: 홈 「오늘 할 일」, 숙제 탭, 배지가 모두 이걸 써요
+  // 11/30 윤건 오답 줄: 오늘 할 것 맨 끝. 다른 걸 다 끝내야 풀어요. 오늘 틀린 게 없으면 줄도 없어요
+  const wrLeftOthers = (tasks) => tasks.filter((t) => !t.done && t.k !== 'wrong' && t.icon !== 'party' && !t.memo).length;
+  function wrTask(tasks) {
+    const t0 = today(), q = todayWr(), late = q.filter((id) => atDay(wrFirst(S.wrong[id])) < t0).length;
+    const dn = Object.values(S.wrong || {}).filter((w) => !w.clr && w.cleared && atDay(w.clearedAt || 0) === t0 && w.src !== 'mock').length;
+    if (!q.length && !dn) return [];
+    if (!q.length) return [{ k: 'wrong', icon: 'retry', t: '오늘 틀린 문제 다시 풀기', d: `오답 노트 · ${dn}개 다 맞혔어요`, done: true }];
+    const lk = wrLeftOthers(tasks);
+    return [{ k: 'wrong', icon: 'retry', t: `오늘 틀린 문제 ${q.length}개 다시 풀기`, d: `오답 노트 · ${late ? `지난날 못 푼 ${late}개 포함 · ` : ''}${lk ? '숙제를 다 끝내면 풀어요' : '이제 풀 차례예요'}`, late: late > 0, lock: lk > 0, done: false }];
+  }
   function todayTasks() {
     finRe();  // 11/8 기말 예습 새 계획 (홈·숙제 탭 오늘 몫이 같게)
     const sd = sciToday(), st = dayStat(sd), ed = engToday();
@@ -1072,7 +1084,7 @@
     const unitDone = uDone(ed);
     const tasks = [...wqTasks()];
     if (TUTOR) { if (YG_RS && (R2S.length || BN.length)) tasks.push(...r2sTasks(), ...bnTasks());  // 11/29 윤건 역사·과학 회독 덩어리
-      for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); if (WR_CAP) { const q = todayWr(), t0 = today(), nw = q.filter((id) => atDay(S.wrong[id].at || wrFirst(S.wrong[id])) >= t0).length, dn = wrDayN(), left = todayWrAll().length - q.length; if (q.length || dn) tasks.push({ k: 'wrong', icon: 'retry', t: q.length ? `오답 ${q.length}문제 다시 풀기` : '오답 다시 풀기', d: q.length ? `오답 노트 · ${[nw ? `오늘 틀린 ${nw}개` : '', q.length - nw ? `전에 쌓인 것 ${q.length - nw}개` : ''].filter(Boolean).join(' + ')}${left ? ` · 나머지 ${left}개는 다음 날에` : ''}` : `오답 노트 · 오늘 몫 끝냈어요${left ? ` · 전에 쌓인 ${left}개는 내일부터` : ''}`, done: !q.length }); } for (const h of HWL().filter((x) => !hwDone(x) && !(x.grp && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); return { tasks, off: false }; }
+      for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); for (const h of HWL().filter((x) => !hwDone(x) && !(x.grp && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); if (WR_CAP) tasks.push(...wrTask(tasks)); return { tasks, off: false }; }
     const off = !anyTask(new Date()) && !S.sci.days[today()] && !S.eng.days[today()];
     const has = (k) => !off && (onDay(k) || (!!(k === 'sci' ? S.sci.days[today()] : S.eng.days[today()]) && !(planEnd(k) && planEnd(k) < today())));  // 11/9 그만하기로 한 과제는 그날 기록이 있어도 안 내요
     // 지난번에 다 못 한 건 그대로 이어서 나와요 · 어제와 같은 숙제처럼 보이지 않게 알려 줘요
@@ -2527,7 +2539,7 @@
         const later = TEACHER ? hwList.filter((h) => !hwDone(h) && h.due && h.due > today()).sort(by) : [], done = (S.hw || []).filter((h) => hwDone(h)).sort(by).reverse();  // 11/8 «자기가 풀었던 숙제를 들어갈 수 있게» → 수업에서 한 것(ls)도 끝낸 숙제에서 다시 열어요
         const hrow = (h, later) => `<div class="li btnlike" data-hwopen="${esc(h.id)}">${(h.nx && NXSETS[h.nx]) || mmOf(h) ? `<div class="ico">${ic(hwDone(h) ? 'ok' : 'pin')}</div>` : `<button class="ico" data-hwdone="${esc(h.id)}" style="border:0;cursor:pointer" aria-label="완료">${ic(hwDone(h) ? 'ok' : 'pin')}</button>`}<div class="body"><div class="t" style="${hwDone(h) ? 'color:var(--t3);text-decoration:line-through' : later ? 'color:var(--t2);font-weight:500' : ''}">${LVJ ? lvStepTag(h) : ''}${esc(h.title)}</div><div class="d">${[h.subj, h.due ? md(h.due) + (later ? ' 숙제' : '') : '', h.due && hwDone(h) && dateOf(hwDoneAt(h) || 0) > h.due ? `${md(dateOf(hwDoneAt(h)))}에 늦게 했어요` : '', scTx(h.id)].filter(Boolean).map(esc).join(' · ')}${hwDone(h) ? (() => { const sp = hwSpan(h); return sp ? esc(doneTm(sp[0], sp[1])) : ''; })() : ''}</div></div>${TEACHER ? `<button class="btn sm" data-hwdel="${esc(h.id)}" type="button">지우기</button>` : ''}${myRowTm('hw:' + h.id, hwDone(h), h.title)}</div>`;
         const scTx = (id) => { const h = (S.hw || []).find((x) => x.id === id), g = h && h.go; if (!g || !hwDone(h)) return ''; if (h.sc) return h.sc;  /* 11/17 다시 풀려고 답을 비운 예전 숙제는 그때 점수를 h.sc 로 남겨요 */ if (g.kind === 'gram') { const u = jgU(g.unit), qs = jgQs(u, g.step, g.secs); return qs.length ? `${qs.length}개 중 ${qs.filter((q) => (jgRec(u, q) || {}).ok).length}개 맞힘` : ''; } if (g.kind === 'lv') { const d = (S.lv || {})['d:' + lvKeyG(g)] || {}; return d.n ? `${d.n}번 중 ${d.ok || 0}번 맞힘` : ''; } return ''; };  // 11/14 끝낸 숙제 줄에 점수
-        const row = (t) => t.grp ? tgRow(t, row) : `<div class="li btnlike ${t.done ? 'is-done' : ''}" ${t.hw ? `data-hwopen="${esc(t.hw)}"` : `data-task="${esc(t.k)}"`}><div class="ico">${ic(t.done ? 'ok' : t.icon)}</div><div class="body"><div class="t">${t.late ? '<span class="tag red" style="margin-right:6px;vertical-align:2px">밀림</span>' : ''}${t.hw && LVJ ? lvStepTag((S.hw || []).find((h) => h.id === t.hw)) : ''}${esc(t.t)}${t.hw ? ' <span class="tag">선생님</span>' : ''}${tsTg(t.tg)}</div><div class="d">${esc(t.d)}${t.hw && t.done && scTx(t.hw) ? ` · <b>${scTx(t.hw)}</b>` : ''}</div></div>${myRowTm(t.hw ? 'hw:' + t.hw : t.k, t.done, t.t)}${dropOk(t) ? `<button type="button" class="td-drop" data-drop="${esc(t.k)}" data-dropt="${esc(t.t)}">빼기</button>` : ''}</div>`;
+        const row = (t) => t.grp ? tgRow(t, row) : `<div class="li btnlike ${t.done ? 'is-done' : ''} ${t.lock ? 'wr-lock' : ''}" ${t.hw ? `data-hwopen="${esc(t.hw)}"` : `data-task="${esc(t.k)}"`}><div class="ico">${ic(t.done ? 'ok' : t.icon)}</div><div class="body"><div class="t">${t.late ? '<span class="tag red" style="margin-right:6px;vertical-align:2px">밀림</span>' : ''}${t.hw && LVJ ? lvStepTag((S.hw || []).find((h) => h.id === t.hw)) : ''}${esc(t.t)}${t.hw ? ' <span class="tag">선생님</span>' : ''}${tsTg(t.tg)}</div><div class="d">${esc(t.d)}${t.hw && t.done && scTx(t.hw) ? ` · <b>${scTx(t.hw)}</b>` : ''}</div></div>${myRowTm(t.hw ? 'hw:' + t.hw : t.k, t.done, t.t)}${dropOk(t) ? `<button type="button" class="td-drop" data-drop="${esc(t.k)}" data-dropt="${esc(t.t)}">빼기</button>` : ''}</div>`;
         const tog = (pn, label, n) => n ? `<button type="button" data-pn="${pn}" data-lb="${label} <b>${n}</b>" onclick="const s=this.closest('section'),p=s.querySelector('[data-pane='+this.dataset.pn+']'),o=p.hidden;s.querySelectorAll('.hw-pane').forEach(x=>x.hidden=true);this.parentNode.querySelectorAll('button[data-lb]').forEach(b=>{b.classList.remove('on');b.innerHTML=b.dataset.lb});if(o){p.hidden=false;this.classList.add('on');this.textContent='접기'}">${label} <b>${n}</b></button>` : '';
         return `<section class="card c8 hw-today"><div class="card-h"><h2>오늘 할 것</h2>${real.length ? `<span class="tiny">${real.length}개 중 <b class="${dn === real.length ? 'blue' : ''}">${dn}개</b> 끝</span>` : ''}${TEACHER ? '<button class="btn sm soft" id="hw-add" type="button">숙제 내기</button>' : ''}</div>
           ${real.length ? `<div class="td-prog"><i style="width:${(dn / real.length) * 100}%"></i></div>` : ''}
@@ -2789,7 +2801,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202611302144', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202611302214', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4726,7 +4738,7 @@
     const L = all.filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));
     const open = L.filter((w) => !w.cleared), done = L.filter((w) => w.cleared);
     const item = (w) => `<div class="li btnlike" data-wr="${esc(w.id)}"><div class="ico">${ic(w.cleared ? 'ok' : w.src === 'mock' ? 'score' : w.src === 'word' ? 'books' : w.src === 'eng' || w.src === 'jg' || w.src === 'r2' || w.src === 'r3' ? 'eng' : w.src === 'nx' ? (w.subj === 'hist' ? 'scroll' : w.subj === 'sci' ? 'sci' : 'eng') : 'sci')}</div><div class="body"><div class="t">${esc(w.title || w.sub || '')}</div><div class="d">${esc(w.subjName || SUBJ_NAMES[w.subj] || '')} · ${esc(w.area || '')}${w.times > 1 ? ` · ${w.times}번 틀림` : ''}</div></div>${w.cleared ? '<span class="tag blue">다시 맞힘</span>' : '<span class="tag">다시 풀기</span>'}</div>`;
-    return `<h1 class="h1">오답 노트</h1><p class="sub">${WR_CAP ? `하루에 ${WR_CAP}문제씩만 나와요` : '하루에 두세 문제씩만 다시 풀어요'}. 다시 맞히면 파란색이 돼요</p>
+    return `<h1 class="h1">오답 노트</h1><p class="sub">${WR_CAP ? '그날 틀린 건 그날 숙제를 다 끝내고 다시 풀어요' : '하루에 두세 문제씩만 다시 풀어요'}. 다시 맞히면 파란색이 돼요</p>
       <div class="chips" style="margin-bottom:16px"><button class="chip ${f === 'all' ? 'on' : ''}" data-ws="all" type="button">전체</button>${subs.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-ws="${k}" type="button">${n}</button>`).join('')}</div>
       <div class="grid">${WR_C ? '' : myWrongCard('c12')}
         ${(() => { const td = todayWr().filter((id) => S.wrong[id]).map((id) => ({ ...S.wrong[id], id })).filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));  /* 11/8 «과목별로 선택해도 분류가 안 돼» → 오늘 풀 오답도 고른 과목만 */  /* id 를 꼭 붙여요 (없으면 「다시 풀기」가 안 눌렸어요 10/28) */ const nx = HWL().filter((h) => hwWr(h).length && !hwDone(h) && h.due > today()).sort((a, b) => a.due.localeCompare(b.due))[0];
@@ -10581,7 +10593,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611302144'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202611302214'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12480,7 +12492,7 @@
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-chstk]'); if (b) { b.classList.toggle('peel'); if (b.dataset.sk) { UI.sxPeel = UI.sxPeel || {}; UI.sxPeel[b.dataset.sk] = b.classList.contains('peel'); } } });
   function go(tab) { UI.tab = tab; UI.run = null; UI.stOnly = null; UI.clRun = null; UI.clSeq = null; UI.m3rv = null; UI.lib = null; UI.nxUnit = null; if (tab !== 'score') UI.mockId = null; render(); window.scrollTo(0, 0); }
   function startTask(k) {
-    if (k === 'wrong') { const q = todayWr(); if (q.length) { UI.tab = 'hw'; UI.run = { kind: 'retry', id: q[0], queue: q.slice(1), back: 'hw' }; render(); window.scrollTo(0, 0); } else go('wrong'); return; }
+    if (k === 'wrong') { const q = todayWr(); if (WR_CAP && q.length) { let lk = 0; try { lk = wrLeftOthers(todayTasks().tasks); } catch (e) {} if (lk) { toast(`숙제 ${lk}개를 다 끝내면 풀어요`); return; } } if (q.length) { UI.tab = 'hw'; UI.run = { kind: 'retry', id: q[0], queue: q.slice(1), back: 'hw' }; render(); window.scrollTo(0, 0); } else go('wrong'); return; }
     if (k.startsWith('wq:')) return wqOpen(k.slice(3));
     if (k.startsWith('cl:mq:mm:')) { const m = jwMq(k.slice(6)); if (m) nxStart(m.s.id, 'exam'); return; }
     if (k.startsWith('cl:mq:')) { const [mid, kk] = [k.slice(6, k.lastIndexOf(':')), +k.slice(k.lastIndexOf(':') + 1)], mk = (NXD.mocks || []).find((m) => m.id === mid); if (mk && mqSet(mk, kk)) nxStart(`mq:${mid}:${kk}`, 'exam'); return; }
@@ -12557,7 +12569,7 @@
       b.onclick = (e) => { e.stopPropagation(); if (b.dataset.seg) UI.scoreSeg = b.dataset.seg; if (fromCls && b.dataset.go === 'hw' && b.closest('main')) { UI.hwRun = null; return go('exam'); } go(b.dataset.go); }; });
     $$('[data-goalset]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); goalSheet(); }));
     $$('[data-task]').forEach((b) => (b.onclick = () => startTask(b.dataset.task)));
-    $$('[data-tmgo]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); tmGo(b.dataset.tmgo, b.dataset.tmti); }));  // 시작은 시간만 재요. 인강 사이트·공부 화면은 줄을 눌러 열어요 (11/2)
+    $$('[data-tmgo]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (b.dataset.tmgo === 'wrong' && b.closest('.wr-lock')) { startTask('wrong'); return; } tmGo(b.dataset.tmgo, b.dataset.tmti); }));  // 시작은 시간만 재요. 인강 사이트·공부 화면은 줄을 눌러 열어요 (11/2)
     $$('[data-tmpz]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.tmpz, r = tmOf(k); if (!r) return; if (r === P.run) { pPause(); toast(r.paused ? '멈췄어요 · 「이어 하기」로 다시 재요' : '이어서 재요'); } else tmGo(k, b.dataset.tmti); }));
     $$('[data-tmopen]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); tmSheet(b.dataset.tmopen); }));
     $$('[data-clch]').forEach((b) => (b.onclick = () => { UI.clCh = +b.dataset.clch; render(); }));

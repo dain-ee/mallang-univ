@@ -6379,3 +6379,6 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .hcal-g .hcal-d.exam .hc-n { color: var(--blue); font-weight: 800; }
 .hcal-d .hc-x { font-size: 11px; font-weight: 700; line-height: 1.25; color: var(--t1); text-align: center; word-break: keep-all; overflow-wrap: anywhere; max-width: 100%; }
 .hcal-key i.exam { background: var(--blue-soft); border-radius: 4px; }
+
+/* 11/30 윤건 오답 줄: 다른 숙제가 남아 있으면 옅게 (누르면 「다 끝내면 풀어요」) */
+.li.wr-lock { opacity: .55; }
