@@ -2156,8 +2156,10 @@
         save('my'); close(); render(); toast(`못 푼 ${pp.length}문제는 오답 탭에 「모름」으로 모아 뒀어요${it.total - myDone(it) <= 0 ? ' · 이 숙제는 끝!' : ''}`); };
     });
   }
-  function myWrongCard(cls) {
-    const L = myS().items.filter((it) => (it.wrong || []).length || (it.redo || []).length); if (!L.length) return '';
+  // 12/1 «이거 수학이면 수학 탭에서만 나오게 해»: 학원·과외 틀린 문제를 수업 이름·책 이름으로 과목을 나눠요
+  const myItSubj = (it) => { const s = myCls(it.cls).name + ' ' + it.book; return /한국사/.test(s) ? '한국사' : /수학/.test(s) ? '수학' : /국어|문법/.test(s) ? '국어' : /영어/.test(s) ? '영어' : /사회/.test(s) ? '통합사회' : /과학/.test(s) ? '통합과학' : ''; };
+  function myWrongCard(cls, fN) {
+    const L = myS().items.filter((it) => ((it.wrong || []).length || (it.redo || []).length) && (!fN || myItSubj(it) === fN)); if (!L.length) return '';
     return `<section class="card ${cls}"><div class="card-h"><h2>${ic('write')} 학원·과외 틀린 문제</h2><span class="tiny">다시 풀어 맞히면 눌러요</span></div>
       ${/my-wg/.test(cls) ? (() => { const G = []; for (const it of L) { const k = it.book + '|' + myCls(it.cls).name; let g = G.find((y) => y.k === k); if (!g) G.push((g = { k, book: it.book, cn: myCls(it.cls).name, its: [] })); g.its.push(it); }
         return `<div class="my-g3">${G.map((g, n) => `<div class="my-bk" style="--i:${n}"><b>${esc(g.book)}</b><span class="tiny">${esc(g.cn)}</span><div class="my-wn">${g.its.map((it) => `${(it.wrong || []).map((v) => `<button type="button" class="${(it.pass || []).includes(v) ? 'dk' : ''}" data-mw="${esc(it.id)}:${v}">${v}${(it.pass || []).includes(v) ? '<small>모름</small>' : ''}</button>`).join('')}${(it.redo || []).map((v) => `<button type="button" class="ok" data-mw="${esc(it.id)}:${v}">${v}</button>`).join('')}`).join('')}</div></div>`).join('')}</div>`; })() : ''}${/my-wg/.test(cls) ? '' : L.map((it) => `<div class="my-wr"><b>${esc(it.book)} <span class="tiny">${esc(myCls(it.cls).name)}</span></b><div class="my-wn">${(it.wrong || []).map((v) => `<button type="button" class="${(it.pass || []).includes(v) ? 'dk' : ''}" data-mw="${esc(it.id)}:${v}">${v}${(it.pass || []).includes(v) ? '<small>모름</small>' : ''}</button>`).join('')}${(it.redo || []).map((v) => `<button type="button" class="ok" data-mw="${esc(it.id)}:${v}">${v}</button>`).join('')}</div></div>`).join('')}</section>`;
@@ -2801,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612010006', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612011038', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4735,19 +4737,22 @@
     const all = wrongList().filter((w) => !wrGone(w)); const f = UI.wrongSubj;  // 교재가 바뀌어 없어진 문제는 목록에도 안 보여요
     const wsN = (k) => (all.find((w) => w.subj === k && w.subjName) || {}).subjName || SUBJ_NAMES[k] || k;  // 11/29 정윤 오답 칩이 국어·영어·통합사회·통합과학 두 번씩: 과목 키가 달라도 이름이 같으면 한 칩
     const subs = [...new Set(all.map((w) => w.subj).filter(Boolean))].map((k) => [k, wsN(k)]).filter(([k, n], i, A) => A.findIndex((y) => y[1] === n) === i);  // 11/8 매3영·역사처럼 SUBJ_NAMES 에 없는 과목도 알약으로
+    const myOnly = [...new Set(myS().items.filter((it) => (it.wrong || []).length || (it.redo || []).length).map(myItSubj).filter(Boolean))].filter((n) => !subs.some((y) => y[1] === n)).map((n) => [(Object.entries(SUBJ_NAMES).find(([, v]) => v === n) || [n])[0], n]);
+    subs.push(...myOnly);  // 학원 오답만 있는 과목도 칩으로
+    const fN = f && f !== 'all' ? wsN(f) : null;
     const L = all.filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));
     const open = L.filter((w) => !w.cleared), done = L.filter((w) => w.cleared);
     const item = (w) => `<div class="li btnlike" data-wr="${esc(w.id)}"><div class="ico">${ic(w.cleared ? 'ok' : w.src === 'mock' ? 'score' : w.src === 'word' ? 'books' : w.src === 'eng' || w.src === 'jg' || w.src === 'r2' || w.src === 'r3' ? 'eng' : w.src === 'nx' ? (w.subj === 'hist' ? 'scroll' : w.subj === 'sci' ? 'sci' : 'eng') : 'sci')}</div><div class="body"><div class="t">${esc(w.title || w.sub || '')}</div><div class="d">${esc(w.subjName || SUBJ_NAMES[w.subj] || '')} · ${esc(w.area || '')}${w.times > 1 ? ` · ${w.times}번 틀림` : ''}</div></div>${w.cleared ? '<span class="tag blue">다시 맞힘</span>' : '<span class="tag">다시 풀기</span>'}</div>`;
     return `<h1 class="h1">오답 노트</h1><p class="sub">${WR_CAP ? '그날 틀린 건 그날 숙제를 다 끝내고 다시 풀어요' : '하루에 두세 문제씩만 다시 풀어요'}. 다시 맞히면 파란색이 돼요</p>
       <div class="chips" style="margin-bottom:16px"><button class="chip ${f === 'all' ? 'on' : ''}" data-ws="all" type="button">전체</button>${subs.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-ws="${k}" type="button">${n}</button>`).join('')}</div>
-      <div class="grid">${WR_C ? '' : myWrongCard('c12')}
+      <div class="grid">${WR_C ? '' : myWrongCard('c12', fN)}
         ${(() => { const td = todayWr().filter((id) => S.wrong[id]).map((id) => ({ ...S.wrong[id], id })).filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));  /* 11/8 «과목별로 선택해도 분류가 안 돼» → 오늘 풀 오답도 고른 과목만 */  /* id 를 꼭 붙여요 (없으면 「다시 풀기」가 안 눌렸어요 10/28) */ const nx = HWL().filter((h) => hwWr(h).length && !hwDone(h) && h.due > today()).sort((a, b) => a.due.localeCompare(b.due))[0];
           // 11/29 정윤 «오답 C»: 오늘 풀 오답은 위에 한 줄, 아래 학원·과외 교재별 번호판 카드 3단
-          if (WR_C) return `<section class="card c12 wr-band"><div><span class="esx-lab">오늘 풀 오답${td.length ? ` · ${esc(td[0].subjName || SUBJ_NAMES[td[0].subj] || '')}` : ''}</span><h3>${td.length ? `${esc(td[0].title || td[0].sub || '')}${td.length > 1 ? ` <span class="tiny">외 ${td.length - 1}문제</span>` : ''}` : WR_CAP && open.length ? '오늘 몫 오답은 끝!' : '오늘 오답은 끝!'}</h3>${!td.length && nx ? `<p class="tiny" style="margin:4px 0 0">다음 오답은 ${md(nx.due)}에 나와요</p>` : ''}</div><div class="wr-band-a">${td.length ? `<button class="btn primary big" id="wr-today" type="button">${td.length}문제 다시 풀기</button>` : ''}${open.length ? `<button class="btn big soft" type="button" onclick="const l=this.closest('section').querySelector('.wr-all');l.hidden=!l.hidden;this.textContent=l.hidden?'모아 둔 오답 보기':'접기'">모아 둔 오답 보기</button>` : ''}</div>${open.length ? `<div class="list wr-all" hidden>${open.slice(0, 60).map(item).join('')}</div>` : ''}</section>${myWrongCard('c12 my-wg')}`;
+          if (WR_C) return `<section class="card c12 wr-band"><div><span class="esx-lab">오늘 풀 오답${td.length ? ` · ${esc(td[0].subjName || SUBJ_NAMES[td[0].subj] || '')}` : ''}</span><h3>${td.length ? `${esc(td[0].title || td[0].sub || '')}${td.length > 1 ? ` <span class="tiny">외 ${td.length - 1}문제</span>` : ''}` : WR_CAP && open.length ? '오늘 몫 오답은 끝!' : '오늘 오답은 끝!'}</h3>${!td.length && nx ? `<p class="tiny" style="margin:4px 0 0">다음 오답은 ${md(nx.due)}에 나와요</p>` : ''}</div><div class="wr-band-a">${td.length ? `<button class="btn primary big" id="wr-today" type="button">${td.length}문제 다시 풀기</button>` : ''}${open.length ? `<button class="btn big soft" type="button" onclick="const l=this.closest('section').querySelector('.wr-all');l.hidden=!l.hidden;this.textContent=l.hidden?'모아 둔 오답 보기':'접기'">모아 둔 오답 보기</button>` : ''}</div>${open.length ? `<div class="list wr-all" hidden>${open.slice(0, 60).map(item).join('')}</div>` : ''}</section>${myWrongCard('c12 my-wg', fN)}`;
           return `<section class="card c7 col-card"><div class="card-h"><h2>오늘 풀 오답</h2></div>${td.length ? `<div class="list">${td.map(item).join('')}</div>` : `<div class="empty">${gh('yay', 'gh-empty')}<b>${WR_CAP && open.length ? '오늘 몫 오답은 끝!' : '오늘 오답은 끝!'}</b>${nx ? `<span>다음 오답은 ${md(nx.due)}에 나와요</span>` : WR_CAP && open.length ? `<span>전에 쌓인 ${open.length}개는 내일부터 ${WR_CAP}개씩 나와요</span>` : ''}</div>`}
           ${td.length || open.length ? `<div class="wr-acts">${td.length ? `<button class="btn primary big" id="wr-today" type="button">${td.length}문제 풀기</button>` : ''}${open.length ? `<button class="btn big soft" type="button" onclick="const l=this.closest('section').querySelector('.wr-all');l.hidden=!l.hidden;this.textContent=l.hidden?'모아 둔 오답 보기':'접기'">모아 둔 오답 보기</button>` : ''}</div>` : ''}
           ${open.length ? `<div class="list wr-all" hidden style="margin-top:12px">${open.slice(0, 60).map(item).join('')}</div>` : ''}</section>`; })()}
-        ${weakCard(open, WR_C && !myWrongCard('c12 my-wg') ? 'c12' : 'c5')}
+        ${weakCard(open, WR_C && !myWrongCard('c12 my-wg', fN) ? 'c12' : 'c5')}
         ${f === 'all' ? subjWrongCard('c12') : ''}
         ${done.length ? `<section class="card c12"><div class="card-h"><h2>다시 맞힌 문제 ${done.length}</h2></div><div class="list">${done.slice(0, 40).map(item).join('')}</div></section>` : ''}
       </div>`;
@@ -10593,7 +10598,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612010006'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612011038'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
