@@ -2803,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612011038', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612011058', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6469,8 +6469,10 @@
       if (TEACHER || PEEK || DAY_OFF() || !pulled || UI.run) return;
       let L, A; try { A = todayTasks().tasks.filter((t) => !t.memo && t.icon !== 'party'); L = A.filter((t) => !t.done); } catch (e) { return; }
       const v = { d: realToday(), n: L.length, tot: A.length, t: L.slice(0, 4).map((t) => String(t.t).slice(0, 40)) }, o = S.left || {};
-      if (o.d === v.d && o.n === v.n && o.tot === v.tot && JSON.stringify(o.t) === JSON.stringify(v.t)) return;
-      S.left = { ...v, at: Date.now() }; save('left');
+      if (o.d === v.d && o.n === v.n && o.tot === v.tot && JSON.stringify(o.t) === JSON.stringify(v.t) && o.h && o.h[v.d]) return;
+      // 12/1 «객관적으로 잘한 지표를 하나 정하라구»: 날마다 [끝낸 수, 전체]를 h 에 14일치 남겨요 → 매일 리포트가 숙제 완료율로 판정
+      const h = { ...(o.h || {}), [v.d]: [v.tot - v.n, v.tot] }; for (const k of Object.keys(h).sort().slice(0, -14)) delete h[k];
+      S.left = { ...v, h, at: Date.now() }; save('left');
     }, 2500);
   }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -10598,7 +10600,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612011038'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612011058'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
