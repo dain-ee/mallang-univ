@@ -2803,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612012151', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612012156', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10218,11 +10218,15 @@
       const e = { id: 'a' + Date.now().toString(36), at: Date.now(), k, sel: cur.sel.slice(0, 300), body: body.slice(0, 1200), title: scrTitle(), tab: UI.tab, run: UI.run ? JSON.parse(JSON.stringify(UI.run)) : null };
       S.ask = [e, ...(S.ask || [])].slice(0, 60); addMark(k === 'q' ? 'b' : 'y', e.id); save('ask', 'mk'); mkApply(); window.getSelection().removeAllRanges();
       if (k === 'm') { bar.dataset.mode = ''; hide(); toast('필기를 문장 아래에 붙였어요'); return; }
-      bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><div class="mk-sel nt">${noteHtml(e.body)}</div><p class="mk-wait"><i></i><i></i><i></i> 답을 쓰고 있어요</p></div>`;
+      bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><div class="mk-sel nt">${noteHtml(e.body)}</div><p class="mk-wait"><i></i><i></i><i></i> 답을 쓰고 있어요</p></div>`; fit();
       const a = await askAi(e, ctx);
-      bar.innerHTML = `<div class="mk-form"><div class="mk-sel nt">${noteHtml(e.body)}</div><div class="mk-ans nt">${a ? noteHtml(a) : '지금은 바로 답을 못 받았어요. 질문은 질문 탭에 남겨 뒀고, 선생님이 보고 답해 줄게요.'}</div><div class="mk-fb"><button type="button" class="mk-md" data-mkx>닫기</button><button type="button" class="mk-md mk-go" data-mkqna>질문 탭에서 보기</button></div></div>`; if (cur && cur.rect) place(cur.rect);
+      bar.innerHTML = `<div class="mk-form"><div class="mk-sel nt">${noteHtml(e.body)}</div><div class="mk-ans nt">${a ? noteHtml(a) : '지금은 바로 답을 못 받았어요. 질문은 질문 탭에 남겨 뒀고, 선생님이 보고 답해 줄게요.'}</div><div class="mk-fb"><button type="button" class="mk-md" data-mkx>닫기</button><button type="button" class="mk-md mk-go" data-mkqna>질문 탭에서 보기</button></div></div>`; fit();
     }
-    const place = (r) => { bar.hidden = false; const w = bar.offsetWidth || 280; bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; bar.style.top = Math.min(innerHeight - 64, r.bottom + 12) + 'px'; };
+    const place = (r) => { bar.hidden = false; const w = bar.offsetWidth || 280, h = bar.offsetHeight || 56; bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+      // 12/1 정윤 «닫기가 가끔 안 나와»: 답이 길면 창이 화면 아래로 넘쳐 닫기 단추가 가려졌어요 → 밑에 자리가 없으면 고른 글자 위로, 그래도 안 되면 화면 안에 맞춰요
+      let top = r.bottom + 12; if (top + h > innerHeight - 8) top = r.top - h - 12 >= 8 ? r.top - h - 12 : Math.max(8, innerHeight - h - 8); bar.style.top = top + 'px'; };
+    const fit = () => { if (bar.hidden) return; if (cur && cur.rect) return place(cur.rect); const h = bar.offsetHeight, t = parseFloat(bar.style.top) || 8; if (t + h > innerHeight - 8) bar.style.top = Math.max(8, innerHeight - h - 8) + 'px'; };
+    addEventListener('resize', fit);
     document.addEventListener('selectionchange', () => { clearTimeout(bar.t); bar.t = setTimeout(() => {
       const sel = window.getSelection(); { const an = sel && sel.anchorNode, ae = an && (an.nodeType === 1 ? an : an.parentElement); if (ae && ae.closest('.nt-ed, .mk-bar')) return; }  // 필기 칸 안에서 글자를 고를 땐 표시 막대가 끼어들지 않게
       const t = sel && String(sel).trim(); if (!t || !sel.rangeCount || sel.isCollapsed) { if (!(cur && cur.id) && bar.dataset.mode !== 'form') hide(); return; }
@@ -10606,7 +10610,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612012151'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612012156'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

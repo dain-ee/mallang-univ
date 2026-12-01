@@ -5505,7 +5505,7 @@ mark.mk.mk-u.mk-new { animation: mkFade .4s both; }
 
 /* 11/24 형광펜 옆 질문·메모 */
 .mk-md.mk-ask, .mk-md.mk-go { background: var(--blue); color: #fff; }
-.mk-bar[data-mode="form"] { display: block; width: min(360px, calc(100vw - 16px)); padding: 14px; }
+.mk-bar[data-mode="form"] { display: block; width: min(360px, calc(100vw - 16px)); padding: 14px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }  /* 12/1 답이 길어도 닫기 단추가 화면 안에 */
 .mk-form { display: flex; flex-direction: column; gap: 10px; }
 .mk-sel { margin: 0; padding: 8px 10px; border-radius: 10px; background: #f2f4f6; font-size: 13px; line-height: 1.5; color: #4e5968; word-break: keep-all; }
 .mk-form textarea { width: 100%; padding: 10px 12px; border: 1px solid #e5e8eb; border-radius: 12px; font: inherit; font-size: 15px; line-height: 1.5; resize: none; outline: none; }
