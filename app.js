@@ -2803,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612011058', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612011617', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9250,10 +9250,16 @@
   // 11/27 선생님 «영어 문제는 수업으로 나중에 할 거야 · 남은 화·토 수업에 시험 직전까지 다 분배 · 윤건이는 본문만 외우면 돼» → 기말 계획 영어 문제 세트를 남은 수업 6번에
   const YGE = (h, ids) => ({ m3: [], off: ['lw'], lt: [], sq: [{ h, ids }] });
   YG_JWT_FIX['2026-11-28'] = { m3: [], off: ['lw'], lt: [], sq: [{ h: '수업 전 시험 · 7·8과 섞은 진짜 시험지 15문제', ids: ['rx78'] }, { h: '7과 · 단어 · 의사소통 · 본문 선생님 스타일', ids: ['yp:e7:t3:0', 'yp:e7:t4:0', 'yp:e7:t6:0'] }, { h: '7과 문법 · 본문 · 기출비 상·중상', ids: ['cf7g', 'cf7r'] }] };  // 11/28 «7과 학습지 다 빼고 8과로 · 바로 띄워»  // 11/28 «오늘 수업 왜 이렇게 없어» → 7과 문법 25·본문 35 더함  // 11/27 «시험은 7-8과 혼합 15개, 진짜 시험 문제 · 학습지는 저번에 했잖아» → 학습지 빼고(noWs)  // 11/28 «8과는 왜 하나도 없어 · 각각 다시 넣어 줘» → noWs 뺌: 수업 카드 학습지 칸(NXD.wscl 11/28)이 8과 학교 학습지 13세트(ws8…r1)
-  YG_JWT_FIX['2026-12-01'] = YGE('7과 · 선생님 스타일 실전 1회', ['yp:e7:t1:0']);
-  YG_JWT_FIX['2026-12-05'] = YGE('7과 실전 2회 · 8과 본문 선생님 스타일', ['yp:e7:t2:0', 'yp:e8:t6:0']);
+  // 12/1 «8과 학습지 본문 Part 1~6 + 8과 본문 학교 스타일 중 15문제 + 7과 실전 2회 + 8과 실전 2회 + 8과 기출비 상·중상 오늘 이만큼 할 거야» (모두 안 푼 문제)
+  //   중 문제는 실전 1회에서만 뽑아요(오늘 실전 2회와 안 겹치게) · 원래 오늘 7과 실전 1회는 12/12로, 12/5·12/12 의 실전 2회는 오늘 해서 빼요
+  YG_JWT_FIX['2026-12-01'] = { m3: [], off: ['lw'], lt: [], noWs: 1,
+    sq: [{ h: '8과 학습지 본문 · Part 1~6', ids: ['ws8r1r1', 'ws8r2r1', 'ws8r3r1', 'ws8r4r1', 'ws8r5r1', 'ws8r6r1'] }, { h: '8과 본문 · 학교 스타일 중', ids: ['lc:2026-12-01:e8xm1'] }],
+    qx: [{ id: 'e8xm1', title: '8과 본문 · 학교 스타일 중', sub: '선생님 스타일 본문 지문 문제 · 중', from: ['e8:t1'], lv: [2, 3], k: 15, sq: 1 }],
+    tp: {} };
+  YG_JWT_FIX['2026-12-01'].sq.push({ h: '7과 · 8과 선생님 스타일 실전 2회', ids: ['yp:e7:t2:0', 'yp:e8:t2:0'] }, { h: '8과 문법 · 본문 · 기출비 상·중상', ids: ['e8gx', 'e8rx'] });
+  YG_JWT_FIX['2026-12-05'] = { ...YGE('8과 본문 선생님 스타일', ['yp:e8:t6:0']), noWs: 1 };  // 12/1 7과 실전 2회는 12/1에 해요 · 7과 학습지 3회독은 빼기로 했던 것(11/28)
   YG_JWT_FIX['2026-12-08'] = YGE('8과 실전 1회 · 7과 심화', ['yp:e8:t1:0', 'yp:e7:t7:0']);
-  YG_JWT_FIX['2026-12-12'] = YGE('8과 · 선생님 스타일 실전 2회', ['yp:e8:t2:0']);
+  YG_JWT_FIX['2026-12-12'] = YGE('7과 · 선생님 스타일 실전 1회', ['yp:e7:t1:0']);  // 12/1 원래 12/1 몫을 옮겨요 · 8과 실전 2회는 12/1에 해요
   YG_JWT_FIX['2026-12-15'] = YGE('8과 심화 · 시험 전날', ['yp:e8:t7:0']);
   const ygPlan = (date) => { const o = { ...(((LS0.tests || {})[date]) || {}), ...(((S.jwt || {})[date]) || {}), ...(YG_JWT_FIX[date] || {}) }; return { units: (o.units || []).length ? o.units.map(Number) : null, days: (o.days || []).length ? o.days.map(Number) : null, m3: (o.m3 || []).length ? o.m3.map(Number) : null, tu: (o.tu || []).length ? o.tu.map(Number) : null, gr: (o.gr || []).length ? o.gr.map(String) : null, gt: (o.gt || []).length ? o.gt.map(String) : null, tx: (o.tx || []).length ? o.tx.map(String) : null, off: o.off || [], rq: (o.rq || []).map(String), gl: o.gl || {}, gx: (o.gx || []).map(String), lt: (o.lt || []).map(String), rqa: o.rqa || [], wsLast: !!o.wsLast, noWs: !!o.noWs, wsDone: !!o.wsDone, qx: o.qx || [], sq: o.sq || [], tp: o.tp || {}, n: o.n || 15, wn: o.wn || 20, mn: o.mn || 10 }; };
   const M3U = () => ((NXD.subjects || []).find((x) => x.key === 'm3') || {}).units || [];
@@ -9312,9 +9318,9 @@
     for (const sid of P.gx || []) { const R = (NXD.rq || []).find((x) => x.id === sid); if (!R) continue; const id = `lc:${date}:${sid}`; for (const q of R.qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; const x = mk(id, R.title, R.sub, R.qs); if (x) out.gr.push(x); }
     for (const A of P.rqa || []) { const R = (NXD.rq || []).find((x) => x.id === A.id); if (!R) continue; const id = `lc:${date}:${A.id}`, qs = A.k ? R.qs.slice(0, A.k) : R.qs; for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; const x = mk(id, A.title || R.title, A.sub || R.sub, qs); if (x) out.rqa.push(x); }
     for (const sid of P.rq || []) { const R = (NXD.rq || []).find((x) => x.id === sid); if (!R) continue; const id = `lc:${date}:${sid}`; for (const q of R.qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; const x = mk(id, R.title, R.sub, R.qs); if (x) out.rq.push(x); }
-    for (const A of P.qx || []) { const id = `lc:${date}:${A.id}`; if (NXSETS[id]) { out.rq.push(NXSETS[id]); continue; }
+    for (const A of P.qx || []) { const id = `lc:${date}:${A.id}`; if (NXSETS[id]) { if (!A.sq) out.rq.push(NXSETS[id]); continue; }  /* A.sq: sq 소제목 안에 id 로 넣어 순서대로 보여요(12/1) */
       const pool = A.from.flatMap((x) => (NXSETS[x] || {}).qs || []).filter((q) => q.t === 'mc' && q.p && !['대화', '어휘'].includes(q.cat) && A.lv.includes(q.lv || 2)).filter((q, i, L) => L.findIndex((y) => y.q + y.ch.join() === q.q + q.ch.join()) === i);
-      const qs = pool.slice(0, A.k); for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; const x = mk(id, A.title, A.sub, qs); if (x) out.rq.push(x); }
+      const qs = pool.slice(0, A.k); for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; const x = mk(id, A.title, A.sub, qs); if (x && !A.sq) out.rq.push(x); }
     // 11/24 «안 한 것들 하면서 · 의사소통 8단원 뒤에 문제 여러 개 문법 학습지 꼴 그대로 하고, 뒤에 기출비에서 갖고 온 문제 상·중상 · 본문도 마찬가지»
     //   → jwt[날짜].sq = [{ h: 소제목, ids: [NXD.rq 묶음 id …] }] 를 적힌 순서대로 (학습지 꼴 묶음은 읽기 화면 learn 부터)
     out.sq = (P.sq || []).map((G) => ({ h: G.h || '', xs: (G.ids || []).map((sid) => { const R = (NXD.rq || []).find((x) => x.id === sid); if (!R) return NXSETS['pp:' + sid] || NXSETS[sid] || null;  /* 11/27 기말 계획 세트(yp:…)도 수업 카드에 */ const id = `lc:${date}:${sid}`; for (const q of R.qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; return mk(id, R.title, R.sub, R.qs, R.learn); }).filter(Boolean) })).filter((G) => G.xs.length);
@@ -9391,7 +9397,7 @@
     if (isUp && upX) {
       const s = { date: sel, time: upX.time, open: !!(sl0 && sl0.open && sl0.date === sel), left: new Date(`${sel}T${upX.time || '00:00'}:00`).getTime() - nxNow() };
       const B = YG_CLS && ygHas(sel, s.open) ? ygClassCard(s, t, true) : JW_CLS ? jwClassCard(s, t, true) : null;
-      if (B) { h1 = B.h1; s1 = B.tests; s2 = B.items; sub2 = B.sub2; }
+      if (B) { h1 = B.h1; s1 = B.tests === '<div class="list"></div>' ? '' : B.tests; s2 = B.items; sub2 = B.sub2; }  /* 12/1 시험 없는 날(off lw)에 빈 「단어 시험」 칸이 달력에 뜨던 것 */
       else { const LH = LSN(sel), can = s.open || ROLE_T, q = !LH.length && sl0 && sl0.date === sel ? nxLesson(sel) : null; h1 = '수업 문제'; s1 = q ? `<div class="list"><div class="li"><div class="ico">${ic('books')}</div><div class="body"><div class="t">${esc(q.title)} · ${q.qs.length}문제</div><div class="d">${esc(nxMixTxt(q))}</div></div></div></div>` : ''; s2 = LH.length ? `<div class="list">${LH.map((h) => lsnRow(h, can)).join('')}</div>` : ''; }
       h2 = clDoH(sel, t); if (!s2 && (B || !s1)) s2 = clEmpty(sel, t);
     } else if (!s2 && s1) s2 = '<p class="tiny" style="margin:0">수업 기록이 없어요</p>';
@@ -10600,7 +10606,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612011058'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612011617'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
