@@ -2803,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612012156', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612021740', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3525,6 +3525,62 @@
     return `${b.easy ? `<p class="sp-easy">${r2U(b.easy).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : ''}${b.rows.map((r) => `<div class="sp-row"><div class="sp-lab">${esc(r.lab)}${r.sub ? `<span>${esc(r.sub)}</span>` : ''}</div>${r.cols ? `<div class="sp-cols">${r.cols.map((c) => `<div><span class="sp-ct">${esc(c.t)}</span><div class="sp-cs">${c.ex.map((x) => spChip(x, c)).join('')}</div></div>`).join('')}</div>` : `<div class="sp-cs">${r.ex.map((x) => spChip(x, r)).join('')}</div>`}</div>`).join('')}${b.orig ? `<details class="sp-orig"><summary>프린트 원문 보기</summary>${b.orig.map((t) => `<p>${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}</details>` : ''}`;
   }
   function r2U(t) { return esc(t).replace(/&lt;(\/?)u&gt;/g, '<$1u>'); }
+  // 12/2 정윤 «필기 내용을 따로 안 하고 저 PPT처럼 지문에 바로바로 보이게» → 「해설 필기」 블록을 지문 위에 겹쳐요.
+  // 짧은 구절은 밑줄 + 바로 밑에 작은 글씨, 긴 구절([A] 같은 범위)은 밑줄 + 끝에 작은 글씨. 지문에서 못 찾은 필기만 따로 남겨요
+  function r2sAnno(study) {
+    const SB = [].concat(study || []), pi = SB.findIndex((b) => /^지문/.test(b.h || '') && (b.p || []).length), fx = SB.map((b, i) => (/해설 필기/.test(b.h || '') && (b.pts || []).length ? i : -1)).filter((i) => i >= 0);
+    if (pi < 0 || !fx.length) return SB;
+    const P = SB[pi].p.map(String), SK = /[\s『』「」“”"‘’'*·,.?!…]/;
+    const ch = []; P.forEach((s, k) => { for (let j = 0; j < s.length; j++) { if (s[j] === '<') { const e = s.indexOf('>', j); if (/^<\/?u>$/.test(s.slice(j, e + 1))) { j = e; continue; } } if (!SK.test(s[j])) ch.push([k, j]); } });
+    const N = ch.map(([k, j]) => P[k][j]).join(''), nm = (t) => [...String(t)].filter((c) => !SK.test(c)).join('');
+    const AN = [], SM = [], left = []; let cur = 0;
+    const find = (h, from) => { let a = N.indexOf(h, from); if (a >= 0) return [a, a + h.length]; const re = new RegExp([...h].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(?:\\([^)]*\\))?'), 'g'); re.lastIndex = from; const m = re.exec(N); return m ? [m.index, m.index + m[0].length] : null; };
+    for (const f of fx) for (const q of SB[f].pts) {
+      const raw = String(q.t || '');
+      if (/^\s*▶/.test(raw)) { if (cur) SM.push({ at: cur - 1, nx: AN.length, t: raw.replace(/^\s*▶\s*/, ''), d: [].concat(q.d || []) }); else left.push(q); continue; }
+      const t0 = raw.replace(/^\s*((\[[^\]]*\]|[□△○◇◆■●▷]|[㉠-㉻]|[ⓐ-ⓩ]|\d+문단)\s*)+/, '');
+      const parts = !t0.includes('~') && /,\s/.test(t0) && t0.length <= 24 ? t0.split(/,\s*/) : [t0], got = [];
+      let c2 = cur;
+      for (const pt of parts) {
+        const [h, tl] = pt.split('~').map(nm); if (!h) continue;
+        const ok = (h.length >= 2 ? find(h, c2) || find(h, 0) : find(h, c2)); if (!ok) { got.length = 0; break; }
+        let [a, b] = ok; if (tl) { const e = find(tl, b); if (e) b = e[1]; }
+        got.push({ a, b, d: [] }); c2 = b;
+      }
+      if (!got.length) { left.push(q); continue; }
+      got[got.length - 1].d = [].concat(q.d || []); AN.push(...got); cur = c2;
+    }
+    if (!AN.length) return SB;
+    // 짧고 다른 필기와 겹치지 않으면 밑에 달기(col)
+    AN.forEach((x) => { x.col = x.d.length && x.b - x.a <= 12 && x.d.every((t) => t.length <= 16) && !AN.some((y) => y !== x && y.a < x.b && x.a < y.b) && ch[x.a][0] === ch[x.b - 1][0]; });
+    const cov = new Array(N.length).fill(0), endAt = {}, colAt = {}; AN.forEach((x, n) => { for (let i = x.a; i < x.b; i++) cov[i]++; if (x.col) colAt[x.a] = x; else (endAt[x.b - 1] = endAt[x.b - 1] || []).push(x); });
+    const pos = {}; ch.forEach(([k, j], i) => { pos[k + ':' + j] = i; });
+    const note = (d) => d.map((t) => esc(t)).join('<br>');
+    // ▶ 요약은 그 대목 끝에: 다음 필기가 같은 문단이면 그 필기 줄 바로 앞 줄 끝, 아니면 문단 끝
+    const smAt = {}; SM.forEach((x) => { const [k, j] = ch[x.at], s = P[k], nx = AN[x.nx]; let e = s.length - 1; if (nx && ch[nx.a][0] === k) { const c = s.lastIndexOf(' / ', ch[nx.a][1]); if (c >= j) e = c - 1; } (smAt[k + ':' + e] = smAt[k + ':' + e] || []).push(x); });
+    const ph = P.map((s, k) => {
+      let o = '', open = 0, colEnd = -1, pend = '';
+      const flush = () => { if (!pend) return; if (open === 1) { o += '</span>'; open = 0; } o += pend; pend = ''; if (open === 2) open = 0; };
+      for (let j = 0; j < s.length; j++) {
+        if (s[j] === '<') { const e = s.indexOf('>', j), tg = s.slice(j, e + 1); if (/^<\/?u>$/.test(tg)) { flush(); if (open) { o += '</span>'; open = 0; } o += tg; j = e; continue; } }
+        const i = pos[k + ':' + j];
+        if (pend && (/\s/.test(s[j]) || i != null && (colAt[i] || cov[i] > 0))) flush();  // 낱말 중간(「정도」로)에서 끊지 않고 낱말 끝에 달아요
+        if (i != null && colAt[i]) { if (open) { o += '</span>'; open = 0; } o += '<span class="pn-c"><span class="pn-u">'; colEnd = colAt[i].b - 1; open = 2; }
+        const want = i != null ? cov[i] > 0 && !pend : open === 1 && j + 1 < s.length && !pend;  // 낱말 사이 띄어쓰기는 밑줄을 이어요
+        if (open !== 2) { if (want && !open) { o += '<span class="pn-u">'; open = 1; } else if (!want && open) { o += '</span>'; open = 0; } }
+        o += esc(s[j]);
+        if (i != null && i === colEnd) { pend += `</span><small class="pn-n">${note(colAt[Object.keys(colAt).find((a) => colAt[a].b - 1 === i)].d)}</small></span>`; colEnd = -1; }
+        if (i != null && endAt[i]) { if (open === 1) { o += '</span>'; open = 0; } pend += endAt[i].filter((x) => x.d.length).map((x) => `<small class="pn-n pn-i">${note(x.d).replace(/<br>/g, ' · ')}</small>`).join(''); }
+        const sm = smAt[k + ':' + j];
+        if (sm) pend += sm.map((x) => `<span class="pn-s">▶ ${esc(x.t)}${x.d.length ? ` <small>${x.d.map(esc).join(' · ')}</small>` : ''}</span>`).join('');
+      }
+      flush(); if (open) o += '</span>';
+      return o.replace(/ \/ /g, '<br>');
+    });
+    const out = SB.map((b, i) => (i === pi ? { ...b, ph } : b)).filter((b, i) => !fx.includes(i));
+    if (left.length) out.splice(out.indexOf(out.find((b) => b.ph)) + 1, 0, { h: '지문 전체에 대한 필기', pts: left });
+    return out;
+  }
   // 채점 비교: 문장부호(쉼표·마침표·따옴표·쌍점·줄표)는 다 빼고 낱말만, 대소문자 무시. 굽은 아포스트로피(don’t)와 곧은 것(don't)은 같게 쳐요
   function r2Norm(t) { return String(t || '').replace(/[‘’`´]/g, "'").toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/(^|\s)'+|'+(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim(); }
   // 11/24 괄호 두 개 어형 문항은 안내 글도 두 낱말로
@@ -4182,13 +4238,13 @@
     }
     if (st === 'rd') {
       const cards = x.cs.map((c) => { const done = finDone(c); return `<div class="r2s-c"><div class="row between" style="margin:20px 0 8px"><h3 class="r2s-ct">${esc(c.title)}</h3>${done ? '' : '<span class="tag">1회독 전</span>'}</div>${done ? '' : `<div class="ls-box warn" style="margin:0 0 12px"><b>이 개념은 1회독을 아직 안 했어요</b><p>여기서 1회독 내용을 읽는 것으로 대신해요. 천천히 읽고 넘어가요</p></div>${c.sum && !(/^hist/.test(x.sj) && (X.study || []).length) ? finRead(c) : ''}`}${finSumHtml(c)}${(done || (/^hist/.test(x.sj) && (X.study || []).length)) && c.sum ? `<details class="hw-more"><summary><b>교과서 풀이 다시 읽기</b></summary>${finRead(c)}</details>` : ''}</div>`; }).join('');
-      const blk = (b) => `<section class="card r2s-study" style="margin-top:12px">${b.h ? `<h3 class="r2s-ct" style="margin:0 0 8px">${esc(b.h)}</h3>` : ''}${b.rows ? spCard(b) : ''}${b.map === 'cur' ? cmHtml() : b.img ? `<img src="${esc(b.img)}" alt="${esc(b.h || '그림')}" loading="lazy" style="width:100%;border-radius:12px;display:block">` : ''}${b.cap && b.map !== 'cur' ? `<p class="tiny" style="margin:6px 0 0">${esc(b.cap)}</p>` : ''}${(b.p || []).map((t) => `<p style="margin:8px 0 0;line-height:1.75">${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}${(b.figs || []).map((f, fi) => `<figure class="r2s-fig" style="--i:${fi}"><img src="${esc(f.img)}" alt="${esc(f.cap || '그림')}" loading="lazy"><figcaption>${esc(f.cap || '')}</figcaption></figure>`).join('')}${(b.pts || []).length ? `<ol class="r2s-rules">${b.pts.map((q, i) => `<li style="--i:${i}"><span class="r2s-rn">${i + 1}</span><div><b>${r2sHl(q.t)}</b>${(q.d || []).map((t) => `<span>${r2sHl(t)}</span>`).join('')}</div></li>`).join('')}</ol>` : ''}${b.table ? `<div class="tbl-wrap" style="margin-top:8px"><table class="q-tbl r2s-tbl">${b.table.map((row, ri) => `<tr>${row.map((c) => (ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table></div>` : ''}</section>`;
+      const blk = (b) => `<section class="card r2s-study" style="margin-top:12px">${b.h ? `<h3 class="r2s-ct" style="margin:0 0 8px">${esc(b.h)}</h3>` : ''}${b.rows ? spCard(b) : ''}${b.map === 'cur' ? cmHtml() : b.img ? `<img src="${esc(b.img)}" alt="${esc(b.h || '그림')}" loading="lazy" style="width:100%;border-radius:12px;display:block">` : ''}${b.cap && b.map !== 'cur' ? `<p class="tiny" style="margin:6px 0 0">${esc(b.cap)}</p>` : ''}${b.ph ? `<div class="pn-wrap"><button type="button" class="pn-tg" data-pntg>필기 숨기기</button>${b.ph.map((t) => `<p class="pn-p">${t}</p>`).join('')}</div>` : (b.p || []).map((t) => `<p style="margin:8px 0 0;line-height:1.75">${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}${(b.figs || []).map((f, fi) => `<figure class="r2s-fig" style="--i:${fi}"><img src="${esc(f.img)}" alt="${esc(f.cap || '그림')}" loading="lazy"><figcaption>${esc(f.cap || '')}</figcaption></figure>`).join('')}${(b.pts || []).length ? `<ol class="r2s-rules">${b.pts.map((q, i) => `<li style="--i:${i}"><span class="r2s-rn">${i + 1}</span><div><b>${r2sHl(q.t)}</b>${(q.d || []).map((t) => `<span>${r2sHl(t)}</span>`).join('')}</div></li>`).join('')}</ol>` : ''}${b.table ? `<div class="tbl-wrap" style="margin-top:8px"><table class="q-tbl r2s-tbl">${b.table.map((row, ri) => `<tr>${row.map((c) => (ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table></div>` : ''}</section>`;
       // 11/29 «역사 Y»: 1회독 개념 보기는 왼쪽 줄기 · 읽은 장은 접히고 지금 장만 펼쳐요 (r.sb = 지금 장)
-      const SB = X.study || [], hy = r2sFirst(x) && !X.lesson && SB.length > 1, hx = hy && !/^hist/.test(x.sj), sb = hy ? Math.min(SB.length - 1, (peek ? r.psb : r.sb) || 0) : 0, sbMax = A.rd || peek ? SB.length - 1 : Math.max(sb, r.sbm || 0);
+      const SB = r2sAnno(X.study), hy = r2sFirst(x) && !X.lesson && SB.length > 1, hx = hy && !/^hist/.test(x.sj), sb = hy ? Math.min(SB.length - 1, (peek ? r.psb : r.sb) || 0) : 0, sbMax = A.rd || peek ? SB.length - 1 : Math.max(sb, r.sbm || 0);
       // 11/29 «과학 · 위 줄기 + 한 장»: 역사 말고는 위에 줄기 칩, 아래엔 지금 장 한 장만
       const nmB = (b, i) => esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+[^)]*\)\s*$/, ''));
       const rail = hx ? `<div class="hy-top"><span class="tiny">${peek ? '1회독 때 본 개념이에요' : '오늘 처음 보는 개념이에요. 한 장씩 읽어요'}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hx-strip">${SB.map((b, i) => `<button type="button" class="${i === sb ? 'on' : i <= sbMax ? 'dn' : ''}" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}>${nmB(b, i)}</button>`).join('')}</div><div id="hy-on">${blk(SB[sb]).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : hy ? `<div class="hy-top"><span class="tiny">${peek ? '1회독 때 본 개념이에요' : '오늘 처음 보는 개념이에요. 한 장씩 읽어요'}</span><b class="tiny">${sb + 1} / ${SB.length}장</b></div><div class="hy-rail">${SB.map((b, i) => i === sb ? `<div class="hy-st on" id="hy-on">${blk(b).replace('class="card r2s-study" style="margin-top:12px"', 'class="card r2s-study hy-open"')}</div>` : `<div class="hy-st ${i < sb || i <= sbMax ? 'dn' : ''}"><button type="button" class="hy-mini" data-hysb="${i}" ${i <= sbMax ? '' : 'disabled'}><span>${esc(String(b.h || `${i + 1}장`).replace(/\s*\((교과서 )?[\d~·쪽 ]+\)\s*$/, ''))}</span><small>${i <= sbMax && i !== sb ? '읽음' : '다음'}</small></button></div>`).join('')}</div>` : '';
-      const study = X.lesson ? `<iframe class="r2s-lesson" src="${esc(X.lesson)}" title="개념 보기" style="width:100%;height:1400px;border:0;display:block;margin-top:12px;background:transparent"></iframe>` : (hy ? '' : (X.study || []).map(blk).join(''));  // 11/29 블록 그리기는 blk 로 뺐어요  // 11/15 해류: 교과서 지도 + 외우는 규칙 · 11/21 lesson 있으면 탭 화면(iframe)
+      const study = X.lesson ? `<iframe class="r2s-lesson" src="${esc(X.lesson)}" title="개념 보기" style="width:100%;height:1400px;border:0;display:block;margin-top:12px;background:transparent"></iframe>` : (hy ? '' : SB.map(blk).join(''));  // 11/29 블록 그리기는 blk 로 뺐어요  // 11/15 해류: 교과서 지도 + 외우는 규칙 · 11/21 lesson 있으면 탭 화면(iframe)
       const base = String(x.sj).replace(/\d+$/, ''), FIRST = U.who === '윤건' && /^(hist|sci)\d/.test(String(x.sj)) && !r2sFirst(x) && !peek ? R2S.filter((y) => y.sj === base && r2sFirst(y) && (y.x.study || []).length) : [];
       const peekC = FIRST.length ? `<section class="card pk-card"><span class="rc-lab" style="color:var(--blue)">1회독 개념 다시 보기</span><p class="tiny" style="margin:4px 0 10px">헷갈리면 눌러서 1회독 때 본 개념 화면으로 가요</p><div class="pk-list">${FIRST.map((y) => `<button type="button" data-r2speek="${esc(y.id)}">${esc(String(y.x.title).replace(/\s*\((교과서 )?[\d~·쪽 ]+[^)]*\)\s*$/, ''))}</button>`).join('')}</div></section>` : '';
       // 11/29 정윤 «국어 독서 B+C»: 위에 핵심어 흐름 칩, 아래 왼쪽 문단마다 한 줄(떠올리기 must) · 오른쪽 고른 문단 원문(문제 지문 그대로). 한 줄이 어느 문단인지는 낱말이 가장 많이 겹치는 문단으로 (r.dp = 지금 문단)
@@ -4257,6 +4313,7 @@
     $$('[data-esq]').forEach((b) => (b.onclick = () => { r.i = +b.dataset.esq; r.es = null; render(); window.scrollTo(0, 0); }));
     $$('[data-r2speek]').forEach((b) => (b.onclick = () => { r.peek = b.dataset.r2speek; r.psb = 0; render(); window.scrollTo(0, 0); }));
     $$('[data-r2speekx]').forEach((b) => (b.onclick = () => { r.peek = null; render(); window.scrollTo(0, 0); }));
+    $$('[data-pntg]').forEach((b) => { const w = b.parentNode, set = () => { w.classList.toggle('pn-off', !!UI.pnOff); b.textContent = UI.pnOff ? '필기 보기' : '필기 숨기기'; }; set(); b.onclick = () => { UI.pnOff = !UI.pnOff; set(); }; });  // 12/2 필기 가리고 읽어 보기
     $$('[data-hysb]').forEach((b) => (b.onclick = () => { if (r.peek) r.psb = +b.dataset.hysb; else { r.sb = +b.dataset.hysb; r.sbm = Math.max(r.sbm || 0, r.sb); } render(); const o = $('#hy-on'); if (o) { const t = o.getBoundingClientRect().top + scrollY - (($('.top') || {}).offsetHeight || 0) - 70; window.scrollTo({ top: Math.max(0, t), behavior: RM() ? 'auto' : 'smooth' }); } }));
     $$('[data-r2srv]').forEach((b) => (b.onclick = () => { r.st = 'q'; r.rv = 1; r.i = 0; top(); }));
     $$('[data-r2sgo]').forEach((b) => (b.onclick = () => { const k = b.dataset.r2sgo; if (k === 'q' && !r2sGet(x.id).rd) { r2sA(x.id).rd = { at: Date.now() }; save('r2s'); } if (k === 'auto') return auto(); if (k === 'q' && r2sSt(x) !== 'q') return auto(); r.st = k; r.i = null; r.rv = 0; top(); }));
@@ -9771,6 +9828,7 @@
   if (SR_TEST) window.__ui = UI, window.__render = () => render();  // 테스트 탭: 날짜 옮겨 보기
   if (SR_TEST) window.__ypq = (id) => { const it = YP.find((x) => x.id === id), st = NXSETS[id]; return JSON.stringify({ it: it && { day: it.day, p: it.p, n: it.qs.length, qs: it.qs.map((q) => [q.i, !!nxS().a[q.i], q.t, String(q.q || '').slice(0, 30)]) }, set: st && { nav: st.nav, n: st.qs.length, unit: st.unit } }); };
   if (SR_TEST) window.__olp = () => { finRe(); return JSON.stringify({ f: FIN_ORDER.filter((c) => c.subj === 'eng').map((c) => [c.id, addD(FIN_START, c.fday), finDone(c) ? 1 : 0]), r2: R2.map((x) => [x.id, x.day, r2Done(x) ? 1 : 0, x.x.key.length]), r3: R3.map((x) => [x.id, x.day, x.x.qs.length]) }); };
+  if (location.hostname === '127.0.0.1') window.__r2go = (id, st) => { r2sStart(id); if (st && UI.run) { UI.run.st = st; render(); } };  // 가짜 서버 확인용
   if (SR_TEST || location.hostname === '127.0.0.1') window.__ypi = (d0) => JSON.stringify(YP.filter((it) => !d0 || it.day >= d0).map((it) => [it.day, it.id, it.title, it.qs.length]));
   if (SR_TEST) window.__yp = () => { const D = {}; for (const it of YP) { const d = (D[it.day] = D[it.day] || { n: 0, s: {} }); d.n += it.qs.length; d.s[it.subj] = (d.s[it.subj] || 0) + it.qs.length; (d.t = d.t || []).push(`${it.title} (${it.qs.length})`); } return JSON.stringify(D); };  // 테스트 탭: 날마다 몫
   // 천일문 유닛은 원래 기록(S.eng.ua)으로 끝났는지 봐요. 끝났으면 계획 칸(nx.a)에도 표시해 두어 진행 숫자가 맞게
@@ -10610,7 +10668,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612012156'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612021740'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
