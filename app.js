@@ -2803,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612051806', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612051850', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9319,10 +9319,15 @@
     { h: '지난 수업에서 못 한 것 · 8과 기출비 문법·본문 상·중상 (풀던 데부터)', ids: ['@2026-12-01:e8gx', '@2026-12-01:e8rx'] },
     { h: '7과 단어 · 학교 학습지 2회독', ids: ['ws7w1r2', 'ws7w2r2', 'ws7w3r2'] },
     { h: '7과 의사소통 · 학교 학습지 2회독 → 기출비·선생님 스타일', ids: ['ws7c1r2', 'ws7c2r2', 'e7cx'] },
-    { h: '8과 단어 · 학교 학습지 빈칸·영영풀이', ids: ['ws8w3r1'] },
+    { h: '8과 단어 · 진짜 학교 학습지 (선생님 학습지 A~D)', ids: ['ws8w1t', 'ws8w2t', 'ws8w3t'] },  // 12/5 수업 중 학교 8과 학습지 사진이 와서 교과서판(ws8w3r1) 대신
     { h: '7과 본문 · 학교 학습지 Part 1~4', ids: ['ws7r1r2', 'ws7r2r2', 'ws7r3r2', 'ws7r4r1'] },
     { h: '8과 본문 · 선생님 스타일', ids: ['yp:e8:t6:0'] }] };  // 12/1 7과 실전 2회는 12/1에 해요 · 7과 학습지 3회독은 빼기로 했던 것(11/28)
-  YG_JWT_FIX['2026-12-08'] = YGE('8과 실전 1회 · 7과 심화', ['yp:e8:t1:0', 'yp:e7:t7:0']);
+  // 12/5 «오늘이랑 다음 주 화요일에서 한 번은 다 모든 학습지 거쳐야 해» → 12/8 = 남은 학습지 전부 (7과 문법 ①② · 8과 진짜 학습지 문법 ①② · 본문 Part 1~4) 먼저, 그 뒤 원래 12/8 몫
+  YG_JWT_FIX['2026-12-08'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [
+    { h: '7과 문법 · 학교 학습지 (가주어 It · call A B)', ids: ['ws7g1r2', 'ws7g2r1'] },
+    { h: '8과 문법 · 진짜 학교 학습지 (현재완료 · -thing + 형용사)', ids: ['ws8g1t', 'ws8g2t'] },
+    { h: '8과 본문 · 진짜 학교 학습지 Part 1~4 (빈칸 + 선생님 필기)', ids: ['ws8r1t', 'ws8r2t', 'ws8r3t', 'ws8r4t'] },
+    { h: '8과 실전 1회 · 7과 심화', ids: ['yp:e8:t1:0', 'yp:e7:t7:0'] }] };
   YG_JWT_FIX['2026-12-12'] = YGE('7과 · 선생님 스타일 실전 1회', ['yp:e7:t1:0']);  // 12/1 원래 12/1 몫을 옮겨요 · 8과 실전 2회는 12/1에 해요
   YG_JWT_FIX['2026-12-15'] = YGE('8과 심화 · 시험 전날', ['yp:e8:t7:0']);
   const ygPlan = (date) => { const o = { ...(((LS0.tests || {})[date]) || {}), ...(((S.jwt || {})[date]) || {}), ...(YG_JWT_FIX[date] || {}) }; return { units: (o.units || []).length ? o.units.map(Number) : null, days: (o.days || []).length ? o.days.map(Number) : null, m3: (o.m3 || []).length ? o.m3.map(Number) : null, tu: (o.tu || []).length ? o.tu.map(Number) : null, gr: (o.gr || []).length ? o.gr.map(String) : null, gt: (o.gt || []).length ? o.gt.map(String) : null, tx: (o.tx || []).length ? o.tx.map(String) : null, off: o.off || [], rq: (o.rq || []).map(String), gl: o.gl || {}, gx: (o.gx || []).map(String), lt: (o.lt || []).map(String), rqa: o.rqa || [], wsLast: !!o.wsLast, noWs: !!o.noWs, wsDone: !!o.wsDone, qx: o.qx || [], sq: o.sq || [], tp: o.tp || {}, n: o.n || 15, wn: o.wn || 20, mn: o.mn || 10 }; };
@@ -10675,7 +10680,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612051806'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612051850'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
