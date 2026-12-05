@@ -2803,7 +2803,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612051410', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612051710', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9314,7 +9314,14 @@
     qx: [{ id: 'e8xm1', title: '8과 본문 · 학교 스타일 중', sub: '선생님 스타일 본문 지문 문제 · 중', from: ['e8:t1'], lv: [2, 3], k: 15, sq: 1 }],
     tp: {} };
   YG_JWT_FIX['2026-12-01'].sq.push({ h: '7과 · 8과 선생님 스타일 실전 2회', ids: ['yp:e7:t2:0', 'yp:e8:t2:0'] }, { h: '8과 문법 · 본문 · 기출비 상·중상', ids: ['e8gx', 'e8rx'] });
-  YG_JWT_FIX['2026-12-05'] = { ...YGE('8과 본문 선생님 스타일', ['yp:e8:t6:0']), noWs: 1 };  // 12/1 7과 실전 2회는 12/1에 해요 · 7과 학습지 3회독은 빼기로 했던 것(11/28)
+  // 12/5 «저번에 윤건이 거 안 한 거 이어붙여서 더 · 그날처럼» + 12/1 «다음엔 7과 단어·의사소통, 8과 단어·의사소통 + 7과 본문, 학습지 형태로» → 12/1 못 끝낸 기출비(문법 13문제 남음·본문 전부)를 이어서 먼저, 그다음 학습지 꼴 (모두 안 푼 세트) · 8과 의사소통은 11/28 «다 빼»(읽기 단원이라 대화 없음)라 없어요
+  YG_JWT_FIX['2026-12-05'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [
+    { h: '지난 수업에서 못 한 것 · 8과 기출비 문법·본문 상·중상 (풀던 데부터)', ids: ['@2026-12-01:e8gx', '@2026-12-01:e8rx'] },
+    { h: '7과 단어 · 학교 학습지 2회독', ids: ['ws7w1r2', 'ws7w2r2', 'ws7w3r2'] },
+    { h: '7과 의사소통 · 학교 학습지 2회독 → 기출비·선생님 스타일', ids: ['ws7c1r2', 'ws7c2r2', 'e7cx'] },
+    { h: '8과 단어 · 학교 학습지 빈칸·영영풀이', ids: ['ws8w3r1'] },
+    { h: '7과 본문 · 학교 학습지 Part 1~4', ids: ['ws7r1r2', 'ws7r2r2', 'ws7r3r2', 'ws7r4r1'] },
+    { h: '8과 본문 · 선생님 스타일', ids: ['yp:e8:t6:0'] }] };  // 12/1 7과 실전 2회는 12/1에 해요 · 7과 학습지 3회독은 빼기로 했던 것(11/28)
   YG_JWT_FIX['2026-12-08'] = YGE('8과 실전 1회 · 7과 심화', ['yp:e8:t1:0', 'yp:e7:t7:0']);
   YG_JWT_FIX['2026-12-12'] = YGE('7과 · 선생님 스타일 실전 1회', ['yp:e7:t1:0']);  // 12/1 원래 12/1 몫을 옮겨요 · 8과 실전 2회는 12/1에 해요
   YG_JWT_FIX['2026-12-15'] = YGE('8과 심화 · 시험 전날', ['yp:e8:t7:0']);
@@ -9380,7 +9387,7 @@
       const qs = pool.slice(0, A.k); for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; const x = mk(id, A.title, A.sub, qs); if (x && !A.sq) out.rq.push(x); }
     // 11/24 «안 한 것들 하면서 · 의사소통 8단원 뒤에 문제 여러 개 문법 학습지 꼴 그대로 하고, 뒤에 기출비에서 갖고 온 문제 상·중상 · 본문도 마찬가지»
     //   → jwt[날짜].sq = [{ h: 소제목, ids: [NXD.rq 묶음 id …] }] 를 적힌 순서대로 (학습지 꼴 묶음은 읽기 화면 learn 부터)
-    out.sq = (P.sq || []).map((G) => ({ h: G.h || '', xs: (G.ids || []).map((sid) => { const R = (NXD.rq || []).find((x) => x.id === sid); if (!R) return NXSETS['pp:' + sid] || NXSETS[sid] || null;  /* 11/27 기말 계획 세트(yp:…)도 수업 카드에 */ const id = `lc:${date}:${sid}`; for (const q of R.qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; return mk(id, R.title, R.sub, R.qs, R.learn); }).filter(Boolean) })).filter((G) => G.xs.length);
+    out.sq = (P.sq || []).map((G) => ({ h: G.h || '', xs: (G.ids || []).map((sid0) => { const m0 = /^@(\d{4}-\d\d-\d\d):(.+)$/.exec(sid0), sid = m0 ? m0[2] : sid0; const R = (NXD.rq || []).find((x) => x.id === sid); if (!R) return NXSETS['pp:' + sid] || NXSETS[sid] || null;  /* 11/27 기말 계획 세트(yp:…)도 수업 카드에 */ const id = `lc:${m0 ? m0[1] : date}:${sid}`;  /* 12/5 「@날짜:세트」 = 그날 수업에서 풀던 묶음을 이어서 (푼 데부터) */ for (const q of R.qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id }; return mk(id, R.title, R.sub, R.qs, R.learn); }).filter(Boolean) })).filter((G) => G.xs.length);
     return out;
   }
   // 11/17 «수업도 남은 거 위에 숙제나 오답처럼 띄워 달라는 거야» → 오늘 수업에서 아직 안 끝낸 줄 수를 수업 탭 숫자로
@@ -10516,7 +10523,7 @@
       L.push(`${J.gr.map(cd).join('·')} 문법 개념 복습${G.length ? ' · ' + G.join(' · ') : ' · 하·중 단계 문제'}`); }
     if ((J.tx || []).length) L.push(`${J.tx.map(cd).join('·')} 본문 문장 분석하고 필기`);
     for (const sid of J.rq || []) { const R = (NXD.rq || []).find((x) => x.id === sid); if (R) L.push(`${R.title.replace(/ · .*$/, '')} 학교 시험 꼴 문제 ${R.qs.length}개${scT(rec(`lc:${date}:${sid}`))}`); }
-    for (const G of J.sq || []) for (const sid of G.ids || []) { const R = (NXD.rq || []).find((x) => x.id === sid), r = rec(`lc:${date}:${sid}`); if (R && r) L.push(`${R.title.replace(/ \d+문제$/, '')}${scT(r)}`); }  // 11/24 sq 묶음
+    for (const G of J.sq || []) for (const sid0 of G.ids || []) { const m0 = /^@(\d{4}-\d\d-\d\d):(.+)$/.exec(sid0), sid = m0 ? m0[2] : sid0; const R = (NXD.rq || []).find((x) => x.id === sid), r = rec(`lc:${m0 ? m0[1] : date}:${sid}`); if (R && r) L.push(`${R.title.replace(/ \d+문제$/, '')}${scT(r)}`); }  // 11/24 sq 묶음
     const t0 = new Date(date + 'T00:00:00').getTime(), A = ((d.nx || {}).a) || {};
     for (const no of J.m3 || []) { const lt = [...new Set(Object.entries(A).filter(([k, v]) => k.startsWith(`m3d${no}:`) && v && v.at >= t0 && v.at < t0 + 864e5).map(([k]) => { const q = NXQ[k]; return q && q.q.lt; }).filter(Boolean))].sort(); if (!lt.length) for (const x of nxRecs(n, date)) { const m = String(x.title || '').match(/^매3영 Day (\d+) ([A-Z]) /); if (m && +m[1] === +no && !lt.includes(m[2])) lt.push(m[2]); } lt.sort(); L.push(`매3영 Day ${no}${lt.length ? ` ${lt.join('·')} 지문` : ''}`); }
     let ok = 0, tot = 0; for (const k of units) { const st = ((d.eng || {}).ua || {})[uKey(cuByNo(k))] || {}; for (const v of Object.values(st)) { tot++; if (v && v.ok) ok++; } }
@@ -10668,7 +10675,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612051410'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612051710'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
