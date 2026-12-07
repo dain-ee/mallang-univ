@@ -2681,6 +2681,7 @@
   // 주아 숙제: go 에 그래머 섹션·리스닝 쪽을 담으면 누르자마자 그 화면이 열리고, 다 풀면 저절로 끝나요 (10/26)
   function hwGoDone(h) {
     const g = h.go; if (!g) return false;
+    if (g.kind === 'core') return coreDone(g.unit);  // 12/7 천일문 핵심: 예문 다 열어 보고 판별 문제 끝
     if (g.kind === 'gram') { const u = jgU(g.unit), qs = jgQs(u, g.step, g.secs); return !!qs.length && qs.every((q) => jgRec(u, q)); }
     if (g.kind === 'jw') { const w = jwU(g.id); return !!w && w.kind === 'pick' && jpSents(w).every((x) => x.opt || jpDone(w, x)); }  // opt: 우리가 덧붙인 문장은 안 써도 끝
     if (g.kind === 'lv') return !!((S.lv || {})['d:' + lvKeyG(g)] || {}).done;  // 11/10 주아 DYB 단어: 그날 몫(게임 끝 · 금요일은 다시 시험까지 다 맞힘)
@@ -2689,7 +2690,7 @@
     if (g.kind === 'jl') { const u = jlV({ ...g, only: 1 }), T = u && u.tracks[0]; if (!T) return false; const [a, b] = jlTally(u, 'words'), qs = (T.qs || []).map((q, i) => [q, i]).filter(([q]) => jlQOk(q)); return a >= b && qs.every(([, i]) => jGet('jl', jlK(u, T, 'q', i))); }
     return false;
   }
-  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
+  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c' }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
   function hwSheet(id) {
     const h = (S.hw || []).find((x) => x.id === id); if (!h) return;
     const key = Object.keys(SUBJ_NAMES).find((k) => SUBJ_NAMES[k] === h.subj || (h.subj === '한국사' && k === 'hist'));
@@ -2803,7 +2804,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612070008', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612080005', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9961,7 +9962,7 @@
       if (!sxOn) h = esc(T.join(' '));
       const W = vocab.filter((w) => !used.has(w.en) && has(sn.en, w)); W.forEach((w) => used.add(w.en));
       const st = sn.star, tk = `${u.id}:${ps.letter}:${i}`, my = (S.m3t || {})[tk] || '';
-      const ko = !sxOn ? `<button type="button" class="sx-open" data-sxopen="${esc(sk)}">${u.subj !== 'm3' ? '구조·해석 보기' : '먼저 혼자 끊어 읽어 보고 · 구조 보기 ›'}</button>` : rv || !UI.sxAll ? `<button type="button" class="ch-stk ${(UI.sxPeel || {})[sk] ? 'peel' : ''}" data-chstk data-sk="${esc(sk)}" aria-label="해석 보기"><span>${esc(sn.ko || '')}</span></button>` : `<p class="sx-ko">${esc(sn.ko || '')}</p>`;
+      const ko = !sxOn ? `<button type="button" class="sx-open" data-sxopen="${esc(sk)}">${u.subj !== 'm3' && u.subj !== 'core' ? '구조·해석 보기' : '먼저 혼자 끊어 읽어 보고 · 구조 보기 ›'}</button>` : rv || !UI.sxAll ? `<button type="button" class="ch-stk ${(UI.sxPeel || {})[sk] ? 'peel' : ''}" data-chstk data-sk="${esc(sk)}" aria-label="해석 보기"><span>${esc(sn.ko || '')}</span></button>` : `<p class="sx-ko">${esc(sn.ko || '')}</p>`;
       const star = !st ? '' : `<div class="m3s">
         ${rv ? `<label class="m3s-r m3s-myl"><b>내 해석</b><textarea class="inp m3s-my" data-m3t="${esc(tk)}" rows="2" placeholder="/ 끊어 읽기를 보면서 내 말로 해석해 봐요">${esc(my)}</textarea></label>` : ''}
         ${(st.words || []).length ? `<div class="m3s-r"><b>속 단어</b><div><div class="m3s-w">${st.words.map((w, k) => { const on = m3Has(u, w); return `<button type="button" class="m3s-wb ${on ? 'on' : ''}" data-m3w="${esc(w)}" data-ko="${esc((st.wk || [])[k] || '')}" aria-pressed="${on}"><span>${esc(w)}</span><i>${esc((st.wk || [])[k] || '')}</i></button>`; }).join('')}</div><p class="tiny">뜻을 먼저 떠올려 보고 눌러요. 모르던 단어는 필기판에 담겨요</p></div></div>` : ''}
@@ -9985,6 +9986,45 @@
   // 11/9 올림포스 지문도 같은 문장 분석: 가짜 유닛 'olp-<지문 id>' (필기·담기 키가 매3영과 안 겹쳐요)
   const OLPU = {}, m3U = (id) => NXU[id] || OLPU[id];
   const olpU = (c) => { const id = 'olp-' + c.id; if (!OLPU[id]) { const words = (c.words || []).map(([en, ko]) => ({ en, ko })); OLPU[id] = { id, subj: 'olp', code: '올림포스', title: c.title, notes: { words, passages: [{ letter: String(c.title || '').split(' · ').pop() || c.id, type: c.type || '', source: `올림포스 ${c.pages || ''}쪽`, sents: c.sx.sents, words, translation: (c.ko || []).join('\n') }] } }; } return OLPU[id]; };
+  // 12/7 천일문 핵심 (지원 · 기본 끝): 수업은 선생님 설명, 숙제는 ① 책 개념 원문 ② 예문 구조분석(문장 구조 틀 그대로) ③ 헷갈리는 구문 판별
+  //   («내가 설명을 다 하고, 해석이 안 되는 건 아니니까 나머지 문장은 구조분석 숙제로»). 데이터 content/english/core/chNN.json
+  const CORE_BK = ENG.core || [];
+  const coreU = (no) => { for (const c of CORE_BK) { const u = (c.units || []).find((x) => +x.unit === +no); if (u) return { ...u, chN: c.ch, chT: c.title }; } return null; };
+  const corePU = (no) => { const id = 'core-' + no; if (!OLPU[id]) { const u = coreU(no); if (!u) return null; OLPU[id] = { id, subj: 'core', code: '천일문 핵심', title: u.title, notes: { words: [], passages: [{ letter: `Unit ${no}`, type: u.title, source: `천일문 핵심 Ch.${u.chN}`, sents: u.sents.map((s) => ({ ...s, pts: [...(s.rep ? ['수업 때 같이 본 대표 예문'] : []), ...(s.pts || [])] })) }] } }; } return OLPU[id]; };
+  function coreSet(no) {
+    const id = 'core:' + no; if (NXSETS[id]) return NXSETS[id]; const u = coreU(no); if (!u || !(u.qs || []).length) return null;
+    const qs = u.qs.map((z, k) => ({ i: `core:${no}:${k}`, t: 'mc', q: z.q, ch: z.ch, a: +z.a, exp: z.why || '', cat: `핵심 Unit ${no} 판별`, ty: '판별' }));
+    for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id };
+    return (NXSETS[id] = { id, title: `핵심 Unit ${no} 헷갈리는 구문 판별`, sub: `${u.title} · ${qs.length}문제`, subj: 'eng', kind: 'core', qs });
+  }
+  const coreSxN = (no) => { const u = coreU(no); return u ? u.sents.filter((s, i) => (S.sxo || {})[`core-${no}:Unit ${no}:${i}`]).length : 0; };
+  const coreDone = (no) => { const u = coreU(no), s = coreSet(no); return !!u && coreSxN(no) >= u.sents.length && (!s || !!nxLast(s.id)); };
+  function coreRun() {
+    const r = UI.run, no = r.unit, u = coreU(no); if (!u) return '<div class="qwrap"><p>준비 중이에요</p></div>';
+    const st = r.st || 'c', s = coreSet(no), L = s && nxLast(s.id), sxN = coreSxN(no), N = u.sents.length;
+    const seg = [['c', '① 개념'], ['sx', `② 구조분석 ${sxN >= N ? '✓' : `${sxN}/${N}`}`], ['q', `③ 판별${L ? ' ✓' : ''}`]];
+    const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${UI.hwRun && UI.hwRun.from === 'exam' ? '수업' : '숙제'}</button><span class="tiny">천일문 핵심 · Ch.${u.chN} ${esc(u.chT)}</span></div>
+      <p class="eyebrow" style="margin:16px 0 4px">${ic('books')} 천일문 핵심</p><h1 class="h1" style="margin:0 0 8px">Unit ${no} ${esc(u.title)}</h1>
+      <div class="seg" style="margin:0 0 16px">${seg.map(([k, nm]) => `<button type="button" class="${st === k ? 'on' : ''}" data-corest="${k}">${nm}</button>`).join('')}</div>`;
+    let body;
+    if (st === 'sx') { const pu = corePU(no);
+      body = `<div class="row between st-tools" style="margin:0 0 12px"><span class="tiny">${UI.sxAll ? '구조와 해석이 다 보여요' : '먼저 혼자 끊어 읽고 주어·동사를 찾아본 뒤 구조 보기 → 해석 스티커'}</span><button type="button" class="btn sm ${UI.sxAll ? 'primary' : ''}" data-sxall aria-pressed="${!!UI.sxAll}">${UI.sxAll ? '다시 가리기' : '다 펼치기'}</button></div>${m3Struct(pu, pu.notes.passages[0])}
+        <div class="st-next"><button class="btn primary big block" data-corest="q" type="button">③ 판별 문제 풀기 ›</button></div>`;
+    } else if (st === 'q') {
+      body = s ? `<section class="card st-sec"><div class="st-kick">③ 헷갈리는 구문 판별</div><h2>${s.qs.length}문제 · 책의 혼동주의·어법 직결 문장</h2><p>모양이 같은데 역할이 다른 것, 동사처럼 보이는데 아닌 것을 골라요. 한 문제씩 바로 채점돼요</p>
+        <div class="st-next"><button class="btn primary big block" data-corenx="${esc(s.id)}" type="button">${L ? `다시 풀기 · 지난번 ${L.ok}/${L.n}` : '판별 문제 시작'}</button></div></section>` : '<p>문제가 없어요</p>';
+    } else {
+      body = `<section class="card st-sec"><div class="st-kick">수업에서 배운 것 · 책 설명 그대로</div><h2>Unit ${no} ${esc(u.title)}</h2>${u.intro.map((x) => `<p>${esc(x)}</p>`).join('')}</section>
+        ${(u.conf || []).map((c) => `<section class="card st-sec" style="margin-top:12px"><div class="st-kick">${esc(c.h)}</div><p class="sx-en">${esc(c.en)}</p><p>▶ ${esc(c.note)}</p></section>`).join('')}
+        <div class="st-next"><button class="btn primary big block" data-corest="sx" type="button">② 구조분석 하러 가기 ›</button></div>`;
+    }
+    return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}${body}</div>`;
+  }
+  function bindCore() {
+    $$('[data-corest]').forEach((b) => (b.onclick = () => { UI.run.st = b.dataset.corest; render(); window.scrollTo(0, 0); }));
+    $$('[data-coreback]').forEach((b) => (b.onclick = () => { const R = UI.hwRun || {}; UI.hwRun = null; go(R.from || 'hw'); }));
+    $$('[data-corenx]').forEach((b) => (b.onclick = () => nxStart(b.dataset.corenx, (UI.hwRun && UI.hwRun.from) || 'hw')));
+  }
   // 11/8 «필기가 왜 스크롤 아래에 있냐고 · 바로 생겨서 바로바로 적어야» → 문장 바로 밑에 필기 칸, 모아 보기는 ④ 필기
   const m3OfSent = (u, ps, sn, i) => m3Memos(u, ps.letter).filter((m) => (m.kind === 's' && m3Key(m.t) === m3Key(sn.en)) || (m.si === i && m.kind !== 's'));
   const m3Ord = (a, b) => (a.kind === 's' ? 0 : 1) - (b.kind === 's' ? 0 : 1);
@@ -10681,7 +10721,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612070008'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612080005'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12506,7 +12546,7 @@
     let html = '';
     syncGoals();
     redoFix();
-    if (UI.run) html = (UI.run.kind === 'jyc' ? jycRun() : UI.run.kind === 'qna' ? qnaRun() : UI.run.kind === 'news' ? newsRun() : UI.run.kind === 'sci' ? sciRun() : UI.run.kind === 'unit' ? unitRun() : UI.run.kind === 'gram' ? gramRun() : UI.run.kind === 'lv' ? lvRun() : UI.run.kind === 'jl' ? jlRun() : UI.run.kind === 'jr' ? jrRun() : UI.run.kind === 'jw' ? jwRun() : UI.run.kind === 'words' ? wordsRun() : UI.run.kind === 'wqd' ? wqDays() : UI.run.kind === 'wq' ? wqPage() : UI.run.kind === 'retry' ? retryRun() : UI.run.kind === 'g3' ? g3Run() : UI.run.kind === 'drill' ? drillRun() : UI.run.kind === 'concept' ? conceptRun() : UI.run.kind === 'fin' ? finRun() : UI.run.kind === 'r2' ? r2Run() : UI.run.kind === 'r3' ? r3Run() : UI.run.kind === 'r3m' ? mkRun() : UI.run.kind === 'r2s' ? r2sRun() : UI.run.kind === 'bn' ? bnRun() : UI.run.kind === 'perf' ? perfRun() : UI.run.kind === 'pomo' ? pomoRun() : UI.run.kind === 'wallet' ? walletRun() : UI.run.kind === 'book' ? bookRun() : UI.run.kind === 'mbw' ? mbwRun() : UI.run.kind === 'qa' ? qaRun() : UI.run.kind === 'nx' ? nxRail(nxRun()) : UI.run.kind === 'nxw' ? nxwRun() : UI.run.kind === 'print' ? printRun() : '') + hwFinBar();
+    if (UI.run) html = (UI.run.kind === 'core' ? coreRun() : UI.run.kind === 'jyc' ? jycRun() : UI.run.kind === 'qna' ? qnaRun() : UI.run.kind === 'news' ? newsRun() : UI.run.kind === 'sci' ? sciRun() : UI.run.kind === 'unit' ? unitRun() : UI.run.kind === 'gram' ? gramRun() : UI.run.kind === 'lv' ? lvRun() : UI.run.kind === 'jl' ? jlRun() : UI.run.kind === 'jr' ? jrRun() : UI.run.kind === 'jw' ? jwRun() : UI.run.kind === 'words' ? wordsRun() : UI.run.kind === 'wqd' ? wqDays() : UI.run.kind === 'wq' ? wqPage() : UI.run.kind === 'retry' ? retryRun() : UI.run.kind === 'g3' ? g3Run() : UI.run.kind === 'drill' ? drillRun() : UI.run.kind === 'concept' ? conceptRun() : UI.run.kind === 'fin' ? finRun() : UI.run.kind === 'r2' ? r2Run() : UI.run.kind === 'r3' ? r3Run() : UI.run.kind === 'r3m' ? mkRun() : UI.run.kind === 'r2s' ? r2sRun() : UI.run.kind === 'bn' ? bnRun() : UI.run.kind === 'perf' ? perfRun() : UI.run.kind === 'pomo' ? pomoRun() : UI.run.kind === 'wallet' ? walletRun() : UI.run.kind === 'book' ? bookRun() : UI.run.kind === 'mbw' ? mbwRun() : UI.run.kind === 'qa' ? qaRun() : UI.run.kind === 'nx' ? nxRail(nxRun()) : UI.run.kind === 'nxw' ? nxwRun() : UI.run.kind === 'print' ? printRun() : '') + hwFinBar();
     else html = UI.tab === 'dash' ? dashView() : UI.tab === 'tsched' ? tschedView() : UI.tab === 'treport' ? treportView() : UI.tab === 'tstu' ? tstuView() : UI.tab === 'tgrade' ? tgradeView() : UI.tab === 'thw' ? thwView() : UI.tab === 'tprac' ? tbdView() : UI.tab === 'home' ? home() : UI.tab === 'hw' ? (UI.lib ? libView() : UI.nxUnit ? nxUnitView() : hwView()) : UI.tab === 'qna' ? qnaView() : UI.tab === 'wrong' ? wrongView() : UI.tab === 'score' ? scoreView() : UI.tab === 'me' ? meView() : UI.tab === 'tme' ? tmeView() : UI.tab === 'picks' ? picksView() : UI.tab === 'kmla' ? kmlaView() : UI.tab === 'iv' ? ivView() : UI.tab === 'ivs' ? ivSchedView() : UI.tab === 'uni' ? uniTabView() : UI.tab === 'news' ? newsView() : UI.tab === 'book' ? bookView() : UI.tab === 'report' ? reportTabView() : UI.tab === 'grade' ? gradeView() : UI.tab === 'study' ? (JY_STUDY ? jyStudyView() : studyView()) : UI.tab === 'exam' ? examView() : sgbView();
     // 화면 이동 방향: 문제·상세로 들어가면 오른쪽에서, 나오면 왼쪽에서, 탭은 탭 순서대로
     const wqv = UI.run && UI.run.kind === 'wq' ? (UI.run.stage === 'list' ? 1 : UI.run.k >= UI.run.Q.length ? 3 : 2) : 0;  // 11/4 «애니메이션 굉장히 중요»: 단어 Day 목록 → 표 → 시험 → 끝도 화면 넘기듯
@@ -12715,7 +12755,7 @@
     const sn = $('#sg-new'); if (sn) sn.onclick = () => sgbSheet(null);
     $$('#sg-pick, #sg-pick2').forEach((b) => (b.onclick = () => pickSheet(UI.sgbArea)));
     $$('[data-sg]').forEach((b) => (b.onclick = () => sgbSheet(b.dataset.sg)));
-    if (UI.run) { if (UI.run.kind === 'sci') bindSci(); if (UI.run.kind === 'unit') bindUnit(); if (UI.run.kind === 'gram') bindGram(); if (UI.run.kind === 'lv') bindLv(); if (UI.run.kind === 'jl') bindJl(); if (UI.run.kind === 'jr') bindJr(); if (UI.run.kind === 'jw') bindJw(); if (UI.run.kind === 'words') bindWords(); if (UI.run.kind === 'wq' || UI.run.kind === 'wqd') bindWq(); if (UI.run.kind === 'retry') bindRetry(); if (UI.run.kind === 'g3') bindG3(); if (UI.run.kind === 'drill') bindDrill(); if (UI.run.kind === 'concept') bindConcept(); if (UI.run.kind === 'fin') bindFin(); if (UI.run.kind === 'r2') bindR2(); if (UI.run.kind === 'r3') bindR3(); if (UI.run.kind === 'r3m') bindMk(); if (UI.run.kind === 'r2s') bindR2s(); if (UI.run.kind === 'bn') bindBn(); if (UI.run.kind === 'perf') bindPerf(); if (UI.run.kind === 'book') bindBook(); if (UI.run.kind === 'mbw') bindMbw(); if (UI.run.kind === 'qa') bindQa(); if (UI.run.kind === 'pomo') { bindPomo(); bindSound(); } }
+    if (UI.run) { if (UI.run.kind === 'core') bindCore(); if (UI.run.kind === 'sci') bindSci(); if (UI.run.kind === 'unit') bindUnit(); if (UI.run.kind === 'gram') bindGram(); if (UI.run.kind === 'lv') bindLv(); if (UI.run.kind === 'jl') bindJl(); if (UI.run.kind === 'jr') bindJr(); if (UI.run.kind === 'jw') bindJw(); if (UI.run.kind === 'words') bindWords(); if (UI.run.kind === 'wq' || UI.run.kind === 'wqd') bindWq(); if (UI.run.kind === 'retry') bindRetry(); if (UI.run.kind === 'g3') bindG3(); if (UI.run.kind === 'drill') bindDrill(); if (UI.run.kind === 'concept') bindConcept(); if (UI.run.kind === 'fin') bindFin(); if (UI.run.kind === 'r2') bindR2(); if (UI.run.kind === 'r3') bindR3(); if (UI.run.kind === 'r3m') bindMk(); if (UI.run.kind === 'r2s') bindR2s(); if (UI.run.kind === 'bn') bindBn(); if (UI.run.kind === 'perf') bindPerf(); if (UI.run.kind === 'book') bindBook(); if (UI.run.kind === 'mbw') bindMbw(); if (UI.run.kind === 'qa') bindQa(); if (UI.run.kind === 'pomo') { bindPomo(); bindSound(); } }
     nxBind();
     $$('main [data-bell]').forEach((b) => (b.onclick = toggleBell));
     $$('[data-pomo]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openPomo(); }));
