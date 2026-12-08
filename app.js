@@ -9331,12 +9331,16 @@
     { h: '8과 본문 · 진짜 학교 학습지 Part 1~4 (빈칸 + 선생님 필기)', ids: ['ws8r1t', 'ws8r2t', 'ws8r3t', 'ws8r4t'] },
     { h: '8과 실전 1회 · 7과 심화', ids: ['yp:e8:t1:0', 'yp:e7:t7:0'] }] };
   // 12/8 «토 화 두 번밖에 안 남았는데 · 7과 의사소통·영영풀이랑 8과 영영풀이 한 번 더 · 왜 8과만 해 하루에 · 다시 짜 토»
+  // 12/8 «왜 이렇게 적어 · 틀린 객관식 52개쯤 7·8 섞어서 시험지 꼴로 토·화 나눠» → 맨 앞에 오답 시험지, 뒤에 안 푼 8과 단어 학습지·기출비 본문
   YG_JWT_FIX['2026-12-12'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [
+    { h: '수업 전 시험 · 7·8과 틀린 객관식 다시 ① (26문제)', ids: ['rxw1'] },
     { h: '7과 의사소통 · 학교 학습지 3회독', ids: ['ws7c1r3', 'ws7c2r3'] },
     { h: '7과 영영풀이 · 학교 학습지 3회독', ids: ['ws7w3r3'] },
     { h: '8과 영영풀이 · 진짜 학교 학습지 (선생님 학습지)', ids: ['ws8w3t'] },
-    { h: '7과 실전 1회 · 8과 본문 선생님 스타일', ids: ['yp:e7:t1:0', 'yp:e8:t6:0'] }] };  // 12/1 원래 12/1 몫을 옮겨요 · 8과 실전 2회는 12/1에 해요
-  YG_JWT_FIX['2026-12-15'] = YGE('8과 심화 · 시험 전날', ['yp:e8:t7:0']);
+    { h: '7과 실전 1회 · 8과 본문 선생님 스타일', ids: ['yp:e7:t1:0', 'yp:e8:t6:0'] },
+    { h: '8과 단어 · 진짜 학교 학습지 (선생님 학습지 A~D)', ids: ['ws8w1t', 'ws8w2t'] },
+    { h: '8과 본문 · 기출비 상·중상', ids: ['e8rx'] }] };  // 12/1 원래 12/1 몫을 옮겨요 · 8과 실전 2회는 12/1에 해요
+  YG_JWT_FIX['2026-12-15'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [{ h: '수업 전 시험 · 7·8과 틀린 객관식 다시 ② (26문제)', ids: ['rxw2'] }, { h: '8과 심화 · 시험 전날', ids: ['yp:e8:t7:0'] }] };  // 12/8 오답 시험지 ②
   const ygPlan = (date) => { const o = { ...(((LS0.tests || {})[date]) || {}), ...(((S.jwt || {})[date]) || {}), ...(YG_JWT_FIX[date] || {}) }; return { units: (o.units || []).length ? o.units.map(Number) : null, days: (o.days || []).length ? o.days.map(Number) : null, m3: (o.m3 || []).length ? o.m3.map(Number) : null, tu: (o.tu || []).length ? o.tu.map(Number) : null, gr: (o.gr || []).length ? o.gr.map(String) : null, gt: (o.gt || []).length ? o.gt.map(String) : null, tx: (o.tx || []).length ? o.tx.map(String) : null, off: o.off || [], rq: (o.rq || []).map(String), gl: o.gl || {}, gx: (o.gx || []).map(String), lt: (o.lt || []).map(String), rqa: o.rqa || [], wsLast: !!o.wsLast, noWs: !!o.noWs, wsDone: !!o.wsDone, qx: o.qx || [], sq: o.sq || [], tp: o.tp || {}, n: o.n || 15, wn: o.wn || 20, mn: o.mn || 10 }; };
   const M3U = () => ((NXD.subjects || []).find((x) => x.key === 'm3') || {}).units || [];
   // 11/12 «이번엔 천일문 시험이 아니라 지난 수업 7과 문법으로 · 개념 물어보는 거 한 문제 · 한 과에 문법이 2개 있는데 한 판에 있는 걸 한 문제로»
