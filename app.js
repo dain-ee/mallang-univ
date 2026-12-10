@@ -2804,7 +2804,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612100912', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612101020', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9723,9 +9723,11 @@
       return `<div class="li btnlike ${ok ? 'is-done' : ''}" data-task="cl:ch:${u.unit}"><div class="ico">${ic(ok ? 'ok' : 'books')}</div><div class="body"><div class="t">천일문 Unit ${u.unit} ${esc(u.title || '')}</div><div class="d">${fromTx(from)}${esc(chName(u.ch))} · ${cuMan(no) && n < ids.length ? '수업에서 했어요' : `개념 → 문제${n ? ` · ${n}/${ids.length} 풀었어요` : ''}`}</div></div><span class="chev"></span></div>`; }).join('');
     const mqRows = C.mq.map(({ k: mk0, m, from }) => { const L = nxLast(m.s.id) || (cdOk('cl:mq:' + mk0) ? { man: 1 } : null);
       return `<div class="li btnlike ${L ? 'is-done' : ''}" data-task="cl:mq:${esc(m.mk.id)}:${m.k}"><div class="ico">${ic(L ? 'ok' : 'pencil')}</div><div class="body"><div class="t">${esc(m.s.title)}</div><div class="d">${fromTx(from)}${m.mm ? `모의고사 ${esc(m.mm.type || '')}` : '모의고사 빈칸추론'}${L ? ` · ${L.man ? '수업에서 했어요' : L.ok === L.n ? '맞혔어요' : '틀렸어요'}` : ''}</div></div><span class="chev"></span></div>`; }).join('');
+    // 12/10 «다음 수업때는 당연히 천일문 101이랑 핵심과 그 마더텅» → 12/13 수업부터 핵심·독해 책 줄
+    const xRows = U.who === '지원' && sl.date >= '2026-12-13' ? (CORE_BK.length ? `<div class="li btnlike" data-lib="core"><div class="ico">${ic('eng')}</div><div class="body"><div class="t">천일문 핵심</div><div class="d">Ch.1부터 · 개념 → 구조분석 → 판별</div></div><span class="chev"></span></div>` : '') + (RDM.has() ? `<div class="li btnlike" data-lib="rd"><div class="ico">${ic('books')}</div><div class="body"><div class="t">고1 영어 독해 · 단계 풀이</div><div class="d">빈칸 · 의미 추론 · 무관한 문장 · 배열 · 위치</div></div><span class="chev"></span></div>` : '') : '';
     const all = C.cu.length + C.mq.length, fin = C.cu.filter(({ no }) => jwUDone(no)).length + C.mq.filter(({ k, m }) => nxLast(m.s.id) || cdOk('cl:mq:' + k)).length;
     const step = (k, h, sub, body) => `<div class="cl-st"><div class="cl-st-h"><i>${k}</i><b>${h}</b>${sub ? `<span class="tiny">${sub}</span>` : ''}</div>${body}</div>`;
-    const B = { h1: '수업 전 시험', tests: `<div class="list">${test('ls', nxLesson(sl.date), '천일문 시험')}${test('lw', nxWord(sl.date), '단어 시험')}</div>`, items: all ? `<div class="list">${chRows}${mqRows}</div>` : '', sub2: all ? `${fin} / ${all} 끝 · 못 끝낸 건 다음 수업에 이어져요` : '' };
+    const B = { h1: '수업 전 시험', tests: `<div class="list">${test('ls', nxLesson(sl.date), '천일문 시험')}${test('lw', nxWord(sl.date), '단어 시험')}</div>`, items: all || xRows ? `<div class="list">${chRows}${mqRows}${xRows}</div>` : '', sub2: all ? `${fin} / ${all} 끝 · 못 끝낸 건 다음 수업에 이어져요` : '' };
     if (bare) return B;
     return `<section class="card c6 jw-cl yg-cl"><div class="card-h"><h2>${ic('cal')} ${when} 수업</h2><span class="tag ${sl.open ? 'blue' : ''}">${sl.open ? '수업 중' : `${esc(timeKo(sl.time) || '')} 시작`}</span></div>
       ${B.tests === '<div class="list"></div>' ? '' : step(1, B.h1, '점수는 리포트로 가요', B.tests)}
@@ -10981,7 +10983,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612100912'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612101020'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -11728,6 +11730,19 @@
     const X = [...D0.H].filter((t) => t !== '@cu').map((t) => ({ t: D0.hsj[t] && D0.hsj[t] !== '영어' ? `${D0.hsj[t]} ${t}` : t, due: '', ok: false })), seen = new Set();
     return [...R, ...X].filter((x) => x.t && !seen.has(x.t) && seen.add(x.t)).map((x) => ({ ...x, d: sh(x.due) }));
   }
+  // 12/10 «다음부턴 수업끝나면 이건 자동이야» → 수업을 적으면 그날 수업에서 나간 유닛 복습 + 다음 단어 Day 를 다음 수업 전날까지 나눠 숙제로
+  // 나간 유닛 = 그날 수업 범위(jwt.cu) 중 학생 기록이 있는 것. 이미 같은 숙제가 있으면 다시 안 넣어요
+  function jwAutoHw(D, y, date, next) {
+    const J = ((D.jwt || {})[date]) || {}, ua = (D.eng || {}).ua || {}, days = []; for (let d = addD(date, 1); d < next; d = addD(d, 1)) days.push(d); if (!days.length) return;
+    const us = (J.cu || []).map(Number).map(cuByNo).filter((u) => u && (ua[uKey(u)] !== undefined || (D.cuMan || {})[u.unit]));
+    const hw = D.hw || [], at = Date.now(), add = [], has = (re) => hw.some((h) => h.due > date && re.test(h.title || ''));
+    us.forEach((u, i) => { if (has(new RegExp(`^천일문 Unit ${u.unit} `))) return; const due = days[Math.min(days.length - 1, Math.floor((i * days.length) / us.length))];
+      add.push({ at, id: `jwa${due.slice(5).replace('-', '')}r${u.unit}`, due, memo: `${md(date)} 수업에서 배운 것 · 개념 다시 읽고 아래 문제 풀기`, redo: true, subj: '영어', title: `천일문 Unit ${u.unit} ${u.title || ''} 복습`.replace(/  +/g, ' '), src: y.id }); });
+    const m = Math.max(0, ...(J.days || []).map(Number)), wd = m ? [m + 1, m + 2].filter((k) => WORDS.some((w) => w.day === k)) : [];
+    wd.forEach((k, i) => { if (has(new RegExp(`Day ${k}(\\D|$)`))) return; const due = days[Math.min(days.length - 1, Math.floor(((i + 1) * days.length) / wd.length) - 1)];
+      add.push({ at, go: { days: [k], kind: 'wmd' }, id: `jwa${due.slice(5).replace('-', '')}w${k}`, due, memo: '30개 · 뜻 가리기로 떠올려 보기', subj: '영어', title: `워드마스터 하이스트 Day ${k} 외우기`, src: y.id }); });
+    const ids = new Set(hw.map((h) => h.id)); D.hw = [...add.filter((h) => !ids.has(h.id)), ...hw];
+  }
   async function dSave(n, send, btn) {
     const r = rOf(n), lz = r.lesson || {}, D0 = drOf(n), x = drBuild(n);
     if (!x.lesson && !x.hw) return toast(r.tutor ? '오늘 한 것을 하나 이상 골라 주세요' : '이번 주 한 것을 하나 이상 골라 주세요');
@@ -11741,6 +11756,7 @@
         let y = D0.id ? C.list.find((l) => l.id === D0.id) : lsnSlot(C.list, x.date);
         if (!y) { y = { id: 'l' + Date.now() }; C.list.push(y); } delete y.plan; Object.assign(y, x);
         const nx = upcoming({ ...dCls(r, D), list: C.list }, addD(x.date, 1), 3).find((u) => !u.off), due = nx ? addD(nx.date, -1) : '', at = Date.now();
+        if (r.tutor && lz.tests && nx) jwAutoHw(D, y, x.date, nx.date);
         const keep = (D.hw || []).filter((h) => h.src !== y.id), mine = (D.hw || []).filter((h) => h.src === y.id);
         if (false) D.hw = [...keep, ...[...D0.H].filter((t) => t !== '@cu').map((t, k) => { const o = mine.find((h) => h.title === t); return o || { id: 'h' + (at + k), title: t, subj: D0.hsj[t] || '영어', due, memo: '', done: false, at, src: y.id, ...(nxIdOf(n, t) ? { nx: nxIdOf(n, t) } : {}) }; })];
         return { ...y, mt: dTotal(r, C, x.date) };
