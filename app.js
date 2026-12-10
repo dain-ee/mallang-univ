@@ -2804,7 +2804,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612101020', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612101024', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9707,6 +9707,7 @@
       for (const no of (J[d].cu || []).map(Number)) if (!cu.some((x) => x.no === no) && (d === date || !(jwUDone(no) || cuTouched(no)))) cu.push({ no, from: d === date ? null : d });
       for (const k of J[d].mq || []) { const m = jwMq(k); if (m && m.s && !mq.some((x) => x.k === k) && (d === date || !(nxLast(m.s.id) || cdOk('cl:mq:' + k) || (S.copen || {})['cl:mq:' + k] || nxProg(m.s).d))) mq.push({ k, m, from: d === date ? null : d }); }
     }
+    if (date >= '2026-12-13') mq.length = 0;  // 12/10 «이제 모의고사는 마더텅 것만» → 옛 모의고사 줄은 12/13 수업부터 안 떠요 (고1 독해 책 줄만)
     return { cu, mq };
   }
   function jwClassCard(sl, t, bare) {
@@ -10983,7 +10984,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612101020'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612101024'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
