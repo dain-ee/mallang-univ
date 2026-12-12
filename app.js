@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612121903', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612121916', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9594,6 +9594,7 @@
   // 12/8 «토 화 두 번밖에 안 남았는데 · 7과 의사소통·영영풀이랑 8과 영영풀이 한 번 더 · 왜 8과만 해 하루에 · 다시 짜 토»
   // 12/8 «왜 이렇게 적어 · 틀린 객관식 52개쯤 7·8 섞어서 시험지 꼴로 토·화 나눠» → 맨 앞에 오답 시험지, 뒤에 안 푼 8과 단어 학습지·기출비 본문
   YG_JWT_FIX['2026-12-12'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [
+    { h: '학교 선생님 단원평가 8과 · 시험에 이대로 나와요 (12/12 받은 시험지)', ids: ['dp8'] },  // 12/12 «여기 어디에도 없는데» → 숙제(pp:dp8)와 같은 세트를 오늘 수업 맨 위에도 (기록 같이 써요)
     { h: '오답 시험 ① · 7·8과 틀린 객관식 (26문제)', ids: ['rxw1'] },
     { h: '7과 의사소통 · 학교 학습지 3회독', ids: ['ws7c1r3', 'ws7c2r3'] },
     { h: '7과 영영풀이 · 학교 학습지 3회독', ids: ['ws7w3r3'] },
@@ -11050,7 +11051,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612121903'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612121916'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
