@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612121922', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612121932', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9593,17 +9593,23 @@
     { h: '8과 실전 1회 · 7과 심화', ids: ['yp:e8:t1:0', 'yp:e7:t7:0'] }] };
   // 12/8 «토 화 두 번밖에 안 남았는데 · 7과 의사소통·영영풀이랑 8과 영영풀이 한 번 더 · 왜 8과만 해 하루에 · 다시 짜 토»
   // 12/8 «왜 이렇게 적어 · 틀린 객관식 52개쯤 7·8 섞어서 시험지 꼴로 토·화 나눠» → 맨 앞에 오답 시험지, 뒤에 안 푼 8과 단어 학습지·기출비 본문
+  // 12/12 수업 중 «단원평가·Part 4~6·7과 실전 1회는 무조건 오늘 · 나머지 적절히 나눠, 남겨도 될 건 남기고 화요일로 옮길 건 화요일로»
+  //   → 오늘: 꼭 할 셋 + 같은 본문인 8과 ④ 본문 선생님 스타일(10문제) · 이미 푼 오답①·7과 의사소통은 기록 그대로 아래에
+  //   → 화요일: 안 푼 8과 단어 ①②·8과 영영풀이·7과 영영풀이·기출비 본문 상·중상 (시험 직전 단어·영영풀이 몰아 보기)
   YG_JWT_FIX['2026-12-12'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [
-    { h: '학교 선생님 단원평가 8과 · 시험에 이대로 나와요 (12/12 받은 시험지)', ids: ['dp8'] },
-    { h: '8과 본문 · 진짜 학교 학습지 Part 4~6 (12/12 받은 것 · 빈칸 + 단어 + 수업 필기)', ids: ['wp8r4', 'wp8r5', 'wp8r6'] },  // 12/12 «여기 어디에도 없는데» → 숙제(pp:dp8)와 같은 세트를 오늘 수업 맨 위에도 (기록 같이 써요)
+    { h: '학교 선생님 단원평가 8과 · 시험에 이대로 나와요 (12/12 받은 시험지)', ids: ['dp8'] },  // 12/12 «여기 어디에도 없는데» → 숙제(pp:dp8)와 같은 세트를 오늘 수업 맨 위에도 (기록 같이 써요)
+    { h: '8과 본문 · 진짜 학교 학습지 Part 4~6 (12/12 받은 것 · 빈칸 + 단어 + 수업 필기)', ids: ['wp8r4', 'wp8r5', 'wp8r6'] },
+    { h: '7과 실전 1회 · 선생님 스타일', ids: ['yp:e7:t1:0'] },
+    { h: '8과 본문 · 선생님 스타일 (방금 본 Part 4~6 본문)', ids: ['yp:e8:t6:0'] },
     { h: '오답 시험 ① · 7·8과 틀린 객관식 (26문제)', ids: ['rxw1'] },
-    { h: '7과 의사소통 · 학교 학습지 3회독', ids: ['ws7c1r3', 'ws7c2r3'] },
-    { h: '7과 영영풀이 · 학교 학습지 3회독', ids: ['ws7w3r3'] },
-    { h: '8과 영영풀이 · 진짜 학교 학습지 (선생님 학습지)', ids: ['ws8w3t'] },
-    { h: '7과 실전 1회 · 8과 본문 선생님 스타일', ids: ['yp:e7:t1:0', 'yp:e8:t6:0'] },
-    { h: '8과 단어 · 진짜 학교 학습지 (선생님 학습지 A~D)', ids: ['ws8w1t', 'ws8w2t'] },
-    { h: '8과 본문 · 기출비 상·중상', ids: ['e8rx'] }] };  // 12/1 원래 12/1 몫을 옮겨요 · 8과 실전 2회는 12/1에 해요
-  YG_JWT_FIX['2026-12-15'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [{ h: '오답 시험 ② · 7·8과 틀린 객관식 (27문제)', ids: ['rxw2'] }, { h: '8과 심화 · 시험 전날', ids: ['yp:e8:t7:0'] }] };  // 12/8 오답 시험지 ②
+    { h: '7과 의사소통 · 학교 학습지 3회독', ids: ['ws7c1r3', 'ws7c2r3'] }] };
+  YG_JWT_FIX['2026-12-15'] = { m3: [], off: ['lw'], lt: [], noWs: 1, sq: [
+    { h: '오답 시험 ② · 7·8과 틀린 객관식 (27문제)', ids: ['rxw2'] },
+    { h: '8과 단어 · 진짜 학교 학습지 (선생님 학습지 A~D) · 12/12에서 옮김', ids: ['ws8w1t', 'ws8w2t'] },
+    { h: '8과 영영풀이 · 진짜 학교 학습지 (선생님 학습지) · 12/12에서 옮김', ids: ['ws8w3t'] },
+    { h: '7과 영영풀이 · 학교 학습지 3회독 · 12/12에서 옮김', ids: ['ws7w3r3'] },
+    { h: '8과 본문 · 기출비 상·중상 · 12/12에서 옮김', ids: ['e8rx'] },
+    { h: '8과 심화 · 시험 전날', ids: ['yp:e8:t7:0'] }] };  // 12/8 오답 시험지 ② · 12/12 옮긴 것 더함
   const ygPlan = (date) => { const o = { ...(((LS0.tests || {})[date]) || {}), ...(((S.jwt || {})[date]) || {}), ...(YG_JWT_FIX[date] || {}) }; return { units: (o.units || []).length ? o.units.map(Number) : null, days: (o.days || []).length ? o.days.map(Number) : null, m3: (o.m3 || []).length ? o.m3.map(Number) : null, tu: (o.tu || []).length ? o.tu.map(Number) : null, gr: (o.gr || []).length ? o.gr.map(String) : null, gt: (o.gt || []).length ? o.gt.map(String) : null, tx: (o.tx || []).length ? o.tx.map(String) : null, off: o.off || [], rq: (o.rq || []).map(String), gl: o.gl || {}, gx: (o.gx || []).map(String), lt: (o.lt || []).map(String), rqa: o.rqa || [], wsLast: !!o.wsLast, noWs: !!o.noWs, wsDone: !!o.wsDone, qx: o.qx || [], sq: o.sq || [], tp: o.tp || {}, n: o.n || 15, wn: o.wn || 20, mn: o.mn || 10 }; };
   const M3U = () => ((NXD.subjects || []).find((x) => x.key === 'm3') || {}).units || [];
   // 11/12 «이번엔 천일문 시험이 아니라 지난 수업 7과 문법으로 · 개념 물어보는 거 한 문제 · 한 과에 문법이 2개 있는데 한 판에 있는 걸 한 문제로»
@@ -11052,7 +11058,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612121922'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612121932'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
