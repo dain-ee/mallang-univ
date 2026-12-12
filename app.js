@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612121052', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612121854', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10030,7 +10030,7 @@
     // 11/19 선생님 «윤건이 영어 줄여 · 8과 5·6 단어 의사소통은 내지 마 · 숙제 학습지는 아예 빼, 수업 시간으로» → NXD.ecut 줄은 from 날부터 숙제에서 빼요 (학습지는 토요일 수업 카드 NXD.wscl)
     const EC = NXD.ecut, ecR = EC ? (EC.drop || []).map((x) => new RegExp(x)) : [], ecA = EC ? (EC.all || []).map((x) => new RegExp(x)) : [], ecD2 = EC && EC.drop2 ? { from: EC.drop2.from, re: EC.drop2.re.map((x) => new RegExp(x)) } : null, ecD3 = EC && EC.drop3 ? { from: EC.drop3.from, re: EC.drop3.re.map((x) => new RegExp(x)) } : null, ecOut = (it) => EC && ((ecD3 && it.day >= ecD3.from && ecD3.re.some((r) => r.test(String(it.id))) && !((it.qs || []).length && it.qs.every((q) => nxS().a[q.i]))) || (it.day >= EC.from && ecR.some((r) => r.test(String(it.id)))) || ecA.some((r) => r.test(String(it.id))) || (ecD2 && ecD2.re.some((r) => r.test(String(it.id))) && (it.day >= ecD2.from || !(it.qs || []).some((q) => nxS().a[q.i]))));  // 11/27 «영어 문제는 수업으로 · 윤건이는 본문만 외우면 돼» → drop2: from 날부터(안 건드린 밀림까지) 영어 문제 세트를 숙제에서 빼요  // all: 지난 날 몫(밀림)까지
     return OUT.filter((it) => !(it.day > '2026-11-17' && /^pp:(mw7|mc7|mg7b)(?![a-z0-9])/.test(String(it.id)))).concat(WSI).filter((it) => !ecOut(it)).map((it) => { const mv = EC && (EC.move || {})[String(it.id).replace(/^pp:/, '')]; return mv && it.day >= EC.from ? { ...it, day: mv } : it; })
-      .map((it) => (EC && EC.satSun && it.day >= EC.satSun && dowOf(it.day) === 6 ? { ...it, day: addD(it.day, 1) } : it));  // 11/21 윤건 토요일(수업 날)은 밀린 것만, 그 몫은 일요일로
+      .map((it) => (EC && EC.satSun && it.day >= EC.satSun && dowOf(it.day) === 6 && !(EC.satKeep && new RegExp(EC.satKeep).test(String(it.id))) ? { ...it, day: addD(it.day, 1) } : it));  // 11/21 윤건 토요일(수업 날)은 밀린 것만, 그 몫은 일요일로
   })();
   // 11/26 윤건 학교 기말 안내(12/16~18): 국어 120~211쪽(4단원 더함) · 역사 147~163·172~175쪽(Ⅴ-3 ③ 중국 더함, Ⅴ-2 ④ 쑥쑥 생각 넓히기 뺌) · 과학 우주 탐사 뺌
   //   선생님 «필요 없는 거 다 빼고 · 영어 빼고 다른 과목 공부량이 적어» → NXD.re: drop 소단원은 지난 날(밀림)까지 빼요. from 날부터 영어·외우기(pp:)는 그대로,
@@ -11050,7 +11050,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612121052'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612121854'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
