@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612132221', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612132225', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11065,7 +11065,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132221'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132225'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -11797,7 +11797,7 @@
     return [...(us.length ? [`천일문 Unit ${us.join('·')} 복습 (안 본 문제 + 어법 (A)(B)(C))`] : []), ...ygMemSum(mem), ...T.filter((x) => !/천일문 Unit \d+/.test(x) && !/^외우기/.test(x))];
   }
   function jwHwSum(G) {
-    const T = G.map((h) => h.title), us = T.map((x) => (x.match(/^천일문 Unit (\d+)/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => a - b), mm = {};
+    const T = G.map((h) => String(h.title || '').replace(/\b(\d+)~\1번/g, '$1번')), us = T.map((x) => (x.match(/^천일문 Unit (\d+)/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => a - b), mm = {};
     T.forEach((x) => { const m = x.match(/^(.*모의고사) (\d+)문제$/); if (m) mm[m[1]] = (mm[m[1]] || 0) + +m[2]; });
     const wd = [...new Set(T.filter((x) => /^워드마스터/.test(x)).flatMap((x) => ((x.match(/Day ([\d·,~ ]+)/) || [])[1] || '').split(/[·, ]+/).map(Number).filter(Boolean)))].sort((a, b) => a - b), wb = ((T.find((x) => /^워드마스터/.test(x)) || '').match(/^(워드마스터\s*\S*)/) || [])[1] || '워드마스터';
     return [...(us.length ? [`천일문 Unit ${us.length > 1 ? `${us[0]}~${us[us.length - 1]}` : us[0]} 하루 한 유닛`] : []), ...Object.entries(mm).map(([k, v]) => `${k} ${v}문제`), ...(wd.length ? [`${wb} Day ${wd.join('·')} 외우기`] : []), ...T.filter((x) => !/^천일문 Unit \d+/.test(x) && !/모의고사 \d+문제$/.test(x) && !/^워드마스터/.test(x))];
@@ -11841,7 +11841,7 @@
       // 12/12 «2월 말» → 수업 유형(빈칸·배열·위치) 빼고 책 차례대로, 3/26(금)까지 남은 주로 나눠 월~금 다섯 묶음 (아직 안 넣은 유형은 들어오면 차례대로 끼어요)
       const given0 = new Set(hw.flatMap((h) => h.nxq || [])), QA = RDM.hwQs().filter((q) => !given0.has(q.id)), left = Math.max(QA.length, RDM.hwTotal() - [...given0].filter((x) => String(x).startsWith('rd:')).length), wks = Math.max(1, Math.ceil((new Date('2027-03-28') - new Date(date)) / 6048e5)), Q = QA.slice(0, Math.ceil(left / wks)), wk = days.slice(0, 5), n = Math.min(wk.length, Q.length);
       for (let k = 0; k < n; k++) { const part = Q.slice(Math.floor((k * Q.length) / n), Math.floor(((k + 1) * Q.length) / n)), G = []; part.forEach((q) => { const g = G[G.length - 1]; if (g && g.nm === q.nm) g.z = q.no; else G.push({ nm: q.nm, a: q.no, z: q.no }); });
-        const due = wk[k]; add.push({ at, id: `jwa${due.slice(5).replace('-', '')}rd`, nx: `hw:jwa${due.slice(5).replace('-', '')}rd`, nxq: part.map((q) => q.id), due, memo: `${part.length}문항 · 3월 말까지 책 끝내기`, subj: '영어', title: `마더텅 고1 독해 ${G.map((g) => `${g.nm} ${String(g.a).padStart(2, '0')}~${String(g.z).padStart(2, '0')}번`).join(' · ')}`, src: y.id }); }
+        const due = wk[k]; add.push({ at, id: `jwa${due.slice(5).replace('-', '')}rd`, nx: `hw:jwa${due.slice(5).replace('-', '')}rd`, nxq: part.map((q) => q.id), due, memo: `${part.length}문항 · 3월 말까지 책 끝내기`, subj: '영어', title: `마더텅 고1 독해 ${G.map((g) => `${g.nm} ${String(g.a).padStart(2, '0')}${g.z !== g.a ? '~' + String(g.z).padStart(2, '0') : ''}번`).join(' · ')}`, src: y.id }); }
       const rd = (D.eng || {}).rd || {}, given = new Set(hw.flatMap((h) => h.nxq || [])), cls = RDM.ruleIds().filter((id) => rd[id] && rd[id].pick != null && !given.has('rd:' + id));
       if (cls.length) { const due = days[days.length - 1]; add.push({ at, id: `jwa${due.slice(5).replace('-', '')}rc`, nx: `hw:jwa${due.slice(5).replace('-', '')}rc`, nxq: cls.map((id) => 'rd:' + id), due, memo: `${md(date)} 수업에서 단계 풀이로 푼 문항 · 이번엔 혼자 풀어요`, subj: '영어', title: `마더텅 수업에서 푼 문제 다시 풀기 ${cls.length}문항`, src: y.id }); }
     }
