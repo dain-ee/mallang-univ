@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612132100', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612132214', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11065,7 +11065,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132100'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132214'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -11384,7 +11384,7 @@
     { const nsB = (lz.books || []).find((x) => /내신/.test(x)), chB = (lz.books || []).find((x) => /천일문/.test(x)); if (yd && nsB && yd.L.length) book = [...(yd.units.length && chB ? [chB] : []), nsB]; }
     if (yd) units.splice(0, units.length, ...yd.units);
     { const Jc = (((d && d.jwt) || {})[t] || {}).cu || []; if (ja && Jc.length) units.splice(0, units.length, ...Jc.map(Number).filter((x) => cuByNo(x))); }  /* 11/8 지원 오늘 Ch.13 부사절 73~80 */
-    return (DR[n] = { id: '', date: t, nth: String(dNth(r, c, t)), book: new Set(book), units: new Set(units), ch: units.length ? cuByNo(units[0]).ch : prev && (prev.units || []).length ? cuByNo(prev.units[0]).ch : (CH_UNITS[0] || {}).ch, L: new Set(ja ? ja.L : yd ? yd.L : jd ? jd.L : []), Lx: new Set(), H: new Set([...(units.length && !yd && !ja ? ['@cu'] : []), ...(ja ? ja.H.filter((x) => !(/워드마스터/.test(x) && hwGiven(n, t).some((h) => /워드마스터/.test(h.title || '')))) : [])]), C: new Set(), score: '', scoreTotal: (prev && prev.scoreTotal) || '', progress: '', mt: dTotal(r, c, t), loaded: d !== undefined, touched: false, hw: new Set(), hsj: {}, hwDue: 'next', hwSubj: (r.subjects || [r.tutor ? '영어' : '기타'])[0] });
+    return (DR[n] = { id: '', date: t, nth: String(dNth(r, c, t)), book: new Set(book), units: new Set(units), ch: units.length ? cuByNo(units[0]).ch : prev && (prev.units || []).length ? cuByNo(prev.units[0]).ch : (CH_UNITS[0] || {}).ch, L: new Set(ja ? ja.L : yd ? yd.L : jd ? jd.L : []), Lx: new Set(), H: new Set([...(units.length && !yd && !ja ? ['@cu'] : []), ...(ja ? ja.H.filter((x) => ![/워드마스터/, /^마더텅 고1 독해/, /^마더텅 수업에서/, /^천일문 Unit .*복습$/].some((re) => re.test(x) && hwGiven(n, t).some((h) => re.test(h.title || '')))) : [])]), C: new Set(), score: '', scoreTotal: (prev && prev.scoreTotal) || '', progress: '', mt: dTotal(r, c, t), loaded: d !== undefined, touched: false, hw: new Set(), hsj: {}, hwDue: 'next', hwSubj: (r.subjects || [r.tutor ? '영어' : '기타'])[0] });
   }
   function drFrom(n, l) {
     if (!l.lesson && !l.hw && !l.sent && !l.score) { const A = drOf(n, true); if (A.date === l.date) return (DR[n] = { ...A, id: l.id, nth: String(l.nth || A.nth) }); }  // 11/8 수업 했음 표시(held)만 있는 날은 빈 리포트 말고 자동으로 채운 것
@@ -11758,6 +11758,19 @@
     const full = nc ? `Chapter${nc}. ${(cu[0] || {}).chTitle || ''}`.trim() : '', part = full && hdMax ? `${full} (Unit ${cu[0].unit}~${hdMax})` : '';
     if (full && !Jc.length) L.push(full);
     if (P.days.length) { L.push(`단어 테스트 Day ${P.days.join(',')}`); const m = Math.max(...P.days); if (WORDS.some((w) => w.day === m + 1)) H.push(`워드마스터 하이스트 Day ${[m + 1, m + 2].filter((k) => WORDS.some((w) => w.day === k)).join(',')} 암기하기`); }
+    // 12/13 «이거만 한 게 아닌데» → 수업에서 한 천일문 핵심·마더텅 단계 풀이와, 리포트 뒤 자동으로 들어갈 숙제도 적어요
+    if (date >= '2026-12-13') {
+      const cd = d.cdone || {}, onD = (ts) => !!ts && dateOf(ts) === date, CB = CORE_BK[0];
+      const cr = CB ? (CB.units || []).filter((u) => onD(cd['cl:cr:' + +u.unit]) || recs.some((x) => x.id === 'core4:' + +u.unit)).map((u) => +u.unit) : [];
+      if (cr.length) L.push(`천일문 핵심 Ch.${CB.ch} ${CB.title || ''} (Unit ${span(cr)})`.replace(/  +/g, ' '));
+      const RN = { meaning: '의미 추론', blank: '빈칸', irrelevant: '무관한 문장', order: '순서', insert: '문장 넣기' }, rd = (d.eng || {}).rd || {}, G = {};
+      Object.entries(rd).forEach(([id, v]) => { const m = id.match(/-([a-z]+)-(\d+)$/); if (!m || !RN[m[1]] || !v || v.pick == null || !onD(v.at)) return; (G[m[1]] = G[m[1]] || []).push(m[2]); });
+      Object.keys(cd).forEach((k) => { const m = k.match(/^cl:md:([a-z]+):(\d+)$/); if (!m || !RN[m[1]] || !onD(cd[k])) return; const it = RDM.item(m[1], +m[2]), no = it && String(it.no || +m[2] + 1).padStart(2, '0'); if (no && !(G[m[1]] || []).includes(no)) (G[m[1]] = G[m[1]] || []).push(no); });
+      const gk = Object.keys(RN).filter((k) => G[k]), gn = gk.reduce((a, k) => a + G[k].length, 0);
+      if (gn) L.push(`마더텅 고1 독해 단계 풀이 ${gn}문항 (${gk.map((k) => `${RN[k]} ${G[k].sort().join('·')}`).join(', ')})`);
+      if (Jc.length) H.push(`천일문 Unit ${unitsText(Jc.map(Number))} 복습`);
+      if (RDM.has()) { H.push('마더텅 고1 독해 월~금 매일 (책 차례대로, 3월 말까지)'); if (gn) H.push(`마더텅 수업에서 푼 문제 다시 풀기 ${gn}문항`); }
+    }
     const top = Math.max(0, ...rv, all === false ? 0 : nc || 0), lastU = all === false && hdMax ? hdMax : (chUnits(top).slice(-1)[0] || {}).unit;
     return { L, H, full, part, hdMax, nc, progress: lastU ? String(Math.round((+lastU / CH_UNITS.length) * 100)) : '' };
   }
