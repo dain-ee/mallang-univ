@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612122005', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612131729', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4774,7 +4774,7 @@
       if (d.rdback != null) { s.back = +d.rdback; if (s.back === a.backAns) s.step = 3; return re(); }
     }
     const has = () => Object.keys(RD).some((k) => k !== 'steps' && (RD[k] || []).length);
-    return { reg: () => PLAN.forEach((_, d) => { if (dayReady(d)) rdSet(d); }), ready: (d) => d < PLAN.length && dayReady(d), dayQs: (d) => dayItems(d).map((o) => ({ id: 'rd:' + o.it.id, no: o.it.no, nm: tyOf(PLAN[d].find(([no]) => tyOf(no).key === o.key)[0]).nm })), ruleIds: () => TYPES.filter((t) => t.rule && RD[t.key]).flatMap((t) => RD[t.key].map((x) => x.id)), clsKeys: () => ['meaning', 'blank', 'irrelevant', 'order', 'insert'].filter((k) => RD[k]), hwQs: () => TYPES.filter((t) => !t.rule && t.key && RD[t.key]).flatMap((t) => RD[t.key].map((x) => ({ id: 'rd:' + x.id, no: x.no, nm: t.nm }))), hwTotal: () => TYPES.filter((t) => !t.rule).reduce((x, t) => x + Math.max(t.n, ...PLAN.flat().filter(([no]) => no === t.no).map(([, , z]) => z)), 0), open: (key, i) => { view = { page: 'prob', key, i: +i || 0 }; }, item: (key, i) => (RD[key] || [])[i], st: (id) => (S.eng.rd || {})[id], rules: () => TYPES.filter((t) => t.rule && RD[t.key]), view: render2, click, has, n: () => Object.keys(RD).filter((k) => k !== 'steps').reduce((x, k) => x + RD[k].length, 0) };
+    return { reg: () => PLAN.forEach((_, d) => { if (dayReady(d)) rdSet(d); }), ready: (d) => d < PLAN.length && dayReady(d), dayQs: (d) => dayItems(d).map((o) => ({ id: 'rd:' + o.it.id, no: o.it.no, nm: tyOf(PLAN[d].find(([no]) => tyOf(no).key === o.key)[0]).nm })), ruleIds: () => TYPES.filter((t) => t.rule && RD[t.key]).flatMap((t) => RD[t.key].map((x) => x.id)), clsKeys: () => ['meaning', 'blank', 'irrelevant', 'order', 'insert'].filter((k) => RD[k]), clsPlan: () => { const W = { meaning: 6, blank: 26, irrelevant: 8, order: 11, insert: 13 }, L = []; Object.keys(W).forEach((k, o) => { const a = RD[k] || [], m = Math.min(W[k], a.length); for (let i = 0; i < m; i++) L.push({ key: k, ix: Math.floor(((i + 0.5) * a.length) / m), f: (i + 0.5) / m, o }); }); return L.sort((x, y) => x.f - y.f || x.o - y.o); }, hwQs: () => { const cs = new Set(RDM.clsPlan().map((o) => RD[o.key][o.ix].id)); return TYPES.filter((t) => t.key && RD[t.key]).flatMap((t) => RD[t.key].filter((x) => !cs.has(x.id)).map((x) => ({ id: 'rd:' + x.id, no: x.no, nm: t.nm }))); }, hwTotal: () => TYPES.filter((t) => !t.rule).reduce((x, t) => x + Math.max(t.n, ...PLAN.flat().filter(([no]) => no === t.no).map(([, , z]) => z)), 0) + TYPES.filter((t) => t.rule && RD[t.key]).reduce((x, t) => x + RD[t.key].length, 0) - RDM.clsPlan().length, open: (key, i) => { view = { page: 'prob', key, i: +i || 0 }; }, item: (key, i) => (RD[key] || [])[i], st: (id) => (S.eng.rd || {})[id], rules: () => TYPES.filter((t) => t.rule && RD[t.key]), view: render2, click, has, n: () => Object.keys(RD).filter((k) => k !== 'steps').reduce((x, k) => x + RD[k].length, 0) };
   })();
   function libCard() {
     const it = (k, icn, t, d) => `<button class="lib-it" data-lib="${k}" type="button"><span class="ico">${ic(icn)}</span><b>${t}</b><span class="tiny">${d}</span></button>`;
@@ -9797,9 +9797,10 @@
       return `<div class="li btnlike ${L ? 'is-done' : ''}" data-task="cl:mq:${esc(m.mk.id)}:${m.k}"><div class="ico">${ic(L ? 'ok' : 'pencil')}</div><div class="body"><div class="t">${esc(m.s.title)}</div><div class="d">${fromTx(from)}${m.mm ? `모의고사 ${esc(m.mm.type || '')}` : '모의고사 빈칸추론'}${L ? ` · ${L.man ? '수업에서 했어요' : L.ok === L.n ? '맞혔어요' : '틀렸어요'}` : ''}</div></div><span class="chev"></span></div>`; }).join('');
     // 12/10 «다음 수업때는 당연히 천일문 101이랑 핵심과 그 마더텅» → 12/13 수업부터 핵심·독해 책 줄
     const xRows = U.who === '지원' && sl.date >= '2026-12-13' ? ((CORE_BK[0] || {}).units || []).map((u) => { const L = nxLast('core4:' + u.unit); return `<div class="li btnlike ${L ? 'is-done' : ''}" data-coreopen="${+u.unit}"><div class="ico">${ic(L ? 'ok' : 'eng')}</div><div class="body"><div class="t">천일문 핵심 Unit ${+u.unit} ${esc(u.title)}</div><div class="d">Ch.${esc(CORE_BK[0].ch)} ${esc(CORE_BK[0].title)} · 개념 → 구조분석 → 판별 ${(u.qs || []).length}문제${L ? ` · ${L.ok} / ${L.n}` : ''}</div></div><span class="chev"></span></div>`; }).join('') + (RDM.has() ? (() => {  // 12/12 «한 시간 반 · 2월 말» → «의미(함축 의미)도 · 천일문 핵심도 있어 · 3월까지 해도 돼» → 12/13~3/28 수업 16번에 진한 5유형(의미 추론·빈칸·무관·배열·위치) 185문항 전부를 (한 번 11~12문항) 나눠 단계 풀이(한 번에 12문항쯤) · 의미 추론·무관은 숙제로 · 지난 수업에서 못 한 건 위에 이어서 (12/10 「3개씩 유형 돌아가며」는 끝)
-      const NC = 16, k = Math.max(0, Math.round((new Date(sl.date) - new Date('2026-12-13')) / 6048e5)), TY = RDM.rules(), out = [];
-      for (let j = 0; j <= Math.min(k, NC - 1); j++) for (const key of RDM.clsKeys()) { const t = TY.find((x) => x.key === key), n = (RDM.item(key, 0) ? t.n : 0) || 0, L = []; for (let i = Math.floor((j * n) / NC); i < Math.floor(((j + 1) * n) / NC); i++) L.push(i);
-        for (const ix of L) { const it = RDM.item(key, ix); if (!it) continue; const st = RDM.st(it.id), dn = st && st.pick != null; if (j < k && dn) continue; out.push({ t, it, ix, dn, old: j < k }); } }
+      // 12/13 «수업에 저렇게 많이 못 해 · 3~4개밖에» → 수업은 한 번 4문항(5유형 섞어 16번 = 64문항), 나머지 121문항은 숙제로
+      const NC = 16, k = Math.max(0, Math.round((new Date(sl.date) - new Date('2026-12-13')) / 6048e5)), TY = RDM.rules(), out = [], P = RDM.clsPlan();
+      for (let j = 0; j <= Math.min(k, NC - 1); j++) for (const { key, ix } of P.slice(j * 4, j * 4 + 4)) { const t = TY.find((x) => x.key === key);
+        { const it = RDM.item(key, ix); if (!it || !t) continue; const st = RDM.st(it.id), dn = st && st.pick != null; if (j < k && dn) continue; out.push({ t, it, ix, dn, old: j < k }); } }
       return out.map(({ t, it, ix, dn, old }) => `<div class="li btnlike ${dn ? 'is-done' : ''}" data-rdcls="${t.key}" data-rdix="${ix}"><div class="ico">${ic(dn ? 'ok' : 'books')}</div><div class="body"><div class="t">마더텅 고1 독해 ${t.no} ${esc(t.nm)} ${String(it.no).padStart(2, '0')}번</div><div class="d">${old ? '지난 수업에서 이어서 · ' : ''}단계 풀이 · ${esc(it.src)}${dn ? (st0(it) === it.answer ? ' · 맞았어요' : ' · 틀렸어요') : ''}</div></div><span class="chev"></span></div>`).join('');
       function st0(it) { return (RDM.st(it.id) || {}).pick; } })() : '') : '';
     const all = C.cu.length + C.mq.length, fin = C.cu.filter(({ no }) => jwUDone(no)).length + C.mq.filter(({ k, m }) => nxLast(m.s.id) || cdOk('cl:mq:' + k)).length;
@@ -11060,7 +11061,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612122005'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612131729'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
