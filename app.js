@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612132038', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612132056', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10251,14 +10251,14 @@
       if (open) h += '</span>';
       // 11/8 «구조 분석·해석이 다 돼 있으니 애들이 집중을 안 해» → 처음엔 영어만, ① 구조 보기 → ② 해석 스티커
       const sk = `${u.id}:${ps.letter}:${i}`, sxOn = rv || UI.sxAll || (u.subj === 'core' && !sn.task) || (UI.sxOpen || {})[sk] || (!UI.sxHid && (S.sxo || {})[sk]);  // 11/10 «늘 들어가도 단 한 개도 까져 있지 않길래» → 연 문장은 기록(S.sxo)해 두고 다시 들어와도 펼쳐져요
-      const cfr = u.subj === 'core' && sn.task ? (S.cfr || {})[sk] : null, fd = u.subj === 'core' && sn.task && !sxOn && !cfr, sel = (UI.cfSel || {})[sk] || [];
+      const cfr0 = u.subj === 'core' && sn.task ? (S.cfr || {})[sk] : null, cfr = cfr0 && cfr0.sel && cfr0.sel.length === 2 && !cfr0.skip ? { ...cfr0, ok: cfSelOk(sn.task, cfr0.sel) } : cfr0,  /* 12/13 채점 기준이 바뀌면 고른 범위로 다시 채점 */ fd = u.subj === 'core' && sn.task && !sxOn && !cfr, sel = (UI.cfSel || {})[sk] || [];
       if (fd && sn.task.mc) h = T.map((t, j) => j === sn.task.hl ? `<span class="cf-hl">${esc(t)}</span>` : esc(t)).join(' ');
       else if (fd) { const lo = Math.min(...sel), hi = Math.max(...sel); h = T.map((t, j) => { const on = sel.length && j >= lo && j <= hi; return `${j ? (on && j > lo ? ' ' : ' ') : ''}${on && j === lo ? '<span class="cf-sel">' : ''}<button type="button" class="cf-w" data-cfw="${esc(sk)}" data-j="${j}">${esc(t)}</button>${on && j === hi ? '</span>' : ''}`; }).join(''); }
       else if (!sxOn) h = esc(T.join(' '));
       const W = vocab.filter((w) => !used.has(w.en) && has(sn.en, w)); W.forEach((w) => used.add(w.en));
       const st = sn.star, tk = `${u.id}:${ps.letter}:${i}`, my = (S.m3t || {})[tk] || '';
-      const cfBox = fd && sn.task.mc ? `<div class="cf-q"><span class="cf-tag">${esc(sn.task.q)}</span><div class="cf-mc">${sn.task.ch.map((c, k) => `<button type="button" class="btn sm" data-cfmc="${esc(sk)}" data-v="${k}">${esc(c)}</button>`).join('')}</div><div class="cf-btns"><button type="button" class="cf-skip" data-cfskip="${esc(sk)}">모르겠어요 · 구조 보기</button></div></div>` : fd ? `<div class="cf-q"><span class="cf-tag sx-${sn.task.k}"><b class="sx-l">${esc(sn.task.lb || sn.task.k)}</b>${esc(sn.task.q)}</span><span class="cf-how">${sel.length ? '이 부분이 맞으면 확인을 눌러요 · 다시 끌면 새로 골라져요' : '첫 단어를 누른 채 끝 단어까지 쭉 끌어요'}</span><div class="cf-btns">${sel.length ? `<button type="button" class="btn sm" data-cfre="${esc(sk)}">다시 고르기</button>` : ''}${sel.length === 2 ? `<button type="button" class="btn sm primary" data-cfok="${esc(sk)}">확인</button>` : ''}<button type="button" class="cf-skip" data-cfskip="${esc(sk)}">모르겠어요 · 구조 보기</button></div></div>` : '';
-      const cfRes = cfr ? `<div class="cf-res ${cfr.ok ? 'ok' : 'no'}">${cfr.ok ? '✓ 맞았어요' : cfr.skip ? '구조를 보고 다시 확인해요' : sn.task.mc ? `아쉬워요 · 정답은 ${esc(sn.task.ch[sn.task.a])}` : `아쉬워요 · 정답은 「${esc(T.slice(sn.task.from, sn.task.to + 1).join(' '))}」`}<small>${esc(sn.task.q)}</small></div>` : '';
+      const cfBox = fd && sn.task.mc ? `<div class="cf-q"><span class="cf-tag">${esc(sn.task.q)}</span><div class="cf-mc">${sn.task.ch.map((c, k) => `<button type="button" class="btn sm" data-cfmc="${esc(sk)}" data-v="${k}">${esc(c)}</button>`).join('')}</div><div class="cf-btns"><button type="button" class="cf-skip" data-cfskip="${esc(sk)}">모르겠어요 · 구조 보기</button></div></div>` : fd ? `<div class="cf-q"><span class="cf-tag sx-${sn.task.k}"><b class="sx-l">${esc(sn.task.lb || sn.task.k)}</b>${esc(sn.task.q)}</span><span class="cf-how">${sel.length === 2 ? '이 부분이 맞으면 확인을 눌러요 · 단어를 다시 누르면 처음부터 골라요' : sel.length === 1 ? '이제 끝 단어를 눌러요 (한 단어면 같은 단어를 한 번 더)' : '첫 단어를 누르고, 끝 단어를 눌러요'}</span><div class="cf-btns">${sel.length ? `<button type="button" class="btn sm" data-cfre="${esc(sk)}">다시 고르기</button>` : ''}${sel.length === 2 ? `<button type="button" class="btn sm primary" data-cfok="${esc(sk)}">확인</button>` : ''}<button type="button" class="cf-skip" data-cfskip="${esc(sk)}">모르겠어요 · 구조 보기</button></div></div>` : '';
+      const cfRes = cfr ? `<div class="cf-res ${cfr.ok ? 'ok' : 'no'}">${cfr.ok ? (cfr.sel && (Math.min(...cfr.sel) !== sn.task.from || Math.max(...cfr.sel) !== sn.task.to) ? `✓ 맞았어요 · 딱 맞는 범위는 「${esc(T.slice(sn.task.from, sn.task.to + 1).join(' '))}」` : '✓ 맞았어요') : cfr.skip ? '구조를 보고 다시 확인해요' : sn.task.mc ? `아쉬워요 · 정답은 ${esc(sn.task.ch[sn.task.a])}` : `아쉬워요 · 정답은 「${esc(T.slice(sn.task.from, sn.task.to + 1).join(' '))}」`}<small>${esc(sn.task.q)}</small></div>` : '';
       const ko = fd ? cfBox : (cfRes) + (!sxOn ? `<button type="button" class="sx-open" data-sxopen="${esc(sk)}">${u.subj !== 'm3' && u.subj !== 'core' ? '구조·해석 보기' : '먼저 혼자 끊어 읽어 보고 · 구조 보기 ›'}</button>` : rv || !UI.sxAll ? `<button type="button" class="ch-stk ${(UI.sxPeel || {})[sk] ? 'peel' : ''}" data-chstk data-sk="${esc(sk)}" aria-label="해석 보기"><span>${esc(sn.ko || '')}</span></button>` : `<p class="sx-ko">${esc(sn.ko || '')}</p>`);
       const star = !st ? '' : `<div class="m3s">
         ${rv ? `<label class="m3s-r m3s-myl"><b>내 해석</b><textarea class="inp m3s-my" data-m3t="${esc(tk)}" rows="2" placeholder="/ 끊어 읽기를 보면서 내 말로 해석해 봐요">${esc(my)}</textarea></label>` : ''}
@@ -10293,10 +10293,14 @@
   const CORE_QS = { 2: '주어 전체를 찾아요 (명사구 주어)', 3: '주어 전체를 찾아요 (명사절 주어)', 4: '긴 주어 뒤의 진짜 동사를 찾아요', 5: '무생물 주어를 찾아요' };
   // 12/8 «관련 있는 천일문 기본 chapter 칩» → 핵심 유닛마다 이어지는 기본 유닛
   const CORE_BASIC = { 1: [8, 9, 10], 2: [8], 3: [9, 10], 4: [52, 64], 5: [101], 6: [12, 13], 7: [11, 14, 95] };
+  // 12/13 «우연히 옆까지 골라진 건 인정해 줘» → 정답 그대로, 또는 정답 + 끝 한 단어 더
+  const cfSelOk = (tk, c) => { const lo = Math.min(...c), hi = Math.max(...c); return [[tk.from, tk.to], ...(tk.alt || [])].some(([f, e]) => (lo === f && hi === e) || (lo <= f && hi >= e && (f - lo) + (hi - e) === 1)); };
   function coreTask(no, s) {
     if (s.ask) return s.ask.mc ? { ...s.ask, k: 'S' } : { ...s.ask };
     const R = (s.roles || []).filter((r) => r.label !== '()');
-    for (const k of CORE_Q[no] || ['S']) { const r = R.find((x) => x.label === k); if (!r) continue; if (k === 'A' && r.from !== 0) continue; return { k, from: r.from, to: r.to, q: (k === 'S' || k === 'V') && CORE_QS[no] ? CORE_QS[no] : CORE_QT[k] }; }
+    // 12/13 «두 문장이면 몇 번째 문장에서 하라는 말» · 명사구·명사절 단원은 그 단원 주어(가장 긴 S)를 물어요 (Unit 3 «Children 으로 했어»)
+    const T = s.tokens || [], ends = T.map((t, j) => j < T.length - 1 && /[.!?]["”’)]?$/.test(t)), sOf = (j) => ends.slice(0, j).filter(Boolean).length + 1, nS = ends.filter(Boolean).length + 1;
+    for (const k of CORE_Q[no] || ['S']) { const C = R.filter((x) => x.label === k); let r = C[0]; if (k === 'S' && (no === 2 || no === 3) && C.length > 1) r = C.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a)); if (!r) continue; if (k === 'A' && r.from !== 0) continue; const q = (k === 'S' || k === 'V') && CORE_QS[no] ? CORE_QS[no] : CORE_QT[k]; return { k, from: r.from, to: r.to, q: nS > 1 ? `${['', '첫', '두', '세', '네'][sOf(r.from)] || sOf(r.from)} 번째 문장에서 ${q}` : q }; }
     return null;
   }
   const corePU = (no) => { const id = 'core-' + no; if (!OLPU[id]) { const u = coreU(no); if (!u) return null; OLPU[id] = { id, subj: 'core', code: '천일문 핵심', title: u.title, notes: { words: [], passages: [{ letter: `Unit ${no}`, type: u.title, source: `천일문 핵심 Ch.${u.chN}`, sents: u.sents.map((s) => ({ ...s, task: s.rep ? null : coreTask(no, s), pts: [...(s.rep ? ['수업 때 같이 본 대표 예문'] : []), ...(s.pts || [])] })) }] } }; } return OLPU[id]; };
@@ -10329,7 +10333,7 @@
     const r = UI.run, no = r.unit, u = coreU(no); if (!u) return '<div class="qwrap"><p>준비 중이에요</p></div>';
     const st = r.st || 'c', s = coreSet(no), L = s && nxLast(s.id), sxN = coreSxN(no), N = u.sents.length;
     const seg = [['c', '① 개념'], ['sx', `② 구조분석 ${sxN >= N ? '✓' : `${sxN}/${N}`}`], ['q', `③ 판별${L ? ' ✓' : ''}`]];
-    const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${UI.hwRun && UI.hwRun.from === 'exam' ? '수업' : '숙제'}</button><span class="tiny">천일문 핵심 · Ch.${u.chN} ${esc(u.chT)}</span></div>
+    const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${(UI.run && UI.run.cls) || (UI.hwRun && UI.hwRun.from === 'exam') ? '수업' : '숙제'}</button><span class="tiny">천일문 핵심 · Ch.${u.chN} ${esc(u.chT)}</span></div>
       <p class="eyebrow" style="margin:16px 0 4px">${ic('books')} 천일문 핵심</p><h1 class="h1" style="margin:0 0 8px">Unit ${no} ${esc(u.title)}</h1>
       <div class="seg" style="margin:0 0 16px">${seg.map(([k, nm]) => `<button type="button" class="${st === k ? 'on' : ''}" data-corest="${k}">${nm}</button>`).join('')}</div>`;
     let body;
@@ -10711,23 +10715,17 @@
     }, 150); });
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('click', () => { if (!ctx) return; const c = ctx; hide(); window.getSelection().removeAllRanges(); m3Add(c.u, c.lt, c.t, '', c.si); });
-    // 12/9 핵심 찾기: 첫 단어를 누른 채 끝 단어까지 쭉 끌어서 골라요 (한 번 누르면 그 한 단어). 손가락·마우스 둘 다
-    let cfDrag = null;
-    const cfPaint = (k, a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b); document.querySelectorAll('[data-cfw]').forEach((w) => { if (w.dataset.cfw === k) w.classList.toggle('drag', +w.dataset.j >= lo && +w.dataset.j <= hi); }); };
-    document.addEventListener('pointerdown', (e) => { const w = e.target.closest && e.target.closest('[data-cfw]'); if (!w) return; e.preventDefault(); cfDrag = { k: w.dataset.cfw, a: +w.dataset.j, b: +w.dataset.j }; const box = w.closest('.cf-sel'); document.querySelectorAll('.cf-sel').forEach((x) => x.classList.add('cf-old')); cfPaint(cfDrag.k, cfDrag.a, cfDrag.b); });
-    document.addEventListener('pointermove', (e) => { if (!cfDrag) return; const el = document.elementFromPoint(e.clientX, e.clientY), w = el && el.closest && el.closest('[data-cfw]'); if (w && w.dataset.cfw === cfDrag.k && +w.dataset.j !== cfDrag.b) { cfDrag.b = +w.dataset.j; cfPaint(cfDrag.k, cfDrag.a, cfDrag.b); } });
-    const cfEnd = () => { if (!cfDrag) return; const d = cfDrag; cfDrag = null; UI.cfSel = UI.cfSel || {}; UI.cfSel[d.k] = [Math.min(d.a, d.b), Math.max(d.a, d.b)]; const y = scrollY; render(); scrollTo(0, y); };
-    document.addEventListener('pointerup', cfEnd); document.addEventListener('pointercancel', cfEnd);
+    // 12/13 «드래그 말고 첫 단어 마지막 단어 클릭해서 이어지게 · 원래대로» → 끌기 없앰, 고르기는 아래 click 의 data-cfw
     document.addEventListener('click', (e) => { const c0 = e.target.closest && e.target.closest('[data-coreopen]'); if (c0) { const fc = UI.tab === 'exam' ? 1 : 0; UI.hwRun = null; UI.tab = 'hw'; UI.run = { kind: 'core', unit: +c0.dataset.coreopen, st: 'c', cls: fc }; render(); scrollTo(0, 0); return; } const rg = e.target.closest && e.target.closest('[data-rdcls]'); if (rg) { RDM.open(rg.dataset.rdcls, rg.dataset.rdix, 1); UI.hwRun = null; UI.run = null; UI.tab = 'hw'; UI.lib = 'rd'; render(); scrollTo(0, 0); return; } const tb = e.target.closest && e.target.closest('[data-tbopen]'); if (tb) { window.open(`${location.pathname}#stu=${encodeURIComponent('지원')}&peek=1&do=${tb.dataset.tbopen}`, '_blank'); return; } const t = e.target.closest && e.target.closest('[data-rdopen],[data-rdday],[data-rdgo],[data-rdi],[data-rdhome],[data-rdcls2],[data-rdback2],[data-rdreset],[data-rdnext],[data-rdpick],[data-rdtopic],[data-rdox],[data-rding],[data-rdpair],[data-rdslot],[data-rdhead],[data-rdback]'); if (t && !t.disabled) RDM.click(t); });  // 12/9 고1 독해
     document.addEventListener('click', (e) => {
       const t = e.target.closest && e.target.closest('[data-m3put],[data-m3w],[data-chg],[data-mmx],[data-m3rvdone],[data-sxopen],[data-sxall],[data-cfw],[data-cfre],[data-cfok],[data-cfskip],[data-cfmc]'); if (!t) return;
-      if (t.dataset.cfw) return;  // 12/9 «앞 단어 끝 단어 싫다고 그냥 쭉 드래그하고 싶다고» → 고르기는 아래 pointer 끌기로
+      if (t.dataset.cfw) { const k = t.dataset.cfw, j = +t.dataset.j, c = (UI.cfSel || {})[k] || []; UI.cfSel = UI.cfSel || {}; UI.cfSel[k] = c.length === 1 ? [Math.min(c[0], j), Math.max(c[0], j)] : [j]; const y = scrollY; render(); scrollTo(0, y); return; }  // 12/9 «앞 단어 끝 단어 싫다고 그냥 쭉 드래그하고 싶다고» → 고르기는 아래 pointer 끌기로
       if (t.dataset.cfre) { (UI.cfSel || {})[t.dataset.cfre] = []; const y = scrollY; render(); scrollTo(0, y); return; }
       if (t.dataset.cfmc) { const k = t.dataset.cfmc, sec = t.closest('[data-lt]'), u = sec && m3U(sec.dataset.mu), si = +t.closest('[data-si]').dataset.si, sn = u && u.notes.passages[0].sents[si]; if (!sn || !sn.task) return; const ok = +t.dataset.v === +sn.task.a;
         S.cfr = { ...(S.cfr || {}), [k]: { ok, at: Date.now(), v: +t.dataset.v } }; if (!ROLE_T || PEEK) { S.sxo = { ...(S.sxo || {}), [k]: Date.now() }; save('cfr'); save('sxo'); }
         UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[k] = 1; const y = scrollY; render(); scrollTo(0, y); return; }
       if (t.dataset.cfok || t.dataset.cfskip) { const k = t.dataset.cfok || t.dataset.cfskip, sec = t.closest('[data-lt]'), u = sec && m3U(sec.dataset.mu), si = +t.closest('[data-si]').dataset.si, sn = u && u.notes.passages[0].sents[si]; if (!sn || !sn.task) return;
-        const c = (UI.cfSel || {})[k] || [], lo = Math.min(...c), hi = Math.max(...c), ok = !t.dataset.cfskip && [[sn.task.from, sn.task.to], ...(sn.task.alt || [])].some(([f, e]) => lo === f && hi === e);
+        const c = (UI.cfSel || {})[k] || [], lo = Math.min(...c), hi = Math.max(...c), ok = !t.dataset.cfskip && c.length === 2 && cfSelOk(sn.task, c);  // 12/13 «우연히 옆까지 끌린 건 인정해 줘» → 정답 + 끝 한 단어 더는 맞음(결과에 정답 범위 보여 줌)
         if (!ROLE_T || PEEK) { S.cfr = { ...(S.cfr || {}), [k]: { ok, skip: !!t.dataset.cfskip, at: Date.now(), sel: c } }; S.sxo = { ...(S.sxo || {}), [k]: Date.now() }; save('cfr'); save('sxo'); }
         else { S.cfr = { ...(S.cfr || {}), [k]: { ok, skip: !!t.dataset.cfskip } }; }
         UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[k] = 1; if (ok) { try { sfx && sfx('ok'); } catch (e) {} } const y = scrollY; render(); scrollTo(0, y); return; }
@@ -11066,7 +11064,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132038'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132056'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
