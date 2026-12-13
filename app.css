@@ -6744,7 +6744,11 @@ span.gj-w { box-decoration-break: clone; -webkit-box-decoration-break: clone; pa
 /* 12/13 «틀렸으면 애니메이션과 함께 다시 골라 보라고 · 빨간색 살짝» 고1 독해 단계 풀이 모든 유형 */
 @keyframes rdshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 @keyframes rdredfade{0%{background:rgba(240,68,82,.22)}100%{background:rgba(240,68,82,.07)}}
-.rdst .verdict.no{animation:rdshake .45s ease}
-.rdopt.wrong{animation:rdshake .45s ease,rdredfade 1.2s ease forwards;border-color:rgba(240,68,82,.55)}
-.rdox.rdbad{animation:rdshake .45s ease,rdredfade 1.2s ease forwards;border-radius:12px;padding-left:8px;padding-right:8px}
-.rdpsg .slot.rdbad{animation:rdshake .45s ease;background:rgba(240,68,82,.15);border-color:rgba(240,68,82,.6)}
+.rdflash .rdst .verdict.no{animation:rdshake .45s ease}
+.rdopt.wrong{background:rgba(240,68,82,.07);border-color:rgba(240,68,82,.55)}
+.rdflash .rdopt.wrong{animation:rdshake .45s ease,rdredfade 1.2s ease forwards}
+.rdox.rdbad{background:rgba(240,68,82,.07);border-radius:12px;padding-left:8px;padding-right:8px}
+.rdflash .rdox.rdbad{animation:rdshake .45s ease,rdredfade 1.2s ease forwards}
+.rdpsg .slot.rdbad{background:rgba(240,68,82,.15);border-color:rgba(240,68,82,.6)}
+.rdflash .rdpsg .slot.rdbad{animation:rdshake .45s ease}
+.rdhint .rdgk{display:block;margin:6px 0;padding:8px 12px;border-radius:10px;background:var(--bg2,#f4f1ea);color:var(--t1,#333)}
