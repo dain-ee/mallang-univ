@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612141456', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612142322', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6581,6 +6581,8 @@
   }
   const GD = {
     // 11/16 선생님 «국어 4단원 나 몰라, 윤건이가 그런지 아닌지 배너에서 맞다 아니다 선택할 수 있게» → 고른 건 학생 기록 gdi(k4y·k4n)에 남아요
+    // 12/14 윤건 톡 «저 과학 별 문제 더 만들어주세요» → 선생님 «오늘 숙제로 내주고 모달로 띄워»
+    st14: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 별 문제 20개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st14', ban: '부탁한 과학 별 문제 20개 만들었어요', sub: '오늘 숙제 「과학 별 문제 더」', html: '<p>톡으로 말한 <b>별 문제</b>를 선생님 꼴로 20개 만들어서 <b>오늘 숙제</b>에 넣었어요.</p><p>· 별까지의 거리 6문제 (연주 시차, pc·광년 계산)<br>· 밝기와 등급 10문제 (거리 제곱, 등급 차이, 겉보기·절대 등급)<br>· 색과 표면 온도 4문제</p><p>앞에서 푼 별 문제와 겹치지 않게 냈고, 실제 시험보다 조금 어렵게 했어요. 열면 계산 정리부터 나와요.</p>' }, open: () => gdModal() },
     k4: { ask: 1, tutor: 1, on: () => U.who === '윤건' && !TEACHER && !gdHas('k4y') && !gdHas('k4n'), ic: 'books', cls: 'r2-ban', b: '국어 4단원 「읽고 분석하고」도 기말 범위예요?', d: '맞다 아니다만 눌러 주면 돼요 · 범위면 계획에 넣어 줄게요', go0: '고르기', keep: 1, open: () => sheet(`<h2>국어 4단원도 기말 범위예요?</h2><p class="sub">4단원 「읽고 분석하고」 (점검·조정, 읽기 과정)<br>학교에서 들은 대로 골라 주세요</p><div class="k4-btns" style="display:flex;gap:8px;margin-top:14px"><button class="btn primary big" style="flex:1" type="button" data-k4="y">맞아요, 범위예요</button><button class="btn big" style="flex:1" type="button" data-k4="n">아니에요</button></div><p class="tiny" style="margin-top:10px">골라야 다음으로 넘어가요</p>`, (el, close) => { $$('[data-k4]', el).forEach((b) => (b.onclick = () => { gdMark(b.dataset.k4 === 'y' ? 'k4y' : 'k4n'); close(); toast(b.dataset.k4 === 'y' ? '알려 줘서 고마워요 · 4단원도 계획에 넣을게요' : '알려 줘서 고마워요 · 3단원만 할게요'); setTimeout(() => { const g = document.querySelector('.gd-card[data-gdopen="k4"]'); if (g) cardBye(g, render); else render(); }, 260); })); }) },
     // 11/16 정윤 카톡 «이거 답 통암기 해야 되는데 어떻게 할 수 있을까» · «이거는 빈칸» → 선생님 «배너에 하고 숙제로 넣어 놔, 어제 해류처럼»
     pfd: { ask: 1, keep: 1, on: () => pfNeed() && !(() => { try { return localStorage.getItem('mu:pfask') === today(); } catch (e) { return false; } })(), ic: 'books', cls: 'r2-ban', b: '수행평가 날짜를 알려 줄래요?', d: `${pfGs().map((g) => PF_NM[g]).join(' · ')} 외우기를 넣었어요 · 날짜를 넣으면 그날까지 맞춰 줄게요`, go0: '날짜 넣기', open: () => pfAsk() },
@@ -8763,7 +8765,7 @@
     return `<div class="nx-wrap">${nxTop(s, 0, s.qs.length, (W && !s.ws) || s.qs.every((q) => q.t === 'mc') ? '먼저 읽어요 · 다 읽고 문제 풀기' : '먼저 배워요 · 다 읽고 외우기 시작', 0)}
       <div class="nx-lrn-bar"><p class="tiny">${W && !s.ws ? '밑줄 친 곳과 그 문장 바로 밑 설명까지 읽고 아래 단추로 문제를 풀어요' : s.ws ? '학교 학습지 그대로예요. 답과 학교 선생님 필기까지 읽고 아래 단추로 문제를 풀어요' : `다 읽으면 아래 단추로 ${s.qs.every((q) => q.t === 'mc') ? '문제 풀기' : s.subj === 'eng' ? '우리말 보고 영어로 쓰기' : '뜻 보고 용어 쓰기'}를 시작해요`}</p></div>
       ${(W && (nxWsRead(L) || nxWsNotes(L))) || L.map(nxLrnSec).join('')}
-      <div class="cta-bar"><button class="btn primary big block" data-nxlearned type="button">다 읽었어요 · ${W && !s.ws ? '문제 풀기' : '외우기 시작'}</button></div></div>`;
+      <div class="cta-bar"><button class="btn primary big block" data-nxlearned type="button">다 읽었어요 · ${(W && !s.ws) || s.qs.every((q) => q.t === 'mc') ? '문제 풀기' : '외우기 시작'}</button></div></div>`;
   }
   const nxLrnSec = (x) => { const nl = (t) => esc(t).replace(/\n/g, '<br>'); return `<section class="card lrn-sec${x.sch ? ' lrn-sch' : ''}"><h2>${esc(x.h)}</h2>${x.form ? `<div class="lrn-form">${esc(x.form).split(/\s+·\s+|\n/).join('<br>')}</div>` : ''}${x.point ? `<p class="lrn-pt">${nl(x.point)}</p>` : ''}
         <div class="lrn-rows">${(x.rows || []).map((w) => `<div class="lrn-row"><b>${esc(w.en)}</b><span>${esc(w.ko)}</span>${w.note ? `<i>${nl(w.note)}</i>` : ''}</div>`).join('')}</div>
@@ -8873,7 +8875,7 @@
     const cta = r.rv && rec ? `<div class="cta-bar nx-rvbar">${cur > 0 ? '<button class="btn big" id="nx-prev" type="button">‹ 이전</button>' : ''}<button class="btn primary big block" id="nx-next" type="button">${cur < n - 1 ? '다음 문제 ›' : '결과로 돌아가기'}</button></div>`
       : rec ? `<div class="cta-bar"><button class="btn primary big block" id="nx-next" type="button">${left ? '다음 문제' : s.tk && !r.only && tkNext(s) ? `다음: ${TK_NM(s, tkNext(s))} ›` : '결과 보기'}</button></div>` : '';
     const side = v.side + (!rec && /^w(ko|en)$/.test(q.t) ? '<div class="nx-acts"><button class="nx-link" id="nx-give" type="button">모르겠어요</button></div>' : '');
-    return `<div class="nx-wrap ${v.psg ? 'wide' : ''}${q.tm ? ' tmw' : ''}">${nxTop(s, cur + 1, n, sub, dn / n, `<button class="btn sm ${r.omr ? 'soft' : ''}" data-nxomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button>`)}${omr}${s.tk && !r.only && !r.rv ? tkTabs(s, r, store, 'q') : ''}
+    return `<div class="nx-wrap ${v.psg ? 'wide' : ''}${q.tm ? ' tmw' : ''}">${nxTop(s, Math.max(cur + 1, dn), n, sub, dn / n, `<button class="btn sm ${r.omr ? 'soft' : ''}" data-nxomr type="button" aria-expanded="${!!r.omr}">${r.omr ? '접기' : '전체 문제 보기'}</button>`)}${omr}${s.tk && !r.only && !r.rv ? tkTabs(s, r, store, 'q') : ''}
       ${v.psg ? `<div class="nx-split ${fresh ? 'nx-in' : ''}">${v.psg}<div class="nx-side">${side}</div></div>` : `<div class="nx-one ${fresh ? 'nx-in' : ''}">${side}</div>`}${cta}</div>`;
   }
   // 11/29 «윤건이 용어 … 역사 B′+C · 과학 B+C · 국어 B+C»: 용어 문제 화면 (빌드가 q.tm 을 붙여요 · 채점·기록은 예전 그대로 data-nxin / data-nxp)
@@ -11065,7 +11067,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612141456'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612142322'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
