@@ -6429,6 +6429,10 @@ kbd.kb-hint { padding: 3px 6px; border-radius: 6px; background: var(--fill); col
 .svf-face .svf-k { font-size: 17px; }
 .svf-plus { position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: 20px; height: 20px; font-size: 14px; font-weight: 800; line-height: 1; color: #fff; background: var(--blue); border: 2px solid var(--card); border-radius: 99px; transition: transform .25s; }
 .svf-fab.on .svf-plus { transform: rotate(45deg); }
+/* 12/14 «+가 비율이 안 맞아» → 글자 + 대신 가운데 맞춘 막대 두 개 */
+.svf-plus { top: -1px; right: -1px; width: 18px; height: 18px; font-size: 0; }
+.svf-plus::before, .svf-plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 2px; margin: -1px 0 0 -4px; background: #fff; border-radius: 1px; }
+.svf-plus::after { transform: rotate(90deg); }
 @media (min-width: 900px) { .svf-fab { right: 28px; bottom: calc(92px + var(--nc-lift,0px)); } }
 .svf-pane { position: fixed; right: 24px; bottom: calc(var(--tab-h,64px) + 148px); z-index: 90; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - var(--tab-h,64px) - 180px); display: flex; flex-direction: column; background: var(--card); border-radius: 20px; box-shadow: 0 12px 40px rgba(0,27,55,.18), 0 2px 8px rgba(0,27,55,.06); overflow: hidden; transform-origin: 100% 100%; animation: svf-in .28s cubic-bezier(.2,.9,.3,1.12); }
 .svf-pane.out { animation: svf-out .18s cubic-bezier(.4,0,1,1) forwards; pointer-events: none; }

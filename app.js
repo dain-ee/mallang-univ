@@ -1085,7 +1085,7 @@
     const unitDone = uDone(ed);
     const tasks = [...wqTasks()];
     if (TUTOR) { if (YG_RS && (R2S.length || BN.length)) tasks.push(...r2sTasks(), ...bnTasks());  // 11/29 윤건 역사·과학 회독 덩어리
-      for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); for (const h of HWL().filter((x) => !hwDone(x) && !(x.grp && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); if (WR_CAP) tasks.push(...wrTask(tasks)); return { tasks, off: false }; }
+      for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); for (const h of HWL().filter((x) => !hwDone(x) && !((x.grp || x.src) && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); if (WR_CAP) tasks.push(...wrTask(tasks)); return { tasks, off: false }; }
     const off = !anyTask(new Date()) && !S.sci.days[today()] && !S.eng.days[today()];
     const has = (k) => !off && (onDay(k) || (!!(k === 'sci' ? S.sci.days[today()] : S.eng.days[today()]) && !(planEnd(k) && planEnd(k) < today())));  // 11/9 그만하기로 한 과제는 그날 기록이 있어도 안 내요
     // 지난번에 다 못 한 건 그대로 이어서 나와요 · 어제와 같은 숙제처럼 보이지 않게 알려 줘요
@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612132225', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612141017', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11065,7 +11065,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612132225'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612141017'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -13422,7 +13422,7 @@
       <p class="svf-note">동명사는 명사 역할 하나뿐이에요. 그래서 to부정사의 <b>명사적 용법</b>하고만 겹쳐요</p></div>`];
     const ORD = ['f5', 'slot', 'n', 'a', 'ad', 'tv'];
     const fab = document.createElement('button'); fab.type = 'button'; fab.id = 'svf-fab'; fab.className = 'svf-fab'; fab.setAttribute('aria-label', '문장 구조 보기'); fab.setAttribute('aria-expanded', 'false');
-    fab.innerHTML = `<span class="svf-face">${L('S')}${L('V')}</span><span class="svf-plus" aria-hidden="true">+</span>`;
+    fab.innerHTML = `<span class="svf-face">${L('S')}${L('V')}</span><span class="svf-plus" aria-hidden="true"></span>`;
     const dial = document.createElement('div'); dial.className = 'svf-dial'; dial.hidden = true;
     dial.innerHTML = ORD.map((k, i) => `<button type="button" class="svf-bub svf-b-${k}" data-svf="${k}" style="--i:${ORD.length - 1 - i}">${k === 'f5' ? '<b>1~5</b>' : k === 'tv' ? '<b>to</b>' : k === 'slot' ? `<b>${L('S')}${L('V')}${L('O')}${L('C')}</b>` : `<span class="svf-pos svf-${k}">${k}</span>`}<span>${SEC[k][0]}</span></button>`).join('');
     const pane = document.createElement('section'); pane.className = 'svf-pane'; pane.hidden = true;
