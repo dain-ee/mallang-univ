@@ -2710,7 +2710,7 @@
   // 주아 숙제: go 에 그래머 섹션·리스닝 쪽을 담으면 누르자마자 그 화면이 열리고, 다 풀면 저절로 끝나요 (10/26)
   function hwGoDone(h) {
     const g = h.go; if (!g) return false;
-    if (g.kind === 'core') return coreDone(g.unit);  // 12/7 천일문 핵심: 예문 다 열어 보고 판별 문제 끝
+    if (g.kind === 'core') { if (h.src) { const L = nxLast('core4:' + g.unit); return !!L && (L.at || 0) > (h.at || 0); } return coreDone(g.unit); }  // 12/14 복습 숙제는 낸 뒤에 다시 풀어야 끝  // 12/7 천일문 핵심: 예문 다 열어 보고 판별 문제 끝
     if (g.kind === 'gram') { const u = jgU(g.unit), qs = jgQs(u, g.step, g.secs); return !!qs.length && qs.every((q) => jgRec(u, q)); }
     if (g.kind === 'jw') { const w = jwU(g.id); return !!w && w.kind === 'pick' && jpSents(w).every((x) => x.opt || jpDone(w, x)); }  // opt: 우리가 덧붙인 문장은 안 써도 끝
     if (g.kind === 'lv') return !!((S.lv || {})['d:' + lvKeyG(g)] || {}).done;  // 11/10 주아 DYB 단어: 그날 몫(게임 끝 · 금요일은 다시 시험까지 다 맞힘)
@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612141017', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612141456', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11065,7 +11065,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612141017'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612141456'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -11769,7 +11769,7 @@
       const gk = Object.keys(RN).filter((k) => G[k]), gn = gk.reduce((a, k) => a + G[k].length, 0);
       if (gn) L.push(`마더텅 고1 독해 단계 풀이 ${gn}문항 (${gk.map((k) => `${RN[k]} ${G[k].sort().join('·')}`).join(', ')})`);
       if (Jc.length) H.push(`천일문 Unit ${unitsText(Jc.map(Number))} 복습`);
-      if (RDM.has()) { H.push('마더텅 고1 독해 월~금 매일 (책 차례대로, 3월 말까지)'); if (gn) H.push(`마더텅 수업에서 푼 문제 다시 풀기 ${gn}문항`); }
+      if (cr.length) H.push(`천일문 핵심 Unit ${span(cr)} 복습 (하루 한 단원)`); if (RDM.has()) { H.push('마더텅 고1 독해 월~금 매일 (책 차례대로, 3월 말까지)'); if (gn) H.push(`마더텅 수업에서 푼 문제 다시 풀기 ${gn}문항`); }
     }
     const top = Math.max(0, ...rv, all === false ? 0 : nc || 0), lastU = all === false && hdMax ? hdMax : (chUnits(top).slice(-1)[0] || {}).unit;
     return { L, H, full, part, hdMax, nc, progress: lastU ? String(Math.round((+lastU / CH_UNITS.length) * 100)) : '' };
@@ -11836,6 +11836,11 @@
     const m = Math.max(0, ...(J.days || []).map(Number)), wd = m ? [m + 1, m + 2].filter((k) => WORDS.some((w) => w.day === k)) : [];
     wd.forEach((k, i) => { if (has(new RegExp(`Day ${k}(\\D|$)`))) return; const due = days[Math.min(days.length - 1, Math.floor(((i + 1) * days.length) / wd.length) - 1)];
       add.push({ at, go: { days: [k], kind: 'wmd' }, id: `jwa${due.slice(5).replace('-', '')}w${k}`, due, memo: '30개 · 뜻 가리기로 떠올려 보기', subj: '영어', title: `워드마스터 하이스트 Day ${k} 외우기`, src: y.id }); });
+    // 12/14 «핵심은 어디 있고» → 수업에서 한 천일문 핵심 단원도 하루 한 단원씩 복습 (개념·구조분석·판별 다시)
+    if (date >= '2026-12-13' && CORE_BK[0]) { const cd = D.cdone || {}, nd = ((D.nx || {}).done || []), CB = CORE_BK[0];
+      const cr = (CB.units || []).map((u) => +u.unit).filter((k) => (cd['cl:cr:' + k] && dateOf(cd['cl:cr:' + k]) === date) || nd.some((x) => x.id === 'core4:' + k && x.at && dateOf(x.at) === date));
+      cr.forEach((k, i) => { if (has(new RegExp(`^천일문 핵심 Unit ${k} `))) return; const due = days[Math.min(days.length - 1, i + 1)]; const u = coreU(k) || {};
+        add.push({ at, go: { kind: 'core', unit: k, st: 'c' }, id: `jwa${due.slice(5).replace('-', '')}c${k}`, due, memo: `${md(date)} 수업에서 배운 것 · 개념 다시 보고 구조분석·판별 문제 다시 풀기`, subj: '영어', title: `천일문 핵심 Unit ${k} ${u.title || ''} 복습`.replace(/  +/g, ' ').trim(), src: y.id }); }); }
     // 12/10 «다음주부턴 월-금 마더텅 1일차 2일차 + 수업시간에 한 마더텅 문제가 숙제» → 책 두 일차를 월~금 다섯 묶음으로, 수업에서 단계 풀이로 푼 문항은 다시 풀기 한 묶음
     if (RDM.has() && date >= '2026-12-13') {
       // 12/12 «2월 말» → 수업 유형(빈칸·배열·위치) 빼고 책 차례대로, 3/26(금)까지 남은 주로 나눠 월~금 다섯 묶음 (아직 안 넣은 유형은 들어오면 차례대로 끼어요)
