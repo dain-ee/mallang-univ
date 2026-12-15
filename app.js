@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612151810', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151813', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3554,6 +3554,24 @@
   function spCard(b) {
     return `${b.easy ? `<p class="sp-easy">${r2U(b.easy).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : ''}${b.rows.map((r) => `<div class="sp-row"><div class="sp-lab">${esc(r.lab)}${r.sub ? `<span>${esc(r.sub)}</span>` : ''}</div>${r.cols ? `<div class="sp-cols">${r.cols.map((c) => `<div><span class="sp-ct">${esc(c.t)}</span><div class="sp-cs">${c.ex.map((x) => spChip(x, c)).join('')}</div></div>`).join('')}</div>` : `<div class="sp-cs">${r.ex.map((x) => spChip(x, r)).join('')}</div>`}</div>`).join('')}${b.orig ? `<details class="sp-orig"><summary>프린트 원문 보기</summary>${b.orig.map((t) => `<p>${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}</details>` : ''}`;
   }
+  // 12/15 «밑줄로 하고 병렬이나 이런 것도 다 체크해 줄 줄 알았는데» → 회독 개념 보기에 문장 분석(S·V·O 밑줄·끊어 읽기·병렬 번호·핵심 문법) 블록 b.sx
+  function sxStatic(L) {
+    const SXL = { S: '주어', V: '동사', O: '목적어', C: '보어', M: '수식어', A: '부사구' };
+    return `<div class="sx-key"><span><span class="sx-r sx-S"><sup class="sx-l">S</sup>주어</span></span><span><span class="sx-r sx-V"><sup class="sx-l">V</sup>동사</span></span><span><span class="sx-r sx-O"><sup class="sx-l">O</sup>목적어</span></span><span><span class="sx-r sx-C"><sup class="sx-l">C</sup>보어</span></span><span><i class="sx-p">( )</i> 꾸미는 말</span><span><i class="sx-cut">/</i> 끊어 읽기</span><span><b class="sx-n">1</b><b class="sx-n">2</b> 병렬</span></div>` + [].concat(L || []).map((sn, i) => {
+      const T = sn.tokens || String(sn.en || '').split(' '), cuts = new Set(sn.cuts || []), R = sn.roles || [], top = R.filter((r) => r.label !== '()'), par = R.filter((r) => r.label === '()');
+      let h = '', open = null;
+      T.forEach((t, j) => {
+        const r = top.find((x) => x.from === j); if (r && !open) { open = r; h += `<span class="sx-r sx-${esc(r.label)}"><sup class="sx-l" title="${esc(SXL[r.label] || r.label)}">${esc(r.label)}</sup>`; }
+        h += (j ? ' ' : '') + (sn.par || []).filter((x) => x.from === j).map((x) => `<b class="sx-n" title="병렬 ${x.n}">${x.n}</b>`).join('') + (sn.in || []).filter((x) => x.from === j).map((x) => `<sup class="sx-l2">${esc(x.label)}</sup>`).join('') + par.filter((x) => x.from === j).map(() => '<i class="sx-p">(</i>').join('') + esc(t) + par.filter((x) => x.to === j).map(() => '<i class="sx-p">)</i>').join('');
+        if (open && open.to === j) { h += '</span>'; open = null; }
+        if (cuts.has(j) && j < T.length - 1) h += ' <i class="sx-cut">/</i>';
+      });
+      if (open) h += '</span>';
+      const st = sn.star;
+      const star = !st ? '' : `<div class="m3s">${(st.words || []).length ? `<div class="m3s-r"><b>속 단어</b><span>${st.words.map((w, k) => `<b>${esc(w)}</b> ${esc((st.wk || [])[k] || '')}`).join(' · ')}</span></div>` : ''}${st.hint ? `<div class="m3s-r"><b>해석 열쇠</b><span>${esc(st.hint)}</span></div>` : ''}${st.g ? `<div class="m3s-r"><b>문법</b><span>${esc(st.g)}</span></div>` : ''}</div>`;
+      return `<div class="sx-s ${st ? 'star' : ''}"><span class="st-ln num">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : i + 1}</span><div><p class="sx-en">${h}</p><p class="sx-ko">${esc(sn.ko || '')}</p>${(sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${star}</div></div>`;
+    }).join('');
+  }
   function r2U(t) { let h = esc(t).replace(/&lt;(\/?)u&gt;/g, '<$1u>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); if (/^\s*&lt;table&gt;/.test(h)) h = h.replace(/&lt;(\/?)(table|tr|th|td)&gt;/g, '<$1$2>').replace('<table>', '<table class="xp-tbl r2-itbl">'); return h; }  // 12/12 «이렇게 뜨는 것들» → 자료 줄에 든 표(<table>)를 진짜 표로, **굵게** 도 글자 그대로 안 보이게
   // 12/2 정윤 «필기 내용을 따로 안 하고 저 PPT처럼 지문에 바로바로 보이게» → 「해설 필기」 블록을 지문 위에 겹쳐요.
   // 짧은 구절은 밑줄 + 바로 밑에 작은 글씨, 긴 구절([A] 같은 범위)은 밑줄 + 끝에 작은 글씨. 지문에서 못 찾은 필기만 따로 남겨요
@@ -4270,7 +4288,7 @@
     }
     if (st === 'rd') {
       const cards = x.cs.map((c) => { const done = finDone(c); return `<div class="r2s-c"><div class="row between" style="margin:20px 0 8px"><h3 class="r2s-ct">${esc(c.title)}</h3>${done ? '' : '<span class="tag">1회독 전</span>'}</div>${done ? '' : `<div class="ls-box warn" style="margin:0 0 12px"><b>이 개념은 1회독을 아직 안 했어요</b><p>여기서 1회독 내용을 읽는 것으로 대신해요. 천천히 읽고 넘어가요</p></div>${c.sum && !(/^hist/.test(x.sj) && (X.study || []).length) ? finRead(c) : ''}`}${finSumHtml(c)}${(done || (/^hist/.test(x.sj) && (X.study || []).length)) && c.sum ? `<details class="hw-more"><summary><b>교과서 풀이 다시 읽기</b></summary>${finRead(c)}</details>` : ''}</div>`; }).join('');
-      const blk = (b) => `<section class="card r2s-study" style="margin-top:12px">${b.h ? `<h3 class="r2s-ct" style="margin:0 0 8px">${esc(b.h)}</h3>` : ''}${b.rows ? spCard(b) : ''}${b.map === 'cur' ? cmHtml() : b.img ? `<img src="${esc(b.img)}" alt="${esc(b.h || '그림')}" loading="lazy" style="width:100%;border-radius:12px;display:block">` : ''}${b.cap && b.map !== 'cur' ? `<p class="tiny" style="margin:6px 0 0">${esc(b.cap)}</p>` : ''}${b.ph ? `<div class="pn-wrap"><button type="button" class="pn-tg" data-pntg>필기 숨기기</button>${b.ph.map((t) => `<p class="pn-p">${t}</p>`).join('')}</div>` : (b.p || []).map((t) => `<p style="margin:8px 0 0;line-height:1.75">${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}${(b.figs || []).map((f, fi) => `<figure class="r2s-fig" style="--i:${fi}"><img src="${esc(f.img)}" alt="${esc(f.cap || '그림')}" loading="lazy"><figcaption>${esc(f.cap || '')}</figcaption></figure>`).join('')}${(b.pts || []).length ? `<ol class="r2s-rules">${b.pts.map((q, i) => `<li style="--i:${i}"><span class="r2s-rn">${i + 1}</span><div><b>${r2sHl(q.t)}</b>${(q.d || []).map((t) => `<span>${r2sHl(t)}</span>`).join('')}</div></li>`).join('')}</ol>` : ''}${b.table ? `<div class="tbl-wrap" style="margin-top:8px"><table class="q-tbl r2s-tbl">${b.table.map((row, ri) => `<tr>${row.map((c) => (ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table></div>` : ''}</section>`;
+      const blk = (b) => `<section class="card r2s-study" style="margin-top:12px">${b.h ? `<h3 class="r2s-ct" style="margin:0 0 8px">${esc(b.h)}</h3>` : ''}${b.rows ? spCard(b) : ''}${b.map === 'cur' ? cmHtml() : b.img ? `<img src="${esc(b.img)}" alt="${esc(b.h || '그림')}" loading="lazy" style="width:100%;border-radius:12px;display:block">` : ''}${b.cap && b.map !== 'cur' ? `<p class="tiny" style="margin:6px 0 0">${esc(b.cap)}</p>` : ''}${b.ph ? `<div class="pn-wrap"><button type="button" class="pn-tg" data-pntg>필기 숨기기</button>${b.ph.map((t) => `<p class="pn-p">${t}</p>`).join('')}</div>` : (b.p || []).map((t) => `<p style="margin:8px 0 0;line-height:1.75">${r2U(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')}${(b.figs || []).map((f, fi) => `<figure class="r2s-fig" style="--i:${fi}"><img src="${esc(f.img)}" alt="${esc(f.cap || '그림')}" loading="lazy"><figcaption>${esc(f.cap || '')}</figcaption></figure>`).join('')}${(b.pts || []).length ? `<ol class="r2s-rules">${b.pts.map((q, i) => `<li style="--i:${i}"><span class="r2s-rn">${i + 1}</span><div><b>${r2sHl(q.t)}</b>${(q.d || []).map((t) => `<span>${r2sHl(t)}</span>`).join('')}</div></li>`).join('')}</ol>` : ''}${b.sx ? sxStatic(b.sx) : ''}${b.table ? `<div class="tbl-wrap" style="margin-top:8px"><table class="q-tbl r2s-tbl">${b.table.map((row, ri) => `<tr>${row.map((c) => (ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table></div>` : ''}</section>`;
       // 11/29 «역사 Y»: 1회독 개념 보기는 왼쪽 줄기 · 읽은 장은 접히고 지금 장만 펼쳐요 (r.sb = 지금 장)
       const SB = r2sAnno(X.study), hy = r2sFirst(x) && !X.lesson && SB.length > 1, hx = hy && !/^hist/.test(x.sj), sb = hy ? Math.min(SB.length - 1, (peek ? r.psb : r.sb) || 0) : 0, sbMax = A.rd || peek ? SB.length - 1 : Math.max(sb, r.sbm || 0);
       // 11/29 «과학 · 위 줄기 + 한 장»: 역사 말고는 위에 줄기 칩, 아래엔 지금 장 한 장만
@@ -11067,7 +11085,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151810'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151813'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
