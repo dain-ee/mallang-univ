@@ -5232,7 +5232,9 @@ textarea.inp.bn-ta { min-height: 360px; font-size: 16px; line-height: 1.8; resiz
 
 /* 11/17 모의고사 시험지 (경화여고 정기시험 꼴) */
 .xp-wrap { max-width: 980px; margin: 0 auto; }
-.xp-paper { background: #fff; color: #111; border: 1px solid #222; padding: 26px 26px 14px; margin: 4px 0 20px; font-family: 'AppleMyungjo', 'Batang', 'Noto Serif KR', serif; font-size: 14px; line-height: 1.55; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
+/* 12/15 명조에서 ’ “ 가 한글 폭으로 넓게 나와 따옴표만 영문 글꼴로 */
+@font-face { font-family: 'XpQ'; src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Georgia'); unicode-range: U+2018-201F, U+2032-2033; }
+.xp-paper { background: #fff; color: #111; border: 1px solid #222; padding: 26px 26px 14px; margin: 4px 0 20px; font-family: 'XpQ', 'AppleMyungjo', 'Batang', 'Noto Serif KR', serif; font-size: 14px; line-height: 1.55; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
 .xp-head { width: 66%; border: 1.5px solid #111; margin: 0 0 18px; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
 .xp-title { position: relative; font-weight: 900; font-size: 24px; letter-spacing: .22em; text-align: center; padding: 16px 8px 18px; border-bottom: 1.5px solid #111; }
 .xp-ht { width: 100%; border-collapse: collapse; text-align: center; font-size: 15px; }
