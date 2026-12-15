@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612152214', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612152221', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4057,7 +4057,7 @@
       return wrap(doneCard(M.fin.ok, n, `걸린 시간 ${mkMin(ms)}${over > 0 ? ` · ${lim}분에서 ${mkMin(over)} 넘겼어요` : ` · ${lim}분 안에 끝냈어요`}`, '<button class="btn primary big block" data-mkback type="button">숙제 목록으로 ›</button>', `<div class="mk-sc"><b class="num">${M.fin.sc}</b><span>점 / 100점</span></div>`) + `<section class="card" style="margin-top:12px"><div class="card-h"><h3>문항별 결과</h3></div>${omr}${tbl}${list}</section>`);
     }
     const i = Math.min(n - 1, Math.max(0, r.i != null ? r.i : Math.max(0, qs.findIndex((q, k) => !mkHas(A[k]))))), q = qs[i], kN = qs.filter((y, k) => mkHas(A[k])).length;
-    return wrap(`<div class="mk-bar"><span class="tag ${kN === n ? 'blue' : ''}">${kN}/${n} 풀었어요</span><b class="num mk-clock ${lim * 60000 < mkMs(z) ? 'over' : ''}" data-mkclock>${mkClock(z)}</b></div>
+    return wrap(`<div class="mk-bar"><span class="tag ${kN === n ? 'blue' : ''}">${kN}/${n} 풀었어요</span><b class="num mk-clock ${lim * 60000 < mkMs(z) ? 'over' : ''}" data-mkclock>${mkClock(z)}</b>${!M.fin && M.t0 && !(ROLE_T && !PEEK) ? '<button type="button" class="xp-pz mk-pz" data-mkpz aria-label="멈춤"><i class="pz-ic"></i>멈춤</button>' : ''}</div>
       <section class="card tight mk-omr"><div class="omr">${qs.map((y, k) => `<button type="button" class="${mkHas(A[k]) ? 'ok' : ''} ${k === i ? 'cur' : ''}" data-mkq="${k}" aria-current="${k === i}">${k + 1}</button>`).join('')}</div><p class="tiny" style="margin:8px 0 0">번호를 눌러 오가며 고칠 수 있어요. 채점과 해설은 다 풀고 나서 보여요</p></section>
       <div class="r2-qh"><div class="q-no">${i + 1}번${lvTag(q)}</div><span class="tiny">${+q.pt || 0}점</span></div>${mkQHtml(q, A[i] || null, r)}
       <div class="cta-bar r2-cta">${i > 0 ? '<button class="btn big" id="mk-prev" type="button">‹ 이전</button>' : ''}${i < n - 1 ? '<button class="btn primary big block" id="mk-next" type="button">다음 ›</button>' : '<button class="btn primary big block" data-mkfin type="button">다 풀었어요</button>'}</div>
@@ -4067,6 +4067,7 @@
     const r = UI.run, z = mkOf(r.mid); if (!z) return;
     const top = () => { render(); window.scrollTo(0, 0); }, keep = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
     const qs = z.m.qs, n = qs.length, M0 = mkGet(z.id);
+    $$('[data-mkpz]').forEach((b) => (b.onclick = () => { mkFlush(z); save('r3'); const r = UI.run; if (r) r.t0 = 0; const v = document.createElement('div'); v.className = 'xp-pzv'; v.innerHTML = '<div><b>잠깐 멈췄어요</b><p>시간이 흐르지 않아요. 시험지는 다시 시작할 때까지 가려져요.</p><button type="button" class="btn primary big">다시 시작</button></div>'; document.body.appendChild(v); $('button', v).onclick = () => { const r2 = UI.run; if (r2) r2.t0 = Date.now(); v.remove(); }; }));  // 12/15 «그 안에서도 멈출 수 있는 멈춤 버튼»
     $$('[data-mkback]').forEach((b) => (b.onclick = () => { if (!M0.fin && M0.t0) { mkFlush(z); save('r3'); } UI.run = null; UI.tab = 'hw'; top(); }));
     $$('[data-r2r1]').forEach((b) => (b.onclick = () => { r.read = 1; r.y = window.scrollY; top(); }));
     $$('[data-r2r1x]').forEach((b) => (b.onclick = () => { r.read = 0; render(); window.scrollTo(0, r.y || 0); }));
@@ -4261,7 +4262,7 @@
       : `<div class="cta-bar"><span class="xp-saved" id="xp-saved">${nPk ? '자동 저장됨' : '고르면 바로 저장돼요'}</span><button class="btn primary big block" id="xp-sub" type="button">답안 제출 · <span id="xp-cnt">${nPk}/${qs.length} · ${mins}분</span></button></div>`;
     const res = done ? `<section class="card xp-res"><b>${Math.round(sc * 100) / 100}점</b><span>선택형 ${qs.filter((q, i) => q.type === 'mc' && A['q' + i] && A['q' + i].ok).length}/${qs.filter((q) => q.type === 'mc').length}문항 맞음 · ${Math.round(mcTot * 100) / 100}점 만점${nEs ? ` · 서답형 ${nEs}문항은 채점 요소로 따로 채점` : ''} · ${mins}분 걸림</span></section>` : '';
     // 11/29 «시험지 꼴 그대로 · 1단 + 번호 띠»: 위에 남은 시간(중학교 45분 · 고등학교 50분), 아래 번호 띠(칠한 문항 검정, 누르면 그 문항으로)
-    const lim = X.last ? Math.max(10, qs.length * 2) : U.who === '정윤' ? 50 : 45, tmr = done ? '' : `<div class="xp-tmr"><span>${esc(r2sNm(x))} ${X.last ? '단원 문제' : '모고'} · ${qs.length}문항</span><b id="xp-tm" data-t0="${t0}" data-lim="${lim}">${Math.max(0, lim - mins)}분 남음</b><button type="button" class="xp-pz" id="xp-pz">잠깐 멈추기</button><div class="xp-nums" id="xp-nums">${qs.map((q, i) => `<button type="button" data-xpn="${i}" class="${(q.type === 'mc' ? pk[i] != null : (es[i] || '').trim()) ? 'a' : ''}">${i + 1}</button>`).join('')}</div></div>`;
+    const lim = X.last ? Math.max(10, qs.length * 2) : U.who === '정윤' ? 50 : 45, tmr = done ? '' : `<div class="xp-tmr"><span>${esc(r2sNm(x))} ${X.last ? '단원 문제' : '모고'} · ${qs.length}문항</span><b id="xp-tm" data-t0="${t0}" data-lim="${lim}">${Math.max(0, lim - mins)}분 남음</b><button type="button" class="xp-pz" id="xp-pz" aria-label="멈춤"><i class="pz-ic"></i>멈춤</button><div class="xp-nums" id="xp-nums">${qs.map((q, i) => `<button type="button" data-xpn="${i}" class="${(q.type === 'mc' ? pk[i] != null : (es[i] || '').trim()) ? 'a' : ''}">${i + 1}</button>`).join('')}</div></div>`;
     return `${res}${tmr}${PG.map((pg, n) => `<div class="xp-paper ${done ? 'graded' : ''}">${n ? '' : head}<div class="xp-cols">${n ? '' : note.replace('{NP}', PG.length)}${pg.map(gHtml).join('')}</div>${foot(n + 1)}</div>`).join('')}${omr}<div style="height:96px"></div>${bar}`;
   }
   function r2sRun(PX) {
@@ -11107,7 +11108,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612152214'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612152221'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
