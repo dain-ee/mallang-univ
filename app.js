@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612151754', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151800', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4243,7 +4243,7 @@
       : `<div class="cta-bar"><span class="xp-saved" id="xp-saved">${nPk ? '자동 저장됨' : '고르면 바로 저장돼요'}</span><button class="btn primary big block" id="xp-sub" type="button">답안 제출 · <span id="xp-cnt">${nPk}/${qs.length} · ${mins}분</span></button></div>`;
     const res = done ? `<section class="card xp-res"><b>${Math.round(sc * 100) / 100}점</b><span>선택형 ${qs.filter((q, i) => q.type === 'mc' && A['q' + i] && A['q' + i].ok).length}/${qs.filter((q) => q.type === 'mc').length}문항 맞음 · ${Math.round(mcTot * 100) / 100}점 만점${nEs ? ` · 서답형 ${nEs}문항은 채점 요소로 따로 채점` : ''} · ${mins}분 걸림</span></section>` : '';
     // 11/29 «시험지 꼴 그대로 · 1단 + 번호 띠»: 위에 남은 시간(중학교 45분 · 고등학교 50분), 아래 번호 띠(칠한 문항 검정, 누르면 그 문항으로)
-    const lim = U.who === '정윤' ? 50 : 45, tmr = done ? '' : `<div class="xp-tmr"><span>${esc(r2sNm(x))} 모고 · ${qs.length}문항</span><b id="xp-tm" data-t0="${t0}" data-lim="${lim}">${Math.max(0, lim - mins)}분 남음</b><div class="xp-nums" id="xp-nums">${qs.map((q, i) => `<button type="button" data-xpn="${i}" class="${(q.type === 'mc' ? pk[i] != null : (es[i] || '').trim()) ? 'a' : ''}">${i + 1}</button>`).join('')}</div></div>`;
+    const lim = X.last ? Math.max(10, qs.length * 2) : U.who === '정윤' ? 50 : 45, tmr = done ? '' : `<div class="xp-tmr"><span>${esc(r2sNm(x))} ${X.last ? '단원 문제' : '모고'} · ${qs.length}문항</span><b id="xp-tm" data-t0="${t0}" data-lim="${lim}">${Math.max(0, lim - mins)}분 남음</b><div class="xp-nums" id="xp-nums">${qs.map((q, i) => `<button type="button" data-xpn="${i}" class="${(q.type === 'mc' ? pk[i] != null : (es[i] || '').trim()) ? 'a' : ''}">${i + 1}</button>`).join('')}</div></div>`;
     return `${res}${tmr}${PG.map((pg, n) => `<div class="xp-paper ${done ? 'graded' : ''}">${n ? '' : head}<div class="xp-cols">${n ? '' : note.replace('{NP}', PG.length)}${pg.map(gHtml).join('')}</div>${foot(n + 1)}</div>`).join('')}${omr}<div style="height:96px"></div>${bar}`;
   }
   function r2sRun(PX) {
@@ -11067,7 +11067,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151754'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151800'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
