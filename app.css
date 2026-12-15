@@ -6764,3 +6764,6 @@ span.gj-w { box-decoration-break: clone; -webkit-box-decoration-break: clone; pa
 .pmk:hover{background:rgba(0,0,0,.04)}
 .pmk.on{box-shadow:0 0 0 1.5px var(--t2,#4e5968);background:rgba(78,89,104,.06);animation:pmkpop .18s ease}
 @keyframes pmkpop{from{transform:scale(.92)}to{transform:scale(1)}}
+
+/* 12/15 현재완료 함정 카드 */
+.pp-r{background:var(--fill2,#f4f5f7);border-radius:14px;padding:12px 14px;margin:10px 0}.pp-r>b{display:block;font-size:15px;margin-bottom:6px}.pp-r p{margin:2px 0;font-size:14px;line-height:1.6}.pp-x{color:#c0392b}.pp-o{color:#1f7a4d}.pp-w{color:var(--t2,#4e5968);font-size:13px!important;margin-top:6px!important}.pp-r u{text-decoration-thickness:1.5px;text-underline-offset:3px}
