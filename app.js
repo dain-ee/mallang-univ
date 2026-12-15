@@ -453,7 +453,7 @@
     //   1회독 22~28강 개념(G22~G28, 11/17~11/24, 해류 C1~C5 포함) · 2회독 자료 해석(P1~P6, 11/16 «2회독 앞당겨»·«너무 바로 붙는 건 말이 안 돼»·«2회독은 1~3개 3회독은 1~5개 아우르는 것» → 묶음 범위를 1회독에서 다 본 뒤: 22~24강 묶음 P1~P3 11/20·21·23, 25~28강 묶음 P4~P6 11/25·26·27) · 3회독 함정(X1~X4, 11/28~12/2, 같은 영역 2회독 뒤 4일 넘게) · 모고 28문항 두 번(X5·X6, 12/4·12/8), 12/9는 틀린 것 다시
     sci2: { name: '통합과학', ic: 'sci', start: '2026-11-20', rd: '2회독' }, sci3: { name: '통합과학', ic: 'sci', start: '2026-11-28', rd: '3회독' },
     // 11/15 선생님 «정윤이가 100점 맞게 하는 게 너의 목표야»: 2회독 다음 3회독(11/27~12/2, 헷갈린 짝·정윤이 실제로 틀린 꼴 새 문제) + 12/3 실전 모의시험
-    engt: { name: '영어 교과서', ic: 'eng', start: '2026-11-25', rd: '1회독' }, engt2: { name: '영어 교과서', ic: 'eng', start: '2026-12-01', rd: '2회독' }, engt3: { name: '영어 교과서', ic: 'eng', start: '2026-12-05', rd: '3회독' }, engn: { name: '영어', ic: 'eng', start: '2026-12-03', rd: '논술형' }, kor3: { name: '국어', ic: 'books', start: '2026-11-27', rd: '3회독' }, soc3: { name: '통합사회', ic: 'books', start: '2026-11-27', rd: '3회독' }, hist3: { name: '한국사', ic: 'scroll', start: '2026-11-27', rd: '3회독' }, math2: { name: '수학', ic: 'books', start: '2026-11-25', rd: '2회독' }, math3: { name: '수학', ic: 'books', start: '2026-12-02', rd: '3회독' },
+    engt: { name: '영어 교과서', ic: 'eng', start: '2026-11-25', rd: '1회독' }, engt2: { name: '영어 교과서', ic: 'eng', start: '2026-12-01', rd: '2회독' }, engt3: { name: '영어 교과서', ic: 'eng', start: '2026-12-05', rd: '3회독' }, engn: { name: '영어', ic: 'eng', start: '2026-12-03', rd: '논술형' }, engf: { name: '영어', ic: 'eng', start: '2026-12-15', rd: '마지막 1회독' }, kor3: { name: '국어', ic: 'books', start: '2026-11-27', rd: '3회독' }, soc3: { name: '통합사회', ic: 'books', start: '2026-11-27', rd: '3회독' }, hist3: { name: '한국사', ic: 'scroll', start: '2026-11-27', rd: '3회독' }, math2: { name: '수학', ic: 'books', start: '2026-11-25', rd: '2회독' }, math3: { name: '수학', ic: 'books', start: '2026-12-02', rd: '3회독' },
     // 11/30 번외 문제집(굿노트 「번외 오투·완자·마더텅」과 같은 세트·날짜): 책 문제 그대로, 떠올리기·다시 보기 없이 바로 문제. amb 문제는 「범위가 애매해요」 창
     wbwj: { name: '통합과학', ic: 'sci', start: '2026-12-02', rd: '번외' }, wbot: { name: '통합과학', ic: 'sci', start: '2026-12-07', rd: '번외' }, wbmdt: { name: '국어', ic: 'books', start: '2026-12-05', rd: '번외' } };  // 11/15 정윤 카톡 «해류를 다 외우라는데 한류 난류 구분하기 어려워, 어케 외워야 될지 모르겠어» → 5번에 나눠 (11/15~11/19)
   const r2sHl = (t) => esc(t).replace(/(난류)/g, '<em class="r2s-warm">$1</em>').replace(/(한류)/g, '<em class="r2s-cold">$1</em>');  // 해류: 지도 색 그대로 난류 빨강 · 한류 파랑
@@ -1118,7 +1118,7 @@
     // 11/30 «다 나와야 한다니까 모든 애들»: 끝낸 줄마다 끝낸 시각 + 걸린 시간 (이미 붙은 줄은 그대로)
     for (const t of tasks) if (t.done && t.icon !== 'party' && !t.memo && !/에 (미리 )?끝|^안 /.test(t.d || '')) { const sp = taskSpan(t); if (sp) t.d = String(t.d || '').replace(/ · (끝냈어요|\d+(시간)?( \d+분)?분? 걸렸어요)$/, '').replace(/ · 끝냈어요 · /, ' · ') + doneTm(sp[0], sp[1]); }
     for (const t of tasks) if (t.done && /에 (미리 )?끝/.test(t.d || '')) t.d = String(t.d).replace(/ · 끝냈어요( · [^·]*에 (미리 )?끝)/, '$1');
-    if (JY_MO()) { const keep = tasks.filter((t) => t.memo || /^my:/.test(t.k || '') || (/^r2s:/.test(t.k || '') && ((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).omr)); const eo = (t) => { const y = R2S.find((z) => 'r2s:' + z.id === t.k); return y ? EX_SJ[String(y.sj).replace(/\d+$/, '').replace(/^engt$/, 'eng')] || '9' : '0'; }; keep.sort((a, b) => (eo(a) < eo(b) ? -1 : eo(a) > eo(b) ? 1 : 0)); tasks.splice(0, tasks.length, ...keep); }  // 12/12 «다 지우고 모의고사만 딱 오늘 숙제로» → 나머지는 숙제 탭 「기말 숙제 모아 보기」에서
+    if (JY_MO()) { const keep = tasks.filter((t) => t.memo || /^my:/.test(t.k || '') || (/^r2s:/.test(t.k || '') && (((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).omr || ((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).last))); const eo = (t) => { const y = R2S.find((z) => 'r2s:' + z.id === t.k); return y ? (EX_SJ[String(y.sj).replace(/\d+$/, '').replace(/^eng[a-z]+$/, 'eng')] || '9') + (y.x.omr ? '2' : '1') + y.id : '0'; };  /* 12/15 정윤 «마지막으로 꼼꼼히 1회독, 유닛마다 문제, 마지막에 모의고사» → 마지막 1회독(last)도 오늘 할 것에, 모고보다 먼저 */ keep.sort((a, b) => (eo(a) < eo(b) ? -1 : eo(a) > eo(b) ? 1 : 0)); tasks.splice(0, tasks.length, ...keep); }  // 12/12 «다 지우고 모의고사만 딱 오늘 숙제로» → 나머지는 숙제 탭 「기말 숙제 모아 보기」에서
     return { tasks, off, sd, st, ed, wordsDone, unitDone };
   }
   // 오른쪽 칸 위젯: 지금 시각 · 디데이
@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612142322', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151714', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3279,7 +3279,7 @@
   // 11/26 «아직도 동기화가 안 된다니까» → 기말 회독 카드의 오늘·밀림 수를 「오늘 할 것」 목록(todayTasks)에서 그대로 세요
   let FIN_TT = null;
   const ttSubj = (t) => { const k = t.k || ''; if (/^(r2|r3|r3m):/.test(k)) return 'eng'; if (k.startsWith('fin:')) return k.slice(4); if (k.startsWith('bn:') || k.startsWith('map:')) return 'hist';
-    if (k.startsWith('r2s:')) { const x = R2S.find((y) => y.id === k.slice(4)); if (!x) return ''; if (/^engt/.test(x.sj) || (x.sj === 'engn' && /교과서/.test(x.x.title || ''))) return 'engtb'; if (x.sj === 'engn') return 'eng'; return (x.sj.match(/^(kor|soc|hist|sci)/) || [, x.sj])[1]; } return ''; };
+    if (k.startsWith('r2s:')) { const x = R2S.find((y) => y.id === k.slice(4)); if (!x) return ''; if (/^engt/.test(x.sj) || (x.sj === 'engn' && /교과서/.test(x.x.title || ''))) return 'engtb'; if (x.sj === 'engn' || x.sj === 'engf') return 'eng'; return (x.sj.match(/^(kor|soc|hist|sci)/) || [, x.sj])[1]; } return ''; };
   const ttOf = (sj, no1) => { const T = (FIN_TT || []).filter((t) => !t.memo && ttSubj(t) === sj && !(no1 && String(t.k).startsWith('fin:'))); return { n: T.length, left: T.filter((t) => !t.done && !t.late).length, lag: T.filter((t) => !t.done && t.late).length }; };
   function finCard() {
     if (!FIN_ON) return '';
@@ -11067,7 +11067,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612142322'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151714'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
