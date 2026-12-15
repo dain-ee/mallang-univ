@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612151806', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151810', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6390,12 +6390,12 @@
   document.addEventListener('click', (e) => { if (GN && e.target.closest && e.target.closest('[data-gnopen]')) gnSheet(false); });
   const pang = () => setTimeout(() => { try { boom(innerWidth / 2, innerHeight * 0.3, 2); fanfare(); } catch (e) {} }, 320);
   // 12/12 «처음에 모달로 팡 · 굿노트랑 · 확인 눌러도 배너에 남아야 · 「다 읽었어요」 안 하면 안 지워지기» → 기말 최종 모고 안내 창 (S.jm1212). X로 닫으면 10분 뒤·다시 들어올 때 또 떠요
-  const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고') : []);
+  const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고' || b.rd === '마지막1회독') : []);
   function jmBand() { return `<button type="button" class="c12 ts-band gn-ban jm-ban" data-jmopen><span class="ts-band-ic gn-ic"><img src="assets/goodnotes.png" alt="Goodnotes"></span><span class="ts-band-t"><b>기말 최종 모의고사 · 굿노트 시험지와 OMR</b><span>오늘 숙제는 모고 5과목만 · 밀린 숙제는 숙제 탭에 과목별로 모았어요</span></span><span class="ts-band-go">${S.jm1212 ? '다시 보기' : '꼭 읽기'}</span></button>`; }
   function jmHtml() { const B = JM_B(); return `<div class="gdm gnm jm"><span class="gdm-n">꼭 읽어요</span><h2 class="gn-h"><img src="assets/goodnotes.png" alt="Goodnotes">기말 최종 모의고사가 나왔어요</h2>
     <div class="jm-sec" style="--i:0"><b>① 오늘 숙제는 모의고사 5과목만</b><p>한국사, 통합사회, 영어, 국어, 통합과학이에요. 지난 시험들보다 <em>1.3~1.5배 어렵게</em> 만들었어요. 많이 틀려도 괜찮아요. 시험 바로 전에는 실제 시험과 같은 난도로 한 번 더 풀어요.</p></div>
     <div class="jm-sec" style="--i:1"><b>② 학교 시험처럼 OMR에 옮겨 칠해요</b><p>문제지에 푼 다음 맨 아래 OMR 답안지에 옮겨 칠해야 채점돼요. 서답형·논술형은 OMR의 서답형 칸에 써요.</p></div>
-    <div class="jm-sec" style="--i:2"><b>③ 굿노트 2권</b><p>시험지 한 권, OMR 한 권이에요. 차례에서 과목을 누르면 그 과목으로 바로 가요.</p>${B.length ? `<div class="gn-bs jm-bs">${B.map(gnBtn).join('')}</div>` : ''}</div>
+    <div class="jm-sec" style="--i:2"><b>③ 굿노트 ${B.length}권</b><p>시험지 한 권, OMR 한 권이에요. 차례에서 과목을 누르면 그 과목으로 바로 가요.${B.some((b) => b.rd === '마지막1회독') ? ' 12/15 영어 시험 전날 「마지막 1회독」 책도 새로 넣었어요(9단원 1회독 + 경화여고 시험지, 차례에서 단원을 눌러요).' : ''}</p>${B.length ? `<div class="gn-bs jm-bs">${B.map(gnBtn).join('')}</div>` : ''}</div>
     <div class="jm-sec" style="--i:3"><b>④ 숙제 탭이 바뀌었어요</b><p>밀린 숙제는 오늘 목록에서 뺐어요. 다시 풀고 싶은 건 숙제 탭 「기말 숙제 모아 보기」에서 과목을 고르고 1회독·2회독·3회독·백지 노트처럼 찾아요. 날짜가 굿노트 차례 날짜와 같아요.</p></div>
     <div class="cta-bar"><button class="btn primary big block" type="button" data-jmok>${S.jm1212 ? '닫기' : '다 읽었어요'}</button></div></div>`; }
   function jmSheet() {
@@ -11067,7 +11067,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151806'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151810'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
