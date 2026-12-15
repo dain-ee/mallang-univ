@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612151837', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151842', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4139,7 +4139,7 @@
     return r2sToday().map((x) => {
       const st = r2sSt(x), A = r2sGet(x.id), dn = st === 'fin', n = x.x.qs.length, qn = x.x.qs.filter((q, i) => A['q' + i]).length, kn = (x.x.key || []).length;
       const wb = !!x.x.wb, sk = r2sSkN(x), NS = wb ? ['q', 'x'] : kn ? ['rc', 'rd', 'q', 'k', 'x'] : ['rc', 'rd', 'q', 'x'], NO = (k) => NS.indexOf(k) + 1;
-      const d = wb && !dn ? (st === 'q' ? `책 문제 ${qn}/${n}${x.x.qs.some((q) => q.amb) ? ' · 범위가 애매한 문제는 건너뛰어도 돼요' : ''}` : `② 틀린 것 ${r2sWrong(x).length}개 다시`) : dn ? `${r2sOkN(x)}/${n - sk} 맞힘${sk ? ` · ${sk}문제 건너뜀` : ''} · ${kn ? '핵심 쓰기까지 ' : ''}끝냈어요${tmTxt(Object.values(A), x.day)}` : st === 'rc' ? `떠올리기 → 다시 보기 → 학교 꼴 문제 ${n}개${kn ? ` → 핵심 쓰기 ${kn}개` : ''}` : st === 'rd' ? '② 다시 보기 차례예요' : st === 'q' ? `③ 학교 꼴 문제 ${qn}/${n}` : st === 'k' ? '④ 핵심 쓰기 차례예요' : `${'①②③④⑤'[NO('x') - 1]} 틀린 것 ${r2sWrong(x).length}개 다시`;
+      const d = wb && !dn ? (st === 'q' ? `책 문제 ${qn}/${n}${x.x.qs.some((q) => q.amb) ? ' · 범위가 애매한 문제는 건너뛰어도 돼요' : ''}` : `② 틀린 것 ${r2sWrong(x).length}개 다시`) : dn ? `${r2sOkN(x)}/${n - sk} 맞힘${sk ? ` · ${sk}문제 건너뜀` : ''} · ${kn ? '핵심 쓰기까지 ' : ''}끝냈어요${tmTxt(Object.values(A), x.day)}` : st === 'rc' ? `떠올리기 → 다시 보기 → 학교 꼴 문제 ${n}개${kn ? ` → 핵심 쓰기 ${kn}개` : ''}` : st === 'rd' ? (r2sFirst(x) ? '② 개념 보기 차례예요' : '② 다시 보기 차례예요') : st === 'q' ? `③ 학교 꼴 문제 ${qn}/${n}` : st === 'k' ? '④ 핵심 쓰기 차례예요' : `${'①②③④⑤'[NO('x') - 1]} 틀린 것 ${r2sWrong(x).length}개 다시`;
       return { k: 'r2s:' + x.id, id: 'r2s:' + x.id, icon: R2S_SUBJ[x.sj].ic, t: r2sT(x), d, tg: [!dn && st !== 'rc' && !(wb && st === 'q') ? [`${NO(st)}/${NS.length}단계`, 'blue'] : null, !dn ? (x.x.omr ? [`시험 ${md(EX_SJ[String(x.sj).replace(/\d+$/, '').replace(/^engt$/, 'eng')] || '')}`, ''] : [`${r2sRd(x.sj)} 끝 ${ddTxt(r2sEnd(x.sj))}`, '']) : null], done: dn, late: x.day < t };
     });
   }
@@ -11085,7 +11085,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151837'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151842'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
