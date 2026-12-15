@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612152107', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612152144', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6408,7 +6408,7 @@
   document.addEventListener('click', (e) => { if (GN && e.target.closest && e.target.closest('[data-gnopen]')) gnSheet(false); });
   const pang = () => setTimeout(() => { try { boom(innerWidth / 2, innerHeight * 0.3, 2); fanfare(); } catch (e) {} }, 320);
   // 12/12 «처음에 모달로 팡 · 굿노트랑 · 확인 눌러도 배너에 남아야 · 「다 읽었어요」 안 하면 안 지워지기» → 기말 최종 모고 안내 창 (S.jm1212). X로 닫으면 10분 뒤·다시 들어올 때 또 떠요
-  const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고' || b.rd === '직전보강') : []);
+  const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고' || b.rd === '직전보강' || b.rd === '어려운모의고사') : []);
   function jmBand() { return `<button type="button" class="c12 ts-band gn-ban jm-ban" data-jmopen><span class="ts-band-ic gn-ic"><img src="assets/goodnotes.png" alt="Goodnotes"></span><span class="ts-band-t"><b>기말 최종 모의고사 · 굿노트 시험지와 OMR</b><span>오늘 숙제는 모고 5과목만 · 밀린 숙제는 숙제 탭에 과목별로 모았어요</span></span><span class="ts-band-go">${S.jm1212 ? '다시 보기' : '꼭 읽기'}</span></button>`; }
   function jmHtml() { const B = JM_B(); return `<div class="gdm gnm jm"><span class="gdm-n">꼭 읽어요</span><h2 class="gn-h"><img src="assets/goodnotes.png" alt="Goodnotes">기말 최종 모의고사가 나왔어요</h2>
     <div class="jm-sec" style="--i:0"><b>① 오늘 숙제는 모의고사 5과목만</b><p>한국사, 통합사회, 영어, 국어, 통합과학이에요. 지난 시험들보다 <em>1.3~1.5배 어렵게</em> 만들었어요. 많이 틀려도 괜찮아요. 시험 바로 전에는 실제 시험과 같은 난도로 한 번 더 풀어요.</p></div>
@@ -6600,6 +6600,7 @@
   const GD = {
     // 11/16 선생님 «국어 4단원 나 몰라, 윤건이가 그런지 아닌지 배너에서 맞다 아니다 선택할 수 있게» → 고른 건 학생 기록 gdi(k4y·k4n)에 남아요
     // 12/14 윤건 톡 «저 과학 별 문제 더 만들어주세요» → 선생님 «오늘 숙제로 내주고 모달로 띄워»
+    jy16: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '영어 어려운 모의고사 2세트 올렸어요', d: '오늘 숙제 맨 끝 · 굿노트도 있어요', go0: '보기', q: { id: 'jy16', ban: '영어 어려운 모의고사 2세트 올렸어요', sub: '말한 대로 단원별 말고 한 번에 모의고사처럼', html: '<p>「저번보다 완전 어렵게 나온다」고 해서 <b>훨씬 어렵게</b> 만든 공통영어2 모의고사 2세트를 <b>오늘 숙제 맨 끝</b>에 넣었어요. 직전보강 1회독을 다 하고 나서 풀어요.</p><p>· 어려운 모의고사 ① · 선택형 25 + 서답형 5<br>· 어려운 모의고사 ② · 선택형 25 + 서답형 5</p><p>지난 최종 모의고사와 같은 경화여고 시험지 꼴이고, 한 세트에 50분을 재고 한 번에 풀어요. 답은 OMR에 칠하고 서답형은 OMR 서답형 칸에 써요. 굿노트로 풀고 싶으면 홈 배너에서 「영어 어려운 모의고사」 PDF를 받아요.</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
     st15: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 모의고사 3개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st15', ban: '부탁한 과학 모의고사 3개 만들었어요', sub: '오늘 숙제 「기말 모의고사 ②③④」', html: '<p>톡으로 말한 <b>과학 모의고사 3개</b>를 선생님 시험지 꼴로 만들어서 <b>오늘 숙제</b>에 넣었어요. 하나에 25문항 100점이에요.</p><p>· ② 선생님 꼴보다 조금 어렵게 (1.3배)<br>· ③ 더 어렵게 (1.5배)<br>· ④ 실제 시험 난도 그대로, 시험 전에 마지막으로</p><p>②, ③에서 틀려도 괜찮아요. 틀린 건 해설 보고 다시 풀고, 자기 전에 ④로 실제 감각을 맞춰요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
     st14: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 별 문제 20개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st14', ban: '부탁한 과학 별 문제 20개 만들었어요', sub: '오늘 숙제 「과학 별 문제 더」', html: '<p>톡으로 말한 <b>별 문제</b>를 선생님 꼴로 20개 만들어서 <b>오늘 숙제</b>에 넣었어요.</p><p>· 별까지의 거리 6문제 (연주 시차, pc·광년 계산)<br>· 밝기와 등급 10문제 (거리 제곱, 등급 차이, 겉보기·절대 등급)<br>· 색과 표면 온도 4문제</p><p>앞에서 푼 별 문제와 겹치지 않게 냈고, 실제 시험보다 조금 어렵게 했어요. 열면 계산 정리부터 나와요.</p>' }, open: () => gdModal() },
     k4: { ask: 1, tutor: 1, on: () => U.who === '윤건' && !TEACHER && !gdHas('k4y') && !gdHas('k4n'), ic: 'books', cls: 'r2-ban', b: '국어 4단원 「읽고 분석하고」도 기말 범위예요?', d: '맞다 아니다만 눌러 주면 돼요 · 범위면 계획에 넣어 줄게요', go0: '고르기', keep: 1, open: () => sheet(`<h2>국어 4단원도 기말 범위예요?</h2><p class="sub">4단원 「읽고 분석하고」 (점검·조정, 읽기 과정)<br>학교에서 들은 대로 골라 주세요</p><div class="k4-btns" style="display:flex;gap:8px;margin-top:14px"><button class="btn primary big" style="flex:1" type="button" data-k4="y">맞아요, 범위예요</button><button class="btn big" style="flex:1" type="button" data-k4="n">아니에요</button></div><p class="tiny" style="margin-top:10px">골라야 다음으로 넘어가요</p>`, (el, close) => { $$('[data-k4]', el).forEach((b) => (b.onclick = () => { gdMark(b.dataset.k4 === 'y' ? 'k4y' : 'k4n'); close(); toast(b.dataset.k4 === 'y' ? '알려 줘서 고마워요 · 4단원도 계획에 넣을게요' : '알려 줘서 고마워요 · 3단원만 할게요'); setTimeout(() => { const g = document.querySelector('.gd-card[data-gdopen="k4"]'); if (g) cardBye(g, render); else render(); }, 260); })); }) },
@@ -11087,7 +11088,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612152107'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612152144'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
