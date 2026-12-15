@@ -453,7 +453,7 @@
     //   1회독 22~28강 개념(G22~G28, 11/17~11/24, 해류 C1~C5 포함) · 2회독 자료 해석(P1~P6, 11/16 «2회독 앞당겨»·«너무 바로 붙는 건 말이 안 돼»·«2회독은 1~3개 3회독은 1~5개 아우르는 것» → 묶음 범위를 1회독에서 다 본 뒤: 22~24강 묶음 P1~P3 11/20·21·23, 25~28강 묶음 P4~P6 11/25·26·27) · 3회독 함정(X1~X4, 11/28~12/2, 같은 영역 2회독 뒤 4일 넘게) · 모고 28문항 두 번(X5·X6, 12/4·12/8), 12/9는 틀린 것 다시
     sci2: { name: '통합과학', ic: 'sci', start: '2026-11-20', rd: '2회독' }, sci3: { name: '통합과학', ic: 'sci', start: '2026-11-28', rd: '3회독' },
     // 11/15 선생님 «정윤이가 100점 맞게 하는 게 너의 목표야»: 2회독 다음 3회독(11/27~12/2, 헷갈린 짝·정윤이 실제로 틀린 꼴 새 문제) + 12/3 실전 모의시험
-    engt: { name: '영어 교과서', ic: 'eng', start: '2026-11-25', rd: '1회독' }, engt2: { name: '영어 교과서', ic: 'eng', start: '2026-12-01', rd: '2회독' }, engt3: { name: '영어 교과서', ic: 'eng', start: '2026-12-05', rd: '3회독' }, engn: { name: '영어', ic: 'eng', start: '2026-12-03', rd: '논술형' }, engf: { name: '영어', ic: 'eng', start: '2026-12-15', rd: '마지막 1회독' }, kor3: { name: '국어', ic: 'books', start: '2026-11-27', rd: '3회독' }, soc3: { name: '통합사회', ic: 'books', start: '2026-11-27', rd: '3회독' }, hist3: { name: '한국사', ic: 'scroll', start: '2026-11-27', rd: '3회독' }, math2: { name: '수학', ic: 'books', start: '2026-11-25', rd: '2회독' }, math3: { name: '수학', ic: 'books', start: '2026-12-02', rd: '3회독' },
+    engt: { name: '영어 교과서', ic: 'eng', start: '2026-11-25', rd: '1회독' }, engt2: { name: '영어 교과서', ic: 'eng', start: '2026-12-01', rd: '2회독' }, engt3: { name: '영어 교과서', ic: 'eng', start: '2026-12-05', rd: '3회독' }, engn: { name: '영어', ic: 'eng', start: '2026-12-03', rd: '논술형' }, engf: { name: '영어', ic: 'eng', start: '2026-12-15', rd: '직전보강' }, kor3: { name: '국어', ic: 'books', start: '2026-11-27', rd: '3회독' }, soc3: { name: '통합사회', ic: 'books', start: '2026-11-27', rd: '3회독' }, hist3: { name: '한국사', ic: 'scroll', start: '2026-11-27', rd: '3회독' }, math2: { name: '수학', ic: 'books', start: '2026-11-25', rd: '2회독' }, math3: { name: '수학', ic: 'books', start: '2026-12-02', rd: '3회독' },
     // 11/30 번외 문제집(굿노트 「번외 오투·완자·마더텅」과 같은 세트·날짜): 책 문제 그대로, 떠올리기·다시 보기 없이 바로 문제. amb 문제는 「범위가 애매해요」 창
     wbwj: { name: '통합과학', ic: 'sci', start: '2026-12-02', rd: '번외' }, wbot: { name: '통합과학', ic: 'sci', start: '2026-12-07', rd: '번외' }, wbmdt: { name: '국어', ic: 'books', start: '2026-12-05', rd: '번외' } };  // 11/15 정윤 카톡 «해류를 다 외우라는데 한류 난류 구분하기 어려워, 어케 외워야 될지 모르겠어» → 5번에 나눠 (11/15~11/19)
   const r2sHl = (t) => esc(t).replace(/(난류)/g, '<em class="r2s-warm">$1</em>').replace(/(한류)/g, '<em class="r2s-cold">$1</em>');  // 해류: 지도 색 그대로 난류 빨강 · 한류 파랑
@@ -1118,7 +1118,7 @@
     // 11/30 «다 나와야 한다니까 모든 애들»: 끝낸 줄마다 끝낸 시각 + 걸린 시간 (이미 붙은 줄은 그대로)
     for (const t of tasks) if (t.done && t.icon !== 'party' && !t.memo && !/에 (미리 )?끝|^안 /.test(t.d || '')) { const sp = taskSpan(t); if (sp) t.d = String(t.d || '').replace(/ · (끝냈어요|\d+(시간)?( \d+분)?분? 걸렸어요)$/, '').replace(/ · 끝냈어요 · /, ' · ') + doneTm(sp[0], sp[1]); }
     for (const t of tasks) if (t.done && /에 (미리 )?끝/.test(t.d || '')) t.d = String(t.d).replace(/ · 끝냈어요( · [^·]*에 (미리 )?끝)/, '$1');
-    if (JY_MO()) { const keep = tasks.filter((t) => t.memo || /^my:/.test(t.k || '') || (/^r2s:/.test(t.k || '') && (((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).omr || ((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).last))); const eo = (t) => { const y = R2S.find((z) => 'r2s:' + z.id === t.k); return y ? (EX_SJ[String(y.sj).replace(/\d+$/, '').replace(/^eng[a-z]+$/, 'eng')] || '9') + (y.x.omr ? '2' : '1') + y.id : '0'; };  /* 12/15 정윤 «마지막으로 꼼꼼히 1회독, 유닛마다 문제, 마지막에 모의고사» → 마지막 1회독(last)도 오늘 할 것에, 모고보다 먼저 */ keep.sort((a, b) => (eo(a) < eo(b) ? -1 : eo(a) > eo(b) ? 1 : 0)); tasks.splice(0, tasks.length, ...keep); }  // 12/12 «다 지우고 모의고사만 딱 오늘 숙제로» → 나머지는 숙제 탭 「기말 숙제 모아 보기」에서
+    if (JY_MO()) { const keep = tasks.filter((t) => t.memo || /^my:/.test(t.k || '') || (/^r2s:/.test(t.k || '') && (((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).omr || ((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).last))); const eo = (t) => { const y = R2S.find((z) => 'r2s:' + z.id === t.k); return y ? (EX_SJ[String(y.sj).replace(/\d+$/, '').replace(/^eng[a-z]+$/, 'eng')] || '9') + (y.x.omr ? '2' : '1') + y.id : '0'; };  /* 12/15 정윤 «마지막으로 꼼꼼히 1회독, 유닛마다 문제, 마지막에 모의고사» → 직전보강(last)도 오늘 할 것에, 모고보다 먼저 */ keep.sort((a, b) => (eo(a) < eo(b) ? -1 : eo(a) > eo(b) ? 1 : 0)); tasks.splice(0, tasks.length, ...keep); }  // 12/12 «다 지우고 모의고사만 딱 오늘 숙제로» → 나머지는 숙제 탭 「기말 숙제 모아 보기」에서
     return { tasks, off, sd, st, ed, wordsDone, unitDone };
   }
   // 오른쪽 칸 위젯: 지금 시각 · 디데이
@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612151842', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151850', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6408,12 +6408,12 @@
   document.addEventListener('click', (e) => { if (GN && e.target.closest && e.target.closest('[data-gnopen]')) gnSheet(false); });
   const pang = () => setTimeout(() => { try { boom(innerWidth / 2, innerHeight * 0.3, 2); fanfare(); } catch (e) {} }, 320);
   // 12/12 «처음에 모달로 팡 · 굿노트랑 · 확인 눌러도 배너에 남아야 · 「다 읽었어요」 안 하면 안 지워지기» → 기말 최종 모고 안내 창 (S.jm1212). X로 닫으면 10분 뒤·다시 들어올 때 또 떠요
-  const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고' || b.rd === '마지막1회독') : []);
+  const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고' || b.rd === '직전보강') : []);
   function jmBand() { return `<button type="button" class="c12 ts-band gn-ban jm-ban" data-jmopen><span class="ts-band-ic gn-ic"><img src="assets/goodnotes.png" alt="Goodnotes"></span><span class="ts-band-t"><b>기말 최종 모의고사 · 굿노트 시험지와 OMR</b><span>오늘 숙제는 모고 5과목만 · 밀린 숙제는 숙제 탭에 과목별로 모았어요</span></span><span class="ts-band-go">${S.jm1212 ? '다시 보기' : '꼭 읽기'}</span></button>`; }
   function jmHtml() { const B = JM_B(); return `<div class="gdm gnm jm"><span class="gdm-n">꼭 읽어요</span><h2 class="gn-h"><img src="assets/goodnotes.png" alt="Goodnotes">기말 최종 모의고사가 나왔어요</h2>
     <div class="jm-sec" style="--i:0"><b>① 오늘 숙제는 모의고사 5과목만</b><p>한국사, 통합사회, 영어, 국어, 통합과학이에요. 지난 시험들보다 <em>1.3~1.5배 어렵게</em> 만들었어요. 많이 틀려도 괜찮아요. 시험 바로 전에는 실제 시험과 같은 난도로 한 번 더 풀어요.</p></div>
     <div class="jm-sec" style="--i:1"><b>② 학교 시험처럼 OMR에 옮겨 칠해요</b><p>문제지에 푼 다음 맨 아래 OMR 답안지에 옮겨 칠해야 채점돼요. 서답형·논술형은 OMR의 서답형 칸에 써요.</p></div>
-    <div class="jm-sec" style="--i:2"><b>③ 굿노트 ${B.length}권</b><p>시험지 한 권, OMR 한 권이에요. 차례에서 과목을 누르면 그 과목으로 바로 가요.${B.some((b) => b.rd === '마지막1회독') ? ' 12/15 영어 시험 전날 「마지막 1회독」 책도 새로 넣었어요(9단원 1회독 + 경화여고 시험지, 차례에서 단원을 눌러요).' : ''}</p>${B.length ? `<div class="gn-bs jm-bs">${B.map(gnBtn).join('')}</div>` : ''}</div>
+    <div class="jm-sec" style="--i:2"><b>③ 굿노트 ${B.length}권</b><p>시험지 한 권, OMR 한 권이에요. 차례에서 과목을 누르면 그 과목으로 바로 가요.${B.some((b) => b.rd === '직전보강') ? ' 12/15 영어 시험 전날 「직전보강」 책도 새로 넣었어요(9단원 1회독 + 경화여고 시험지, 차례에서 단원을 눌러요).' : ''}</p>${B.length ? `<div class="gn-bs jm-bs">${B.map(gnBtn).join('')}</div>` : ''}</div>
     <div class="jm-sec" style="--i:3"><b>④ 숙제 탭이 바뀌었어요</b><p>밀린 숙제는 오늘 목록에서 뺐어요. 다시 풀고 싶은 건 숙제 탭 「기말 숙제 모아 보기」에서 과목을 고르고 1회독·2회독·3회독·백지 노트처럼 찾아요. 날짜가 굿노트 차례 날짜와 같아요.</p></div>
     <div class="cta-bar"><button class="btn primary big block" type="button" data-jmok>${S.jm1212 ? '닫기' : '다 읽었어요'}</button></div></div>`; }
   function jmSheet() {
@@ -11085,7 +11085,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151842'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151850'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
