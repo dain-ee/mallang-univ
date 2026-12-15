@@ -2833,7 +2833,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612151714', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612151754', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4210,7 +4210,7 @@
   const XP_PEN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="xpPencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="8" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></svg>`;
   const xpMk = (ok) => ok ? `<svg class="xp-mk" viewBox="0 0 48 44" aria-label="맞음"><path d="M31 5 C15 1, 3 12, 5 25 C7 38, 27 44, 40 33 C49 25, 45 9, 27 5 C22 4, 18 6, 15 8" /></svg>` : `<svg class="xp-mk x" viewBox="0 0 40 48" aria-label="틀림"><path d="M5 45 C12 33, 22 18, 36 3" /></svg>`;
   function r2sPaper(x, A, r) {
-    const X = x.x, qs = X.qs, P = A.pp || {}, pk = P.p || {}, es = P.e || {}, done = !!A.paper, nm = ({ math: '공통수학2', sci: '통합과학2', soc: '통합사회2', hist: '한국사2', kor: '공통국어2', engt: '공통영어2' })[String(x.sj).replace(/\d+$/, '')] || r2sNm(x);
+    const X = x.x, qs = X.qs, P = A.pp || {}, pk = P.p || {}, es = P.e || {}, done = !!A.paper, nm = ({ math: '공통수학2', sci: '통합과학2', soc: '통합사회2', hist: '한국사2', kor: '공통국어2', engt: '공통영어2', engf: '공통영어2' })[String(x.sj).replace(/\d+$/, '')] || r2sNm(x);
     const sc = done ? qs.reduce((t, q, i) => t + (q.type === 'mc' && A['q' + i] && A['q' + i].ok ? xpPts(q) : 0), 0) : 0;
     const mcTot = qs.reduce((t, q) => t + (q.type === 'mc' ? xpPts(q) : 0), 0), nEs = qs.filter((q) => q.type !== 'mc').length;
     const L = (v) => [].concat(v || []), same = (a, b) => L(a.text).length && JSON.stringify(L(a.text)) === JSON.stringify(L(b.text));
@@ -11067,7 +11067,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151714'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612151754'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
