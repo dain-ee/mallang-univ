@@ -2835,7 +2835,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612161751', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612162032', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4252,7 +4252,7 @@
     const gHtml = (g) => g.length > 1 ? `<div class="xp-set"><p class="xp-stem"><b>[${g[0] + 1}~${g[g.length - 1] + 1}]</b> 다음 글을 읽고 물음에 답하시오.</p><div class="xp-text">${L(qs[g[0]].text).map((t) => `<p>${r2U(t)}</p>`).join('')}</div></div>${g.map((i) => one(i, 1)).join('')}` : one(g[0], 0);
     const om = !!X.omr, po = P.o || {}, nPk = qs.filter((q, i) => q.type === 'mc' ? (om ? po : pk)[i] != null : (es[i] || '').trim()).length;
     // 12/11 선생님 «OMR까지 따로»: 기말 최종 모고(X.omr)는 문제지에 푼 뒤 OMR 답안지에 옮겨 칠해야 채점돼요 (문제지 표시는 채점 안 함)
-    const omr = om ? `<div class="xp-paper xp-omr" id="xp-omr"><div class="xo-h"><b>OMR 답안지</b><span>${esc(nm)} · ${xpGr}학년 · ${esc(U.who)}</span></div><p class="xo-tip">${done ? '칠한 답으로 채점했어요. 정답은 파란 테두리예요.' : '문제지에 푼 답을 여기에 옮겨 칠해요. 채점은 이 답안지로만 해요.'}</p><div class="xo-grid" style="--rows:${Math.ceil(qs.filter((q) => q.type === 'mc').length / 3)}">${qs.map((q, i) => q.type !== 'mc' ? '' : `<div class="xo-r"><b>${i + 1}</b>${[0, 1, 2, 3, 4].map((k) => `<button type="button" class="xo-b ${(done ? (A['q' + i] && A['q' + i].p === k) : po[i] === k) ? 'on' : ''} ${done && k === q.answer ? 'ans' : ''}" data-xpo="${i}:${k}" ${done ? 'disabled' : ''} aria-label="${i + 1}번 ${k + 1}">${k + 1}</button>`).join('')}</div>`).join('')}</div>${nEs ? `<div class="xo-es"><div class="xo-es-h"><b>서답형</b><span>문항 번호를 확인하고 칸 안에 써요</span></div>${qs.map((q, i) => q.type === 'mc' ? '' : `<div class="xo-es-r"><b>${i + 1}</b><textarea class="xp-ta xo-ta" data-xpe="${i}" rows="3" ${done ? 'disabled' : ''} placeholder="${esc(String(q.kind || '서답형').split(' · ')[0])}">${esc(es[i] || '')}</textarea></div>`).join('')}</div>` : ''}</div>` : '';  // 12/12 «서답형은 따로 있어야지» → 학교 OMR처럼 서답형 칸을 답안지 안에
+    const omr = om ? `<div class="xp-paper xp-omr" id="xp-omr"><div class="xo-h"><b>OMR 답안지</b><span>${esc(nm)} · ${xpGr}학년 · ${esc(U.who)}</span></div><p class="xo-tip">${done ? '칠한 답으로 채점했어요. 정답은 파란 테두리예요.' : '문제지에서 고른 답이 여기에 저절로 칠해져요. 바꾸고 싶으면 여기서 눌러요.'}</p><div class="xo-grid" style="--rows:${Math.ceil(qs.filter((q) => q.type === 'mc').length / 3)}">${qs.map((q, i) => q.type !== 'mc' ? '' : `<div class="xo-r"><b>${i + 1}</b>${[0, 1, 2, 3, 4].map((k) => `<button type="button" class="xo-b ${(done ? (A['q' + i] && A['q' + i].p === k) : po[i] === k) ? 'on' : ''} ${done && k === q.answer ? 'ans' : ''}" data-xpo="${i}:${k}" ${done ? 'disabled' : ''} aria-label="${i + 1}번 ${k + 1}">${k + 1}</button>`).join('')}</div>`).join('')}</div>${nEs ? `<div class="xo-es"><div class="xo-es-h"><b>서답형</b><span>문항 번호를 확인하고 칸 안에 써요</span></div>${qs.map((q, i) => q.type === 'mc' ? '' : `<div class="xo-es-r"><b>${i + 1}</b><textarea class="xp-ta xo-ta" data-xpe="${i}" rows="3" ${done ? 'disabled' : ''} placeholder="${esc(String(q.kind || '서답형').split(' · ')[0])}">${esc(es[i] || '')}</textarea></div>`).join('')}</div>` : ''}</div>` : '';  // 12/12 «서답형은 따로 있어야지» → 학교 OMR처럼 서답형 칸을 답안지 안에
     // 11/17 «경화여고 모의고사가 이랬다고?»: 10월 통합과학 1쪽 머리 그대로 — 왼쪽 2/3 만 차지하는 상자(제목 · 학년 | 교과명(교과코드) | 실 시 일 시), 안내 상자는 왼쪽 단 맨 위
     const code = U.who === '윤건' ? '' : ({ sci: '06' })[String(x.sj).replace(/\d+$/, '')];
     const head = `<div class="xp-head"><div class="xp-title">2026학년도 2학기 2차 정기시험${done ? `<span class="xp-score">${Math.round(sc * 100) / 100}</span>` : ''}${XP_PEN}</div>
@@ -4374,17 +4374,17 @@
     $$('[data-rcm]').forEach((b) => (b.onclick = () => { const [i, v] = b.dataset.rcm.split(':').map(Number), rc = r2sA(x.id).rc; if (!rc) return; rc.m = rc.m || {}; if (rc.m[i] === v) delete rc.m[i]; else rc.m[i] = v; save('r2s'); if (v) ding(1); keep(); }));
     if (st === 'rc') { const ta = $('#r2s-rc'), ok = $('#r2s-rcok'); if (ta && ok) ok.onclick = () => { const v = ta.value.trim(); r2sA(x.id).rc = { at: Date.now(), v: v.slice(0, 200) }; save('r2s'); keep(); const g = $('.r2-rc'); if (g) g.classList.add('r2-open'); }; }
     if (st === 'q' && $('.xp-paper')) {
-      const P = r2sA(x.id).pp = xpLoad(x).pp || { t0: Date.now(), p: {}, e: {} }; P.p = P.p || {}; P.e = P.e || {};
+      const P = r2sA(x.id).pp = xpLoad(x).pp || { t0: Date.now(), p: {}, e: {} }; P.p = P.p || {}; P.e = P.e || {}; if (!Object.keys(P.p).length && !Object.keys(P.o || {}).length && !Object.values(P.e).some((v) => (v || '').trim()) && Date.now() - (P.out || P.t0 || 0) > 3 * 3600e3) { P.t0 = Date.now(); P.out = 0; }  // 12/16 열어만 두고 안 푼 시험지는 다시 열면 시간 처음부터
       // 12/15 선생님 «목록으로 잠깐 나갔는데도 45분 타이머가 안 멈춰 · 화장실 갈 수도» → 시험지를 떠나거나 「잠깐 멈추기」를 누르면 P.out 에 멈춘 때를 남기고, 돌아오면 멈춘 만큼 t0 를 미뤄요
       if (P.out) { P.t0 = (P.t0 || Date.now()) + Math.max(0, Date.now() - P.out); delete P.out; xpPut(x, P); save('r2s'); const tm0 = $('#xp-tm'); if (tm0) tm0.dataset.t0 = P.t0; }
       const xpStop = () => { if (r2sGet(x.id).paper || P.out) return; P.out = Date.now(); xpPut(x, P); save('r2s'); };
       const pz = $('#xp-pz'); if (pz) pz.onclick = () => { xpStop(); const v = document.createElement('div'); v.className = 'xp-pzv'; v.innerHTML = '<div><b>잠깐 멈췄어요</b><p>시간이 흐르지 않아요. 시험지는 다시 시작할 때까지 가려져요.</p><button type="button" class="btn primary big">다시 시작</button></div>'; document.body.appendChild(v); $('button', v).onclick = () => { v.remove(); render(); }; };
       const keepP = () => { P.u = P.at = Date.now(); xpPut(x, P); save('r2s'); const k = $('#xp-saved'); if (k) { k.textContent = '자동 저장됨'; k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); } };
       if (!r2sGet(x.id).paper) { xpPut(x, P); window.removeEventListener('pagehide', window.__xpFlush); document.removeEventListener('visibilitychange', window.__xpFlush); window.__xpFlush = () => { $$('[data-xpe]').forEach((t) => (P.e[+t.dataset.xpe] = t.value.slice(0, 600))); keepP(); }; window.addEventListener('pagehide', window.__xpFlush); document.addEventListener('visibilitychange', window.__xpFlush); }
-      const OM = !!(x.x || {}).omr; if (OM) P.o = P.o || {}; const PK = () => (OM ? P.o : P.p);
+      const OM = !!(x.x || {}).omr; if (OM) P.o = P.o || {}; const PK = () => (OM ? Object.assign({}, P.p, P.o) : P.p);  // 12/16 «OMR 체크는 자동으로» → 문제지 답이 OMR에 저절로 칠해지고, 안 칠한 칸은 문제지 답으로 채점
       const cnt = () => { const c = $('#xp-cnt'); if (c) c.textContent = `${qs.filter((q, i) => q.type === 'mc' ? PK()[i] != null : (P.e[i] || '').trim()).length}/${qs.length} · ${Math.floor((Date.now() - P.t0) / 60000)}분`; };
       clearInterval(window.__xpT); window.__xpT = setInterval(() => { if (!$('#xp-cnt')) return clearInterval(window.__xpT); cnt(); }, 30000);
-      $$('[data-xpp]').forEach((b) => (b.onclick = () => { const [i, k] = b.dataset.xpp.split(':').map(Number); if (P.p[i] === k) delete P.p[i]; else P.p[i] = k; keepP();
+      $$('[data-xpp]').forEach((b) => (b.onclick = () => { const [i, k] = b.dataset.xpp.split(':').map(Number); if (P.p[i] === k) delete P.p[i]; else P.p[i] = k; if (OM) { if (P.p[i] == null) delete P.o[i]; else P.o[i] = P.p[i]; $$(`[data-xpo^="${i}:"]`).forEach((c) => c.classList.toggle('on', +c.dataset.xpo.split(':')[1] === P.o[i])); } keepP();
         $$(`[data-xpp^="${i}:"]`).forEach((c) => c.classList.toggle('on', +c.dataset.xpp.split(':')[1] === P.p[i])); const nb = $(`[data-xpn="${i}"]`); if (nb) nb.classList.toggle('a', P.p[i] != null); cnt(); }));
       $$('[data-xpo]').forEach((b) => (b.onclick = () => { const [i, k] = b.dataset.xpo.split(':').map(Number); if (P.o[i] === k) delete P.o[i]; else P.o[i] = k; keepP();
         $$(`[data-xpo^="${i}:"]`).forEach((c) => c.classList.toggle('on', +c.dataset.xpo.split(':')[1] === P.o[i])); cnt(); }));
@@ -11116,7 +11116,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612161751'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612162032'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
