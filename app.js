@@ -421,6 +421,8 @@
   const JY_MO = () => R2_ON && today() >= '2026-12-12' && today() <= '2026-12-18';  // 12/12 기말 주간: 오늘 할 것은 최종 모고만, 밀린 숫자는 안 보여요
   // 11/29 선생님 «윤건이 한국사 1회독 했는데 20%밖에 안 들어왔대 · 정윤이처럼 거의 똑같이» → 윤건 역사·과학도 정윤 회독 덩어리(R2S)·백지 노트(BN)
   const YG_RS = U.who === '윤건', RS_ON = R2_ON || YG_RS;
+  // 12/16 선생님 «정윤이 수학 사회 영어 싹 다 숙제에서 지워, 이미 지났어» · «윤건이는 과학 영어 지워» → 시험 끝난 과목은 숙제·밀린 것에서 빼요 (원본 파일은 내년 시험용으로 남겨 둠)
+  const GONE_SJ = U.who === '정윤' ? /^(math|soc|hist|eng)/ : U.who === '윤건' ? /^(sci|eng)/ : null, ENG_GONE = !!(GONE_SJ && GONE_SJ.test('eng'));
   // 11/16 «너무 바로 붙는 건 말이 안 돼»: 1회독(11/24·11/25) 바로 뒤라 2회독을 사흘 뒤로
   const R2_MOVE = { 'eng-p109': '2026-11-27', 'eng-p110': '2026-11-28' };
   // 11/19 «정윤 영어 좀 줄이거나 늦춰»: 2회독 8개가 밀려 하루 영어가 2시간 넘었어요. 핵심 문장 쓰기(7지문 모두 0/2, 3회독에서 또 다시 쓰기)는 빼고,
@@ -429,7 +431,7 @@
   const OLP_NOKEY = true, R2_DAY = { 'eng-p072': '2026-11-19', 'eng-p074': '2026-11-19', 'eng-p076': '2026-11-20', 'eng-p077': '2026-11-20', 'eng-p078': '2026-11-21', 'eng-p080': '2026-11-24', 'eng-p082': '2026-11-24', 'eng-p083': '2026-11-25', 'eng-p084': '2026-11-25', 'eng-p088': '2026-11-26', 'eng-p090': '2026-11-26', 'eng-p091': '2026-11-27', 'eng-p092': '2026-11-27', 'eng-p094': '2026-11-28', 'eng-p096': '2026-11-28', 'eng-p097': '2026-11-30', 'eng-p098': '2026-11-30', 'eng-p100': '2026-12-01', 'eng-p102': '2026-12-01', 'eng-p103': '2026-12-02', 'eng-p104': '2026-12-02', 'eng-p106': '2026-12-03', 'eng-p108': '2026-12-03', 'eng-p109': '2026-12-04', 'eng-p110': '2026-12-04' },
     R3_DAY = { 'eng-p060': '2026-11-19', 'eng-p062': '2026-11-20', 'eng-p063': '2026-11-21', 'eng-p064': '2026-11-23', 'eng-p068': '2026-11-23', 'eng-p070': '2026-11-24', 'eng-p071': '2026-11-24', 'eng-p072': '2026-11-25', 'eng-p074': '2026-11-25', 'eng-p076': '2026-11-26', 'eng-p077': '2026-11-26', 'eng-p078': '2026-11-27', 'eng-p080': '2026-11-27', 'eng-p082': '2026-11-28', 'eng-p083': '2026-11-28', 'eng-p084': '2026-11-30', 'eng-p088': '2026-11-30', 'eng-p090': '2026-12-01', 'eng-p091': '2026-12-01', 'eng-p092': '2026-12-02', 'eng-p094': '2026-12-02', 'eng-p096': '2026-12-03', 'eng-p097': '2026-12-03', 'eng-p098': '2026-12-04', 'eng-p100': '2026-12-04', 'eng-p102': '2026-12-05', 'eng-p103': '2026-12-05', 'eng-p104': '2026-12-07', 'eng-p106': '2026-12-07', 'eng-p108': '2026-12-08', 'eng-p109': '2026-12-08', 'eng-p110': '2026-12-09' };
   const R2 = (() => {
-    if (!R2_ON) return [];
+    if (!R2_ON || ENG_GONE) return [];
     const src = D.olp2 || {}, L = FIN_ALL.filter((c) => c.subj === 'eng' && c.text), days = [], d = new Date('2026-11-15T00:00:00');
     while (days.length * 3 < L.length) { if (!days.length || d.getDay() !== 0) days.push(fmtDay(d)); d.setDate(d.getDate() + 1); }
     return L.map((c, i) => ({ id: c.id, c, day: R2_DAY[c.id] || R2_MOVE[c.id] || days[Math.floor(i / 3)], x: src[c.id] && OLP_NOKEY ? { ...src[c.id], key: [] } : src[c.id] })).filter((x) => x.x && Array.isArray(x.x.qs) && x.x.qs.length);
@@ -438,12 +440,12 @@
   // 문제 파일(D.olp3·D.olp3m, source/jy_olp3)이 아직 없는 지문·실전은 숙제에 안 떠요
   const R3_END = '2026-12-09';  // 11/24 14~16강을 학교 진도에 맞춰 늦춰서 12/3 → 12/9 (영어 시험 12/16의 7일 전)
   const R3 = (() => {
-    if (!R2_ON) return [];
+    if (!R2_ON || ENG_GONE) return [];
     const src = D.olp3 || {}, s2 = D.olp2 || {}, L = FIN_ALL.filter((c) => c.subj === 'eng' && c.text), days = [];
     [7, 7, 6, 6, 6].forEach((n, k) => { const d = new Date('2026-11-27T00:00:00'); d.setDate(d.getDate() + k); for (let i = 0; i < n; i++) days.push(fmtDay(d)); });
     return L.map((c, i) => ({ id: c.id, c, day: R3_DAY[c.id] || days[i] || '2026-12-01', x: src[c.id] && OLP_NOKEY && Array.isArray(src[c.id].qs) ? { ...src[c.id], qs: src[c.id].qs.slice(0, 1) } : src[c.id], x2: OLP_NOKEY ? { ...(s2[c.id] || {}), key: [] } : s2[c.id] || {} })).filter((x) => x.x && x.x.spot && Array.isArray(x.x.spot.answers) && Array.isArray(x.x.qs) && x.x.qs.length);
   })();
-  const R3M = !R2_ON ? [] : (D.olp3m || []).filter((m) => m && Array.isArray(m.qs) && m.qs.length).map((m) => { const y = /^y\d/.test(m.id), no = y ? +m.id.slice(1) : m.id === 'mock2' ? 2 : 1; return { id: m.id, m, no, y, day: m.day || (m.id === 'mock2' ? '2026-12-11' : '2026-12-10'), lb: y ? `3회독 올해 꼴 ${'①②③④⑤⑥⑦'[no - 1] || no}` : `올림포스 모고 ${no}회` }; });  // 11/25 «올해 3회독은 원래 모의고사 전까지» → 올해 선생님 꼴 문제(source/jy_olp3y)를 모고 화면으로
+  const R3M = !R2_ON || ENG_GONE ? [] : (D.olp3m || []).filter((m) => m && Array.isArray(m.qs) && m.qs.length).map((m) => { const y = /^y\d/.test(m.id), no = y ? +m.id.slice(1) : m.id === 'mock2' ? 2 : 1; return { id: m.id, m, no, y, day: m.day || (m.id === 'mock2' ? '2026-12-11' : '2026-12-10'), lb: y ? `3회독 올해 꼴 ${'①②③④⑤⑥⑦'[no - 1] || no}` : `올림포스 모고 ${no}회` }; });  // 11/25 «올해 3회독은 원래 모의고사 전까지» → 올해 선생님 꼴 문제(source/jy_olp3y)를 모고 화면으로
   // 11/15 국어·통합사회 2회독 (덩어리 방식): 과목마다 하루 한 덩어리, 11/16(월)부터 날마다(일요일 11/22 포함) → 11/26 에 끝나요. 과목을 더 붙이려면 이 표에 한 줄 (한국사·과학 예정)
   // 날짜는 덩어리 번호(K01 → 첫날)로 정해져요. 문제 파일(D.r2s, source/jy_r2s/<과목>/)이 없는 덩어리는 숙제에 안 떠요
   const R2S_SUBJ = YG_RS ? { hist: { name: '역사', ic: 'scroll', start: '2026-11-29', rd: '1회독' }, hist2: { name: '역사', ic: 'scroll', start: '2026-12-04', rd: '2회독' }, hist3: { name: '역사', ic: 'scroll', start: '2026-12-10', rd: '3회독' },
@@ -515,7 +517,7 @@
   //   국어: 1학기 1차 정답표 서답형 0점, 담당 교사 세 분이 2학기와 같아요 → 쓰기 빼요
   //   통합사회: 1학기 1차에 논술형 3문항 10점이 실제로 나왔어요 → 그대로 · 한국사: 2학기 중간 시험지를 못 봐서 확인 전까지 그대로 · 영어: 서술형 20점, 그대로
   const R2S_NOWRITE = { kor: 1, hist: 1, kor3: 1, hist3: 1, sci2: 1, sci3: 1 };  // 11/16 과학 2학기 1차도 28문항 모두 선택형 (sci 는 해류 C1~C5 이름 쓰기가 이미 진행 중이라 그대로, G22~ 는 선택형만)  // 11/15 선생님(정윤 확인) «국어 한국사 서술형 없대»
-  const R2S = !RS_ON || !R2S_ON ? [] : Object.entries(R2S_SUBJ).flatMap(([sj, m]) => ((D.r2s || {})[sj] || []).filter((x) => x && x.id && Array.isArray(x.qs) && x.qs.length && x.recall).map((x0) => { const x = R2S_NOWRITE[sj] ? { ...x0, qs: x0.qs.filter((q) => q.type === 'mc'), key: [] } : x0; const d = new Date(m.start + 'T00:00:00'); d.setDate(d.getDate() + Math.max(0, (parseInt(String(x.id).replace(/\D/g, ''), 10) || 1) - 1)); return { id: x.id, sj, x, day: /^\d{4}-\d\d-\d\d$/.test(x0.day || '') ? x0.day : fmtDay(d), cs: (x.cids || []).map((id) => FIN_ALL.find((c) => c.id === id)).filter(Boolean) }; }));
+  const R2S = !RS_ON || !R2S_ON ? [] : Object.entries(R2S_SUBJ).filter(([sj]) => !(GONE_SJ && GONE_SJ.test(sj))).flatMap(([sj, m]) => ((D.r2s || {})[sj] || []).filter((x) => x && x.id && Array.isArray(x.qs) && x.qs.length && x.recall).map((x0) => { const x = R2S_NOWRITE[sj] ? { ...x0, qs: x0.qs.filter((q) => q.type === 'mc'), key: [] } : x0; const d = new Date(m.start + 'T00:00:00'); d.setDate(d.getDate() + Math.max(0, (parseInt(String(x.id).replace(/\D/g, ''), 10) || 1) - 1)); return { id: x.id, sj, x, day: /^\d{4}-\d\d-\d\d$/.test(x0.day || '') ? x0.day : fmtDay(d), cs: (x.cids || []).map((id) => FIN_ALL.find((c) => c.id === id)).filter(Boolean) }; }));
   const r2sEnd = (sj) => R2S.reduce((m, x) => (x.sj === sj && x.day > m ? x.day : m), '');
   // 11/15 한국사 백지 노트: 정윤 «한국사는 애들 다 백지 노트 하는 게 제일 도움 된다는데, 컴터에서 백지 노트를 할 수 있나» · 선생님 «1부터 겹쳐서 해도 돼, 어차피 복습이니까» → 2회독과 따로 A1부터 하루 하나
   const BN_START = '2026-11-16', BN_MAX = 4000;
@@ -2542,7 +2544,7 @@
     for (const z of R3M) add('eng', z.y ? '올림포스 3회독' : '모의고사', z.day, z.lb, !!mkGet(z.id).fin, 'r3m:' + z.id);
     for (const x of BN) if (x.sj === 'hist') add('hist', '백지 노트', x.day, x.x.title, bnDone(x), 'bn:' + x.id);
     for (const x of R2S) { const cat = x.x.mock ? '모의고사' : x.x.wb ? '번외 문제집' : /^engt/.test(x.sj) ? '교과서 ' + r2sRd(x.sj) : r2sRd(x.sj); add(sOf(x.sj), cat, x.day, x.x.wb ? x.x.title : x.x.title, r2sDone(x), 'r2s:' + x.id); }
-    return out.filter((x) => x.day && x.day <= '2026-12-18');
+    return out.filter((x) => x.day && x.day <= '2026-12-18' && !(GONE_SJ && GONE_SJ.test(x.s)));
   }
   const jaDay = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}(${DOW[dowOf(d)]})`;
   function jaCard() {
@@ -2833,7 +2835,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612152356', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612160909', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10191,7 +10193,8 @@
   const ypTodayTouched = (it, t) => (it.qs || []).some((q) => { const a = nxS().a[q.i]; if (!a || !a.at) return false; const d = new Date(a.at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === t; });
   const ypPin = () => { const t = today(); for (const it of YP) if (it.day && ypDone(it)) { const b = ypAt(it), d = b && atDay(b); if (d && d < it.day) it.day = d; }  // 11/16 «이날 푼 게 아니니까 그날로 넣어 놔»: 계획한 날보다 먼저 끝낸 건 실제로 푼 날에 둬요
     for (const it of YP) if (it.day > t && NXSETS[it.id] && (ypDone(it) ? ypTodayTouched(it, t) : nxProg(NXSETS[it.id]).d > 0)) it.day = t; };
-  const ypNow = () => { ypPin(); return YP.filter((it) => it.day <= today() && (!ypDone(it) || it.day === today() || atDay(ypAt(it)) === today())); };  // 밀린 걸 오늘 끝냈어도 오늘 목록에 줄 그어 남겨요 (달력 개수와 맞게)  // 오늘 몫 + 밀린 것
+  const ypGone = (it) => { const z = NXSETS[it.id]; return !!(GONE_SJ && z && GONE_SJ.test(z.subj || '')); };  // 12/16 시험 끝난 과목
+  const ypNow = () => { ypPin(); return YP.filter((it) => it.day <= today() && !ypGone(it) && (!ypDone(it) || it.day === today() || atDay(ypAt(it)) === today())); };  // 밀린 걸 오늘 끝냈어도 오늘 목록에 줄 그어 남겨요 (달력 개수와 맞게)  // 오늘 몫 + 밀린 것
   // 끝나는 날: 밀린 게 없으면 계획한 마지막 날, 밀렸으면 하루 몫 속도로 그만큼 뒤로
   const ypEnd = () => { if (!YP.some((it) => !ypDone(it))) return null; const days = [...new Set(YP.map((x) => x.day))], per = Math.max(1, Math.ceil(YP.length / days.length)), beh = YP.filter((it) => it.day < today() && !ypDone(it)).length; let d = days[days.length - 1], n = Math.ceil(beh / per); while (n > 0) { d = addD(d, 1); if (!(YF.off || []).includes(new Date(d + 'T00:00:00').getDay())) n--; } return d; };
   const ypQn = (it, g) => (it.p === 'wm' ? `${it.words.length}개 외우고 떠올리기 · ${md(it.test)} 시험` : it.p === 'rv' ? ((S0) => !nxHasL(S0) && (S0.qs[0] || {}).t === 'para' ? (/통문장/.test(S0.title || '') ? `통문장 ${S0.qs.reduce((t, q) => t + (q.ps || []).filter((x) => /\{/.test(x.s)).length, 0)}문장` : `빈칸 ${S0.qs.reduce((t, q) => t + (q.ps || []).reduce((u, x) => u + (String(x.s).match(/\{[^}]+\}/g) || []).length, 0), 0)}개`) : !nxHasL(S0) ? `${g.n}문제 · 안 본 문제와 틀린 문제` : (S0.qs[0] || {}).t === 'para' ? `개념 → 빈칸 ${S0.qs.reduce((t, q) => t + (q.ps || []).filter((x) => /\{/.test(x.s)).length, 0)}문장` : S0.learn.nk === 'w' ? `단어 읽고 → ${g.n}개 영어로` : `개념 → 문제 ${g.n}`)(NXSETS[it.id] || {}) : it.p === 'm3rv' ? '★ 문장 내 말로 해석 → 문법 연결' : it.p === 'memo' ? '담은 단어·문장 떠올리기' : it.p === 'ch' ? '개념 → 문제' : it.m3 ? `단어 ${it.nc} → 문제 ${it.nq} → 문장 구조` : it.p === 'L' ? `개념 → 빈칸 ${it.nc} → 문제 ${it.nq}` : it.nav === 'order' ? `흐름 ${g.n}개 차례대로` : `${g.n}문제`);
@@ -11112,7 +11115,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612152356'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612160909'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
