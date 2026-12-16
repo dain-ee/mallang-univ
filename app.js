@@ -449,7 +449,7 @@
   // 11/15 국어·통합사회 2회독 (덩어리 방식): 과목마다 하루 한 덩어리, 11/16(월)부터 날마다(일요일 11/22 포함) → 11/26 에 끝나요. 과목을 더 붙이려면 이 표에 한 줄 (한국사·과학 예정)
   // 날짜는 덩어리 번호(K01 → 첫날)로 정해져요. 문제 파일(D.r2s, source/jy_r2s/<과목>/)이 없는 덩어리는 숙제에 안 떠요
   const R2S_SUBJ = YG_RS ? { hist: { name: '역사', ic: 'scroll', start: '2026-11-29', rd: '1회독' }, hist2: { name: '역사', ic: 'scroll', start: '2026-12-04', rd: '2회독' }, hist3: { name: '역사', ic: 'scroll', start: '2026-12-10', rd: '3회독' },
-    sci: { name: '과학', ic: 'sci', start: '2026-11-29', rd: '1회독' }, sci2: { name: '과학', ic: 'sci', start: '2026-12-04', rd: '2회독' }, sci3: { name: '과학', ic: 'sci', start: '2026-12-11', rd: '3회독' } } : { kor: { name: '국어', ic: 'books', start: '2026-11-16' }, soc: { name: '통합사회', ic: 'books', start: '2026-11-16' }, hist: { name: '한국사', ic: 'scroll', start: '2026-11-16' }, sci: { name: '통합과학', ic: 'sci', start: '2026-11-15', rd: '1회독' },
+    sci: { name: '과학', ic: 'sci', start: '2026-11-29', rd: '1회독' }, sci2: { name: '과학', ic: 'sci', start: '2026-12-04', rd: '2회독' }, sci3: { name: '과학', ic: 'sci', start: '2026-12-11', rd: '3회독' }, kor3: { name: '국어', ic: 'books', start: '2026-12-16', rd: '모고' } } : { kor: { name: '국어', ic: 'books', start: '2026-11-16' }, soc: { name: '통합사회', ic: 'books', start: '2026-11-16' }, hist: { name: '한국사', ic: 'scroll', start: '2026-11-16' }, sci: { name: '통합과학', ic: 'sci', start: '2026-11-15', rd: '1회독' },
     // 11/16 선생님 «선생님이 어떤 방식인지 해서 과학 1회독 2회독 3회독 다 해야 돼» → 2학기 1차 시험지 분석(영역마다 7문항, 있는 대로 82%, 한 낱말 바꿔치기)대로
     //   11/16 과목 전체 다시 맞춤: 2회독은 그 범위 1회독 뒤 3일 넘게(K11 11/27·S10 11/26·S11 11/28·올림포스 p109 11/27·p110 11/28), 모고는 하루 하나꼴(올림포스 12/2·12/3, 과학 X5 12/4, 국어 L07·한국사 B7 12/5(토), 사회 T07 12/7, 과학 X6 12/8), 12/9 틀린 것 다시
     //   1회독 22~28강 개념(G22~G28, 11/17~11/24, 해류 C1~C5 포함) · 2회독 자료 해석(P1~P6, 11/16 «2회독 앞당겨»·«너무 바로 붙는 건 말이 안 돼»·«2회독은 1~3개 3회독은 1~5개 아우르는 것» → 묶음 범위를 1회독에서 다 본 뒤: 22~24강 묶음 P1~P3 11/20·21·23, 25~28강 묶음 P4~P6 11/25·26·27) · 3회독 함정(X1~X4, 11/28~12/2, 같은 영역 2회독 뒤 4일 넘게) · 모고 28문항 두 번(X5·X6, 12/4·12/8), 12/9는 틀린 것 다시
@@ -1284,7 +1284,7 @@
   const MANS = D.mathans || {};
   const EB_EXAM = (() => { const d = ((D.events || []).find((e) => /기말/.test(e.title || '') && e.date >= '2026-11-01') || {}).date; return d && d >= '2026-12-14' ? d : '2026-12-14'; })();
   // 11/24 «여기 반영된 거 맞아?» 기말 회독 카드가 모든 과목을 한 날짜(12/10)로 재서 「기말보다 늦어요」가 잘못 떴어요 → 과목마다 실제 시험 날 (학교 공지 12/14~18)
-  const EX_SJ = YG_RS ? { hist: '2026-12-17', sci: '2026-12-16' } : { hist: '2026-12-14', soc: '2026-12-15', eng: '2026-12-16', engt: '2026-12-16', engtb: '2026-12-16', engn: '2026-12-16', kor: '2026-12-17', sci: '2026-12-18', math: '2026-12-14' }, exOf = (sj) => EX_SJ[String(sj || '').replace(/\d+$/, '')] || EB_EXAM;  // 11/24 학교 공지(경기 광주 경화여고 교육통신): 1학년 2학기 2차 정기시험 12/14~12/18. 12/10은 다른 학교(대구) 계획서에서 온 잘못된 날짜
+  const EX_SJ = YG_RS ? { hist: '2026-12-17', sci: '2026-12-16', kor: '2026-12-17' } : { hist: '2026-12-14', soc: '2026-12-15', eng: '2026-12-16', engt: '2026-12-16', engtb: '2026-12-16', engn: '2026-12-16', kor: '2026-12-17', sci: '2026-12-18', math: '2026-12-14' }, exOf = (sj) => EX_SJ[String(sj || '').replace(/\d+$/, '')] || EB_EXAM;  // 11/24 학교 공지(경기 광주 경화여고 교육통신): 1학년 2학기 2차 정기시험 12/14~12/18. 12/10은 다른 학교(대구) 계획서에서 온 잘못된 날짜
   // ───────── 인강: 정윤이가 고른 강의를 요일·하루 몇 강으로 나눠 오늘 할 일에 넣어요 (2026-10-25) ─────────
   // 강의 상태는 사이트에서 읽어 온 진도로 시작하고, 앱에서 「들었어요 / 안 들을래요」로 바꿔요. 순서대로 안 들어도 돼요
   const INK = (D.inkang && D.inkang.courses) || [];
@@ -2835,7 +2835,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612162052', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612162310', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4231,7 +4231,7 @@
   const XP_PEN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="xpPencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="8" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></svg>`;
   const xpMk = (ok) => ok ? `<svg class="xp-mk" viewBox="0 0 48 44" aria-label="맞음"><path d="M31 5 C15 1, 3 12, 5 25 C7 38, 27 44, 40 33 C49 25, 45 9, 27 5 C22 4, 18 6, 15 8" /></svg>` : `<svg class="xp-mk x" viewBox="0 0 40 48" aria-label="틀림"><path d="M5 45 C12 33, 22 18, 36 3" /></svg>`;
   function r2sPaper(x, A, r) {
-    const X = x.x, qs = X.qs, P = A.pp || {}, pk = P.p || {}, es = P.e || {}, done = !!A.paper, nm = (U.who === '윤건' ? { sci: '과학', hist: '역사' } : { math: '공통수학2', sci: '통합과학2', soc: '통합사회2', hist: '한국사2', kor: '공통국어2', engt: '공통영어2', engf: '공통영어2' })[String(x.sj).replace(/\d+$/, '')] || r2sNm(x), xpGr = U.who === '윤건' ? 2 : 1;  // 12/16 윤건(중2) 머리표는 역사·과학 2학년
+    const X = x.x, qs = X.qs, P = A.pp || {}, pk = P.p || {}, es = P.e || {}, done = !!A.paper, nm = (U.who === '윤건' ? { sci: '과학', hist: '역사', kor: '국어' } : { math: '공통수학2', sci: '통합과학2', soc: '통합사회2', hist: '한국사2', kor: '공통국어2', engt: '공통영어2', engf: '공통영어2' })[String(x.sj).replace(/\d+$/, '')] || r2sNm(x), xpGr = U.who === '윤건' ? 2 : 1;  // 12/16 윤건(중2) 머리표는 역사·과학 2학년
     const sc = done ? qs.reduce((t, q, i) => t + (q.type === 'mc' && A['q' + i] && A['q' + i].ok ? xpPts(q) : 0), 0) : 0;
     const mcTot = qs.reduce((t, q) => t + (q.type === 'mc' ? xpPts(q) : 0), 0), nEs = qs.filter((q) => q.type !== 'mc').length;
     const L = (v) => [].concat(v || []), same = (a, b) => L(a.text).length && JSON.stringify(L(a.text)) === JSON.stringify(L(b.text));
@@ -6615,6 +6615,7 @@
     ppY: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요', go0: '보기', q: { id: 'ppY', ban: '현재완료 함정 카드', sub: '8과 문법 · 시험 전에 꼭 한 번 더', html: PP_HTML(0) } },
     q_ppY: { tutor: 1, keep: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18' && gdHas('ppY'), ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요 · 시험 전에 한 번 더', go0: '다시 보기', open: () => ppSheet(0) },
     // 12/15 선생님 «선생님 난이도랑 똑같은 거 2개 더 · 윤건이 과학» → 실제 시험 난도 ⑤⑥
+    yk16: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-17', ic: 'books', cls: 'r2-ban', b: '국어 모의고사 + 쉬운 역사 모의고사 만들었어요', d: '오늘 숙제 · 국어 모고 · 역사 모고 ⑤', go0: '보기', q: { id: 'yk16', ban: '국어 모의고사 + 쉬운 역사 모의고사', sub: '부탁한 두 개 다 오늘 숙제에 넣었어요', html: '<p>부탁한 두 개를 <b>오늘 숙제</b>에 넣었어요.</p><p>· <b>국어 모고</b> · 중간고사 시험지 꼴 28문제(3점 12개 · 4점 16개) · 3·4단원(120~211쪽) · 실제 시험 난도<br>· <b>역사 모고 ⑤</b> · <b>조금 쉽게</b> · 25문제 · 개념 다지기</p><p>역사는 ⑤로 개념을 먼저 다지고, 시간 있으면 ②③④를 풀어요. 시험지에서 답을 고르면 바로 저장되고, 쉬고 싶으면 타이머 옆 「멈춤」을 눌러요.</p><p>너무 늦게까지 하지 말고 잘 자요. 내일 잘 봐!</p>' }, open: () => gdModal() },
     hm16: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-17', ic: 'hist', cls: 'r2-ban', b: '역사 모의고사 3개 만들었어요', d: '②③ 실제 난도 · ④ 조금 더 어렵게 · 오늘 숙제', go0: '보기', q: { id: 'hm16', ban: '역사 모의고사 3개 만들었어요', sub: '오늘 숙제 「모고 ②③④」', html: '<p>부탁한 <b>역사 모의고사 3개</b>를 만들어서 <b>오늘 숙제</b>에 넣었어요. ①처럼 선생님 시험지 꼴이고, 하나에 25문항 100점이에요.</p><p>· ② 실제 시험 난도 그대로<br>· ③ 실제 시험 난도 그대로<br>· ④ 조금 더 어렵게 (약 1.3배)</p><p>②③을 먼저 풀고 ④는 마지막에 풀어요. 45분을 재고 한 번에 풀어요. 중간에 쉬어야 하면 타이머 옆 「멈춤」을 눌러요. 범위는 교과서 147~163쪽, 172~175쪽이에요.</p>' }, open: () => gdModal() },
     st15b: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '과학 모의고사 2개 더 만들었어요', d: '실제 시험 난도 ⑤⑥ · 오늘 숙제', go0: '보기', q: { id: 'st15b', ban: '과학 모의고사 2개 더 만들었어요', sub: '오늘 숙제 「기말 모의고사 ⑤⑥」', html: '<p><b>실제 시험과 같은 난도</b>로 과학 모의고사 2개를 더 만들어서 <b>오늘 숙제</b>에 넣었어요. ④처럼 선생님 시험지 꼴이고, 하나에 25문항 100점이에요.</p><p>· ⑤ 실제 시험 난도 그대로<br>· ⑥ 실제 시험 난도 그대로</p><p>앞 모의고사들과 겹치는 문제는 없어요. 45분을 재고 한 번에 풀어요. 중간에 쉬어야 하면 타이머 옆 「멈춤」을 눌러요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
     st15: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 모의고사 3개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st15', ban: '부탁한 과학 모의고사 3개 만들었어요', sub: '오늘 숙제 「기말 모의고사 ②③④」', html: '<p>톡으로 말한 <b>과학 모의고사 3개</b>를 선생님 시험지 꼴로 만들어서 <b>오늘 숙제</b>에 넣었어요. 하나에 25문항 100점이에요.</p><p>· ② 선생님 꼴보다 조금 어렵게 (1.3배)<br>· ③ 더 어렵게 (1.5배)<br>· ④ 실제 시험 난도 그대로, 시험 전에 마지막으로</p><p>②, ③에서 틀려도 괜찮아요. 틀린 건 해설 보고 다시 풀고, 자기 전에 ④로 실제 감각을 맞춰요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
@@ -11117,7 +11118,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612162052'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612162310'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
