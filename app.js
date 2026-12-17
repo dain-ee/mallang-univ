@@ -2491,11 +2491,11 @@
   const dropOk = (t) => U.who === '정윤' && !TEACHER && !t.done && !t.hw && /^(r2s|r3|r2):/.test(t.k || '');
   function dropList() {
     if (U.who !== '정윤') return '';
-    const L = Object.entries(S.drop || {}).filter(([k, v]) => !v.fin).sort((a, b) => b[1].at - a[1].at); if (!L.length) return '';  // 11/29 «2일 있다가 사라지고 모달로 진짜 삭제되는 게 맞나요 확인»: 확인한 것(fin)은 목록에서 빠져요
+    const L = Object.entries(S.drop || {}).filter(([k, v]) => !v.fin && !(GONE_SJ && !/과학/.test(v.t || k))).sort((a, b) => b[1].at - a[1].at); if (!L.length) return '';  // 11/29 «2일 있다가 사라지고 모달로 진짜 삭제되는 게 맞나요 확인»: 확인한 것(fin)은 목록에서 빠져요
     return `<details class="hw-more td-dropped"><summary><b>뺀 숙제 ${L.length}개</b> <span class="tiny">눌러서 되돌릴 수 있어요</span></summary><div class="list">${L.map(([k, v]) => `<div class="li"><div class="body"><div class="t" style="color:var(--t2)">${esc(v.t || k)}</div><div class="d">${md(dateOf(v.at))}에 뺐어요</div></div><button type="button" class="btn sm" data-undrop="${esc(k)}">되돌리기</button></div>`).join('')}</div></details>`;
   }
   // 11/29 뺀 지 2일 지난 숙제는 홈에 들어오면 창으로 「정말 지울까요」를 묻고, 확인하면 「뺀 숙제」 목록에서 사라져요(숙제는 계속 빠진 채)
-  const dropOld = () => Object.entries(S.drop || {}).filter(([k, v]) => !v.fin && Date.now() - (v.at || 0) >= 2 * 864e5);
+  const dropOld = () => Object.entries(S.drop || {}).filter(([k, v]) => !v.fin && !(GONE_SJ && !/과학/.test(v.t || k)) && Date.now() - (v.at || 0) >= 2 * 864e5);
   function dropAuto() {
     if (dropAuto.on || UI.run || UI.tab !== 'home' || U.who !== '정윤' || TEACHER || PEEK || pfAuto.on || gdModal.on || !dropOld().length) return;
     dropAuto.on = true;
@@ -2835,7 +2835,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612171052', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612171104', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11118,7 +11118,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612171052'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612171104'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
