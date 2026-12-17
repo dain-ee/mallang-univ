@@ -69,7 +69,7 @@
   //   모의고사(정윤)만 한꺼번에 많으면 힘들어서 하루 3문제씩 (선생님 오답 숙제 그대로)
   const wrFirst = (w) => w.first || w.at || 0;
   // 더 못 푸는 오답: 교재가 바뀌어 문제가 없어진 것 (천일문 예전 문제 등). 목록·개수·오늘 풀 오답에서 다 빼요
-  const wrGone = (w) => !!(w && (w.gone || (w.src === 'eng' && w.ref && w.ref.v !== 2 && CH_UNITS.some((u) => u.v2))));
+  const wrGone = (w) => !!(w && (w.gone || (w.src === 'eng' && w.ref && w.ref.v !== 2 && CH_UNITS.some((u) => u.v2)) || (U.who === '정윤' && today() <= '2026-12-31' && !/^sci|과학/.test(String(w.subj || '') + ' ' + String(w.subjName || '')))));  // 12/17 «오답도 다 없애» 시험 끝난 과목 숨김(기록은 남김)
   const todayWrAll = () => { const out = [], t = today(); for (const h of HWL().filter((x) => !x.done && (!x.due || x.due <= t))) for (const id of hwWr(h)) if (!wrTried(h, id) && !out.includes(id)) out.push(id);
     for (const [id, w] of Object.entries(S.wrong || {}).filter(([id, w]) => !w.cleared && !wrGone(w) && w.src !== 'mock' && !String(id).startsWith('mock:') && !out.includes(id)).sort((a, b) => wrFirst(a[1]) - wrFirst(b[1]))) out.push(id); return out; };
   // 11/11 윤건 «오답을 너무 안 해서 이번 주에 나눠서, 5개씩»: 기말 계획 학생은 하루 5문제만 나와요. 오늘 다시 푼 것(맞혔든 또 틀렸든)은 오늘 몫에서 빠지고, 또 틀린 건 다른 날 다시 나와요
@@ -77,7 +77,7 @@
   const wrDayN = () => { const t = today(); return Object.values(S.wrong || {}).filter((w) => !w.clr && !wrGone(w) && atDay(wrFirst(w)) < t && (w.cleared ? atDay(w.clearedAt || 0) === t : atDay(w.rt || 0) === t)).length; };
   // 11/30 윤건 «오늘 틀린 걸 그냥 무조건 오늘 다 풀게 … 마지막에 이 숙제를 해야 해 … 중간에 오답으로 먼저 풀어 버린 거 있으면 굳이 여기에 담길 필요 없고»
   //   기말 계획 학생(WR_CAP)은 하루 상한 없이 아직 못 맞힌 오답을 다 내요 (11/30 전 것은 선생님 정리 clr:'reset1130'). 못 끝낸 건 다음 날 「밀림」으로 같이 나와요
-  const todayWr = () => todayWrAll();
+  const todayWr = () => todayWrAll().filter((id) => !wrGone((S.wrong || {})[id]));
   const hwNow = () => HWL().filter((h) => !hwDone(h) && (!h.due || h.due <= today()));
   const rich = (t) => esc(t).replace(/&lt;(\/?)(b|u|i|em|strong)&gt;/g, '<$1$2>').replace(/&lt;br\s*\/?&gt;/g, '<br>');
   const fmt1 = (x) => (x == null || isNaN(x) ? '-' : (Math.round(x * 10) / 10).toFixed(1));
@@ -2164,7 +2164,7 @@
   // 12/1 «이거 수학이면 수학 탭에서만 나오게 해»: 학원·과외 틀린 문제를 수업 이름·책 이름으로 과목을 나눠요
   const myItSubj = (it) => { const s = myCls(it.cls).name + ' ' + it.book; return /한국사/.test(s) ? '한국사' : /수학/.test(s) ? '수학' : /국어|문법/.test(s) ? '국어' : /영어/.test(s) ? '영어' : /사회/.test(s) ? '통합사회' : /과학/.test(s) ? '통합과학' : ''; };
   function myWrongCard(cls, fN) {
-    const L = myS().items.filter((it) => ((it.wrong || []).length || (it.redo || []).length) && (!fN || myItSubj(it) === fN)); if (!L.length) return '';
+    const L = myS().items.filter((it) => ((it.wrong || []).length || (it.redo || []).length) && (!fN || myItSubj(it) === fN) && !(U.who === '정윤' && myItSubj(it) !== '통합과학')); if (!L.length) return '';  // 12/17 정윤 과학만
     return `<section class="card ${cls}"><div class="card-h"><h2>${ic('write')} 학원·과외 틀린 문제</h2><span class="tiny">다시 풀어 맞히면 눌러요</span></div>
       ${/my-wg/.test(cls) ? (() => { const G = []; for (const it of L) { const k = it.book + '|' + myCls(it.cls).name; let g = G.find((y) => y.k === k); if (!g) G.push((g = { k, book: it.book, cn: myCls(it.cls).name, its: [] })); g.its.push(it); }
         return `<div class="my-g3">${G.map((g, n) => `<div class="my-bk" style="--i:${n}"><b>${esc(g.book)}</b><span class="tiny">${esc(g.cn)}</span><div class="my-wn">${g.its.map((it) => `${(it.wrong || []).map((v) => `<button type="button" class="${(it.pass || []).includes(v) ? 'dk' : ''}" data-mw="${esc(it.id)}:${v}">${v}${(it.pass || []).includes(v) ? '<small>모름</small>' : ''}</button>`).join('')}${(it.redo || []).map((v) => `<button type="button" class="ok" data-mw="${esc(it.id)}:${v}">${v}</button>`).join('')}`).join('')}</div></div>`).join('')}</div>`; })() : ''}${/my-wg/.test(cls) ? '' : L.map((it) => `<div class="my-wr"><b>${esc(it.book)} <span class="tiny">${esc(myCls(it.cls).name)}</span></b><div class="my-wn">${(it.wrong || []).map((v) => `<button type="button" class="${(it.pass || []).includes(v) ? 'dk' : ''}" data-mw="${esc(it.id)}:${v}">${v}${(it.pass || []).includes(v) ? '<small>모름</small>' : ''}</button>`).join('')}${(it.redo || []).map((v) => `<button type="button" class="ok" data-mw="${esc(it.id)}:${v}">${v}</button>`).join('')}</div></div>`).join('')}</section>`;
@@ -2835,7 +2835,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612171029', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612171052', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5026,7 +5026,7 @@
     const all = wrongList().filter((w) => !wrGone(w)); const f = UI.wrongSubj;  // 교재가 바뀌어 없어진 문제는 목록에도 안 보여요
     const wsN = (k) => (all.find((w) => w.subj === k && w.subjName) || {}).subjName || SUBJ_NAMES[k] || k;  // 11/29 정윤 오답 칩이 국어·영어·통합사회·통합과학 두 번씩: 과목 키가 달라도 이름이 같으면 한 칩
     const subs = [...new Set(all.map((w) => w.subj).filter(Boolean))].map((k) => [k, wsN(k)]).filter(([k, n], i, A) => A.findIndex((y) => y[1] === n) === i);  // 11/8 매3영·역사처럼 SUBJ_NAMES 에 없는 과목도 알약으로
-    const myOnly = [...new Set(myS().items.filter((it) => (it.wrong || []).length || (it.redo || []).length).map(myItSubj).filter(Boolean))].filter((n) => !subs.some((y) => y[1] === n)).map((n) => [(Object.entries(SUBJ_NAMES).find(([, v]) => v === n) || [n])[0], n]);
+    const myOnly = [...new Set(myS().items.filter((it) => (it.wrong || []).length || (it.redo || []).length).map(myItSubj).filter(Boolean))].filter((n) => !subs.some((y) => y[1] === n) && !(U.who === '정윤' && n !== '통합과학')).map((n) => [(Object.entries(SUBJ_NAMES).find(([, v]) => v === n) || [n])[0], n]);
     subs.push(...myOnly);  // 학원 오답만 있는 과목도 칩으로
     const fN = f && f !== 'all' ? wsN(f) : null;
     const L = all.filter((w) => f === 'all' || w.subj === f || (f && wsN(w.subj) === wsN(f)));
@@ -6609,7 +6609,7 @@
     // 12/14 윤건 톡 «저 과학 별 문제 더 만들어주세요» → 선생님 «오늘 숙제로 내주고 모달로 띄워»
     // 12/15 정윤 톡 «서술형 배열은 13강 Practice 3번 한 지문에서 아무 문장이나» → 배열 연습 세트 + 알림
     jy13s: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '서술형 배열 · 13강 Practice 03 연습 넣었어요', d: '오늘 숙제 · 12문제', go0: '보기', q: { id: 'jy13s', ban: '서술형 배열 · 13강 Practice 03', sub: '오늘 숙제 「서술형 배열 대비 · 올림포스 13강 Practice 03」', html: '<p>선생님이 짚어 준 <b>13강 Practice 03 (92쪽, 스포츠와 미디어)</b> 지문으로 서술형 배열 연습을 <b>오늘 숙제</b>에 넣었어요.</p><p>통째로 외우지 않아도 돼요. 먼저 <b>뼈대(주어 + 동사) → 덩어리 → 문법 포인트</b>로 읽고, 지문의 모든 문장을 시험 꼴(괄호 안 배열, 1개 어형 변화)로 12번 배열해 봐요. 어떤 문장이 나와도 쓸 수 있게요.</p><p>단골 포인트: have developed · an important, if not the principal, source · decisive for A to V · result in · allow A to V · deliver A to B · increased revenue · without ~ would V</p>' }, open: () => gdModal() },
-    jy16k: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-17', ic: 'kor', cls: 'r2-ban', b: '국어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 · 국어 모고 묶음', go0: '보기', q: { id: 'jy16k', ban: '국어 어려운 모의고사 2세트 · 난도', sub: '영어처럼 한 번에 모의고사로', html: '<p>영어처럼 <b>더 어렵게</b> 만든 공통국어2 모의고사 2세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 27문항<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 27문항</p><p>경화여고 시험지 꼴 그대로예요. 문학 1~11, 독서 12~18, 문법 19~27. 말한 사람 바꿔치기, 표기는 맞고 이유만 틀린 선지처럼 선생님이 쓰는 함정으로만 어렵게 했어요.</p><p>이제 <b>OMR은 따로 안 칠해도 돼요.</b> 시험지에서 고르면 OMR에 저절로 칠해져요. 영어 어려운 모의고사 ①도 고른 답으로 다시 채점했어요(22/25).</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
+    jy16k: { del: 1, on: () => false && U.who === '정윤' && !TEACHER && today() <= '2026-12-17', ic: 'kor', cls: 'r2-ban', b: '국어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 · 국어 모고 묶음', go0: '보기', q: { id: 'jy16k', ban: '국어 어려운 모의고사 2세트 · 난도', sub: '영어처럼 한 번에 모의고사로', html: '<p>영어처럼 <b>더 어렵게</b> 만든 공통국어2 모의고사 2세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 27문항<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 27문항</p><p>경화여고 시험지 꼴 그대로예요. 문학 1~11, 독서 12~18, 문법 19~27. 말한 사람 바꿔치기, 표기는 맞고 이유만 틀린 선지처럼 선생님이 쓰는 함정으로만 어렵게 했어요.</p><p>이제 <b>OMR은 따로 안 칠해도 돼요.</b> 시험지에서 고르면 OMR에 저절로 칠해져요. 영어 어려운 모의고사 ①도 고른 답으로 다시 채점했어요(22/25).</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
     jy16b: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '영어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 맨 끝 · 굿노트도 있어요', go0: '보기', q: { id: 'jy16b', ban: '영어 어려운 모의고사 2세트 · 난도', sub: '말한 대로 단원별 말고 한 번에 모의고사처럼', html: '<p>「저번보다 완전 어렵게 나온다」고 해서 <b>훨씬 어렵게</b> 만든 공통영어2 모의고사 2세트를 <b>오늘 숙제 맨 끝</b>에 넣었어요. 직전보강 1회독을 다 하고 나서 풀어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 선택형 25 + 서답형 5<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 선택형 25 + 서답형 5</p><p>지난번 최종 모의고사는 1.3~1.5배였어요. 이번엔 실제 시험과 같은 난도 문항이 하나도 없고, 30문항 모두 한 단계(①21·②18문항)나 두 단계(①9·②12문항) 더 어려워요.</p><p>지난 최종 모의고사와 같은 경화여고 시험지 꼴이고, 한 세트에 50분을 재고 한 번에 풀어요. 답은 OMR에 칠하고 서답형은 OMR 서답형 칸에 써요. 굿노트로 풀고 싶으면 홈 배너에서 「영어 어려운 모의고사」 PDF를 받아요.</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
     // 12/15 선생님 «have become have been friend have met 안 되고, have gone, since 3 years 안 되고, when 안 되고 … 카드 하나, 모달 하고 확인해도 배너에 남기게» → 창(ppY/ppJ) + 확인 뒤에도 남는 배너(q_ppY · 정윤은 jm 배너 옆)
     ppY: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요', go0: '보기', q: { id: 'ppY', ban: '현재완료 함정 카드', sub: '8과 문법 · 시험 전에 꼭 한 번 더', html: PP_HTML(0) } },
@@ -11118,7 +11118,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612171029'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612171052'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
