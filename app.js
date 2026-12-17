@@ -422,7 +422,7 @@
   // 11/29 선생님 «윤건이 한국사 1회독 했는데 20%밖에 안 들어왔대 · 정윤이처럼 거의 똑같이» → 윤건 역사·과학도 정윤 회독 덩어리(R2S)·백지 노트(BN)
   const YG_RS = U.who === '윤건', RS_ON = R2_ON || YG_RS;
   // 12/16 선생님 «정윤이 수학 사회 영어 싹 다 숙제에서 지워, 이미 지났어» · «윤건이는 과학 영어 지워» → 시험 끝난 과목은 숙제·밀린 것에서 빼요 (원본 파일은 내년 시험용으로 남겨 둠)
-  const GONE_SJ = U.who === '정윤' ? /^(math|soc|hist|eng)/ : U.who === '윤건' ? /^(sci|eng)/ : null, ENG_GONE = !!(GONE_SJ && GONE_SJ.test('eng'));
+  const GONE_SJ = U.who === '정윤' ? /^(?!sci)/ : U.who === '윤건' ? /^(sci|eng)/ : null, ENG_GONE = !!(GONE_SJ && GONE_SJ.test('eng'));
   // 11/16 «너무 바로 붙는 건 말이 안 돼»: 1회독(11/24·11/25) 바로 뒤라 2회독을 사흘 뒤로
   const R2_MOVE = { 'eng-p109': '2026-11-27', 'eng-p110': '2026-11-28' };
   // 11/19 «정윤 영어 좀 줄이거나 늦춰»: 2회독 8개가 밀려 하루 영어가 2시간 넘었어요. 핵심 문장 쓰기(7지문 모두 0/2, 3회독에서 또 다시 쓰기)는 빼고,
@@ -2188,7 +2188,7 @@
   const inkName = (c) => INK_NM[c.id] || c.teacher;
   function inkCard(cls) {
     if (!INK.length) return '';
-    const L = INK.filter((c) => inkCfg(c).on);
+    const L = INK.filter((c) => inkCfg(c).on && !(U.who === '정윤' && GONE_SJ && !/과학/.test(c.subj || '')));  // 12/17 «과학만 남겨»
     return `<section class="card ${cls}"><div class="card-h"><h2>${ic('1f3a7')} 인강</h2><div class="row" style="gap:8px">${L.length ? '<button class="btn sm soft" type="button" data-inkpast>들은 강의 적기</button>' : ''}<button class="btn sm" id="ink-set" type="button"><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg> 인강 설정</button></div></div>
       ${L.length ? `<div class="list ik-list">${L.map((c) => { const cf = inkCfg(c), P = c.lectures.filter((l) => cf.pick.includes(l.no)), dn = P.filter((l) => inkSt(c, l)).length, nx = inkQueue(c)[0], f = inkFinish(c, cf); return `<div class="li btnlike" ${nx ? `data-task="ink:${c.id}:${nx.no}"` : 'data-inkset'}><div class="ico">${ic(INK_IC[c.id] || 'books')}</div><div class="body"><div class="t">${esc(c.subj)} · ${esc(inkName(c))} <span class="tiny">${esc(c.teacher)} · ${dn}/${P.length}강</span></div><div class="d">${nx ? `다음: ${esc(nx.title)}` : '고른 강의를 다 들었어요'}${f.date && f.date > EB_EXAM ? ' · <b class="red">기말보다 늦어요</b>' : ''}</div><div class="ik-bar"><i style="width:${P.length ? (dn / P.length) * 100 : 0}%"></i></div></div></div>`; }).join('')}</div>` : `<div class="empty"><b>듣는 인강이 없어요</b><span>「인강 설정」에서 골라요</span></div>`}</section>`;
   }
@@ -2835,7 +2835,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612162310', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612171029', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3286,7 +3286,7 @@
   function finCard() {
     if (!FIN_ON) return '';
     const T = finToday(); try { FIN_TT = todayTasks().tasks; } catch (e) { FIN_TT = []; }
-    return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 기말 회독</h2>${(() => { const x = typeof EB_EXAM === 'string' && EB_EXAM ? dday(EB_EXAM) : null; return x != null && x >= 0 ? `<span class="tag">기말 ${x ? 'D-' + x : '오늘'}</span>` : '<span class="tiny">선생님이 날마다 나눠서 내요</span>'; })()}</div><div class="list">${FIN.map((f) => {
+    return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 기말 회독</h2>${(() => { const x = typeof EB_EXAM === 'string' && EB_EXAM ? dday(EB_EXAM) : null; return x != null && x >= 0 ? `<span class="tag">기말 ${x ? 'D-' + x : '오늘'}</span>` : '<span class="tiny">선생님이 날마다 나눠서 내요</span>'; })()}</div><div class="list">${FIN.filter((f) => !(GONE_SJ && GONE_SJ.test(f.subj))).map((f) => {
       const L = FIN_ALL.filter((x) => x.subj === f.subj), k = L.filter(finDone).length, t = T.filter((x) => x.subj === f.subj), tl = t.filter((x) => !finDone(x)).length, nm = f.subj === 'eng' ? '올림포스' : f.name;
       // 11/25 «오늘 없다고 하는데 아직 있는데» → 1회독만 보지 말고 2·3회독·모고·백지까지 오늘 몫과 밀린 것을 세요
       const A = finAllR(f.subj), O = ttOf(f.subj, true), td = { length: t.length + O.n }, tdl = tl + O.left, lagR = O.lag, allDone = k >= L.length && A.every((x) => x.dn);
@@ -6416,7 +6416,7 @@
   const pang = () => setTimeout(() => { try { boom(innerWidth / 2, innerHeight * 0.3, 2); fanfare(); } catch (e) {} }, 320);
   // 12/12 «처음에 모달로 팡 · 굿노트랑 · 확인 눌러도 배너에 남아야 · 「다 읽었어요」 안 하면 안 지워지기» → 기말 최종 모고 안내 창 (S.jm1212). X로 닫으면 10분 뒤·다시 들어올 때 또 떠요
   const JM_B = () => (GN ? GN.books.filter((b) => b.sj === '기말모고' || b.rd === '직전보강' || b.rd === '어려운모의고사') : []);
-  function jmBand() { return `<button type="button" class="c12 ts-band gn-ban jm-ban" data-jmopen><span class="ts-band-ic gn-ic"><img src="assets/goodnotes.png" alt="Goodnotes"></span><span class="ts-band-t"><b>기말 최종 모의고사 · 굿노트 시험지와 OMR</b><span>오늘 숙제는 모고 5과목만 · 밀린 숙제는 숙제 탭에 과목별로 모았어요</span></span><span class="ts-band-go">${S.jm1212 ? '다시 보기' : '꼭 읽기'}</span></button>`; }
+  function jmBand() { return `<button type="button" class="c12 ts-band gn-ban jm-ban" data-jmopen><span class="ts-band-ic gn-ic"><img src="assets/goodnotes.png" alt="Goodnotes"></span><span class="ts-band-t"><b>기말 최종 모의고사 · 굿노트 시험지와 OMR</b><span>${U.who === '정윤' && GONE_SJ ? '남은 시험은 통합과학 하나 · 내일 12/18 · 과학 모고만 하면 돼요' : '오늘 숙제는 모고 5과목만 · 밀린 숙제는 숙제 탭에 과목별로 모았어요'}</span></span><span class="ts-band-go">${S.jm1212 ? '다시 보기' : '꼭 읽기'}</span></button>`; }
   function jmHtml() { const B = JM_B(); return `<div class="gdm gnm jm"><span class="gdm-n">꼭 읽어요</span><h2 class="gn-h"><img src="assets/goodnotes.png" alt="Goodnotes">기말 최종 모의고사가 나왔어요</h2>
     <div class="jm-sec" style="--i:0"><b>① 오늘 숙제는 모의고사 5과목만</b><p>한국사, 통합사회, 영어, 국어, 통합과학이에요. 지난 시험들보다 <em>1.3~1.5배 어렵게</em> 만들었어요. 많이 틀려도 괜찮아요. 시험 바로 전에는 실제 시험과 같은 난도로 한 번 더 풀어요.</p></div>
     <div class="jm-sec" style="--i:1"><b>② 학교 시험처럼 OMR에 옮겨 칠해요</b><p>문제지에 푼 다음 맨 아래 OMR 답안지에 옮겨 칠해야 채점돼요. 서답형·논술형은 OMR의 서답형 칸에 써요.</p></div>
@@ -10500,7 +10500,7 @@
   }
   // 기말 예습 카드에 영어 단어 수행 줄: 마감 · 지금 속도면 언제 끝나는지 (11/4 «영어 수행 마감일, 지금 속도면 언제까지 끝낼 수 있다»)
   function wqFinRow() {
-    if (!WQ) return '';
+    if (!WQ || ENG_GONE) return '';  // 12/17 시험 끝난 과목
     const t = today(), units = WQ.plan.filter((p) => !p.wrong).flatMap((p) => p.days.map((dy) => wqK(p, dy))), k = units.filter((u) => wqS().done[u]).length, n = units.length;
     const p0 = WQ.plan[0].date, tp = WQ.plan.find((p) => p.date === t), back = WQ.plan.filter((p) => p.date < t && !p.wrong).length ? Math.round((new Date(t) - new Date(p0)) / 864e5) : 0;
     const days = Math.max(1, back + (tp && wqDone(tp) ? 1 : 0)), pace = k / days, dd = Math.round((new Date(WQ.test) - new Date(t)) / 864e5);
@@ -11118,7 +11118,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612162310'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612171029'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
