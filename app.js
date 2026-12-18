@@ -2838,7 +2838,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612181304', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612181323', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -7816,18 +7816,21 @@
   // 시험지처럼 세로로 쭉 (10/31 선생님 «시험처럼 세로로 쭉, 하나 할 때마다 바로바로, 지시문도»): 파트마다 공통 지시문을 한 번 위에, 문제는 번호대로
   const jgCut = (L) => { if (L.length < 2) return ''; let p = L[0]; for (const x of L) while (!x.startsWith(p)) p = p.slice(0, -1); const k = p.lastIndexOf('<br>'); return k > 0 ? p.slice(0, k + 4) : ''; };
   function jgSheet(u, qs, head) {
+    // 12/18 «주아 시험도 학원 시험지처럼, 윤건이 시험지 꼴로 · 통일감» → 윤건 학습지(nxp-paper)와 같은 종이 꼴. 한 문제씩 바로 채점은 그대로
     const done = qs.filter((q) => jgRec(u, q)).length, ok = qs.filter((q) => (jgRec(u, q) || {}).ok).length;
     const groups = []; qs.forEach((q) => { const g = groups[groups.length - 1]; if (g && g.sec === q.section) g.qs.push(q); else groups.push({ sec: q.section, qs: [q] }); });
+    const RT = qs.every((q) => /^(R\d|S\d|V\d)/.test(q.section || ''));
     let no = 0;
     const body = groups.map((g) => { const cp = jgCut(g.qs.map((q) => q.prompt));
-      return `<section class="card jgs-part"><div class="jgs-sec">${esc(String(g.sec).replace(/^\S+\s·\s/, ''))}</div>${cp ? `<div class="jgs-dir">${cp.replace(/<br>$/, '')}</div>` : ''}${g.qs.map((q) => { no++; const a = jgRec(u, q), body = q.prompt.slice(cp.length);
-        const box = q.choices ? `<div class="jg-ops">${q.choices.map((c, j) => `<button type="button" class="chip jg-op ${a && jgNorm(a.v) === jgNorm(c) ? (a.ok ? 'right' : 'wrong') : ''}" data-jsq="${q.id}" data-jo="${j}" ${a ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`
-          : `<form class="row jgs-in" data-jsf="${q.id}" style="gap:8px"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 써요" value="${a ? esc(a.v) : ''}" ${a ? 'disabled' : ''}>${a ? '' : '<button class="btn primary" type="submit">확인</button>'}</form>`;
-        return `<div class="jgs-q ${a ? (a.ok ? 'ok' : 'no') : ''}" id="jgs-${q.id}"><div class="jgs-n">${a ? (a.ok ? '⭕' : '❌') : no}</div><div class="jgs-b"><div class="jg-q">${body}</div>${box}${a && !a.ok ? `<div class="jgs-ans"><b>정답</b> ${esc(q.answers[0])}</div>` : ''}${a && q.why ? `<div class="jgs-why">${esc(q.why)}</div>` : ''}${a && !a.ok && u.concepts && (u.concepts[q.cc] || u.concepts[q.tag]) ? `<details class="jgs-cc" open><summary>${ic('books')} 개념 다시 보기</summary><div class="jgs-cc-b">${u.concepts[q.cc] || u.concepts[q.tag]}</div></details>` : ''}</div></div>`; }).join('')}</section>`; }).join('');  /* 11/8 «틀리면 각 개념을 보게» */
-    return `<div class="qwrap jgs" style="max-width:820px;margin:0 auto">${head}
-      <div class="card jgs-top"><div><b>${qs.every((q) => /^(R\d|S\d)/.test(q.section || '')) ? 'Review Test' : '연습 한 판'}</b><small>Grammar Stage Plus 2 · Unit ${esc(u.no)} ${esc(u.title)}</small></div><div class="jgs-score">${done ? `<b>${ok}</b> / ${qs.length}` : `${qs.length}문제`}</div></div>
-      ${body}
-      ${done === qs.length ? `<div class="card" style="text-align:center">${resFace(ok, qs.length, 'gh-res')}<b style="font-size:20px;display:block">${resTitle(ok, qs.length)} ${ok} / ${qs.length} 맞혔어요</b><p class="tiny">틀린 문제는 오답 노트에 쌓였어요</p><button class="btn big block" data-jgre type="button">처음부터 다시 풀기</button></div>` : ''}</div>`;
+      return `<p class="nxp-sec">${esc(String(g.sec).replace(/^\S+\s·\s/, ''))}${cp ? ` <span class="jgs-dir">${cp.replace(/<br>$/, '')}</span>` : ''}</p>${g.qs.map((q) => { no++; const a = jgRec(u, q), qb = q.prompt.slice(cp.length), mk = a ? (a.ok ? 'o' : 'x') : '';
+        const short = q.choices && q.choices.every((c) => String(c).length <= 16);
+        const box = q.choices ? `<div class="xp-ch nxp-ch ${short ? 'row' : ''}">${q.choices.map((c, k) => { const mine = a && jgNorm(a.v) === jgNorm(c), right = a && q.answers.some((x) => jgNorm(x) === jgNorm(c)); return `<button type="button" class="xp-c ${mine ? 'on' : ''} ${right ? 'ans' : ''} ${mine && !a.ok ? 'miss' : ''}" data-jsq="${q.id}" data-jo="${k}" ${a ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(c)}</span></button>`; }).join('')}</div>`
+          : `<form class="nxp-wrs" data-jsf="${q.id}"><label class="nxp-wr"><span>→</span><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="여기에 써요" value="${a ? esc(a.v) : ''}" ${a ? 'disabled' : ''}></label>${a ? '' : '<button class="btn sm primary jgs-ok" type="submit">확인</button>'}</form>`;
+        return `<div class="xp-q nxp-q ${a ? 'done' : ''} ${mk ? 'mk-' + mk : ''}" id="jgs-${q.id}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${no}.</b> <span class="jg-q">${qb}</span></p>${box}${a && !a.ok ? `<div class="jgs-ans"><b>정답</b> ${esc(q.answers[0])}</div>` : ''}${a && q.why ? `<div class="jgs-why">${String(q.why).replace(/<(?!\/?b>)[^>]*>/g, '')}</div>` : ''}${a && !a.ok && u.concepts && (u.concepts[q.cc] || u.concepts[q.tag]) ? `<details class="jgs-cc" open><summary>${ic('books')} 개념 다시 보기</summary><div class="jgs-cc-b">${u.concepts[q.cc] || u.concepts[q.tag]}</div></details>` : ''}</div>`; }).join('')}`; }).join('');
+    const ph = `<div class="nxp-head"><div class="nxp-hl"><span class="nxp-kick">${RT ? '시험지' : '연습지'}</span><b>${RT ? 'Review Test' : '연습 한 판'} · Unit ${esc(u.no)}</b><small>Grammar Stage Plus 2 · ${esc(u.title)} · ${esc(U.who)}</small></div><div class="nxp-hr">${done ? `<span class="xp-score nxp-score">${ok}/${qs.length}</span>` : `<span class="xp-pg"><b>${qs.length}</b><small>문제</small></span>`}</div>${XP_PEN}</div>`;
+    return `<div class="qwrap jgs" style="max-width:860px;margin:0 auto">${head}
+      <div class="xp-paper nxp-paper jgs-paper ${done === qs.length ? 'graded' : ''}">${ph}<div class="nxp-body">${body}</div><div class="nxp-foot">Grammar Unit ${esc(u.no)} · ${qs.length}문제</div></div>
+      ${done === qs.length ? `<div class="card" style="text-align:center;margin-top:16px">${resFace(ok, qs.length, 'gh-res')}<b style="font-size:20px;display:block">${resTitle(ok, qs.length)} ${ok} / ${qs.length} 맞혔어요</b><p class="tiny">틀린 문제는 오답 노트에 쌓였어요</p><button class="btn big block" data-jgre type="button">처음부터 다시 풀기</button></div>` : ''}</div>`;
   }
   function bindJgSheet(u, r) {
     const qs = jgQs(u, r.step, r.secs), byId = (id) => qs.find((q) => q.id === +id);
@@ -8513,7 +8516,7 @@
     if (m === 'read') {
       const ko = !UI.jpHideKo, rd = (jGet('jw', w.id + ':read') || {}).n;
       h += `<section class="card"><div class="card-h"><h3>📕 ${esc(w.book || w.title)}</h3><button class="btn sm soft" data-jpko type="button">${ko ? '뜻 가리기' : '뜻 보기'}</button></div><p class="tiny" style="margin:0">먼저 혼자 소리 내어 읽어요. 모르는 문장만 🔊을 눌러 들어 봐요</p></section>`;
-      h += (w.cover ? `<section class="card jp-pg jp-cov"><img class="jp-pic" src="${esc(w.cover)}" alt="${esc(w.title)}" loading="lazy"></section>` : '') + w.story.map((pg) => `<section class="card jp-pg"><div class="card-h"><h3>${esc(pg.p)}쪽</h3></div>${pg.pic ? `<img class="jp-pic" src="${esc(pg.pic)}" alt="${esc(pg.p)}쪽 그림" loading="lazy">` : ''}${pg.s.map(([e, k]) => `<div class="jp-rs"><p class="jp-re">${esc(e)} <button type="button" class="jp-say" data-jpsayt="${esc(e)}" aria-label="듣기">🔊</button></p>${ko ? `<p class="jp-rk">${esc(k)}</p>` : ''}</div>`).join('')}</section>`).join('');
+      h += (w.cover ? `<section class="card jp-pg jp-cov"><img class="jp-pic" src="${esc(w.cover)}" alt="${esc(w.title)}" loading="lazy"></section>` : '') + w.story.map((pg) => `<section class="card jp-pg"><div class="card-h"><h3>${esc(pg.p)}쪽</h3></div><div class="${pg.pic ? 'jp-two' : ''}">${pg.pic ? `<div class="jp-pw"><img class="jp-pic" src="${esc(pg.pic)}" alt="${esc(pg.p)}쪽 그림" loading="lazy"></div>` : ''}<div class="jp-tx">${pg.s.map(([e, k]) => `<div class="jp-rs"><p class="jp-re">${esc(e)} <button type="button" class="jp-say" data-jpsayt="${esc(e)}" aria-label="듣기">🔊</button></p>${ko ? `<p class="jp-rk">${esc(k)}</p>` : ''}</div>`).join('')}</div></div></section>`).join('');  // 12/18 «왼쪽 그림 오른쪽 글: 글을 보면 그림이 안 보여»
       h += `<section class="card"><div class="card-h"><h3>단어</h3><span class="tiny">책 맨 뒤 Vocabulary + 더</span></div><div class="jp-wl">${w.words.map(([e, k]) => `<button type="button" class="jp-w" data-jpsayt="${esc(e)}"><b>${esc(e)}</b><small>${esc(k)}</small></button>`).join('')}</div></section>`;
       h += `<button class="tk j-tk-big ${rd ? 'on' : ''}" data-jpdone type="button"><span>${rd ? '다 읽었어요 · 이제 리포트 쓰기' : '다 읽었어요'}</span><i></i></button>`;
       return `<div class="qwrap j-wrap">${h}</div>`;
@@ -11128,7 +11131,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612181304'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612181323'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

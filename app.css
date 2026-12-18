@@ -6796,3 +6796,18 @@ span.gj-w { box-decoration-break: clone; -webkit-box-decoration-break: clone; pa
 .chip { height: 38px; padding: 0 16px; font-size: 15px; border: 0; background: var(--card); }
 .chip.on { background: var(--t1); color: #fff; }
 .more { font-size: 14px; }
+
+/* 12/18 주아 도서관 읽기: 그림 왼쪽 · 글 오른쪽 (글 읽는 동안 그림이 같이 보이게) */
+@media (min-width: 721px) {
+  .jp-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+  .jp-two .jp-pw { position: sticky; top: 88px; }
+  .jp-two .jp-pic { max-width: none; margin: 0; }
+}
+
+/* 12/18 주아 그래머 시험지: 윤건 학습지 종이 꼴 */
+.jgs-paper .nxp-sec .jgs-dir { display: block; margin-top: 4px; font-weight: 400; font-size: .92em; color: #333; }
+.jgs-paper form.nxp-wrs { display: flex; align-items: center; gap: 8px; }
+.jgs-paper form.nxp-wrs .nxp-wr { flex: 1; }
+.jgs-paper .jgs-ans, .jgs-paper .jgs-why { margin: 6px 0 0 1.6em; font-size: 14px; }
+.jgs-paper .jgs-cc { margin: 6px 0 0 1.6em; }
+.jgs-paper form.nxp-wrs { flex-direction: row; max-width: 420px; }
