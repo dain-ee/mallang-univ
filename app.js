@@ -69,7 +69,7 @@
   //   모의고사(정윤)만 한꺼번에 많으면 힘들어서 하루 3문제씩 (선생님 오답 숙제 그대로)
   const wrFirst = (w) => w.first || w.at || 0;
   // 더 못 푸는 오답: 교재가 바뀌어 문제가 없어진 것 (천일문 예전 문제 등). 목록·개수·오늘 풀 오답에서 다 빼요
-  const wrGone = (w) => !!(w && (w.gone || (w.src === 'eng' && w.ref && w.ref.v !== 2 && CH_UNITS.some((u) => u.v2)) || (U.who === '정윤' && today() <= '2026-12-31' && !/^sci|과학/.test(String(w.subj || '') + ' ' + String(w.subjName || '')))));  // 12/17 «오답도 다 없애» 시험 끝난 과목 숨김(기록은 남김)
+  const wrGone = (w) => !!(w && (w.gone || ((U.who === '정윤' || U.who === '윤건') && atDay(wrFirst(w)) < '2026-12-19') || (w.src === 'eng' && w.ref && w.ref.v !== 2 && CH_UNITS.some((u) => u.v2)) || (U.who === '정윤' && today() <= '2026-12-31' && !/^sci|과학/.test(String(w.subj || '') + ' ' + String(w.subjName || '')))));  // 12/17 «오답도 다 없애» 시험 끝난 과목 숨김(기록은 남김)
   const todayWrAll = () => { const out = [], t = today(); for (const h of HWL().filter((x) => !x.done && (!x.due || x.due <= t))) for (const id of hwWr(h)) if (!wrTried(h, id) && !out.includes(id)) out.push(id);
     for (const [id, w] of Object.entries(S.wrong || {}).filter(([id, w]) => !w.cleared && !wrGone(w) && w.src !== 'mock' && !String(id).startsWith('mock:') && !out.includes(id)).sort((a, b) => wrFirst(a[1]) - wrFirst(b[1]))) out.push(id); return out; };
   // 11/11 윤건 «오답을 너무 안 해서 이번 주에 나눠서, 5개씩»: 기말 계획 학생은 하루 5문제만 나와요. 오늘 다시 푼 것(맞혔든 또 틀렸든)은 오늘 몫에서 빠지고, 또 틀린 건 다른 날 다시 나와요
@@ -418,11 +418,12 @@
   // 11/14 정윤 올림포스 2회독: 책 순서대로 하루 2지문. 11/15(일) 한 번만 일요일에 시작하고 그 뒤는 월~토 (11/22·11/29 일요일은 새 몫 없음) → 12/2 에 끝나요. 11/15 «너무 느린데, 양을 늘려서 시험 14일 전에 끝내고 7일 동안 3회독» → 하루 3지문, 11/26 에 끝나요
   // 문제 파일(D.olp2, source/jy_olp2)이 아직 없는 지문은 숙제에 안 떠요. 날짜는 지문 자리로 정해져서 파일이 늦게 와도 안 흔들려요
   const R2_ON = !TUTOR && U.who === '정윤';
-  const JY_MO = () => R2_ON && today() >= '2026-12-12' && today() <= '2026-12-18';  // 12/12 기말 주간: 오늘 할 것은 최종 모고만, 밀린 숫자는 안 보여요
+  const JY_MO = () => !XDONE && R2_ON && today() >= '2026-12-12' && today() <= '2026-12-18';  // 12/12 기말 주간: 오늘 할 것은 최종 모고만, 밀린 숫자는 안 보여요
   // 11/29 선생님 «윤건이 한국사 1회독 했는데 20%밖에 안 들어왔대 · 정윤이처럼 거의 똑같이» → 윤건 역사·과학도 정윤 회독 덩어리(R2S)·백지 노트(BN)
   const YG_RS = U.who === '윤건', RS_ON = R2_ON || YG_RS;
   // 12/16 선생님 «정윤이 수학 사회 영어 싹 다 숙제에서 지워, 이미 지났어» · «윤건이는 과학 영어 지워» → 시험 끝난 과목은 숙제·밀린 것에서 빼요 (원본 파일은 내년 시험용으로 남겨 둠)
-  const GONE_SJ = U.who === '정윤' ? /^(?!sci)/ : U.who === '윤건' ? /^(sci|eng)/ : null, ENG_GONE = !!(GONE_SJ && GONE_SJ.test('eng'));
+  const XDONE = U.who === '정윤' || U.who === '윤건';  // 12/18 «오늘 시험 끝이니 정리할 건 다 삭제» → 두 사람 기말 화면 전부 끔
+  const GONE_SJ = XDONE ? /./ : null, ENG_GONE = !!(GONE_SJ && GONE_SJ.test('eng'));
   // 11/16 «너무 바로 붙는 건 말이 안 돼»: 1회독(11/24·11/25) 바로 뒤라 2회독을 사흘 뒤로
   const R2_MOVE = { 'eng-p109': '2026-11-27', 'eng-p110': '2026-11-28' };
   // 11/19 «정윤 영어 좀 줄이거나 늦춰»: 2회독 8개가 밀려 하루 영어가 2시간 넘었어요. 핵심 문장 쓰기(7지문 모두 0/2, 3회독에서 또 다시 쓰기)는 빼고,
@@ -1097,7 +1098,7 @@
     if (off) tasks.push({ k: 'hw', icon: 'party', t: '오늘은 매일 과제가 쉬는 날이에요', d: '요일은 숙제 탭의 「매일 과제 요일」에서 바꿀 수 있어요', done: true });
     for (const d of openDrills().slice(0, 4)) tasks.push({ k: 'drill:' + d.id, icon: 'target', t: `${d.title || d.area} ${d.qs.length}문제`, d: '선생님이 낸 약한 영역 문제', done: false });
     if (has('g3') && G3.length) { const g = G3[ed.g3 || 0]; tasks.push({ k: 'g3', icon: 'eng', t: '고3 영어 한 문제', d: g3Did(ed) ? '다 풀었어요 · 문장 분석 보기' : cdesc('g3', g ? (g.type || '문장 분석과 천일문 연결') : ''), done: g3Did(ed) }); }
-    if (has('sci') && SCI.concepts.length) tasks.push({ k: 'sci', icon: 'sci', t: sd.one ? `과학 개념: ${(SCI.concepts.find((x) => x.id === sd.c) || {}).title || ''}` : `오늘의 과학 ${st.n}문제`, d: sd.one && !sd.read ? `교과서 개념 보고 문제 ${st.n}개` : st.done >= st.n ? `${st.ok}/${st.n} 맞힘${st.all > st.n ? ` · 깊게 ${st.all - st.n}문제 더` : ''}` : `${st.done}/${st.n} 풀었어요`, done: st.done >= st.n });
+    if (has('sci') && !XDONE && SCI.concepts.length) tasks.push({ k: 'sci', icon: 'sci', t: sd.one ? `과학 개념: ${(SCI.concepts.find((x) => x.id === sd.c) || {}).title || ''}` : `오늘의 과학 ${st.n}문제`, d: sd.one && !sd.read ? `교과서 개념 보고 문제 ${st.n}개` : st.done >= st.n ? `${st.ok}/${st.n} 맞힘${st.all > st.n ? ` · 깊게 ${st.all - st.n}문제 더` : ''}` : `${st.done}/${st.n} 풀었어요`, done: st.done >= st.n });
     // 기말 개념은 과목마다 한 줄, 맨 위에 (한국사가 섞여 안 보인다고 해서 10/26)
     if (FIN_ON) tasks.unshift(...mapToday().map((m) => { const N = mapN(m); return { k: 'map:' + m.id, icon: 'scroll', t: `한국사 한눈에 정리 · ${mapShort(m)}`, d: mapDone(m) ? `${N.ok}/${N.n} 맞혔어요` : `소단원 흐름 그림 빈칸 ${N.n}개 · ${N.k}/${N.n}`, done: mapDone(m) }; }));
     if (FIN_ON) { const L = finToday(), subs = [...new Set(L.map((c) => c.subj))].sort((x, y) => (y === 'hist') - (x === 'hist')); tasks.unshift(...subs.map((sj) => { const M = L.filter((c) => c.subj === sj), n = M.filter(finDone).length, due = FIN_DUE[sj]; return { k: 'fin:' + sj, icon: sj === 'hist' ? 'scroll' : 'books', t: `${sj === 'eng' ? '올림포스' : M[0].sname} 1회독 ${M.length}개`, d: n >= M.length ? '오늘 것 끝' : `${M.slice(0, 2).map((c) => c.title).join(', ')}${M.length > 2 ? ` 외 ${M.length - 2}개` : ''}`, tg: [n && n < M.length ? [`${n}/${M.length}`, 'blue'] : null], done: n >= M.length, late: !!(finLag(sj) || {}).n }; })); }
@@ -1311,7 +1312,7 @@
     const d = new Date(); for (let i = 0; i < 400 && n > 0; i++) { if (cf.days.includes(d.getDay())) n -= cf.per; if (n > 0) d.setDate(d.getDate() + 1); }
     return { n: inkQueue(c, cf).length, date: d.toISOString().slice(0, 10) };
   }
-  const inkTasks = () => { const out = []; for (const [cid, nos] of Object.entries(inkToday() || {})) { const c = inkC(cid); if (!c) continue; for (const no of nos) { const l = inkL(c, no); if (!l) continue; const k = cid + ':' + no, st = inkSt(c, l), q = inkS().q[k]; out.push({ k: 'ink:' + k, icon: INK_IC[cid] || 'books', t: `${c.subj} 인강 · ${l.title}`, d: st === 'done' ? `들었어요${q ? ` · 퀴즈 ${q.ok}/${q.n}` : ''}` : st === 'skip' ? '안 듣기로 했어요' : `${c.teacher} · ${l.min ? l.min + '분 · ' : ''}눌러서 ${c.siteName}에서 듣기`, done: !!st }); } } return out; };
+  const inkTasks = () => { const out = []; if (XDONE) return out; for (const [cid, nos] of Object.entries(inkToday() || {})) { const c = inkC(cid); if (!c) continue; for (const no of nos) { const l = inkL(c, no); if (!l) continue; const k = cid + ':' + no, st = inkSt(c, l), q = inkS().q[k]; out.push({ k: 'ink:' + k, icon: INK_IC[cid] || 'books', t: `${c.subj} 인강 · ${l.title}`, d: st === 'done' ? `들었어요${q ? ` · 퀴즈 ${q.ok}/${q.n}` : ''}` : st === 'skip' ? '안 듣기로 했어요' : `${c.teacher} · ${l.min ? l.min + '분 · ' : ''}눌러서 ${c.siteName}에서 듣기`, done: !!st }); } } return out; };
   function inkMark(c, l, st) { const s = inkS(), k = c.id + ':' + l.no; if (st) { s.st[k] = st; s.at[k] = today(); } else { s.st[k] = 'none'; delete s.at[k]; } save('ink'); }
   // 들은 인강 적기: 오늘 할 일에 없던 강의를 들었을 때 과목 고르고 강의 골라 「들었어요」 (11/4 정윤 «사회 인강 2개 들었는데 추가를 못해서»)
   function inkPast(cid0) {
@@ -1496,7 +1497,7 @@
     }
     return out.slice(0, 4);
   }
-  function chkCard() {  // 11/25 «푼 것 확인은 한 덩어리 배너로, 누르면 ○~○번 다 맞았나요»
+  function chkCard() { if (XDONE) return '';  // 11/25 «푼 것 확인은 한 덩어리 배너로, 누르면 ○~○번 다 맞았나요»
     if (TUTOR || DAY_OFF()) return ''; const L = myChecks(); if (!L.length) return '';
     return `<button type="button" class="c12 ts-band chk-ban" data-chkopen><span class="ts-band-ic">${ic('ok')}</span><span class="ts-band-t"><b>푼 것 확인 ${L.length}개</b><span>${esc(L[0].it.book)}${L.length > 1 ? ` 외 ${L.length - 1}개` : ''} · 다 맞았는지 알려 줘요</span></span><span class="ts-band-go">확인하기</span></button>`;
   }
@@ -1631,7 +1632,7 @@
   // 칸 상태를 막대 조각으로: 같은 상태가 이어지면 한 조각. 자리는 창 시작부터 며칠째인지(0~16)
   const lagSegs = (cells) => { const out = []; cells.forEach((c, i) => { const st = c.st === 'todo' ? 'plan' : c.st === 'done todo' ? 'done' : c.st; if (st === 'off') return; const L = out[out.length - 1]; if (L && L.st === st && L.b === i) L.b = i + 1; else out.push({ a: i, b: i + 1, st }); }); return out; };
   function lagCard() {
-    if (JY_MO()) return '';  // 12/12 기말 주간엔 밀린 숫자를 안 보여요
+    if (JY_MO() || (XDONE && today() < '2026-12-29')) return '';  // 12/18 기말 끝: 시험 계획 밀림은 열흘 창에서 빠질 때까지 숨겨요 · 12/12 기말 주간엔 밀린 숫자를 안 보여요
     const { days, rows } = lagRows(), t = today(), N = days.length, late = rows.filter((r) => r.behind > 0 || r.lateDone > 0);
     if (!late.length) return '';
     rows.splice(0, rows.length, ...late.sort((a, b) => b.behind - a.behind || b.lateDone - a.lateDone)); lagCard.rows = rows;  // 밀린 줄만 (10/29 선생님 «제때 한 건 안 보여줘도 돼»)
@@ -2835,7 +2836,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612181004', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612181037', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3284,7 +3285,7 @@
     if (k.startsWith('r2s:')) { const x = R2S.find((y) => y.id === k.slice(4)); if (!x) return ''; if (/^engt/.test(x.sj) || (x.sj === 'engn' && /교과서/.test(x.x.title || ''))) return 'engtb'; if (x.sj === 'engn' || x.sj === 'engf') return 'eng'; return (x.sj.match(/^(kor|soc|hist|sci)/) || [, x.sj])[1]; } return ''; };
   const ttOf = (sj, no1) => { const T = (FIN_TT || []).filter((t) => !t.memo && ttSubj(t) === sj && !(no1 && String(t.k).startsWith('fin:'))); return { n: T.length, left: T.filter((t) => !t.done && !t.late).length, lag: T.filter((t) => !t.done && t.late).length }; };
   function finCard() {
-    if (!FIN_ON) return '';
+    if (!FIN_ON || XDONE) return '';
     const T = finToday(); try { FIN_TT = todayTasks().tasks; } catch (e) { FIN_TT = []; }
     return `<section class="card c12"><div class="card-h"><h2>${ic('books')} 기말 회독</h2>${(() => { const x = typeof EB_EXAM === 'string' && EB_EXAM ? dday(EB_EXAM) : null; return x != null && x >= 0 ? `<span class="tag">기말 ${x ? 'D-' + x : '오늘'}</span>` : '<span class="tiny">선생님이 날마다 나눠서 내요</span>'; })()}</div><div class="list">${FIN.filter((f) => !(GONE_SJ && GONE_SJ.test(f.subj))).map((f) => {
       const L = FIN_ALL.filter((x) => x.subj === f.subj), k = L.filter(finDone).length, t = T.filter((x) => x.subj === f.subj), tl = t.filter((x) => !finDone(x)).length, nm = f.subj === 'eng' ? '올림포스' : f.name;
@@ -4467,7 +4468,7 @@
   function bnDone(x) { return bnSt(x) === 'fin'; }
   function bnDoneDay(x) { return bnDone(x) ? atDay(r2sGet(bnK(x.id)).f.at) : null; }
   function bnN(x) { const bad = (r2sGet(bnK(x.id)).f || {}).bad || {}; return bnCards(x).filter((c, i) => !bad[x.id + ':' + i]).length; }  // 한 번에 맞힌 카드
-  function bnToday() { const t = today(); return BN.filter((x) => { if (x.day > t) return false; const d = bnDoneDay(x); return !d || d >= t; }); }
+  function bnToday() { const t = today(); if (XDONE) return []; return BN.filter((x) => { if (x.day > t) return false; const d = bnDoneDay(x); return !d || d >= t; }); }
   function bnTasks() {
     const t = today(), NO = { o: 2, f: 3 };
     return bnToday().map((x) => {
@@ -6378,7 +6379,7 @@
     return new File([...parts, ...cen, e.buffer], '정윤_굿노트_문제집.zip', { type: 'application/zip' });
   }
   function gnBand() {
-    if (!GN || TUTOR) return '';
+    if (!GN || TUTOR || XDONE) return '';
     return `<button type="button" class="c12 ts-band gn-ban" data-gnopen><span class="ts-band-ic gn-ic"><img src="assets/goodnotes.png" alt="Goodnotes"></span><span class="ts-band-t"><b>굿노트 문제집이 생겼어요</b><span>과목마다 회독별 ${GN.books.length}권 · 날짜마다 그날 숙제가 그대로 있어요</span></span><span class="ts-band-go">받기</span></button>`;
   }
   const gnRd = (b) => b.rd.replace('학평특강', '10월 학평 특강').replace('백지노트', '백지 노트').replace(/^번외(.+)$/, '번외 $1');
@@ -6446,7 +6447,7 @@
   function jrNeed() { if (TUTOR || TEACHER || UI.run || UI.tab !== 'home' || sheetOn()) return false; const d = drDay(), st = drStat(d); return (st.tot >= 10 || st.n) && drSeen() !== drMark(d) && !S.drPop && !(() => { try { return PST.getItem('mu:drpop'); } catch (e) { return 0; } })(); }  // 11/25 «리포트는 한 번 봤으면 다시 안 떠도 돼» → 창은 처음 한 번만, 그 뒤엔 리포트 탭에서
   function jrModal() { if (!jrNeed()) return; S.drPop = Date.now(); save('drPop'); try { PST.setItem('mu:drpop', '1'); } catch (e) {} drOpen(); pang(); setTimeout(() => [$('.sheet .sh-x'), $('.sheet-bg')].forEach((x) => x && x.addEventListener('click', () => setTimeout(render, 450))), 60); }  // 닫으면 다음 창(굿노트)이 이어서 떠요
   function jyRepBand() {
-    if (U.who !== '정윤' || TUTOR || today() > '2026-12-18') return '';
+    if (U.who !== '정윤' || TUTOR || XDONE || today() > '2026-12-18') return '';
     return `<button type="button" class="c12 ts-band jr-ban" data-jyrep="kor"><span class="ts-band-ic jr-ic">${ic('bulb')}</span><span class="ts-band-t"><b>경화여고 과목 선생님 출제 스타일 완벽 분석</b><span>2학기 1차 시험지로 과목마다 선생님이 내는 꼴과 내가 틀린 곳을 정리했어요</span></span><span class="ts-band-go">보기</span></button>`;
   }
   const jrSc = (x) => /^\d+(\.\d+)?$/.test(x.sc) ? x.sc + '점' : x.sc;
@@ -6608,19 +6609,19 @@
     // 11/16 선생님 «국어 4단원 나 몰라, 윤건이가 그런지 아닌지 배너에서 맞다 아니다 선택할 수 있게» → 고른 건 학생 기록 gdi(k4y·k4n)에 남아요
     // 12/14 윤건 톡 «저 과학 별 문제 더 만들어주세요» → 선생님 «오늘 숙제로 내주고 모달로 띄워»
     // 12/15 정윤 톡 «서술형 배열은 13강 Practice 3번 한 지문에서 아무 문장이나» → 배열 연습 세트 + 알림
-    jy13s: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '서술형 배열 · 13강 Practice 03 연습 넣었어요', d: '오늘 숙제 · 12문제', go0: '보기', q: { id: 'jy13s', ban: '서술형 배열 · 13강 Practice 03', sub: '오늘 숙제 「서술형 배열 대비 · 올림포스 13강 Practice 03」', html: '<p>선생님이 짚어 준 <b>13강 Practice 03 (92쪽, 스포츠와 미디어)</b> 지문으로 서술형 배열 연습을 <b>오늘 숙제</b>에 넣었어요.</p><p>통째로 외우지 않아도 돼요. 먼저 <b>뼈대(주어 + 동사) → 덩어리 → 문법 포인트</b>로 읽고, 지문의 모든 문장을 시험 꼴(괄호 안 배열, 1개 어형 변화)로 12번 배열해 봐요. 어떤 문장이 나와도 쓸 수 있게요.</p><p>단골 포인트: have developed · an important, if not the principal, source · decisive for A to V · result in · allow A to V · deliver A to B · increased revenue · without ~ would V</p>' }, open: () => gdModal() },
-    jy17s: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '통합과학 모의고사 3세트 · 실제 난도 · 어려운 ①②', d: '오늘 숙제 · 과학 모고', go0: '보기', q: { id: 'jy17s', ban: '통합과학 모의고사 3세트', sub: '내일 과학 시험 대비', html: '<p>국어 96.5점 축하해요! 이제 과학 하나 남았어요.</p><p>통합과학 모의고사 3세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 실제 난도 · <b>실제 시험과 같은 난도</b> · 28문항<br>· 어려운 모의고사 ① · <b>약 1.6~1.8배</b> · 28문항<br>· 어려운 모의고사 ② · <b>약 1.7~2배</b> · 28문항</p><p>2학기 1차 시험지 꼴 그대로예요. 실제 난도부터 풀고, 시간 남으면 어려운 것까지 해요.</p>' }, open: () => gdModal() },
+    jy13s: { del: 1, on: () => !XDONE && U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '서술형 배열 · 13강 Practice 03 연습 넣었어요', d: '오늘 숙제 · 12문제', go0: '보기', q: { id: 'jy13s', ban: '서술형 배열 · 13강 Practice 03', sub: '오늘 숙제 「서술형 배열 대비 · 올림포스 13강 Practice 03」', html: '<p>선생님이 짚어 준 <b>13강 Practice 03 (92쪽, 스포츠와 미디어)</b> 지문으로 서술형 배열 연습을 <b>오늘 숙제</b>에 넣었어요.</p><p>통째로 외우지 않아도 돼요. 먼저 <b>뼈대(주어 + 동사) → 덩어리 → 문법 포인트</b>로 읽고, 지문의 모든 문장을 시험 꼴(괄호 안 배열, 1개 어형 변화)로 12번 배열해 봐요. 어떤 문장이 나와도 쓸 수 있게요.</p><p>단골 포인트: have developed · an important, if not the principal, source · decisive for A to V · result in · allow A to V · deliver A to B · increased revenue · without ~ would V</p>' }, open: () => gdModal() },
+    jy17s: { del: 1, on: () => !XDONE && U.who === '정윤' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '통합과학 모의고사 3세트 · 실제 난도 · 어려운 ①②', d: '오늘 숙제 · 과학 모고', go0: '보기', q: { id: 'jy17s', ban: '통합과학 모의고사 3세트', sub: '내일 과학 시험 대비', html: '<p>국어 96.5점 축하해요! 이제 과학 하나 남았어요.</p><p>통합과학 모의고사 3세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 실제 난도 · <b>실제 시험과 같은 난도</b> · 28문항<br>· 어려운 모의고사 ① · <b>약 1.6~1.8배</b> · 28문항<br>· 어려운 모의고사 ② · <b>약 1.7~2배</b> · 28문항</p><p>2학기 1차 시험지 꼴 그대로예요. 실제 난도부터 풀고, 시간 남으면 어려운 것까지 해요.</p>' }, open: () => gdModal() },
     jy16k: { del: 1, on: () => false && U.who === '정윤' && !TEACHER && today() <= '2026-12-17', ic: 'kor', cls: 'r2-ban', b: '국어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 · 국어 모고 묶음', go0: '보기', q: { id: 'jy16k', ban: '국어 어려운 모의고사 2세트 · 난도', sub: '영어처럼 한 번에 모의고사로', html: '<p>영어처럼 <b>더 어렵게</b> 만든 공통국어2 모의고사 2세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 27문항<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 27문항</p><p>경화여고 시험지 꼴 그대로예요. 문학 1~11, 독서 12~18, 문법 19~27. 말한 사람 바꿔치기, 표기는 맞고 이유만 틀린 선지처럼 선생님이 쓰는 함정으로만 어렵게 했어요.</p><p>이제 <b>OMR은 따로 안 칠해도 돼요.</b> 시험지에서 고르면 OMR에 저절로 칠해져요. 영어 어려운 모의고사 ①도 고른 답으로 다시 채점했어요(22/25).</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
-    jy16b: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '영어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 맨 끝 · 굿노트도 있어요', go0: '보기', q: { id: 'jy16b', ban: '영어 어려운 모의고사 2세트 · 난도', sub: '말한 대로 단원별 말고 한 번에 모의고사처럼', html: '<p>「저번보다 완전 어렵게 나온다」고 해서 <b>훨씬 어렵게</b> 만든 공통영어2 모의고사 2세트를 <b>오늘 숙제 맨 끝</b>에 넣었어요. 직전보강 1회독을 다 하고 나서 풀어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 선택형 25 + 서답형 5<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 선택형 25 + 서답형 5</p><p>지난번 최종 모의고사는 1.3~1.5배였어요. 이번엔 실제 시험과 같은 난도 문항이 하나도 없고, 30문항 모두 한 단계(①21·②18문항)나 두 단계(①9·②12문항) 더 어려워요.</p><p>지난 최종 모의고사와 같은 경화여고 시험지 꼴이고, 한 세트에 50분을 재고 한 번에 풀어요. 답은 OMR에 칠하고 서답형은 OMR 서답형 칸에 써요. 굿노트로 풀고 싶으면 홈 배너에서 「영어 어려운 모의고사」 PDF를 받아요.</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
+    jy16b: { del: 1, on: () => !XDONE && U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '영어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 맨 끝 · 굿노트도 있어요', go0: '보기', q: { id: 'jy16b', ban: '영어 어려운 모의고사 2세트 · 난도', sub: '말한 대로 단원별 말고 한 번에 모의고사처럼', html: '<p>「저번보다 완전 어렵게 나온다」고 해서 <b>훨씬 어렵게</b> 만든 공통영어2 모의고사 2세트를 <b>오늘 숙제 맨 끝</b>에 넣었어요. 직전보강 1회독을 다 하고 나서 풀어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 선택형 25 + 서답형 5<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 선택형 25 + 서답형 5</p><p>지난번 최종 모의고사는 1.3~1.5배였어요. 이번엔 실제 시험과 같은 난도 문항이 하나도 없고, 30문항 모두 한 단계(①21·②18문항)나 두 단계(①9·②12문항) 더 어려워요.</p><p>지난 최종 모의고사와 같은 경화여고 시험지 꼴이고, 한 세트에 50분을 재고 한 번에 풀어요. 답은 OMR에 칠하고 서답형은 OMR 서답형 칸에 써요. 굿노트로 풀고 싶으면 홈 배너에서 「영어 어려운 모의고사」 PDF를 받아요.</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
     // 12/15 선생님 «have become have been friend have met 안 되고, have gone, since 3 years 안 되고, when 안 되고 … 카드 하나, 모달 하고 확인해도 배너에 남기게» → 창(ppY/ppJ) + 확인 뒤에도 남는 배너(q_ppY · 정윤은 jm 배너 옆)
-    ppY: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요', go0: '보기', q: { id: 'ppY', ban: '현재완료 함정 카드', sub: '8과 문법 · 시험 전에 꼭 한 번 더', html: PP_HTML(0) } },
-    q_ppY: { tutor: 1, keep: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18' && gdHas('ppY'), ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요 · 시험 전에 한 번 더', go0: '다시 보기', open: () => ppSheet(0) },
+    ppY: { tutor: 1, del: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요', go0: '보기', q: { id: 'ppY', ban: '현재완료 함정 카드', sub: '8과 문법 · 시험 전에 꼭 한 번 더', html: PP_HTML(0) } },
+    q_ppY: { tutor: 1, keep: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-18' && gdHas('ppY'), ic: 'eng', cls: 'r2-ban', b: '현재완료 함정 카드', d: '틀린 문장 고르기에 그대로 나와요 · 시험 전에 한 번 더', go0: '다시 보기', open: () => ppSheet(0) },
     // 12/15 선생님 «선생님 난이도랑 똑같은 거 2개 더 · 윤건이 과학» → 실제 시험 난도 ⑤⑥
-    yk16: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-17', ic: 'books', cls: 'r2-ban', b: '국어 모의고사 + 쉬운 역사 모의고사 만들었어요', d: '오늘 숙제 · 국어 모고 · 역사 모고 ⑤', go0: '보기', q: { id: 'yk16', ban: '국어 모의고사 + 쉬운 역사 모의고사', sub: '부탁한 두 개 다 오늘 숙제에 넣었어요', html: '<p>부탁한 두 개를 <b>오늘 숙제</b>에 넣었어요.</p><p>· <b>국어 모고</b> · 중간고사 시험지 꼴 28문제(3점 12개 · 4점 16개) · 3·4단원(120~211쪽) · 실제 시험 난도<br>· <b>역사 모고 ⑤</b> · <b>조금 쉽게</b> · 25문제 · 개념 다지기</p><p>역사는 ⑤로 개념을 먼저 다지고, 시간 있으면 ②③④를 풀어요. 시험지에서 답을 고르면 바로 저장되고, 쉬고 싶으면 타이머 옆 「멈춤」을 눌러요.</p><p>너무 늦게까지 하지 말고 잘 자요. 내일 잘 봐!</p>' }, open: () => gdModal() },
-    hm16: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-17', ic: 'hist', cls: 'r2-ban', b: '역사 모의고사 3개 만들었어요', d: '②③ 실제 난도 · ④ 조금 더 어렵게 · 오늘 숙제', go0: '보기', q: { id: 'hm16', ban: '역사 모의고사 3개 만들었어요', sub: '오늘 숙제 「모고 ②③④」', html: '<p>부탁한 <b>역사 모의고사 3개</b>를 만들어서 <b>오늘 숙제</b>에 넣었어요. ①처럼 선생님 시험지 꼴이고, 하나에 25문항 100점이에요.</p><p>· ② 실제 시험 난도 그대로<br>· ③ 실제 시험 난도 그대로<br>· ④ 조금 더 어렵게 (약 1.3배)</p><p>②③을 먼저 풀고 ④는 마지막에 풀어요. 45분을 재고 한 번에 풀어요. 중간에 쉬어야 하면 타이머 옆 「멈춤」을 눌러요. 범위는 교과서 147~163쪽, 172~175쪽이에요.</p>' }, open: () => gdModal() },
-    st15b: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '과학 모의고사 2개 더 만들었어요', d: '실제 시험 난도 ⑤⑥ · 오늘 숙제', go0: '보기', q: { id: 'st15b', ban: '과학 모의고사 2개 더 만들었어요', sub: '오늘 숙제 「기말 모의고사 ⑤⑥」', html: '<p><b>실제 시험과 같은 난도</b>로 과학 모의고사 2개를 더 만들어서 <b>오늘 숙제</b>에 넣었어요. ④처럼 선생님 시험지 꼴이고, 하나에 25문항 100점이에요.</p><p>· ⑤ 실제 시험 난도 그대로<br>· ⑥ 실제 시험 난도 그대로</p><p>앞 모의고사들과 겹치는 문제는 없어요. 45분을 재고 한 번에 풀어요. 중간에 쉬어야 하면 타이머 옆 「멈춤」을 눌러요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
-    st15: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 모의고사 3개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st15', ban: '부탁한 과학 모의고사 3개 만들었어요', sub: '오늘 숙제 「기말 모의고사 ②③④」', html: '<p>톡으로 말한 <b>과학 모의고사 3개</b>를 선생님 시험지 꼴로 만들어서 <b>오늘 숙제</b>에 넣었어요. 하나에 25문항 100점이에요.</p><p>· ② 선생님 꼴보다 조금 어렵게 (1.3배)<br>· ③ 더 어렵게 (1.5배)<br>· ④ 실제 시험 난도 그대로, 시험 전에 마지막으로</p><p>②, ③에서 틀려도 괜찮아요. 틀린 건 해설 보고 다시 풀고, 자기 전에 ④로 실제 감각을 맞춰요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
-    st14: { tutor: 1, del: 1, on: () => U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 별 문제 20개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st14', ban: '부탁한 과학 별 문제 20개 만들었어요', sub: '오늘 숙제 「과학 별 문제 더」', html: '<p>톡으로 말한 <b>별 문제</b>를 선생님 꼴로 20개 만들어서 <b>오늘 숙제</b>에 넣었어요.</p><p>· 별까지의 거리 6문제 (연주 시차, pc·광년 계산)<br>· 밝기와 등급 10문제 (거리 제곱, 등급 차이, 겉보기·절대 등급)<br>· 색과 표면 온도 4문제</p><p>앞에서 푼 별 문제와 겹치지 않게 냈고, 실제 시험보다 조금 어렵게 했어요. 열면 계산 정리부터 나와요.</p>' }, open: () => gdModal() },
+    yk16: { tutor: 1, del: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-17', ic: 'books', cls: 'r2-ban', b: '국어 모의고사 + 쉬운 역사 모의고사 만들었어요', d: '오늘 숙제 · 국어 모고 · 역사 모고 ⑤', go0: '보기', q: { id: 'yk16', ban: '국어 모의고사 + 쉬운 역사 모의고사', sub: '부탁한 두 개 다 오늘 숙제에 넣었어요', html: '<p>부탁한 두 개를 <b>오늘 숙제</b>에 넣었어요.</p><p>· <b>국어 모고</b> · 중간고사 시험지 꼴 28문제(3점 12개 · 4점 16개) · 3·4단원(120~211쪽) · 실제 시험 난도<br>· <b>역사 모고 ⑤</b> · <b>조금 쉽게</b> · 25문제 · 개념 다지기</p><p>역사는 ⑤로 개념을 먼저 다지고, 시간 있으면 ②③④를 풀어요. 시험지에서 답을 고르면 바로 저장되고, 쉬고 싶으면 타이머 옆 「멈춤」을 눌러요.</p><p>너무 늦게까지 하지 말고 잘 자요. 내일 잘 봐!</p>' }, open: () => gdModal() },
+    hm16: { tutor: 1, del: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-17', ic: 'hist', cls: 'r2-ban', b: '역사 모의고사 3개 만들었어요', d: '②③ 실제 난도 · ④ 조금 더 어렵게 · 오늘 숙제', go0: '보기', q: { id: 'hm16', ban: '역사 모의고사 3개 만들었어요', sub: '오늘 숙제 「모고 ②③④」', html: '<p>부탁한 <b>역사 모의고사 3개</b>를 만들어서 <b>오늘 숙제</b>에 넣었어요. ①처럼 선생님 시험지 꼴이고, 하나에 25문항 100점이에요.</p><p>· ② 실제 시험 난도 그대로<br>· ③ 실제 시험 난도 그대로<br>· ④ 조금 더 어렵게 (약 1.3배)</p><p>②③을 먼저 풀고 ④는 마지막에 풀어요. 45분을 재고 한 번에 풀어요. 중간에 쉬어야 하면 타이머 옆 「멈춤」을 눌러요. 범위는 교과서 147~163쪽, 172~175쪽이에요.</p>' }, open: () => gdModal() },
+    st15b: { tutor: 1, del: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '과학 모의고사 2개 더 만들었어요', d: '실제 시험 난도 ⑤⑥ · 오늘 숙제', go0: '보기', q: { id: 'st15b', ban: '과학 모의고사 2개 더 만들었어요', sub: '오늘 숙제 「기말 모의고사 ⑤⑥」', html: '<p><b>실제 시험과 같은 난도</b>로 과학 모의고사 2개를 더 만들어서 <b>오늘 숙제</b>에 넣었어요. ④처럼 선생님 시험지 꼴이고, 하나에 25문항 100점이에요.</p><p>· ⑤ 실제 시험 난도 그대로<br>· ⑥ 실제 시험 난도 그대로</p><p>앞 모의고사들과 겹치는 문제는 없어요. 45분을 재고 한 번에 풀어요. 중간에 쉬어야 하면 타이머 옆 「멈춤」을 눌러요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
+    st15: { tutor: 1, del: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-16', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 모의고사 3개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st15', ban: '부탁한 과학 모의고사 3개 만들었어요', sub: '오늘 숙제 「기말 모의고사 ②③④」', html: '<p>톡으로 말한 <b>과학 모의고사 3개</b>를 선생님 시험지 꼴로 만들어서 <b>오늘 숙제</b>에 넣었어요. 하나에 25문항 100점이에요.</p><p>· ② 선생님 꼴보다 조금 어렵게 (1.3배)<br>· ③ 더 어렵게 (1.5배)<br>· ④ 실제 시험 난도 그대로, 시험 전에 마지막으로</p><p>②, ③에서 틀려도 괜찮아요. 틀린 건 해설 보고 다시 풀고, 자기 전에 ④로 실제 감각을 맞춰요. 범위는 Ⅶ 전기와 자기, Ⅷ 별과 우주예요.</p>' }, open: () => gdModal() },
+    st14: { tutor: 1, del: 1, on: () => !XDONE && U.who === '윤건' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '부탁한 과학 별 문제 20개 만들었어요', d: '오늘 숙제에 넣었어요', go0: '보기', q: { id: 'st14', ban: '부탁한 과학 별 문제 20개 만들었어요', sub: '오늘 숙제 「과학 별 문제 더」', html: '<p>톡으로 말한 <b>별 문제</b>를 선생님 꼴로 20개 만들어서 <b>오늘 숙제</b>에 넣었어요.</p><p>· 별까지의 거리 6문제 (연주 시차, pc·광년 계산)<br>· 밝기와 등급 10문제 (거리 제곱, 등급 차이, 겉보기·절대 등급)<br>· 색과 표면 온도 4문제</p><p>앞에서 푼 별 문제와 겹치지 않게 냈고, 실제 시험보다 조금 어렵게 했어요. 열면 계산 정리부터 나와요.</p>' }, open: () => gdModal() },
     k4: { ask: 1, tutor: 1, on: () => U.who === '윤건' && !TEACHER && !gdHas('k4y') && !gdHas('k4n'), ic: 'books', cls: 'r2-ban', b: '국어 4단원 「읽고 분석하고」도 기말 범위예요?', d: '맞다 아니다만 눌러 주면 돼요 · 범위면 계획에 넣어 줄게요', go0: '고르기', keep: 1, open: () => sheet(`<h2>국어 4단원도 기말 범위예요?</h2><p class="sub">4단원 「읽고 분석하고」 (점검·조정, 읽기 과정)<br>학교에서 들은 대로 골라 주세요</p><div class="k4-btns" style="display:flex;gap:8px;margin-top:14px"><button class="btn primary big" style="flex:1" type="button" data-k4="y">맞아요, 범위예요</button><button class="btn big" style="flex:1" type="button" data-k4="n">아니에요</button></div><p class="tiny" style="margin-top:10px">골라야 다음으로 넘어가요</p>`, (el, close) => { $$('[data-k4]', el).forEach((b) => (b.onclick = () => { gdMark(b.dataset.k4 === 'y' ? 'k4y' : 'k4n'); close(); toast(b.dataset.k4 === 'y' ? '알려 줘서 고마워요 · 4단원도 계획에 넣을게요' : '알려 줘서 고마워요 · 3단원만 할게요'); setTimeout(() => { const g = document.querySelector('.gd-card[data-gdopen="k4"]'); if (g) cardBye(g, render); else render(); }, 260); })); }) },
     // 11/16 정윤 카톡 «이거 답 통암기 해야 되는데 어떻게 할 수 있을까» · «이거는 빈칸» → 선생님 «배너에 하고 숙제로 넣어 놔, 어제 해류처럼»
     pfd: { ask: 1, keep: 1, on: () => pfNeed() && !(() => { try { return localStorage.getItem('mu:pfask') === today(); } catch (e) { return false; } })(), ic: 'books', cls: 'r2-ban', b: '수행평가 날짜를 알려 줄래요?', d: `${pfGs().map((g) => PF_NM[g]).join(' · ')} 외우기를 넣었어요 · 날짜를 넣으면 그날까지 맞춰 줄게요`, go0: '날짜 넣기', open: () => pfAsk() },
@@ -11119,7 +11120,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612181004'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612181037'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12320,7 +12321,7 @@
   // 11/4 «홈에 학교 내신 공부는 이 속도라면 며칠 안에 끝나고 몇 개 남았는지 정윤이처럼»
   // 영어는 학교 본문·문법 외우기(매일 영어)도 기말 공부예요
   const ygInc = (x) => !x.id.startsWith('pp:') || (x.subj === 'eng' && !x.id.startsWith('pp:mt'));
-  function ygFinCard() {
+  function ygFinCard() { if (XDONE) return '';
     if (U.who !== '윤건' || typeof YP === 'undefined' || !YP.length) return '';
     const RS = ygRsCard(true) || {};  // 역사·과학은 새 기말 회독(1·2·3회독·모고) 줄로
     const t = today(), NM = { eng: '영어', kor: '국어', hist: '역사', sci: '과학' }, SJ = Object.keys(NM).filter((k) => !RS[k] && YP.some((x) => x.subj === k && ygInc(x)));
