@@ -2838,7 +2838,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612181323', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612181417', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -8790,7 +8790,7 @@
   function nxStart(id, back, keep) { const pp = UI.nxPaper; UI.nxPaper = 0; if (!NXSETS[id] && /^ls:/.test(id)) nxLesson(id.slice(3)); if (!NXSETS[id] && /^lw:/.test(id)) nxWord(id.slice(3)); if (/^l[smw]:/.test(id) && YG_CLS && !nxS().lq[id]) ygTest(id);  // 윤건: 열기 전엔 범위가 바뀌었을 수 있어요
     const s0 = NXSETS[id]; if (!s0) return toast('이 시험은 아직 준비 중이에요');
     if (s0.kind === 'lesson') { const x = nxS(); if (!ROLE_T && s0.date !== nxDay(nxNow()) && !nxLast(id)) return toast(s0.date > nxDay(nxNow()) ? '수업 시간에 열려요' : '이 수업은 닫혔어요'); if (!x.lq[id]) { x.lq[id] = s0.qs.map((q) => [q.i, q.perm, q.g]); const ks = Object.keys(x.lq).sort(); for (const k of ks.slice(0, -30)) { delete x.lq[k]; delete x.la[k]; } save('nx'); } }
-    UI.tab = back || 'exam'; UI.run = { kind: NXSETS[id].kind === 'words' ? 'nxw' : 'nx', id, back: back || 'exam', ...(pp && YG_CLS && (back || 'exam') === 'exam' ? { pp: 1 } : {}) }; render(); if (!keep) window.scrollTo(0, 0); }
+    UI.tab = back || 'exam'; UI.run = { kind: NXSETS[id].kind === 'words' ? 'nxw' : 'nx', id, back: back || 'exam', ...((pp || /^l[smw]:/.test(id)) && (YG_CLS || JW_CLS || U.who === '주아') && (back || 'exam') === 'exam' ? { pp: 1 } : {})  /* 12/18 «시험 포맷 통일»: 수업 시험은 누구든 종이 시험지 꼴 */ }; render(); if (!keep) window.scrollTo(0, 0); }
   function nxFinish(s, ok, n) {
     if (s.tk && tkNext(s)) return;  // 용어 세트는 세 단계 다 끝나야 (11/29)
     const x = nxS(), st = (x.st[s.id] = x.st[s.id] || {}); if (st.fin) return; const at = Date.now(); st.fin = at;
@@ -9217,7 +9217,7 @@
       return `${sec}<div class="xp-q nxp-q nxp-${q.t} ${rec ? 'done' : ''} ${mk ? 'mk-' + mk : ''}" data-nxq="${esc(q.i)}" data-n="${k + 1}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${k + 1}.</b> ${st}</p>${[].concat(q.img || []).map((src) => `<img class="q-img xp-img" style="margin:6px 0 8px" src="${esc(src)}" alt="문제 그림" loading="lazy">`).join('')}${q.t === 'mc' && !shared && q.p ? (nxpLong(q) ? psg(q) : `<div class="xp-text nxp-text sm">${q.html ? q.p : nxRich(q.p)}</div>`) : ''}${q.t === 'mc' ? choices(q, rec) : write(q, rec)}${rec ? (q.t === 'mc' ? nxpExp(q, rec.v != null ? +rec.v : null, rec.ok, ei++) : nxpExpW(q, rec, ei++)) : ''}</div>`; };
     const body = pg.map((g) => g.length > 1 ? `<div class="xp-set nxp-set"><p class="xp-stem"><b>[${g[0] + 1}~${g[g.length - 1] + 1}]</b> 다음 글을 읽고 물음에 답하시오.</p>${psg(qs[g[0]])}</div>${g.map((k) => one(k, 1)).join('')}` : one(g[0], 0)).join('');
     const tabs = PG.length > 1 ? `<div class="nxp-tabs" role="tablist">${PG.map((x, n) => { const d = doneP(x), o = x.flat().filter((k) => (store[qs[k].i] || {}).ok).length; return `<button type="button" role="tab" aria-selected="${n === p}" class="${n === p ? 'on' : ''} ${d ? 'dn' : ''}" data-nxpg="${n}"><b>${n + 1}장</b><small>${d ? `${o}/${x.flat().length}` : `${x.flat()[0] + 1}${x.flat().length > 1 ? `~${x.flat()[x.flat().length - 1] + 1}` : ''}번`}</small></button>`; }).join('')}</div>` : '';
-    const head = `<div class="nxp-head"><div class="nxp-hl"><span class="nxp-kick">학습지</span><b>${esc(s.title)}</b><small>${esc(sub)}</small></div><div class="nxp-hr">${graded ? `<span class="xp-score nxp-score">${okN}/${ks.length}</span>` : ''}<span class="xp-pg"><b>${p + 1}</b><small>${PG.length}장 중</small></span></div>${XP_PEN}</div>`;
+    const head = `<div class="nxp-head"><div class="nxp-hl"><span class="nxp-kick">${/^l[smw]:/.test(s.id) || s.kind === 'lesson' ? '시험지' : '학습지'}</span><b>${esc(s.title)}</b><small>${esc(sub)}</small></div><div class="nxp-hr">${graded ? `<span class="xp-score nxp-score">${okN}/${ks.length}</span>` : ''}<span class="xp-pg"><b>${p + 1}</b><small>${PG.length}장 중</small></span></div>${XP_PEN}</div>`;
     const has = (q) => q.t === 'mc' ? P[q.i] != null : Array.isArray(P[q.i]) && P[q.i].some((x) => String(x || '').trim());
     const picked = ks.filter((k) => !store[qs[k].i] && has(qs[k])).length, left = ks.filter((k) => !store[qs[k].i]).length;
     const nextP = PG.findIndex((x, n) => n > p && !doneP(x)), anyP = PG.findIndex((x) => !doneP(x)), allMc = ks.every((k) => qs[k].t === 'mc');
@@ -11131,7 +11131,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612181323'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612181417'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
