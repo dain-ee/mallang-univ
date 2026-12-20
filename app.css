@@ -6811,3 +6811,49 @@ span.gj-w { box-decoration-break: clone; -webkit-box-decoration-break: clone; pa
 .jgs-paper .jgs-ans, .jgs-paper .jgs-why { margin: 6px 0 0 1.6em; font-size: 14px; }
 .jgs-paper .jgs-cc { margin: 6px 0 0 1.6em; }
 .jgs-paper form.nxp-wrs { flex-direction: row; max-width: 420px; }
+
+/* 12/20 주아 학원(DYB) Review Test 종이 꼴 */
+.ac-paper { font-family: "Yet", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 16px; line-height: 1.5; padding: 40px 48px 32px; border-color: #d1d6db; }
+.ac-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; }
+.ac-top > div { display: flex; flex-direction: column; gap: 8px; }
+.ac-top > div:first-child { text-align: center; }
+.ac-top b { font-weight: 600; font-size: 17px; }
+.ac-top u { display: inline-block; min-width: 104px; text-align: center; text-decoration: none; border-bottom: 1px solid #222; }
+.ac-top u.sc { color: #e5484d; font-weight: 700; font-size: 20px; line-height: 1; }
+.ac-h { font-size: 16px; font-weight: 500; margin: 32px 0 10px; }
+.ac-h::before { content: ""; display: inline-block; width: 10px; height: 10px; background: #111; margin-right: 10px; }
+.ac-tw { overflow-x: auto; }
+.ac-t { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ac-t th, .ac-t td { border: 1px solid #444; padding: 7px 10px; text-align: left; font-weight: 400; position: relative; }
+.ac-t th { text-align: center; }
+.ac-t td.c { text-align: center; width: 48px; }
+.ac-t td:nth-child(n+5) { width: 152px; }
+.ac-irr { line-height: 2.2; }
+.ac-n { position: relative; display: inline-flex; justify-content: center; align-items: center; flex: none; width: 30px; height: 30px; white-space: nowrap; }
+.ac-n.o::after { content: ""; position: absolute; inset: 1px -1px; border: 2px solid #e5484d; border-radius: 50%; transform: rotate(-6deg); animation: okPop .3s ease; }
+.ac-n.x::after { content: ""; position: absolute; left: -5px; right: -5px; top: 50%; border-top: 2.5px solid #e5484d; transform: rotate(-38deg); animation: okPop .3s ease; }
+.ac-l { display: flex; gap: 6px; align-items: flex-start; padding: 5px 0; }
+.ac-s { flex: 1; min-width: 0; line-height: 1.9; }
+.ac-s b { font-weight: 700; }
+.ac-bl { display: inline-block; position: relative; width: 108px; vertical-align: baseline; }
+.ac-bl.w { width: 76px; }
+.ac-bl.l { width: 214px; }
+.ac-bl.cell { display: block; width: 100%; }
+.ac-bl input { width: 100%; height: 28px; box-sizing: border-box; border: 0; border-bottom: 1.2px solid #222; border-radius: 0; background: transparent; text-align: center; font: inherit; font-weight: 600; color: #333d4b; padding: 0 2px; outline: 0; opacity: 1; -webkit-text-fill-color: currentColor; }
+.ac-bl input:focus { border-bottom: 2px solid var(--blue); background: var(--blue-soft); }
+.ac-bl.bad input { text-decoration: line-through; text-decoration-color: #e5484d; color: #8b95a1; }
+.ac-bl.bad { margin-bottom: 18px; }
+.ac-bl em { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); text-align: center; font-style: normal; font-weight: 700; font-size: 14px; line-height: 1.3; color: #e5484d; white-space: nowrap; }
+.ac-c { font: inherit; font-weight: 700; color: inherit; background: none; border: 2px solid transparent; border-radius: 999px; padding: 0 6px; cursor: pointer; transition: border-color .15s, transform .1s; }
+.ac-c:active { transform: scale(.96); }
+.ac-c:not(:disabled):hover { border-color: #c9d0d8; }
+.ac-c.on { border-color: #4e5968; }
+.ac-c.ans { color: #e5484d; border-color: #e5484d; }
+.ac-c:disabled { cursor: default; opacity: 1; }
+.ac-ok { display: none; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; color: #fff; background: var(--blue); border: 0; border-radius: 8px; padding: 8px 12px; margin-left: 10px; cursor: pointer; }
+.ac-i:focus-within .ac-ok { display: inline-block; }
+.ac-t .ac-ok { position: absolute; right: 6px; bottom: 6px; margin: 0; }
+.ac-t tr:not(:last-child) .ac-ok { right: -2px; bottom: auto; top: 100%; z-index: 3; }
+.ac-why { font-size: 14px; line-height: 1.5; color: #6b7684; }
+.ac-end { border-top: 3px solid #222; margin-top: 36px; }
+@media (max-width: 700px) { .ac-paper { padding: 24px 16px; } .ac-t { min-width: 640px; } .ac-bl.l { width: 160px; } }

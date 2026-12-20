@@ -2838,7 +2838,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612201653', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612201747', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -7757,7 +7757,10 @@
   const jgSec = (q) => String(q.section || '').split(' ')[0];
   const jgQs = (u, step, secs) => (u ? u.questions : []).filter((q) => q.step === +step && (!secs || !secs.length || secs.includes(jgSec(q))));
   const jgRec = (u, q) => (S.jg || {})['u' + u.no + ':' + q.id];
-  const jgOk = (q, v) => (q.answers || []).some((a) => jgNorm(a) === jgNorm(v));
+  // 12/20 학원 시험지 꼴: 빈칸이 여럿인 문제(q.bl)는 ' | '(오답 노트에선 쉼표)로 나눠 칸마다 채점
+  const jgCells = (v) => { const t = String(v); return t.split(t.includes('|') ? '|' : ',').map((x) => x.trim()); };
+  const jgBl = (q, k, v) => (q.bl[k] || []).some((a) => jgNorm(a) === jgNorm(v == null ? '' : v));
+  const jgOk = (q, v) => q.bl ? (q.bl.length === 1 ? jgBl(q, 0, v) : jgCells(v).length === q.bl.length && q.bl.every((_, k) => jgBl(q, k, jgCells(v)[k]))) : (q.answers || []).some((a) => jgNorm(a) === jgNorm(v));
   // 숙제 조각: 섹션을 순서대로 모아 10문제 안팎 · 책 덮고는 한 번에
   function jgChunks(no, steps) {
     const u = jgU(no), out = []; if (!u) return out;
@@ -7816,6 +7819,7 @@
   // 시험지처럼 세로로 쭉 (10/31 선생님 «시험처럼 세로로 쭉, 하나 할 때마다 바로바로, 지시문도»): 파트마다 공통 지시문을 한 번 위에, 문제는 번호대로
   const jgCut = (L) => { if (L.length < 2) return ''; let p = L[0]; for (const x of L) while (!x.startsWith(p)) p = p.slice(0, -1); const k = p.lastIndexOf('<br>'); return k > 0 ? p.slice(0, k + 4) : ''; };
   function jgSheet(u, qs, head) {
+    if (qs.length && qs.every((q) => q.ac)) return jgAcad(u, qs, head);
     // 12/18 «주아 시험도 학원 시험지처럼, 윤건이 시험지 꼴로 · 통일감» → 윤건 학습지(nxp-paper)와 같은 종이 꼴. 한 문제씩 바로 채점은 그대로
     const done = qs.filter((q) => jgRec(u, q)).length, ok = qs.filter((q) => (jgRec(u, q) || {}).ok).length;
     const groups = []; qs.forEach((q) => { const g = groups[groups.length - 1]; if (g && g.sec === q.section) g.qs.push(q); else groups.push({ sec: q.section, qs: [q] }); });
@@ -7832,6 +7836,32 @@
       <div class="xp-paper nxp-paper jgs-paper ${done === qs.length ? 'graded' : ''}">${ph}<div class="nxp-body">${body}</div><div class="nxp-foot">Grammar Unit ${esc(u.no)} · ${qs.length}문제</div></div>
       ${done === qs.length ? `<div class="card" style="text-align:center;margin-top:16px">${resFace(ok, qs.length, 'gh-res')}<b style="font-size:20px;display:block">${resTitle(ok, qs.length)} ${ok} / ${qs.length} 맞혔어요</b><p class="tiny">틀린 문제는 오답 노트에 쌓였어요</p><button class="btn big block" data-jgre type="button">처음부터 다시 풀기</button></div>` : ''}</div>`;
   }
+  // 12/20 선생님 «학원 스타일이 아닌 것 같은데 · 2, 3 고쳐 놔»: DYB Review Test 종이 그대로 (규칙 표 안에 쓰기 · 문장 속 밑줄에 쓰기 · [ ] 안에서 동그라미 · 번호에 빨간 동그라미/사선)
+  function jgAcad(u, qs, head) {
+    const done = qs.filter((q) => jgRec(u, q)).length, ok = qs.filter((q) => (jgRec(u, q) || {}).ok).length, D = (UI.jgD = UI.jgD || {});
+    const no = (k) => k + 1, K = (q) => 'u' + u.no + ':' + q.id;
+    const num = (q, k) => { const a = jgRec(u, q); return `<span class="ac-n ${a ? (a.ok ? 'o' : 'x') : ''}">${no(k)})</span>`; };
+    const inp = (q, b, cls) => { const a = jgRec(u, q), v = a ? (q.bl.length > 1 ? jgCells(a.v)[b] : a.v) || '' : (D[K(q)] || [])[b] || '', bad = a && !jgBl(q, b, v);
+      return `<span class="ac-bl ${cls || ''} ${bad ? 'bad' : ''}"><input data-acq="${q.id}" data-acb="${b}" value="${esc(v)}" aria-label="빈칸" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${a ? 'disabled' : ''}>${bad ? `<em>${esc(q.bl[b][0])}</em>` : ''}</span>`; };
+    const fill = (q, t, cls, from) => { let b = from || 0; return esc(t).split('____').map((x, i) => (i ? inp(q, b++, cls) : '') + x).join(''); };
+    const btn = (q) => (jgRec(u, q) ? '' : `<button class="ac-ok" data-acok="${q.id}" type="button">확인</button>`);
+    const why = (q) => { const a = jgRec(u, q); return a && !a.ok && q.why ? `<div class="ac-why">${esc(q.why)}</div>` : ''; };
+    const all = qs.map((q, k) => ({ q, k })), of = (t) => all.filter((x) => x.q.ac.t === t), rows = of('row'), irr = of('irr');
+    const H = (t) => `<h3 class="ac-h">${esc(t)}</h3>`;
+    const tbl = `${H(rows[0].q.ac.h)}<div class="ac-tw"><table class="ac-t"><thead><tr><th></th><th></th><th>부사</th><th>규칙</th><th>비교급</th><th>최상급</th></tr></thead><tbody>
+      ${rows.map(({ q, k }) => `<tr id="jgs-${q.id}" class="ac-i"><td class="c">${num(q, k)}</td><td>${esc(q.ac.d)}</td><td>${esc(q.ac.w)}</td><td>${esc(q.ac.r)}</td><td>${inp(q, 0, 'cell')}</td><td>${inp(q, 1, 'cell')}${btn(q)}</td></tr>`).join('')}
+      ${irr.map(({ q, k }) => `<tr id="jgs-${q.id}" class="ac-i"><td class="c">${num(q, k)}</td><td>불규칙</td><td colspan="4" class="ac-irr">${q.ac.l.map((l, b) => `<div>${fill(q, l, '', b)}</div>`).join('')}${btn(q)}</td></tr>`).join('')}</tbody></table></div>`;
+    const line = ({ q, k }, html) => `<div class="ac-l ac-i" id="jgs-${q.id}">${num(q, k)}<div class="ac-s">${html}${btn(q)}${why(q)}</div></div>`;
+    const sen = of('sen'), ch = of('ch'), co = of('co');
+    const chq = (q) => { const a = jgRec(u, q), [x, y] = [q.ac.s.slice(0, q.ac.s.indexOf('[')), q.ac.s.slice(q.ac.s.indexOf(']') + 1)];
+      return `${esc(x)}[ ${q.choices.map((c, j) => `<button type="button" class="ac-c ${a && jgNorm(a.v) === jgNorm(c) ? 'on' : ''} ${a && !a.ok && q.answers.some((z) => jgNorm(z) === jgNorm(c)) ? 'ans' : ''}" data-jsq="${q.id}" data-jo="${j}" ${a ? 'disabled' : ''}>${esc(c)}</button>`).join(' / ')} ]${esc(y)}`; };
+    return `<div class="qwrap jgs" style="max-width:860px;margin:0 auto">${head}
+      <div class="xp-paper ac-paper"><div class="ac-top"><div><b>Review Test</b><b>Grammar Stage Plus2</b></div><div><b>Unit${esc(u.no)} ${esc(u.ac || '')}</b><span>이름 : <u>${esc(U.who)}</u></span><span>점수 : <u class="${done === qs.length ? 'sc' : ''}">${done === qs.length ? ok : '&nbsp;'}</u> / ${qs.length}</span></div></div>
+      ${tbl}${H(sen[0].q.ac.h)}${sen.map((x) => line(x, fill(x.q, x.q.ac.s, 'w'))).join('')}
+      ${H(ch[0].q.ac.h)}${ch.map((x) => line(x, chq(x.q))).join('')}
+      ${H(co[0].q.ac.h)}${co.map((x) => line(x, `${fill(x.q, x.q.ac.s, 'l')} <b>[ ${esc(x.q.ac.g)} ]</b>`)).join('')}<div class="ac-end"></div></div>
+      ${done === qs.length ? `<div class="card" style="text-align:center;margin-top:16px">${resFace(ok, qs.length, 'gh-res')}<b style="font-size:20px;display:block">${resTitle(ok, qs.length)} ${ok} / ${qs.length} 맞혔어요</b><p class="tiny">틀린 문제는 오답 노트에 쌓였어요</p><button class="btn big block" data-jgre type="button">처음부터 다시 풀기</button></div>` : ''}</div>`;
+  }
   function bindJgSheet(u, r) {
     const qs = jgQs(u, r.step, r.secs), byId = (id) => qs.find((q) => q.id === +id);
     const mark = (q, v, el) => {
@@ -7843,6 +7873,13 @@
       const nx = qs.find((x) => !jgRec(u, x)); const f = nx && $(`[data-jsf="${nx.id}"] input`); if (f && f.getBoundingClientRect().top < innerHeight) f.focus({ preventScroll: true });
     };
     $$('[data-jsq]').forEach((b) => (b.onclick = () => { const q = byId(b.dataset.jsq); mark(q, q.choices[+b.dataset.jo], b); }));
+    const acI = $$('[data-acq]'), acRow = (id) => acI.filter((x) => x.dataset.acq === String(id)), D = (UI.jgD = UI.jgD || {});
+    const acGo = (id) => { const L = acRow(id), e = L.find((x) => !x.value.trim()); if (e) return e.focus({ preventScroll: true });
+      const k = 'u' + u.no + ':' + id, v = L.map((x) => x.value.trim()).join(' | '), nx = acI.find((x) => +x.dataset.acq !== +id && !x.disabled && acI.indexOf(x) > acI.indexOf(L[0])); delete D[k]; mark(byId(id), v, L[0]);
+      const t = nx && $(`[data-acq="${nx.dataset.acq}"][data-acb="0"]`); if (t) t.focus({ preventScroll: true }); };
+    acI.forEach((x) => { x.oninput = () => { const k = 'u' + u.no + ':' + x.dataset.acq; D[k] = acRow(x.dataset.acq).map((y) => y.value); };
+      x.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); acGo(x.dataset.acq); } }; });
+    $$('[data-acok]').forEach((b) => { b.onpointerdown = (e) => e.preventDefault(); b.onclick = () => acGo(b.dataset.acok); });
     $$('[data-jsf]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); mark(byId(f.dataset.jsf), $('input', f).value, f); }));
   }
   function bindGram() {
@@ -11131,7 +11168,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612201653'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612201747'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
