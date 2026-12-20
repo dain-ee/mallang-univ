@@ -157,7 +157,7 @@
     fin: (r, l) => { const ans = { ...(r.ans || {}) }; for (const [c, v] of Object.entries(l.ans || {})) ans[c] = jMerge(ans[c] || {}, v); return { ...r, ...l, ans }; },  // 기말 개념: 문제마다 나중에 푼 쪽
     jl: jMerge, jr: jMerge, jw: jMerge, lv: jMerge, sxo: (r, l) => ({ ...r, ...l }), cfr: (r, l) => ({ ...r, ...l }),
     // 기기 둘이 엇갈려도 서로 안 지우게 (11/1 정윤 저장 실패 뒤 «신문 글쓰기 저장됐다는데 하나도 없어»): 내 생각·담기는 칸마다 더 새것, 오답은 키마다, 용돈은 내역 id별로 합쳐요
-    notes: jMerge, qnote: jMerge, keep: jMerge, kmi: jMerge, ivp: jMerge, nread: jMerge, slog: jMerge, cuMan: jMerge, cdone: jMerge, copen: jMerge,  // kmi: 지원 민사고 면접 연습 답 (질문마다 더 새것)
+    mgd: jMerge, notes: jMerge, qnote: jMerge, keep: jMerge, kmi: jMerge, ivp: jMerge, nread: jMerge, slog: jMerge, cuMan: jMerge, cdone: jMerge, copen: jMerge,  // kmi: 지원 민사고 면접 연습 답 (질문마다 더 새것)
     wrong: (r, l, rNew) => { const [o, n] = rNew ? [l, r] : [r, l]; return { ...o, ...n }; },
     wallet: (r, l, rNew) => { const [o, n] = rNew ? [l, r] : [r, l], ids = new Set((n.log || []).map((x) => x.id)); return { ...o, ...n, log: [...(n.log || []), ...(o.log || []).filter((x) => !ids.has(x.id))].sort((a, b) => (a.at || 0) - (b.at || 0)), seen: { ...(o.seen || {}), ...(n.seen || {}) } }; },
     // 테마 선물: 두 기기 것을 테마마다 합쳐요. 연 기록이 있으면 그걸, 아니면 나중에 보내거나(at) 취소한(x) 쪽을 써요 (10/27 보낸 쿠로미가 정윤이 기기 옛 기록에 덮여 사라짐)
@@ -789,7 +789,7 @@
     const sn = seasonNow(), hi = sn && sn.day === today() ? sn.hi : '';
     const main = `<h1 class="h1">${hi ? ic(sn.i) + ' ' : ''}<mark class="hl-g">${nameCall()}</mark>,<br class="br-m"> ${hi || greet()}</h1>
       <div class="row between wrap" style="gap:8px;margin-bottom:16px;min-height:36px"><p class="sub" style="margin:0">${homeLine()}</p></div>
-      <div class="grid">${seasonCard()}${giftHome()}${upCard()}${noteCard()}${giftCard()}${gdCard()}${appCard()}${TUTOR ? lessonHero() : hero + pos + hwGo}${JY_MO() ? jmBand() : `${chkCard()}${jyRepBand()}${gnBand()}`}${finCard()}${TUTOR ? `${ygFront()}${ygRsCard()}${ygFinCard()}` : ''}${ptCard('c12')}${walletCard('c12')}${TUTOR ? `${fireNews()}${juaRepCard()}${juaLinks()}${kmlaCard()}${midCard()}` : ''}${careerCard()}${missCard()}${qlogCard()}${winCard()}${perfCard()}${rngCard()}${TUTOR ? '' : admitCard('c12')}${lagCard()}${growCard('c12')}${pomoCard('c12 rail-inline')}${railCards(true)}${TUTOR ? tNewsCard('c12') : `${diaryCard()}${hotCard('c12 rail-inline')}${insightCard('c7')}${schedCard('c5')}`}</div>${owned().length ? '<div class="home-set"><button type="button" data-homeset><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg>홈 화면 설정</button></div>' : ''}`;
+      <div class="grid">${seasonCard()}${giftHome()}${upCard()}${noteCard()}${giftCard()}${gdCard()}${appCard()}${TUTOR ? lessonHero() : hero + pos + (MG.length ? mgHome() : hwGo)}${JY_MO() ? jmBand() : `${chkCard()}${jyRepBand()}${gnBand()}`}${finCard()}${TUTOR ? `${ygFront()}${ygRsCard()}${ygFinCard()}` : ''}${ptCard('c12')}${walletCard('c12')}${TUTOR ? `${fireNews()}${juaRepCard()}${juaLinks()}${kmlaCard()}${midCard()}` : ''}${careerCard()}${missCard()}${qlogCard()}${winCard()}${perfCard()}${rngCard()}${TUTOR ? '' : admitCard('c12')}${lagCard()}${growCard('c12')}${pomoCard('c12 rail-inline')}${railCards(true)}${TUTOR ? tNewsCard('c12') : `${diaryCard()}${hotCard('c12 rail-inline')}${insightCard('c7')}${schedCard('c5')}`}</div>${owned().length ? '<div class="home-set"><button type="button" data-homeset><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg>홈 화면 설정</button></div>' : ''}`;
     return `<div class="layout has-rail"><div>${main}</div><aside class="rail">${railCards(false)}</aside></div>`;
   }
   // 11/8 «정윤이 너무 홈이 너무 지저분해»
@@ -1114,7 +1114,7 @@
       const rd = WALLET ? (W().log.find((x) => x.date === t && String(x.key).startsWith('news:')) || (() => { const e = Object.entries(S.nread || {}).find(([, v]) => v && dateOf(v.at) === t); return e ? { key: 'news:' + e[0] } : null; })()) : (() => { const e = Object.entries(S.nr || {}).find(([, at]) => dateOf(at) === t); return e ? { key: 'news:' + e[0] } : null; })(), un = N.filter((n) => !wHas('news:' + n.id));
       const n = rd ? N.find((x) => 'news:' + x.id === rd.key) : (un.find((x) => x.must) || un[0]);
       if (n) tasks.push({ k: 'news:' + n.id, icon: n.must ? 'fire' : 'news', t: `${n.must ? '꼭 읽기' : '오늘의 기사'}: ${n.title}`, d: rd ? '읽었어요' : `${n.must ? '요즘 대이슈 · ' : ''}${WALLET ? '읽으면 50원' : '읽으면 🔥 불꽃 +1'}`, done: !!rd }); }
-    { const my = myTasks(); tasks.unshift(...my.filter((x) => !x.memo)); tasks.push(...inkTasks()); tasks.__plan = my.filter((x) => x.memo); }
+    { const my = myTasks(); tasks.unshift(...my.filter((x) => !x.memo)); tasks.push(...inkTasks()); tasks.unshift(...mgTasks()); tasks.__plan = my.filter((x) => x.memo); }
     for (const h of hwNow()) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : '오늘 선생님 숙제', late: !!(h.due && h.due < today()), done: false });
     for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, icon: 'pin', t: h.title, d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true });
     tasks.unshift(...tasks.__plan);  // 일정은 맨 위(셈은 안 해요), 그 다음 학원·학교 숙제
@@ -1436,6 +1436,84 @@
       };
     });
   }
+  // ───────── 12/21 겨울방학 인강 (정윤): 과목마다 오늘 들을 강의 + 메가스터디에서 어디까지 들었는지 ─────────
+  // «미니 퀴즈 이런 거 제대로 한 건지도 모르겠고 복잡했어» → 퀴즈·요일 설정 없이 「듣기」「다 들었어요」만.
+  // 강좌·계획은 content/mega.json, 들은 기록은 맥이 메가스터디에서 읽어 S.mega 에 넣고(scripts/mega-sync.py), 직접 누른 건 S.mgd 에 남겨요
+  const MG = !TUTOR && U.who === '정윤' && D.mega && Array.isArray(D.mega.courses) ? D.mega.courses : [];
+  const mgC = (id) => MG.find((c) => c.id === String(id)), mgL = (c, no) => c && c.lec.find((l) => l.no === +no);
+  const mgPct = (c, l) => +((((S.mega || {}).c || {})[c.id] || {})[l.no] || [0])[0] || 0;
+  const mgMy = (c, l) => { const v = (S.mgd || {})[c.id + ':' + l.no]; return v && v.at && !v.x ? v.at : 0; };
+  const mgDone = (c, l) => !!mgMy(c, l) || mgPct(c, l) >= 90;
+  const mgDay = (c, l) => { if (!mgDone(c, l)) return null; const m = mgMy(c, l); return m ? atDay(m) : ((((S.mega || {}).c || {})[c.id] || {})[l.no] || [])[1] || null; };
+  const mgLeft = (c, l) => Math.max(1, Math.round(l.m * (1 - mgPct(c, l) / 100)));
+  const mgHm = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}시간${r ? ` ${r}분` : ''}` : `${r}분`; };
+  const mgNm = (l) => l.t.replace(/^\[?\d주차\]?\s*ㅣ\s*/, '').replace(/\s*▶완강\s*$/, '');
+  const mgN = (c) => c.lec.filter((l) => mgDone(c, l)).length;
+  // 지금 하는 구간: 아직 남은 강의가 있는 첫 구간 (지난 구간이 남았으면 다음 구간 날짜로 다시 나눠요)
+  const mgSeg = (c) => { const t = today(); return c.seg.find((s, i) => (s.b >= t || i === c.seg.length - 1) && c.lec.some((l) => l.no <= s.n && (!mgDone(c, l) || mgDay(c, l) === t))) || null; };
+  // 오늘 몫: 남은 시간을 남은 날에 똑같이 나눠요. 밀려도 하루에 몰리지 않아요
+  function mgToday(c) {
+    const t = today(), s = c.end && c.end < t ? null : mgSeg(c), did = c.lec.filter((l) => mgDay(c, l) === t), W = Object.keys(c.wk || {}).sort(), wE = '2026-12-25';
+    if (t <= wE && W.length) { const ns = W.filter((d) => d <= t).flatMap((d) => c.wk[d].filter((n) => d === t || !mgDone(c, mgL(c, n)))); return c.lec.filter((l) => did.includes(l) || ns.includes(l.no)); }
+    if (!s || s.a > t || !c.days.includes(dowOf(t))) return did;
+    const L = c.lec.filter((l) => l.no <= s.n && (!mgDone(c, l) || mgDay(c, l) === t)); let n = 0; for (let d = t; d <= s.b; d = addD(d, 1)) if (c.days.includes(dowOf(d))) n++;
+    const w = (l) => (mgDay(c, l) === t ? l.m : mgLeft(c, l)), goal = Math.min(120, L.reduce((a, l) => a + w(l), 0) / Math.max(1, n)), out = [...did]; let sum = did.reduce((a, l) => a + w(l), 0);
+    for (const l of L) { if (out.includes(l)) continue; if (out.length && Math.abs(sum + w(l) - goal) >= Math.abs(sum - goal)) break; out.push(l); sum += w(l); }
+    return out;
+  }
+  const mgAll = () => MG.flatMap((c) => mgToday(c).map((l) => ({ c, l, done: mgDone(c, l) })));
+  const mgMeta = (c, l) => `${c.teacher} ${c.name} · ${l.m}분${l.p ? ` · 교재 ${l.p.replace(/p$/, '')}쪽` : ''}`;
+  const mgTasks = () => mgAll().map(({ c, l, done }) => { const m = mgMy(c, l); return { k: `mg:${c.id}:${l.no}`, icon: c.ic, t: `${c.subj} 인강 · ${mgNm(l)}`, d: done ? `들었어요${m ? ` · ${ypClock(m)}에 끝` : ''}` : mgMeta(c, l), done }; });
+  const mgBar = (a, b) => `<span class="mg-bar"><i style="width:${b ? Math.round((a / b) * 100) : 0}%"></i></span>`;
+  const mgIc = (c) => `<span class="mg-ic mg-${c.cl}">${ic(c.ic)}</span>`;
+  const mgRow = ({ c, l, done }, i) => { const p = mgPct(c, l); return `<div class="li btnlike mg-row ${done ? 'done' : ''}" data-mg="${c.id}:${l.no}" style="--k:${i}">${mgIc(c)}<div class="body"><div class="t"><span class="mg-sj mg-${c.cl}">${esc(c.subj)}</span>${esc(mgNm(l))}</div><div class="d">${esc(mgMeta(c, l))}${!done && p ? ` · ${p}%까지 들음` : ''}</div></div>${done ? '<span class="tag green">들었어요</span>' : `<a class="btn primary sm mg-go" href="${esc(c.url)}" target="_blank" rel="noopener">듣기</a>`}</div>`; };
+  const mgWhen = (c) => { const t = today(), s = mgSeg(c); if (!s) return '다 들었어요'; if (s.a > t) return `${md(s.a)}에 시작해요`; return `${md(s.b)}까지`; };
+  // 간트: 옅은 막대가 계획, 진한 막대가 들은 만큼, 세로줄이 오늘. 진한 막대가 오늘 줄까지 오면 계획대로예요
+  const MG_T = [['겨울방학', '2026-12-21', '2027-02-28'], ['1학기', '2027-03-01', '2027-06-30'], ['여름방학', '2027-07-01', '2027-08-31']];
+  const mgDD = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+  function mgGantt() {
+    const t = today(), T = MG_T.find((x) => t <= x[2]) || MG_T[2], [nm, A, B] = T, all = mgDD(A, B) + 1, x = (d) => Math.max(0, Math.min(100, (mgDD(A, d) / all) * 100));
+    const tk = []; for (let d = A; d <= B; d = addD(d, 1)) if ((d === A || d.slice(8) === '01') && Math.abs(x(d) - x(t)) > 5) tk.push(d);
+    const rows = MG.map((c) => {
+      const sg = c.seg.filter((s) => s.a <= B && s.b >= A); if (!sg.length) return '';
+      const a = sg[0].a, b = addD(sg[sg.length - 1].b > B ? B : sg[sg.length - 1].b, 1), s1 = sg[sg.length - 1], L = c.lec.filter((l) => l.no <= s1.n && !(mgDone(c, l) && (mgDay(c, l) || '') < A)), m = L.reduce((q, l) => q + l.m, 0), dn = L.filter((l) => mgDone(c, l)), f = m ? dn.reduce((q, l) => q + l.m, 0) / m : 0;
+      const go = t < a ? 0 : Math.min(1, mgDD(a, t) / Math.max(1, mgDD(a, s1.b))), st = f >= 1 ? ['다 들었어요', 'green'] : c.end && c.end < t ? ['닫혔어요', ''] : t < a ? [`${+a.slice(5, 7)}/${+a.slice(8)} 시작`, ''] : f + 0.04 >= go ? ['계획대로', 'blue'] : [`${Math.max(1, Math.round(((go - f) * m) / 45))}강쯤 밀림`, 'red'];
+      return `<button type="button" class="mg-gr" data-mgc="${c.id}">${mgIc(c)}<span class="mg-gn"><b>${esc(c.subj)}</b><small>${esc(c.name)}</small></span><span class="mg-gt"><i class="mg-now" style="left:${x(t)}%"></i><em class="mg-${c.cl}" style="left:${x(a)}%;width:${(mgDD(a, b) / all) * 100}%"><u style="width:${f * 100}%"></u></em></span><span class="mg-gs"><b class="num">${dn.length}/${L.length}강</b><span class="tag ${st[1]}">${st[0]}</span></span></button>`;
+    }).join('');
+    return `<div class="mg-gan"><div class="mg-gh"><span></span><span class="mg-gt">${tk.map((d) => `<b style="left:${x(d)}%">${+d.slice(5, 7)}월</b>`).join('')}<b class="mg-nl" style="left:${x(t)}%">오늘</b></span><span></span></div>${rows}</div>`;
+  }
+  function mgHome() {
+    if (!MG.length) return '';
+    const L = mgAll(), left = L.filter((x) => !x.done), min = left.reduce((a, x) => a + mgLeft(x.c, x.l), 0), t = today(), at = (S.mega || {}).at;
+    const books = MG.filter((c) => t <= '2026-12-31' && (c.wk || {}) && Object.keys(c.wk || {}).length).flatMap((c) => (c.bk || []).map((b) => `<a class="mg-bk" href="${esc(b[1])}" target="_blank" rel="noopener">${mgIc(c)}<span><b>${esc(c.subj)}</b>${esc(b[0])}</span></a>`)).join('');
+    const D5 = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
+    const week = t <= D5[4] ? `<h3 class="mg-h">금요일까지 들을 것</h3><div class="mg-wk">${D5.map((d) => { const R = MG.flatMap((c) => ((c.wk || {})[d] || []).map((n) => ({ c, l: mgL(c, n) }))), ok = R.filter((r) => mgDone(r.c, r.l)).length; return `<div class="mg-wd ${d === t ? 'on' : ''}"><div class="mg-wh"><b>${DOW[dowOf(d)]} ${+d.slice(8)}일</b><span class="num">${ok}/${R.length}</span></div>${[...new Set(R.map((r) => r.c))].map((c) => { const Q = R.filter((r) => r.c === c), dn = Q.every((r) => mgDone(c, r.l)); return `<button type="button" class="mg-wi ${dn ? 'done' : ''}" data-mgc="${c.id}">${mgIc(c)}<span><b>${esc(c.subj)}</b>${Q.length}강 · ${Q.reduce((a, r) => a + mgLeft(c, r.l), 0)}분</span></button>`; }).join('')}</div>`; }).join('')}</div>` : '';
+    return `<section class="card c12 mg-home"><div class="card-h"><h2>오늘 들을 인강</h2><span class="tiny">${left.length ? `${left.length}강 · ${mgHm(min)}` : L.length ? '오늘 것을 다 들었어요' : ''}</span></div>
+      ${L.length ? `<div class="list">${L.map(mgRow).join('')}</div>` : `<div class="empty"><b>${dowOf(t) === 0 ? '일요일은 새 강의가 없어요' : '오늘은 정해 둔 강의가 없어요'}</b><span>더 듣고 싶으면 아래 강좌를 눌러요</span></div>`}
+      ${books ? `<h3 class="mg-h">책이 올 때까지 볼 교재</h3><div class="mg-bks">${books}</div>` : ''}${week}</section>
+      <section class="card c12 mg-home2"><div class="card-h"><h2>어디까지 왔어요</h2><button class="more" data-go="study" type="button">강의 목록</button></div>${mgGantt()}<p class="tiny mg-at">진한 막대가 들은 만큼이에요${at ? ` · 메가스터디 ${md(dateOf(at))} ${ypClock(at)} 기준` : ''}</p></section>`;
+  }
+  // 인강 탭: 왼쪽 강좌, 오른쪽 그 강좌의 강의 전부
+  function mgView() {
+    const c = mgC(UI.mgC) || MG.find((x) => mgToday(x).length) || MG[0], n = mgN(c), T = mgToday(c), nx = c.lec.find((l) => !mgDone(c, l)), t = today();
+    const side = `<nav class="st-side" aria-label="강좌"><div class="st-ul">${MG.map((x) => `<button type="button" class="st-u ${x === c ? 'on' : ''}" data-mgc="${x.id}" aria-current="${x === c}">${mgIc(x)}<span class="st-ut">${esc(x.subj)} <span class="mg-sn">${esc(x.name)}</span></span><span class="st-pc num">${mgN(x)}/${x.lec.length}</span></button>`).join('')}</div></nav>`;
+    const row = (l, i) => { const dn = mgDone(c, l), p = mgPct(c, l), dy = mgDay(c, l), to = T.includes(l); return `<div class="li btnlike mg-row ${dn ? 'done' : ''}" data-mg="${c.id}:${l.no}" style="--k:${Math.min(i, 12)}"><span class="mg-no num">${l.no}</span><div class="body"><div class="t">${esc(mgNm(l))}</div><div class="d">${l.m}분${l.p ? ` · 교재 ${esc(l.p.replace(/p$/, ''))}쪽` : ''}${dn && dy ? ` · ${md(dy)}에 들었어요` : !dn && p ? ` · ${p}%까지 들음` : ''}</div></div>${dn ? '<span class="tag green">들었어요</span>' : to ? '<span class="tag blue">오늘</span>' : ''}</div>`; };
+    const plan = c.seg.map((s) => { const A = c.lec.filter((l) => l.no <= s.n), dn = A.filter((l) => mgDone(c, l)).length; return `<div class="mg-pl"><span>${md(s.a)} ~ ${md(s.b)}</span><b>${esc(s.t)}</b><span class="num">${dn >= A.length ? '끝' : `${dn}/${A.length}강`}</span></div>`; }).join('');
+    const restM = c.lec.filter((l) => !mgDone(c, l)).reduce((a, l) => a + mgLeft(c, l), 0);
+    return `<h1 class="h1">인강</h1><p class="sub">강좌를 누르면 어디까지 들었는지 보여요</p><div class="st-wrap">${side}<div class="st-main"><section class="card mg-top"><div class="card-h"><h2>${esc(c.subj)} · ${esc(c.teacher)} ${esc(c.name)}</h2><span class="tiny num">${n}/${c.lec.length}강</span></div>${mgBar(n, c.lec.length)}<p class="tiny" style="margin:8px 0 12px">${restM ? `${mgHm(restM)} 남았어요` : '다 들었어요'}${c.note ? ` · ${esc(c.note)}` : ''}</p>${plan}${nx ? `<a class="btn primary big block mg-go" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-top:16px">No.${nx.no}부터 듣기</a>` : ''}</section><section class="card"><div class="card-h"><h2>강의 목록</h2><span class="tiny">들은 강의 ${n}개</span></div><div class="list">${c.lec.map(row).join('')}</div></section></div></div>`;
+  }
+  function mgOpen(cid, no) {
+    const c = mgC(cid), l = mgL(c, no); if (!l) return; const k = c.id + ':' + l.no, dn = mgDone(c, l), my = mgMy(c, l), p = mgPct(c, l);
+    sheet(`<p class="tiny" style="margin:0 0 4px">${esc(c.subj)} · ${esc(c.teacher)} ${esc(c.name)}</p><h2 style="line-height:1.4">${esc(mgNm(l))}</h2><p class="sub">${l.m}분${l.p ? ` · 교재 ${esc(l.p.replace(/p$/, ''))}쪽` : ''}${p && !dn ? ` · ${p}%까지 들었어요` : ''}</p>
+      <a class="btn primary big block" href="${esc(c.url)}" target="_blank" rel="noopener">메가스터디에서 듣기</a><p class="tiny" style="margin:8px 0 16px;text-align:center">강의 목록에서 No.${l.no} 「영상보기」를 눌러요</p>
+      ${dn ? (my ? '<button class="btn big block" id="mg-un" type="button">아직 안 들은 걸로 바꾸기</button>' : '<div class="deep"><b>들었어요</b> · 메가스터디 기록이에요</div>') : '<button class="btn big block" id="mg-ok" type="button">다 들었어요</button>'}`, (el, close) => {
+      const set = (v) => { S.mgd = S.mgd || {}; S.mgd[k] = v; save('mgd'); close(); render(); };
+      const a = $('#mg-ok', el), b = $('#mg-un', el);
+      if (a) a.onclick = () => { set({ at: Date.now() }); boom(innerWidth / 2, innerHeight * 0.4, 2); toast('들었어요, 잘했어요'); };
+      if (b) b.onclick = () => set({ at: Date.now(), x: 1 });
+    });
+  }
+  document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('main [data-mg], main [data-mgc]'); if (!g || e.target.closest('.mg-go')) return; if (g.dataset.mg) return mgOpen(...g.dataset.mg.split(':')); UI.mgC = g.dataset.mgc; UI.run = null; UI.tab = 'study'; render(); window.scrollTo(0, 0); });
   // ───────── 학원·과외 숙제 (정윤이 직접 넣어요) ─────────
   // 붙여넣으면 줄마다 숙제 하나. 쪽·번호 범위·문제 수를 읽어서 마감까지 남은 날에 고르게 나눠요
   const myS = () => { S.my = S.my || {}; S.my.cls = S.my.cls || [{ id: 'c1', name: '수학 학원', day: 6 }, { id: 'sch', name: '학교 숙제', day: null }, { id: 'perf', name: '수행평가', day: null }, { id: 'club', name: '학생회·동아리', day: null }]; S.my.items = S.my.items || []; return S.my; };
@@ -2838,7 +2916,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612201747', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612210122', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6442,7 +6520,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-jmopen]')) jmSheet(); });
   function jmNeed() { return JY_MO() && !TEACHER && !PEEK && !S.jm1212 && !(jmModal.at && Date.now() - jmModal.at < 6e5) && !UI.run && UI.tab === 'home' && !sheetOn(); }
   function jmModal() { if (!jmNeed()) return; jmModal.at = Date.now(); jmSheet(); pang(); setTimeout(() => { if (!$('.sheet .jm') && !S.jm1212 && Date.now() - jmModal.at < 3000) jmModal.at = 0; }, 1500); }  // 다른 창에 가려져 바로 사라졌으면 다음에 또 떠요
-  function gnNeed() { return !JY_MO() && !!GN && !TUTOR && !TEACHER && S.gnSeen !== GN.v && !gnModal.skip && !UI.run && UI.tab === 'home' && !sheetOn(); }
+  function gnNeed() { return !MG.length && !JY_MO() && !!GN && !TUTOR && !TEACHER && S.gnSeen !== GN.v && !gnModal.skip && !UI.run && UI.tab === 'home' && !sheetOn(); }
   function gnModal() { if (!gnNeed()) return; S.gnSeen = GN.v; save('gnSeen'); gnSheet(true); pang(); }
   // 11/25 «리포트도 배너에서 하지 말고 처음에 가자마자 모달로 팡, 거기서 확인하면 더 이상 안 뜨게» → 어제 공부 리포트(drOpen)는 배너 없이 창으로 한 번
   const sheetOn = () => { const r = $('#sheet-root'); return !!(r && r.firstChild && !r.classList.contains('out')); };
@@ -6512,10 +6590,11 @@
     for (const T of [head, sel, sub, body]) { if (!T) continue; const m = QB_SJ.find(([, re]) => re.test(T)); if (m) return [m[0]]; }
     return ['기타']; };
   const qbSjTag = (A) => (A.length >= QB_ALL.length ? '전 과목' : A.length > 2 ? `${A.length}과목` : A.join('·'));
+  const QB_KEEP = /천일문|워드마스터/;
   function qnaBox() {
     const AK = S.ask || [], f = UI.qbF || 'all', fj = UI.qbJ || 'all';
     const all = [...AK.map((e) => ({ key: 'a:' + e.id, kind: e.k === 'q' ? 'q' : 'n', t: e.sel || e.body, d: `${md(dateOf(e.at))}${e.title ? ' · ' + e.title : ''}`, at: e.at, e })),
-      ...QNA.map((q) => ({ key: 'q:' + q.id, kind: 't', t: q.t, d: `${md(q.date)} · ${q.sub}`, at: Date.parse(q.date + 'T12:00:00'), q }))].sort((a, b) => b.at - a.at);
+      ...QNA.map((q) => ({ key: 'q:' + q.id, kind: 't', t: q.t, d: `${md(q.date)} · ${q.sub}`, at: Date.parse(q.date + 'T12:00:00'), q }))].sort((a, b) => b.at - a.at).filter((x) => !MG.length || dateOf(x.at) >= '2026-12-19' || QB_KEEP.test(`${(x.e && x.e.title) || ''} ${(x.q && x.q.sub) || ''}`));  // 12/21 «질문도 대부분 정리» → 지난 시험 것은 안 보여요 (기록은 그대로)
     all.forEach((x) => (x.sj = qbSubj(x)));
     const SJS = ['한국사', '국어', '영어', '통합과학', '통합사회', '체육', '앱 사용', '기타'].filter((j) => all.some((x) => x.sj.includes(j)));
     const L = all.filter((x) => (f === 'all' || x.kind === f) && (fj === 'all' || x.sj.includes(fj))), cur = L.find((x) => x.key === UI.qbSel) || L[0];
@@ -11168,7 +11247,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612201747'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612210122'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12814,7 +12893,7 @@
       }, 450);
     }));
   }
-  const TABS = [['home', '홈', 'home'], ['iv', '면접', 'mic'], ['ivs', '일정', 'cal'], ['hw', '숙제', 'hw'], ['exam', '수업', 'pencil'], ['study', '공부', 'books'], ['wrong', '오답', 'wrong'], ['qna', '질문', 'think'], ['book', '교재', 'books'], ['grade', '성적', 'score'], ['score', '성적', 'score'], ['report', '리포트', 'up'], ['uni', '대학', 'school'], ['kmla', '민사고', 'target'], ['sgb', '생기부', 'sgb'], ['picks', '진로', 'dna'], ['news', '소식', 'news']].filter((t) => (t[0] === 'report' ? srOn() : t[0] === 'kmla' ? !!D.kmla : t[0] === 'iv' || t[0] === 'ivs' ? !!D.iv : t[0] === 'score' && SR_TEST ? true : !ST.tabs || ST.tabs.includes(t[0])) && (t[0] !== 'exam' || Object.keys(NXSETS).length || NX_CH.length || NX_JG.length) && (t[0] !== 'qna' || (QNA.length && (ST.name || U.who) === '정윤')) && (t[0] !== 'study' || (NXD.subjects || []).length || JY_STUDY) && (t[0] !== 'grade' || (ST.tabs || []).includes('grade')));  // 중학생 성적 탭은 켠 학생만 (10/31 정윤에게 성적 탭이 둘 뜸)  // 공부 탭은 단원 자료가 있는 학생만  // 시험 탭은 시험이 있는 학생만
+  const TABS = [['home', '홈', 'home'], ['iv', '면접', 'mic'], ['ivs', '일정', 'cal'], ['hw', '숙제', 'hw'], ['exam', '수업', 'pencil'], ['study', MG.length ? '인강' : '공부', 'books'], ['wrong', '오답', 'wrong'], ['qna', '질문', 'think'], ['book', '교재', 'books'], ['grade', '성적', 'score'], ['score', '성적', 'score'], ['report', '리포트', 'up'], ['uni', '대학', 'school'], ['kmla', '민사고', 'target'], ['sgb', '생기부', 'sgb'], ['picks', '진로', 'dna'], ['news', '소식', 'news']].filter((t) => (t[0] === 'report' ? srOn() : t[0] === 'kmla' ? !!D.kmla : t[0] === 'iv' || t[0] === 'ivs' ? !!D.iv : t[0] === 'score' && SR_TEST ? true : !ST.tabs || ST.tabs.includes(t[0])) && (t[0] !== 'exam' || Object.keys(NXSETS).length || NX_CH.length || NX_JG.length) && (t[0] !== 'qna' || (QNA.length && (ST.name || U.who) === '정윤')) && (t[0] !== 'study' || (NXD.subjects || []).length || JY_STUDY || MG.length) && (t[0] !== 'book' || !MG.length) && (t[0] !== 'grade' || (ST.tabs || []).includes('grade')));  // 중학생 성적 탭은 켠 학생만 (10/31 정윤에게 성적 탭이 둘 뜸)  // 공부 탭은 단원 자료가 있는 학생만  // 시험 탭은 시험이 있는 학생만
   const DASH_ONLY = TEACHER && !STU_TAB && ROSTER.length > 1;  // 선생님 첫 탭은 학생 관리만 (학생 화면은 새 탭으로)
   if (DASH_ONLY) TABS.splice(0, TABS.length, ['dash', '홈', 'home'], ['treport', '리포트', 'memo'], ['thw', '숙제', 'hw'], ['tgrade', '성적', 'score'], ['tsched', '수업 일정', 'cal'], ['tprac', '연습', 'pencil'], ['news', '소식', 'news'], ['tstu', '학생', 'trophy']);
   function nav() {
@@ -13038,7 +13117,7 @@
     syncGoals();
     redoFix();
     if (UI.run) html = (UI.run.kind === 'core' ? coreRun() : UI.run.kind === 'jyc' ? jycRun() : UI.run.kind === 'qna' ? qnaRun() : UI.run.kind === 'news' ? newsRun() : UI.run.kind === 'sci' ? sciRun() : UI.run.kind === 'unit' ? unitRun() : UI.run.kind === 'gram' ? gramRun() : UI.run.kind === 'lv' ? lvRun() : UI.run.kind === 'jl' ? jlRun() : UI.run.kind === 'jr' ? jrRun() : UI.run.kind === 'jw' ? jwRun() : UI.run.kind === 'words' ? wordsRun() : UI.run.kind === 'wqd' ? wqDays() : UI.run.kind === 'wq' ? wqPage() : UI.run.kind === 'retry' ? retryRun() : UI.run.kind === 'g3' ? g3Run() : UI.run.kind === 'drill' ? drillRun() : UI.run.kind === 'concept' ? conceptRun() : UI.run.kind === 'fin' ? finRun() : UI.run.kind === 'r2' ? r2Run() : UI.run.kind === 'r3' ? r3Run() : UI.run.kind === 'r3m' ? mkRun() : UI.run.kind === 'r2s' ? r2sRun() : UI.run.kind === 'bn' ? bnRun() : UI.run.kind === 'perf' ? perfRun() : UI.run.kind === 'pomo' ? pomoRun() : UI.run.kind === 'wallet' ? walletRun() : UI.run.kind === 'book' ? bookRun() : UI.run.kind === 'mbw' ? mbwRun() : UI.run.kind === 'qa' ? qaRun() : UI.run.kind === 'nx' ? nxRail(nxRun()) : UI.run.kind === 'nxw' ? nxwRun() : UI.run.kind === 'print' ? printRun() : '') + hwFinBar();
-    else html = UI.tab === 'dash' ? dashView() : UI.tab === 'tsched' ? tschedView() : UI.tab === 'treport' ? treportView() : UI.tab === 'tstu' ? tstuView() : UI.tab === 'tgrade' ? tgradeView() : UI.tab === 'thw' ? thwView() : UI.tab === 'tprac' ? tbdView() : UI.tab === 'home' ? home() : UI.tab === 'hw' ? (UI.lib ? libView() : UI.nxUnit ? nxUnitView() : hwView()) : UI.tab === 'qna' ? qnaView() : UI.tab === 'wrong' ? wrongView() : UI.tab === 'score' ? scoreView() : UI.tab === 'me' ? meView() : UI.tab === 'tme' ? tmeView() : UI.tab === 'picks' ? picksView() : UI.tab === 'kmla' ? kmlaView() : UI.tab === 'iv' ? ivView() : UI.tab === 'ivs' ? ivSchedView() : UI.tab === 'uni' ? uniTabView() : UI.tab === 'news' ? newsView() : UI.tab === 'book' ? bookView() : UI.tab === 'report' ? reportTabView() : UI.tab === 'grade' ? gradeView() : UI.tab === 'study' ? (JY_STUDY ? jyStudyView() : studyView()) : UI.tab === 'exam' ? examView() : sgbView();
+    else html = UI.tab === 'dash' ? dashView() : UI.tab === 'tsched' ? tschedView() : UI.tab === 'treport' ? treportView() : UI.tab === 'tstu' ? tstuView() : UI.tab === 'tgrade' ? tgradeView() : UI.tab === 'thw' ? thwView() : UI.tab === 'tprac' ? tbdView() : UI.tab === 'home' ? home() : UI.tab === 'hw' ? (UI.lib ? libView() : UI.nxUnit ? nxUnitView() : hwView()) : UI.tab === 'qna' ? qnaView() : UI.tab === 'wrong' ? wrongView() : UI.tab === 'score' ? scoreView() : UI.tab === 'me' ? meView() : UI.tab === 'tme' ? tmeView() : UI.tab === 'picks' ? picksView() : UI.tab === 'kmla' ? kmlaView() : UI.tab === 'iv' ? ivView() : UI.tab === 'ivs' ? ivSchedView() : UI.tab === 'uni' ? uniTabView() : UI.tab === 'news' ? newsView() : UI.tab === 'book' ? bookView() : UI.tab === 'report' ? reportTabView() : UI.tab === 'grade' ? gradeView() : UI.tab === 'study' ? (MG.length ? mgView() : JY_STUDY ? jyStudyView() : studyView()) : UI.tab === 'exam' ? examView() : sgbView();
     // 화면 이동 방향: 문제·상세로 들어가면 오른쪽에서, 나오면 왼쪽에서, 탭은 탭 순서대로
     const wqv = UI.run && UI.run.kind === 'wq' ? (UI.run.stage === 'list' ? 1 : UI.run.k >= UI.run.Q.length ? 3 : 2) : 0;  // 11/4 «애니메이션 굉장히 중요»: 단어 Day 목록 → 표 → 시험 → 끝도 화면 넘기듯
     const view = UI.run ? 'run:' + UI.run.kind + (wqv ? ':' + wqv + ':' + UI.run.key : '') : UI.tab + (UI.lib || '') + (UI.tab === 'hw' ? (UI.nxUnit || '') + (UI.nxSubj || '') : '') + (UI.tab === 'picks' ? UI.pkTab || '' : '') + (UI.tab === 'study' ? `${UI.stV}${UI.stS}${UI.stU}${UI.stT}${UI.jyS || ''}` : '') + (UI.tab === 'score' ? UI.scoreSeg + (UI.mockId || '') : '') + (UI.tab === 'tprac' ? (UI.tbSeg || 'q') + (UI.tbI || '') : '');
@@ -13142,6 +13221,7 @@
         $('#pp-ok', el).onclick = () => { close(); it.prep = t; earn('myprep:' + it.id, 100, '수행 준비'); boom(innerWidth / 2, innerHeight * 0.4, 2); toast('준비 끝! 내일 잘해요'); save('my'); render(); };
       });
     }
+    else if (k.startsWith('mg:')) return mgOpen(...k.slice(3).split(':'));
     else if (k.startsWith('ink:')) { const [, c, n] = k.split(':'); return inkLec(c, n); }
     else if (k.startsWith('r2:')) return r2Start(k.slice(3));
     else if (k.startsWith('r3:')) return r3Start(k.slice(3));
