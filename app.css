@@ -7153,3 +7153,12 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .snu-x:active { transform: scale(.96); }
 @keyframes snuIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .snu-x { font-size: 18px; font-weight: 600; }
+/* 12/22 «폰에서 이렇게 깨지는 건 말이 안 돼» (제목이 한 글자씩 세로로): 좁은 화면에서는 단추들을 다음 줄 오른쪽으로 */
+.mg-row .body { min-width: 0; }
+@media (max-width: 640px) {
+  .mg-home .mg-row { flex-wrap: wrap; row-gap: 8px; }
+  .mg-home .mg-row .body { flex: 1 1 calc(100% - 64px); }
+  .mg-home .mg-row > :nth-child(3) { margin-left: auto; }
+  .mg-home .mg-row .mg-pdf, .mg-home .mg-row .mg-pdf-x { width: auto; padding: 0 8px !important; }
+}
+@media (max-width: 640px) { .mg-home .card-h { flex-wrap: wrap; row-gap: 6px; } .mg-home .card-h .mg-live { margin-left: 0; max-width: 100%; white-space: normal; } }
