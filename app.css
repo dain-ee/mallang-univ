@@ -7110,3 +7110,25 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .mg-wk > .mg-wd { flex: 0 0 calc((100% - 40px) / 5.4); scroll-snap-align: start; }
 @media (max-width: 900px) { .mg-wk > .mg-wd { flex: 0 0 148px; } }
 /* 12/21 «굿노트로» 두 줄로 꺾임 → 자리를 넓히고 한 줄로 */ .mg-home .mg-row .mg-pdf, .mg-home .mg-row .mg-pdf-x { width: 88px; white-space: nowrap; }
+
+/* 12/21 서울대 LESEC 알림 창: 공식 정장 + 실험 아이콘 */
+.snu-hd { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; }
+.snu-hd .snu-lg { width: 56px; height: 56px; object-fit: contain; flex: none; }
+.snu-hd b { display: block; font-size: 17px; color: #191f28; }
+.snu-hd span { display: block; font-size: 13px; color: #6b7684; }
+.snu-dt { background: #f2f4f6; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+.snu-dt b { display: block; font-size: 16px; color: #1b3a6b; }
+.snu-dt span { display: block; font-size: 13px; color: #6b7684; margin-top: 2px; }
+.snu-rs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.snu-r { display: flex; gap: 10px; align-items: flex-start; background: #f9fafb; border-radius: 12px; padding: 10px 12px; }
+.snu-r img { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+.snu-r b { display: block; font-size: 14px; line-height: 1.4; }
+.snu-r span { display: block; font-size: 12.5px; line-height: 1.5; color: #6b7684; }
+@media (max-width: 520px) { .snu-rs { grid-template-columns: 1fr; } }
+
+/* 12/21 «표로 딱»: 일정·준비물 표 */
+.snu-tb { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 14px; line-height: 1.6; }
+.snu-tb th { width: 112px; text-align: left; vertical-align: top; padding: 10px 12px 10px 0; color: #4e5968; font-weight: 600; white-space: nowrap; border-top: 1px solid #e5e8eb; }
+.snu-tb td { padding: 10px 0; color: #191f28; border-top: 1px solid #e5e8eb; word-break: keep-all; }
+.snu-tb tr:first-child th, .snu-tb tr:first-child td { border-top: 0; }
+@media (max-width: 520px) { .snu-tb th { width: 88px; } }

@@ -3050,7 +3050,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612211935', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612211943', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6685,6 +6685,7 @@
     if (inM) { gdMark(gdModal.cur); gdModal.on = false; closeSheet(); }  // 알림 창에서 누르면 그 알림만 읽음 → 과목 화면 → 닫으면 남은 알림이 이어서 떠요
     setTimeout(() => jyRep(k, inM), inM ? 380 : 0); });
   const QNA = U.who === '정윤' ? [
+    { id: 'snu0111', date: '2026-12-21', t: '서울대 LESEC 겨울 체험학습 1/11~12', ban: '1월 11일~12일 서울대 실험 체험이 잡혀 있어요', sub: '디데이와 달력에 넣어 뒀어요', html: '<div class="snu-hd"><img class="snu-lg" src="assets/snu/emblem.png" alt="서울대학교"><div><b>서울대학교 LESEC</b><span>생명·환경과학교육센터 겨울 체험학습</span></div></div><div class="snu-dt"><b>1월 11일(월) ~ 12일(화)</b><span>75동 608호 · 첫날 10시 30분까지 입실</span></div><p>형질전환된 대장균을 키워서 <b>플라스미드 DNA</b>를 뽑고, <b>제한효소</b>로 잘라 맞는 DNA인지 확인해요. 생명공학 기술을 처음부터 끝까지 손으로 해 보는 이틀이에요.</p><div class="snu-rs"><div class="snu-r"><img src="icons/1f9ea.svg" alt=""><div><b>균 키우기</b><span>배지 만들기 · 대장균 접종 · 항생제 감수성 검사</span></div></div><div class="snu-r"><img src="icons/1f9ec.svg" alt=""><div><b>DNA 뽑기</b><span>대장균에서 플라스미드 DNA 추출</span></div></div><div class="snu-r"><img src="icons/2702.svg" alt=""><div><b>제한효소로 자르기</b><span>정해진 자리를 자르는 효소로 DNA 확인</span></div></div><div class="snu-r"><img src="icons/1f52c.svg" alt=""><div><b>전기영동</b><span>잘린 DNA 조각을 크기대로 나눠 눈으로 확인</span></div></div></div><table class="snu-tb"><tr><th>1일차 1/11 (월)</th><td>10시 30분까지 입실 · 이론 강의와 실험 · 3시 20분부터 서울대 멘토와의 시간 · 4시쯤 끝</td></tr><tr><th>2일차 1/12 (화)</th><td>10시 시작 · 이론 강의와 실험 · 4시 수료식</td></tr><tr><th>점심</th><td>이틀 다 학교 식당 식권이 나와요</td></tr><tr><th>챙길 것</th><td>가방, 실험 기록용 휴대폰(사진)</td></tr><tr><th>가는 길</th><td>서울대입구역 3번 출구 → 5513번 버스 → 농생대 정류장 → 75동 6층</td></tr></table>' },
     { id: 'ask26', date: '2026-11-26', t: '글자 끌어서 질문했는데 답이 안 와요', ban: '질문하면 바로 답이 와요', sub: '글자 끌어서 질문하기', html: '<p>새벽에 보낸 「왜 exciting?」 질문에 답이 안 갔어요. 답을 받다가 한 번 실패하면 다시 묻지 않게 되어 있었어요. 제 잘못이에요.</p><p>이제는 실패해도 바로 다시 묻고, 그래도 안 되면 앱을 열 때마다 다시 물어서 답을 채워요. 그 질문도 곧 질문 탭에 답이 와요.</p>', links: [] },
     { id: 'rep25e', date: '2026-11-25', t: '선생님 출제 스타일에 영어도 넣었어요', ban: '선생님 출제 스타일 분석에 영어 추가', sub: '올해 2학기 1차 시험지 · 1학기 1차·2차 시험지로 정리했어요', html: '<p>영어 선생님은 <b>서답형 5문제(20점)</b>를 내고, 올림포스 지문을 <b>책과 다른 유형</b>으로 바꿔 내요. 어휘는 반대말 바꿔치기, 빈칸은 부정어로 뜻 뒤집기가 함정이에요. 어렵게 낸다면 어떻게 낼지도 정리했어요. 내가 틀린 곳과 기말 공부법도 정리했어요.</p>' + jyRepTable() },
     { id: 'rep25', date: '2026-11-25', t: '선생님 출제 스타일 분석', ban: '경화여고 과목 선생님 출제 스타일 완벽 분석', sub: '2학기 1차 시험지 · 학교 정답표로 정리했어요', html: '<p>과목마다 선생님이 내는 꼴이 달라요. 과목을 누르면 <b>선생님 스타일, 내가 틀린 곳, 기말 공부법</b>이 나와요.</p>' + jyRepTable() + '<p class="tiny" style="margin-top:12px">홈 배너에도 계속 있어요. 언제든 다시 볼 수 있어요.</p>' },
@@ -11392,7 +11393,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612211935'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612211943'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
