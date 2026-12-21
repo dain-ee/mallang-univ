@@ -1136,6 +1136,11 @@
     for (const t of tasks) if (t.done && t.icon !== 'party' && !t.memo && !/에 (미리 )?끝|^안 /.test(t.d || '')) { const sp = taskSpan(t); if (sp) t.d = String(t.d || '').replace(/ · (끝냈어요|\d+(시간)?( \d+분)?분? 걸렸어요)$/, '').replace(/ · 끝냈어요 · /, ' · ') + doneTm(sp[0], sp[1]); }
     for (const t of tasks) if (t.done && /에 (미리 )?끝/.test(t.d || '')) t.d = String(t.d).replace(/ · 끝냈어요( · [^·]*에 (미리 )?끝)/, '$1');
     if (JY_MO()) { const keep = tasks.filter((t) => t.memo || /^my:/.test(t.k || '') || (/^r2s:/.test(t.k || '') && (((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).omr || ((R2S.find((y) => 'r2s:' + y.id === t.k) || {}).x || {}).last))); const eo = (t) => { const y = R2S.find((z) => 'r2s:' + z.id === t.k); return y ? (EX_SJ[String(y.sj).replace(/\d+$/, '').replace(/^eng[a-z]+$/, 'eng')] || '9') + (y.x.omr ? '2' : '1') + y.id : '0'; };  /* 12/15 정윤 «마지막으로 꼼꼼히 1회독, 유닛마다 문제, 마지막에 모의고사» → 직전보강(last)도 오늘 할 것에, 모고보다 먼저 */ keep.sort((a, b) => (eo(a) < eo(b) ? -1 : eo(a) > eo(b) ? 1 : 0)); tasks.splice(0, tasks.length, ...keep); }  // 12/12 «다 지우고 모의고사만 딱 오늘 숙제로» → 나머지는 숙제 탭 「기말 숙제 모아 보기」에서
+    { // 12/21 «뉴스는 맨 아래, 같은 계열은 묶어»: 천일문(오늘 유닛 + 선생님이 낸 유닛)은 붙여 두고, 기사는 끝으로
+      const gk = (t) => t.k === 'unit' || (t.hw && /^천일문 Unit /.test(t.t || '')) ? 'ch' : /^news:/.test(t.k || '') ? 'news' : null;
+      const out = [], seen = new Set();
+      for (const t of tasks) { const g = gk(t); if (g === 'news') continue; if (g) { if (seen.has(g)) continue; seen.add(g); out.push(...tasks.filter((x) => gk(x) === g)); } else out.push(t); }
+      out.push(...tasks.filter((x) => gk(x) === 'news')); const pl = tasks.__plan; tasks.length = 0; tasks.push(...out); tasks.__plan = pl; }
     return { tasks, off, sd, st, ed, wordsDone, unitDone };
   }
   // 오른쪽 칸 위젯: 지금 시각 · 디데이
@@ -3039,7 +3044,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612211042', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612211046', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11373,7 +11378,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612211042'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612211046'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
