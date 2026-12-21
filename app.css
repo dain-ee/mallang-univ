@@ -7132,3 +7132,24 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .snu-tb td { padding: 10px 0; color: #191f28; border-top: 1px solid #e5e8eb; word-break: keep-all; }
 .snu-tb tr:first-child th, .snu-tb tr:first-child td { border-top: 0; }
 @media (max-width: 520px) { .snu-tb th { width: 88px; } }
+
+/* 12/21 인강 주간: 날마다 「들은 강의 / 계획」 칸 쌓기 (회색 = 계획만, 색 = 들음) */
+.mg-rp .mg-key { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; font-size: 13px; color: var(--t2); }
+.mg-rp .mg-key span { display: inline-flex; align-items: center; gap: 6px; }
+.mg-rp .mg-key i { width: 12px; height: 12px; border-radius: 4px; background: var(--mc); }
+.mg-rp .mg-rs { height: 120px; gap: 4px; justify-content: flex-start; }
+.mg-rp .mg-rs i { width: 36px; height: calc((100% - (var(--n) - 1) * 4px) / var(--n)); max-height: 28px; min-height: 8px; border-radius: 6px; background: var(--mc); flex: none; }
+.mg-rp i.pl { background: #f2f4f6 !important; box-shadow: inset 0 0 0 1px #e5e8eb; }
+.mg-rp .mg-rb b { font-size: 15px; font-weight: 700; color: var(--t1); font-variant-numeric: tabular-nums; }
+.mg-rp .mg-rb b small { font-size: 12px; font-weight: 500; color: var(--t3); }
+.mg-rp .mg-rb .ok b { color: #02855a; }
+.mg-rp .mg-rb .lag b { color: #e5671b; }
+.mg-rp .mg-rb small.dw { display: block; margin-top: 2px; }
+
+/* 12/22 서울대 LESEC 준비 레슨: 앱 위에 통째로 */
+.snu-ov { position: fixed; inset: 0; z-index: 9000; background: #fff; animation: snuIn .3s cubic-bezier(.2, 0, 0, 1); }
+.snu-ov iframe { width: 100%; height: 100%; border: 0; display: block; }
+.snu-x { position: absolute; top: 14px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f2f4f6; color: #4e5968; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.snu-x:active { transform: scale(.96); }
+@keyframes snuIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.snu-x { font-size: 18px; font-weight: 600; }
