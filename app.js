@@ -1515,7 +1515,8 @@
   });
   const mgAuto = (c, l) => mgPct(c, l) >= 90;
   const mgTm = () => { const at = (S.mega || {}).at; return at ? `${dateOf(at) === dateOf(Date.now()) ? '' : md(dateOf(at)) + ' '}${ypClock(at)} 확인` : ''; };
-  const mgLive = () => `<span class="mg-live"><i></i>메가스터디 자동 체크 중${mgTm() ? `<small>${mgTm()}</small>` : ''}</span>`;
+  // 12/21 «실제로 체크하는 건 맞니, 안 할 땐 꺼져 있니»: 맥에서 30분마다 읽어요. 45분 넘게 소식이 없으면 꺼진 걸로 보여요
+  const mgLive = () => { const at = (S.mega || {}).at || 0, on = at && Date.now() - at < 45 * 6e4, tm = at ? `${dateOf(at) === dateOf(Date.now()) ? '' : md(dateOf(at)) + ' '}${ypClock(at)}` : ''; return `<span class="mg-live${on ? ' on' : ''}" title="메가스터디 강의실을 30분마다 읽어요"><i></i>${on ? '자동 체크 중' : '자동 체크 꺼짐'}${tm ? `<small>${on ? tm + ' 확인' : '마지막 ' + tm}</small>` : ''}</span>`; };
   const mgRow = ({ c, l, done }, i) => { const p = mgPct(c, l); return `<div class="li btnlike mg-row ${done ? 'done' : ''}" data-mg="${c.id}:${l.no}" style="--k:${i};--p:${done ? 100 : p}">${mgIc(c)}<div class="body"><div class="t"><span class="mg-sj mg-${c.cl}">${esc(c.subj)}</span>${esc(mgNm(l))}</div><div class="d">${done ? (mgAuto(c, l) ? '메가스터디에서 들은 걸 확인했어요' : '내가 체크했어요') : `${esc(mgMeta(c, l))}${p ? ` · ${mgLeft(c, l)}분 남음` : ''}`}</div></div>${mgPdfB(c, l)}${done ? '<span class="tag green">들었어요</span>' : `<a class="btn primary sm mg-go" href="${esc(c.url)}" target="_blank" rel="noopener">${p ? '이어 듣기' : '듣기'}</a>`}${mgDo(c, l)}</div>`; };
   // 새로 들은 강의가 메가스터디에서 잡히면 한 번 알려요 (처음 볼 때는 조용히 기억만)
   function mgPop() { if (!MG.length || TEACHER || PEEK || UI.run || sheetOn()) return; const L = MG.flatMap((c) => c.lec.filter((l) => mgAuto(c, l)).map((l) => c.id + ':' + l.no)); let o = null; try { o = JSON.parse(localStorage.getItem('mu:mgauto') || 'null'); } catch (e) {} const N = o ? L.filter((k) => !o.includes(k)) : []; if (!o || N.length) try { localStorage.setItem('mu:mgauto', JSON.stringify(L)); } catch (e) {} if (!N.length) return; const [cid, no] = N[0].split(':'), c = mgC(cid), l = mgL(c, no); boom(innerWidth / 2, innerHeight * 0.4, 2); toast(`✓ ${c.subj} 「${mgNm(l)}」${N.length > 1 ? ` 외 ${N.length - 1}강` : ''} 들은 걸 확인했어요`); }
@@ -1575,7 +1576,7 @@
     const L = mgAll(), left = L.filter((x) => !x.done), min = left.reduce((a, x) => a + mgLeft(x.c, x.l), 0), t = today(), at = (S.mega || {}).at;
     const D5 = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
     const week = t <= D5[4] ? `<h3 class="mg-h">금요일까지 들을 것</h3><div class="mg-wk">${D5.map((d) => { const R = MG.flatMap((c) => ((c.wk || {})[d] || []).map((n) => ({ c, l: mgL(c, n) }))), ok = R.filter((r) => mgDone(r.c, r.l)).length; return `<div class="mg-wd ${d === t ? 'on' : ''}"><div class="mg-wh"><b>${DOW[dowOf(d)]} ${+d.slice(8)}일</b><span class="num">${ok}/${R.length}</span></div>${[...new Set(R.map((r) => r.c))].map((c) => { const Q = R.filter((r) => r.c === c), dn = Q.every((r) => mgDone(c, r.l)); return `<button type="button" class="mg-wi ${dn ? 'done' : ''}" data-mgc="${c.id}">${mgIc(c)}<span><b>${esc(c.subj)}</b>${Q.length}강 · ${Q.reduce((a, r) => a + mgLeft(c, r.l), 0)}분</span></button>`; }).join('')}</div>`; }).join('')}</div>` : '';
-    return `${ikBand()}<section class="card c12 mg-home">${mgLive()}<div class="card-h"><h2>오늘 들을 인강</h2><span class="tiny">${left.length ? `${left.length}강 · ${mgHm(min)}` : L.length ? '오늘 것을 다 들었어요' : ''}</span></div>
+    return `${ikBand()}<section class="card c12 mg-home"><div class="card-h"><h2>오늘 들을 인강<span class="mg-cnt">${left.length ? `${left.length}강 · ${mgHm(min)}` : L.length ? '다 들었어요' : ''}</span></h2>${mgLive()}</div>
       ${L.length ? `<div class="list">${L.map(mgRow).join('')}</div>` : `<p class="mg-rest">${dowOf(t) === 0 ? '일요일은 새 강의 없이 쉬어요' : '오늘 들을 강의는 없어요'}${week0(t)}</p>`}
       ${week}</section>
       <section class="card c12 mg-home2"><div class="card-h"><h2>어디까지 왔어요</h2><button class="more" data-go="study" type="button">강의 목록</button></div>${mgGantt()}</section>`;
@@ -1603,7 +1604,7 @@
     const groups = mgGroups(c).map((g, i) => { const dn = g.L.filter((l) => mgDone(c, l)).length, m = g.L.reduce((q, l) => q + l.m, 0), op = g.L.includes(nx) || g.L.some((l) => T.includes(l)); return `<details class="mg-gp" ${op ? 'open' : ''}><summary><span class="mg-gi ${dn === g.L.length ? 'ok' : ''}">${dn === g.L.length ? '✓' : i + 1}</span><span class="mg-gx"><b>${esc(g.t)}</b><small>${g.L.length}강 · ${mgHm(m)}</small>${mgBar(dn, g.L.length)}</span><span class="num mg-gc">${dn}/${g.L.length}</span><i class="mg-ch" aria-hidden="true"></i></summary><div class="mg-tl">${g.L.map(row).join('')}</div></details>`; }).join('');
     const plan = c.seg.map((s) => { const A = c.lec.filter((l) => l.no <= s.n), dn = A.filter((l) => mgDone(c, l)).length; return `<div class="mg-pl"><span>${md(s.a)} ~ ${md(s.b)}</span><b>${esc(s.t)}</b><span class="num">${dn >= A.length ? '끝' : `${dn}/${A.length}강`}</span></div>`; }).join('');
     const restM = c.lec.filter((l) => !mgDone(c, l)).reduce((a, l) => a + mgLeft(c, l), 0);
-    return `<h1 class="h1">인강</h1><div style="margin:6px 0 18px">${mgLive()}</div><div class="st-wrap">${side}<div class="st-main"><section class="card mg-top mg-${c.cl}"><div class="card-h">${mgTt(c)}</div><div class="mg-topr">${mgDo2(Math.floor((c.lec.reduce((q, l) => q + l.m * (mgDone(c, l) ? 1 : mgPct(c, l) / 100), 0) / c.lec.reduce((q, l) => q + l.m, 0)) * 100), c.cl, 'big')}<p><b>${c.lec.length}강 중 ${n}강 들었어요</b>${restM ? `${mgHm(restM)} 남았어요` : '다 들었어요'}${c.note ? ` · ${esc(c.note)}` : ''}</p></div>${plan}${nx ? `<a class="btn primary big block mg-go" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-top:16px">No.${nx.no}부터 듣기</a>` : ''}</section><section class="card"><div class="card-h"><h2>강의 목록</h2><span class="tiny">들은 강의 ${n}개</span></div><div class="mg-gps mg-${c.cl}">${groups}</div></section></div></div>`;
+    return `<div class="mg-h1"><h1 class="h1">인강</h1>${mgLive()}</div><div class="st-wrap">${side}<div class="st-main"><section class="card mg-top mg-${c.cl}"><div class="card-h">${mgTt(c)}</div><div class="mg-topr">${mgDo2(Math.floor((c.lec.reduce((q, l) => q + l.m * (mgDone(c, l) ? 1 : mgPct(c, l) / 100), 0) / c.lec.reduce((q, l) => q + l.m, 0)) * 100), c.cl, 'big')}<p><b>${c.lec.length}강 중 ${n}강 들었어요</b>${restM ? `${mgHm(restM)} 남았어요` : '다 들었어요'}${c.note ? ` · ${esc(c.note)}` : ''}</p></div>${plan}${nx ? `<a class="btn primary big block mg-go" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-top:16px">No.${nx.no}부터 듣기</a>` : ''}</section><section class="card"><div class="card-h"><h2>강의 목록</h2><span class="tiny">들은 강의 ${n}개</span></div><div class="mg-gps mg-${c.cl}">${groups}</div></section></div></div>`;
   }
   function mgOpen(cid, no) {
     const c = mgC(cid), l = mgL(c, no); if (!l) return; const k = c.id + ':' + l.no, dn = mgDone(c, l), my = mgMy(c, l), p = mgPct(c, l);
@@ -3032,7 +3033,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612210929', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612210950', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4802,7 +4803,7 @@
   function libView() {
     const k = UI.lib;
     if (k === 'rd') return RDM.view();
-    if (k === 'core') return `<div class="rdtop"><button class="btn sm" data-lib="" type="button">‹ 숙제</button></div><h1 class="h1">천일문 핵심</h1><p class="sub">유닛을 누르면 개념 → 구조분석 → 판별 순서로 열려요</p>${CORE_BK.map((c) => `<section class="card" style="margin-top:12px"><div class="card-h"><h2>Ch.${esc(c.ch)} ${esc(c.title)}</h2></div><div class="list">${(c.units || []).map((u) => `<div class="li btnlike" data-coreopen="${+u.unit}"><div class="rdn">${String(u.unit).padStart(2, '0')}</div><div class="body"><div class="t">${esc(u.title)}</div><div class="d">예문 ${(u.sents || []).length}개 · 판별 ${(u.qs || []).length}문제</div></div><span class="chev"></span></div>`).join('')}</div></section>`).join('')}`;  // 12/9 지원 고1 독해 유형별 기출
+    if (k === 'core' || k === 'wan') { const BN = k === 'wan' ? '천일문 완성' : '천일문 핵심'; return `<div class="rdtop"><button class="btn sm" data-lib="" type="button">‹ 숙제</button></div><h1 class="h1">${BN}</h1><p class="sub">유닛을 누르면 개념 → 구조분석 → 판별 순서로 열려요</p>${coreBk(BN).map((c) => `<section class="card" style="margin-top:12px"><div class="card-h"><h2>Ch.${esc(c.ch)} ${esc(c.title)}</h2></div><div class="list">${(c.units || []).map((u) => `<div class="li btnlike" data-coreopen="${+u.unit}"><div class="rdn">${String(u.no || u.unit).padStart(2, '0')}</div><div class="body"><div class="t">${esc(u.title)}</div><div class="d">예문 ${(u.sents || []).length}개 · 판별 ${(u.qs || []).length}문제</div></div><span class="chev"></span></div>`).join('')}</div></section>`).join('')}`; }  // 12/9 지원 고1 독해 유형별 기출
     const T = { cheonil: '천일문 전체', sci: '통합과학 개념 전체', words: '워드마스터 전체', g3: '고3 영어 전체', mm: '모의고사' };
     const head = `<div class="row between" style="margin-bottom:8px"><button class="btn sm" data-lib="" type="button">‹ 숙제</button></div><h1 class="h1">${T[k]}</h1>`;
     const ed = engToday();
@@ -5005,8 +5006,8 @@
   })();
   function libCard() {
     const it = (k, icn, t, d) => `<button class="lib-it" data-lib="${k}" type="button"><span class="ico">${ic(icn)}</span><b>${t}</b><span class="tiny">${d}</span></button>`;
-    if (TUTOR) return CH_UNITS.length ? `<section class="card c12"><div class="card-h"><h2>전체 목록</h2><span class="tiny">숙제 말고도 골라서 공부해요</span></div><div class="lib-grid">${it('cheonil', 'eng', '천일문 기본', `${CH_UNITS.length}유닛`)}${MM.length ? it('mm', 'target', '모의고사', `고1~고3 ${MM.length}문제`) : ''}${RDM.has() && U.who === '지원' ? it('rd', 'books', '고1 영어 독해', `유형별 기출 ${RDM.n()}문항`) : ''}${CORE_BK.length && U.who === '지원' ? it('core', 'eng', '천일문 핵심', `Ch.1 · ${CORE_BK.reduce((n, c) => n + (c.units || []).length, 0)}유닛`) : ''}</div></section>` : '';
-    return `<section class="card c12"><div class="card-h"><h2>전체 목록</h2><span class="tiny">오늘 것 말고도 골라서 공부해요</span></div><div class="lib-grid">${it('cheonil', 'eng', '천일문', `${CH_UNITS.length}유닛`)}${it('sci', 'sci', '통합과학 개념', `${SCI.concepts.length}개 · 기말 ${SCI.concepts.filter((c) => c.exam).length}개`)}${it('words', 'books', '워드마스터', `${((ENG.words && ENG.words.days) || []).length}일`)}${MM.length ? it('mm', 'target', '모의고사', `고1~고3 ${MM.length}문제`) : ''}${it('g3', 'target', '고3 영어', `${G3.length}문제`)}</div></section>`;
+    if (TUTOR) return CH_UNITS.length ? `<section class="card c12"><div class="card-h"><h2>전체 목록</h2><span class="tiny">숙제 말고도 골라서 공부해요</span></div><div class="lib-grid">${it('cheonil', 'eng', '천일문 기본', `${CH_UNITS.length}유닛`)}${coreBk('천일문 핵심').length ? it('core', 'eng', '천일문 핵심', `${coreBk('천일문 핵심').reduce((n, c) => n + (c.units || []).length, 0)}유닛`) : ''}${coreBk('천일문 완성').length ? it('wan', 'eng', '천일문 완성', `${coreBk('천일문 완성').reduce((n, c) => n + (c.units || []).length, 0)}유닛`) : ''}${MM.length ? it('mm', 'target', '모의고사', `고1~고3 ${MM.length}문제`) : ''}${RDM.has() && U.who === '지원' ? it('rd', 'books', '고1 영어 독해', `유형별 기출 ${RDM.n()}문항`) : ''}</div></section>` : '';
+    return `<section class="card c12"><div class="card-h"><h2>전체 목록</h2><span class="tiny">오늘 것 말고도 골라서 공부해요</span></div><div class="lib-grid">${it('cheonil', 'eng', '천일문 기본', `${CH_UNITS.length}유닛`)}${coreBk('천일문 핵심').length ? it('core', 'eng', '천일문 핵심', `${coreBk('천일문 핵심').reduce((n, c) => n + (c.units || []).length, 0)}유닛`) : ''}${coreBk('천일문 완성').length ? it('wan', 'eng', '천일문 완성', `${coreBk('천일문 완성').reduce((n, c) => n + (c.units || []).length, 0)}유닛`) : ''}${it('sci', 'sci', '통합과학 개념', `${SCI.concepts.length}개 · 기말 ${SCI.concepts.filter((c) => c.exam).length}개`)}${it('words', 'books', '워드마스터', `${((ENG.words && ENG.words.days) || []).length}일`)}${MM.length ? it('mm', 'target', '모의고사', `고1~고3 ${MM.length}문제`) : ''}${it('g3', 'target', '고3 영어', `${G3.length}문제`)}</div></section>`;
   }
   function sciRun() {
     const d = sciToday(true); const list = d.list || [];
@@ -5113,7 +5114,7 @@
     const isOrder = q.words && q.answerText;
     // 11/29 정윤 «천일문 B»: 넓은 화면은 왼쪽 교재 설명 · 오른쪽 문제 고정(숫자키로 고르기). 폰은 예전처럼 위아래
     const CU2 = U.who === '정윤', hk0 = head.indexOf('</div>') + 6;
-    const out9 = `<div class="qwrap ${CU2 ? 'cu-2' : ''}" style="max-width:${CU2 ? 1240 : 760}px;margin:0 auto">${CU2 ? head.slice(0, hk0) + '<div class="cu-2g"><div class="cu-l">' + head.slice(hk0) + '</div><div class="cu-r"><p class="tiny cu-kb">숫자키로 고르기</p>' : head}
+    const out9 = `<div class="qwrap ${CU2 ? 'cu-2' : ''}" style="max-width:${CU2 ? 1240 : 760}px;margin:0 auto">${CU2 ? head.slice(0, hk0) + '<div class="cu-2g"><div class="cu-l">' + head.slice(hk0) + '</div><div class="cu-r">' : head}
       <div class="progress-dots" data-dj="show">${ids.map((k) => `<i data-k="${k}" class="${store[k] ? (store[k].ok ? 'ok' : 'no') : k === cur ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="card"><div class="q-no">문제 ${ids.indexOf(cur) + 1} <span class="tag">${esc(q.type || '')}</span></div><div style="margin-top:8px">${qBody(q)}</div></div>
       ${isOrder ? `<div class="card"><div id="ord-out" class="q-text" style="min-height:32px">${a ? esc(a.text) : ''}</div><div class="chips" style="flex-wrap:wrap;margin-top:12px" id="ord-in">${a ? '' : sshuffle(q.words.map((w, k) => [w, k]), 'ord:' + q.words.join(' ')).map(([w, k]) => `<button class="chip" data-w="${k}" type="button">${esc(w)}</button>`).join('')}</div>${a ? '' : '<div class="row" style="margin-top:12px"><button class="btn" id="ord-reset" type="button">다시</button><button class="btn primary" id="ord-ok" type="button">확인</button></div>'}</div>`
@@ -5163,7 +5164,7 @@
       let rt;
       if (i2 < 0) { const ok = Object.values(wans).filter((x) => x.ok).length; rt = doneCard(ok, wl.length, '단어 시험 끝! 틀린 단어는 오답 노트에 들어갔어요', day != null ? '<button class="btn primary big block" data-lib="words" type="button">단어 목록으로</button>' : '<button class="btn primary big block" data-go="hw" type="button">숙제 목록으로 ›</button>'); }
       else { const w = wl[i2], sk = `w:${today()}:${w.day}:${w.en}`, pool = WORDS.filter((x) => x.ko !== w.ko), opts = sshuffle([w.ko, ...sshuffle(pool, sk + ':p').slice(0, 3).map((x) => x.ko)], sk); UI.run.opts = opts; UI.run.i = i2;
-        rt = `<div class="row between" style="margin-bottom:8px"><b>시험 · ${i2 + 1} / ${wl.length}</b><span class="tiny wm-kb">숫자키로 고르기</span></div><div class="progress-dots">${wl.map((_, k) => `<i class="${wans[k] ? (wans[k].ok ? 'ok' : 'no') : k === i2 ? 'cur' : ''}"></i>`).join('')}</div>
+        rt = `<div class="row between" style="margin-bottom:8px"><b>시험 · ${i2 + 1} / ${wl.length}</b></div><div class="progress-dots">${wl.map((_, k) => `<i class="${wans[k] ? (wans[k].ok ? 'ok' : 'no') : k === i2 ? 'cur' : ''}"></i>`).join('')}</div>
           <div class="card" style="text-align:center;padding:32px 24px"><div style="font-size:34px;font-weight:800;letter-spacing:-0.02em">${esc(w.en)}</div><div class="tiny">${esc(w.pos || '')}</div></div>
           <div class="choices">${opts.map((o, k) => `<button class="choice" data-wo="${k}" data-kb="${k + 1}" type="button"><span class="n">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>`; }
       return `<div class="qwrap wm-b" style="max-width:1180px;margin:0 auto">${head}<h1 class="h1" style="margin-top:12px">${day != null ? '단어 10개' : '오늘의 단어 10개'}</h1><p class="sub">한 번 훑고 바로 시험 봐요</p><div class="wm-2"><div>${tbl}</div><div class="wm-r">${rt}</div></div></div>`;
@@ -10585,7 +10586,9 @@
   // 12/7 천일문 핵심 (지원 · 기본 끝): 수업은 선생님 설명, 숙제는 ① 책 개념 원문 ② 예문 구조분석(문장 구조 틀 그대로) ③ 헷갈리는 구문 판별
   //   («내가 설명을 다 하고, 해석이 안 되는 건 아니니까 나머지 문장은 구조분석 숙제로»). 데이터 content/english/core/chNN.json
   const CORE_BK = ENG.core || [];
-  const coreU = (no) => { for (const c of CORE_BK) { const u = (c.units || []).find((x) => +x.unit === +no); if (u) return { ...u, chN: c.ch, chT: c.title }; } return null; };
+  const coreU = (no) => { for (const c of CORE_BK) { const u = (c.units || []).find((x) => +x.unit === +no); if (u) return { ...u, chN: c.ch, chT: c.title, bk: c.book || '천일문 핵심', no: u.no || u.unit }; } return null; };  // 12/21 완성도 같은 틀 (유닛 번호는 1000 더해서 따로)
+  const cuNm = (no) => { const u = coreU(no); return `${u ? u.bk.replace('천일문 ', '') : '핵심'} Unit ${u ? u.no : no}`; };
+  const coreBk = (b) => CORE_BK.filter((c) => (c.book || '천일문 핵심') === b);
   // 12/8 «대표 문장 빼고는 유닛에 맞는 걸 문제로 · 주어를 찾아라 · 시작하는 부사구를 찾아라 → 그다음 구조 보기»
   const CORE_Q = { 1: ['A', 'S'], 2: ['S'], 3: ['S'], 4: ['V'], 5: ['S'], 6: ['V'], 7: ['S'] };
   const CORE_QT = { S: '주어를 찾아요', V: '진짜 동사를 찾아요', A: '문장을 여는 부사(구·절)를 찾아요' };
@@ -10602,14 +10605,14 @@
     for (const k of CORE_Q[no] || ['S']) { const C = R.filter((x) => x.label === k); let r = C[0]; if (k === 'S' && (no === 2 || no === 3) && C.length > 1) r = C.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a)); if (!r) continue; if (k === 'A' && r.from !== 0) continue; const q = (k === 'S' || k === 'V') && CORE_QS[no] ? CORE_QS[no] : CORE_QT[k]; return { k, from: r.from, to: r.to, q: nS > 1 ? `${['', '첫', '두', '세', '네'][sOf(r.from)] || sOf(r.from)} 번째 문장에서 ${q}` : q }; }
     return null;
   }
-  const corePU = (no) => { const id = 'core-' + no; if (!OLPU[id]) { const u = coreU(no); if (!u) return null; OLPU[id] = { id, subj: 'core', code: '천일문 핵심', title: u.title, notes: { words: [], passages: [{ letter: `Unit ${no}`, type: u.title, source: `천일문 핵심 Ch.${u.chN}`, sents: u.sents.map((s) => ({ ...s, task: s.rep ? null : coreTask(no, s), pts: [...(s.rep ? ['수업 때 같이 본 대표 예문'] : []), ...(s.pts || [])] })) }] } }; } return OLPU[id]; };
+  const corePU = (no) => { const id = 'core-' + no; if (!OLPU[id]) { const u = coreU(no); if (!u) return null; OLPU[id] = { id, subj: 'core', code: u.bk, title: u.title, notes: { words: [], passages: [{ letter: `Unit ${u.no}`, type: u.title, source: `${u.bk} Ch.${u.chN}`, sents: u.sents.map((s) => ({ ...s, task: s.rep ? null : coreTask(no, s), pts: [...(s.rep ? ['수업 때 같이 본 대표 예문'] : []), ...(s.pts || [])] })) }] } }; } return OLPU[id]; };
   function coreSet(no) {
     const id = 'core4:' + no; if (NXSETS[id]) return NXSETS[id]; const u = coreU(no); if (!u || !(u.qs || []).length) return null;
-    const qs = u.qs.map((z, k) => ({ i: `core4:${no}:${k}`, t: 'mc', q: z.ask || String(z.q).split('<br>')[0], p: z.ask ? z.p : String(z.q).split('<br>').slice(1).join('<br>') || undefined, ...(z.ask && /<u>|<br>/.test(z.p || '') ? {} : {}), ch: z.ch, a: +z.a, exp: z.why || '', cat: z.sec ? z.sec.replace(/^심화 /, '') : `핵심 Unit ${no} 판별`, ty: '판별' }));
+    const qs = u.qs.map((z, k) => ({ i: `core4:${no}:${k}`, t: 'mc', q: z.ask || String(z.q).split('<br>')[0], p: z.ask ? z.p : String(z.q).split('<br>').slice(1).join('<br>') || undefined, ...(z.ask && /<u>|<br>/.test(z.p || '') ? {} : {}), ch: z.ch, a: +z.a, exp: z.why || '', cat: z.sec ? z.sec.replace(/^심화 /, '') : `${cuNm(no)} 판별`, ty: '판별' }));
     for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id };
-    return (NXSETS[id] = { id, title: `핵심 Unit ${no} 헷갈리는 구문 판별`, sub: `${u.title} · ${qs.length}문제`, subj: 'eng', kind: 'core', qs });
+    return (NXSETS[id] = { id, title: `${cuNm(no)} 헷갈리는 구문 판별`, sub: `${u.title} · ${qs.length}문제`, subj: 'eng', kind: 'core', qs });
   }
-  const coreSxN = (no) => { const u = coreU(no); return u ? u.sents.filter((s, i) => s.rep || (S.sxo || {})[`core-${no}:Unit ${no}:${i}`]).length : 0; };
+  const coreSxN = (no) => { const u = coreU(no); return u ? u.sents.filter((s, i) => s.rep || (S.sxo || {})[`core-${no}:Unit ${u.no}:${i}`]).length : 0; };
   const coreDone = (no) => { const u = coreU(no), s = coreSet(no); return !!u && coreSxN(no) >= u.sents.length && (!s || !!nxLast(s.id)); };
   // 12/8 «가독성 · 내용은 그대로» → 책 설명 줄을 모양대로 나눠 보여 준다(글자는 안 바꿈)
   const coreK = (t) => esc(t).replace(/(^|[\s(<\[+])(S|V)(?=$|[\s)~>\]+,.])/g, (m, a, k) => `${a}<b class="core-k sx-${k}">${k}</b>`).replace(/&lt;(.+?)&gt;/g, '<span class="core-pat">&lt;$1&gt;</span>');
@@ -10632,8 +10635,8 @@
     const r = UI.run, no = r.unit, u = coreU(no); if (!u) return '<div class="qwrap"><p>준비 중이에요</p></div>';
     const st = r.st || 'c', s = coreSet(no), L = s && nxLast(s.id), sxN = coreSxN(no), N = u.sents.length;
     const seg = [['c', '① 개념'], ['sx', `② 구조분석 ${sxN >= N ? '✓' : `${sxN}/${N}`}`], ['q', `③ 판별${L ? ' ✓' : ''}`]];
-    const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${(UI.run && UI.run.cls) || (UI.hwRun && UI.hwRun.from === 'exam') ? '수업' : '숙제'}</button><span class="tiny">천일문 핵심 · Ch.${u.chN} ${esc(u.chT)}</span></div>
-      <p class="eyebrow" style="margin:16px 0 4px">${ic('books')} 천일문 핵심</p><h1 class="h1" style="margin:0 0 8px">Unit ${no} ${esc(u.title)}</h1>
+    const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${(UI.run && UI.run.cls) || (UI.hwRun && UI.hwRun.from === 'exam') ? '수업' : '숙제'}</button><span class="tiny">${u.bk} · Ch.${u.chN} ${esc(u.chT)}</span></div>
+      <p class="eyebrow" style="margin:16px 0 4px">${ic('books')} ${u.bk}</p><h1 class="h1" style="margin:0 0 8px">Unit ${u.no} ${esc(u.title)}</h1>
       <div class="seg" style="margin:0 0 16px">${seg.map(([k, nm]) => `<button type="button" class="${st === k ? 'on' : ''}" data-corest="${k}">${nm}</button>`).join('')}</div>`;
     let body;
     if (st === 'sx') { const pu = corePU(no);
@@ -10644,7 +10647,7 @@
       body = s ? `<section class="card st-sec"><div class="st-kick">③ 헷갈리는 구문 판별</div><h2>${s.qs.length}문제 · 책의 혼동주의·어법 직결 문장</h2><p>모양이 같은데 역할이 다른 것, 동사처럼 보이는데 아닌 것을 골라요. 한 문제씩 바로 채점돼요</p>
         <div class="st-next"><button class="btn primary big block" data-corenx="${esc(s.id)}" type="button">${L ? `다시 풀기 · 지난번 ${L.ok}/${L.n}` : '판별 문제 시작'}</button></div></section>` : '<p>문제가 없어요</p>';
     } else {
-      body = `<section class="card st-sec core-c"><div class="st-kick">수업에서 배운 것 · 책 설명 그대로</div><h2>Unit ${no} ${esc(u.title)}</h2>${coreIntro(u.intro)}</section>
+      body = `<section class="card st-sec core-c"><div class="st-kick">수업에서 배운 것 · 책 설명 그대로</div><h2>Unit ${u.no} ${esc(u.title)}</h2>${coreIntro(u.intro)}</section>
         ${(u.conf || []).map((c) => { const [k, ...h] = String(c.h).split(' · '); return `<section class="card st-sec core-c core-cf"><div class="row" style="gap:8px;align-items:center;margin:0 0 10px"><span class="tag">${esc(k)}</span><b class="core-cfh">${esc(h.join(' · '))}</b></div>${String(c.en).split(' / ').map((e) => `<p class="core-cfen">${coreK(e)}</p>`).join('')}<div class="st-tipbox core-tip"><p>▶ ${coreK(c.note)}</p></div></section>`; }).join('')}
         <div class="st-next"><button class="btn primary big block" data-corest="sx" type="button">② 구조분석 하러 가기 ›</button></div>`;
     }
@@ -11364,7 +11367,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612210929'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612210950'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12494,7 +12497,7 @@
   function afterSwitch() {
     let a = ''; try { a = sessionStorage.getItem('mu:after') || ''; sessionStorage.removeItem('mu:after'); } catch (e) {}
     if (!a) return; UI.tab = 'home'; UI.run = null; render();
-    if (a === 'rd' || a === 'core') { UI.tab = 'hw'; UI.lib = a; render(); return; }
+    if (a === 'rd' || a === 'core' || a === 'wan') { UI.tab = 'hw'; UI.lib = a; render(); return; }
     if (a === 'lsn') setTimeout(() => lessonSheet(''), 300);
     else if (a.startsWith('lsn:')) setTimeout(() => lessonSheet(a.slice(4)), 300);
     else if (a.startsWith('send:')) setTimeout(() => reportSheet(a.slice(5)), 300);

@@ -1263,7 +1263,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .cl-t th { text-align: left; padding: 10px 12px; background: var(--fill); color: var(--t2); font-weight: 700; font-size: 13px; }
 .cl-t th:first-child { border-radius: 10px 0 0 10px; } .cl-t th:last-child { border-radius: 0 10px 10px 0; }
 .cl-t td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--t1); }
-.cl-t td:first-child { font-weight: 700; white-space: nowrap; }
+.cl-t td:first-child { font-weight: 700; word-break: keep-all; }  /* 12/21 긴 첫 칸이 한 줄로 늘어 표가 카드 밖으로 나가던 것 */
 .cl-pts { display: grid; gap: 18px; }
 .cl-pt { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
 .cl-n { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
@@ -6906,8 +6906,11 @@ span.gj-w { box-decoration-break: clone; -webkit-box-decoration-break: clone; pa
 @media (max-width: 900px) { .mg-gr { grid-template-columns: 28px 84px minmax(0, 1fr) 44px; gap: 8px; } .mg-gh { grid-template-columns: 120px minmax(0, 1fr) 44px; gap: 8px; } .mg-gn small { white-space: normal; } .mg-gb small { display: none; } .mg-gr .mg-do { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .mg-gb u { animation: none; } }
 
-.mg-live { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; font-weight: 600; color: var(--green-d, #02855a); } .mg-live small { font-size: 13px; font-weight: 400; color: var(--t2); }
-.mg-live i { width: 8px; height: 8px; border-radius: 50%; background: #03b26c; animation: mgLive 2s ease-out infinite; } @keyframes mgLive { 0% { box-shadow: 0 0 0 0 rgba(3, 178, 108, .45); } 70%, 100% { box-shadow: 0 0 0 8px rgba(3, 178, 108, 0); } }
+.mg-live { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px 6px 10px; border-radius: 999px; background: #f2f4f6; font-size: 13px; font-weight: 600; color: #6b7684; line-height: 1; white-space: nowrap; } .mg-live small { font-size: 12px; font-weight: 500; color: #8b95a1; }
+.mg-live i { position: relative; width: 6px; height: 6px; border-radius: 50%; background: #b0b8c1; }
+.mg-live.on { background: rgba(3, 178, 108, .09); color: #02855a; } .mg-live.on small { color: #3e9b74; } .mg-live.on i { background: #03b26c; animation: mgLive 2s ease-out infinite; } @keyframes mgLive { 0% { box-shadow: 0 0 0 0 rgba(3, 178, 108, .45); } 70%, 100% { box-shadow: 0 0 0 6px rgba(3, 178, 108, 0); } }
+.mg-home .card-h { align-items: center; gap: 12px; } .mg-cnt { margin-left: 8px; font-size: 13px; font-weight: 500; color: #8b95a1; }
+.mg-h1 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; } .mg-h1 .h1 { margin: 0; }
 .mg-nd.ok > span { background: var(--mc); animation: mgCk .35s cubic-bezier(.2, 0, 0, 1) both; } @keyframes mgCk { from { transform: scale(.5); } to { transform: none; } } .mg-row .mg-nd > span { font-size: 10px; } .mg-row.done .mg-ic { opacity: .55; }
 .mg-sh-c { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; background: var(--fill2); border-radius: 16px; } .mg-sh-c > span:nth-child(2) { flex: 1; } .mg-sh-c b { display: block; font-size: 15px; } .mg-sh-c small { font-size: 13px; color: var(--t2); } .mg-sh-c .more { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .mg-live i, .mg-nd.ok > span, .mg-st { animation: none; } }
@@ -6960,3 +6963,6 @@ a.gn-b { color: inherit; text-decoration: none; } .ik-no { align-self: center; f
 .hm-d.fu b { color: var(--t2); } .hm-d.fu small { color: var(--t3); font-weight: 500; } .hm-d.ex, .hm-k .ex { color: #fff; background: var(--t2); } .hm-d.now { box-shadow: inset 0 0 0 2px var(--blue); } .hm-d.now b, .hm-d.now small { color: var(--blue-d); } .hm-d.sel { box-shadow: 0 0 0 2px var(--t1); }
 .hm-k { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; font-size: 12px; color: var(--t2); } .hm-k span { display: inline-flex; align-items: center; gap: 4px; } .hm-k i { width: 12px; height: 12px; border-radius: 4px; }
 .mg-rb { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 8px; text-align: center; } .mg-rs { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; height: 96px; border-bottom: 1px solid var(--line); } .mg-rs i { width: 28px; min-height: 4px; background: var(--mc); border-radius: 5px; } .mg-rb b { display: block; min-height: 20px; margin-top: 6px; font-size: 13px; } .mg-rb small { font-size: 13px; color: var(--t2); } .mg-rb .on small { font-weight: 700; color: var(--blue-d); }
+
+/* 12/21 정윤 «개이상해»: 넓은 화면 천일문 왼쪽 카드들이 붙어서 모서리가 겹쳐 보이던 것 */
+.cu-l > .card { margin-bottom: 16px; }
