@@ -3046,7 +3046,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612211459', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612211619', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10544,7 +10544,8 @@
   }
   // 매3영 문장 구조: 문장 하나씩 끊어 읽기(/) · S·V·O·C 표시 · 해석 · 그 문장에 나온 단어와 책 주석을 문장 밑에 (10/31 «문장 하나씩 보면서 구조 분석, 밑에 필기 요소 써 주고»)
   // 12/21 «맞으면 색연필로 동그라미, 틀리면 땡 하고 다시 맞히면 세모» → 번호 위에 손으로 그린 채점 표시
-  const CF_MK = { circ: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="맞았어요"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></svg>', tri: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요"><path d="M30 7L54 51 6 50 31 8" pathLength="1"/></svg>', x: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="틀렸어요"><path d="M44 10L15 52" pathLength="1"/></svg>' };
+  const CF_PF = '<defs><filter id="cfPencil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>';
+  const CF_MK = { circ: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></g></svg>', tri: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M30 7L54 51 6 50 31 8" pathLength="1"/></g></svg>', x: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="틀렸어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M44 10L15 52" pathLength="1"/></g></svg>' };
   const SX_L = { S: '주어', V: '동사', O: '목적어', C: '보어', M: '수식어', A: '부사구' };
   function m3Struct(u, ps) {
     const rv = UI.m3rv === `m3rv:${u.id}:${ps.letter}`, RS = (ps.sents || []).map((x, i) => (x.star ? i : -1)).filter((i) => i >= 0);
@@ -10572,7 +10573,7 @@
       else if (!sxOn) h = esc(T.join(' '));
       const W = vocab.filter((w) => !used.has(w.en) && has(sn.en, w)); W.forEach((w) => used.add(w.en));
       const st = sn.star, tk = `${u.id}:${ps.letter}:${i}`, my = (S.m3t || {})[tk] || '';
-      const cfMk = cfr && !cfr.skip ? (cfr.ok ? (cfr.tri ? 'tri' : 'circ') : 'x') : (!cfr && (UI.cfWrong || {})[sk] ? 'x' : '');
+      const cfMk = cfr ? (cfr.ok ? (cfr.tri ? 'tri' : 'circ') : 'x') : ((UI.cfWrong || {})[sk] ? 'x' : '');
       const cfBox = fd && sn.task.mc ? `<div class="cf-q"><span class="cf-tag">${esc(sn.task.q)}</span><div class="cf-mc">${sn.task.ch.map((c, k) => `<button type="button" class="btn sm" data-cfmc="${esc(sk)}" data-v="${k}">${esc(c)}</button>`).join('')}</div><div class="cf-btns"><button type="button" class="cf-skip" data-cfskip="${esc(sk)}">모르겠어요 · 구조 보기</button></div></div>` : fd ? `<div class="cf-q${(UI.cfBuzz === sk) ? ' buzz' : ''}">${UI.cfBuzz === sk ? '<span class="cf-ding">땡!</span>' : ''}<span class="cf-tag sx-${sn.task.k}"><b class="sx-l">${esc(sn.task.lb || sn.task.k)}</b>${esc(sn.task.q)}</span><span class="cf-how">${sel.length === 2 ? '이 부분이 맞으면 확인을 눌러요 · 단어를 다시 누르면 처음부터 골라요' : sel.length === 1 ? '이제 끝 단어를 눌러요 (한 단어면 같은 단어를 한 번 더)' : '첫 단어를 누르고, 끝 단어를 눌러요'}</span><div class="cf-btns">${sel.length ? `<button type="button" class="btn sm" data-cfre="${esc(sk)}">다시 고르기</button>` : ''}${sel.length === 2 ? `<button type="button" class="btn sm primary" data-cfok="${esc(sk)}">확인</button>` : ''}<button type="button" class="cf-skip" data-cfskip="${esc(sk)}">모르겠어요 · 구조 보기</button></div></div>` : '';
       const cfRes = cfr ? `<div class="cf-res ${cfr.ok ? 'ok' : 'no'}">${cfr.ok ? (cfr.sel && (Math.min(...cfr.sel) !== sn.task.from || Math.max(...cfr.sel) !== sn.task.to) ? `${cfr.tri ? '다시 해서 맞았어요' : '한 번에 맞았어요'} · 딱 맞는 범위는 「${esc(T.slice(sn.task.from, sn.task.to + 1).join(' '))}」` : (cfr.tri ? '다시 해서 맞았어요' : '한 번에 맞았어요')) : cfr.skip ? '구조를 보고 다시 확인해요' : sn.task.mc ? `아쉬워요 · 정답은 ${esc(sn.task.ch[sn.task.a])}` : `아쉬워요 · 정답은 「${esc(T.slice(sn.task.from, sn.task.to + 1).join(' '))}」`}<small>${esc(sn.task.q)}</small></div>` : '';
       const ko = fd ? cfBox : (cfRes) + (!sxOn ? `<button type="button" class="sx-open" data-sxopen="${esc(sk)}">${u.subj !== 'm3' && u.subj !== 'core' ? '구조·해석 보기' : '먼저 혼자 끊어 읽어 보고 · 구조 보기 ›'}</button>` : rv || !UI.sxAll ? `<button type="button" class="ch-stk ${(UI.sxPeel || {})[sk] ? 'peel' : ''}" data-chstk data-sk="${esc(sk)}" aria-label="해석 보기"><span>${esc(sn.ko || '')}</span></button>` : `<p class="sx-ko">${esc(sn.ko || '')}</p>`);
@@ -10582,7 +10583,7 @@
         ${st.hint ? `<div class="m3s-r"><b>해석 열쇠</b><span>${esc(st.hint)}</span></div>` : ''}
         ${st.g ? `<div class="m3s-r"><b>문법</b><span>${esc(st.g)}</span></div>` : ''}
         ${(st.ch || []).length ? `<div class="m3s-ch">${st.ch.map((n) => { const cu = CH_UNITS.find((x) => +x.unit === +n); return cu ? `<button type="button" class="m3s-cb" data-chg="${esc(n)}"><small>천일문</small><b>Unit ${esc(n)} ${esc(cu.title || '')}</b><i>›</i></button>` : ''; }).join('')}</div>` : ''}</div>`;
-      return `<div class="sx-s ${st ? 'star' : ''} ${u.subj !== 'm3' ? 'rdq' : ''}" data-si="${i}"><span class="st-ln num${cfMk ? ' cf-mk ' + cfMk + (UI.cfJust === sk ? ' just' : '') : ''}">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : i + 1}${cfMk ? CF_MK[cfMk] : ''}</span><div><p class="sx-en">${h}</p>${ko}${sxOn && sn.kp ? `<div class="cf-kp"><b>핵심</b><p>${esc(sn.kp)}</p>${sn.ksrc ? `<span>${esc(sn.ksrc)}</span>` : ''}</div>` : ''}${sxOn && (sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${sxOn && W.length ? `<div class="sx-w">${W.map((w) => `<span><b>${esc(w.en)}</b> ${esc(w.ko)}</span>`).join('')}</div>` : ''}${sxOn ? star : ''}${m3Inline(u, ps, sn, i)}</div></div>`;
+      return `<div class="sx-s ${st ? 'star' : ''} ${u.subj !== 'm3' ? 'rdq' : ''}" data-si="${i}"><span class="st-ln num${cfMk ? ' cf-mk ' + cfMk + (UI.cfJust === sk ? ' just' : '') : ''}">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : i + 1}${cfMk ? CF_MK[cfMk] : ''}</span><div><p class="sx-en">${h}</p>${ko}${sxOn && sn.kp ? `<div class="cf-kp"><div class="cf-kp-h"><i>★</i><b>${esc(ps.letter)} 주제</b><em>${esc(ps.type || '')}</em>${sn.ksrc ? `<span>${esc(sn.ksrc)}</span>` : ''}</div><p>${esc(sn.kp)}</p></div>` : ''}${sxOn && (sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${sxOn && W.length ? `<div class="sx-w">${W.map((w) => `<span><b>${esc(w.en)}</b> ${esc(w.ko)}</span>`).join('')}</div>` : ''}${sxOn ? star : ''}${m3Inline(u, ps, sn, i)}</div></div>`;
     };
     const SN = ps.sents || [], M = m3Memos(u, ps.letter), myN = RS.filter((i) => ((S.m3t || {})[`${u.id}:${ps.letter}:${i}`] || '').trim().length >= 4).length, rvOk = myN >= RS.length;
     const guide = rv ? `<section class="card st-sec m3-rvg"><div class="st-kick">숙제 · ${esc(ps.letter)} 지문 복습</div><h2>★ 핵심 문장 ${RS.length}개를 내 말로 해석해요</h2><ol><li>★ 문장의 <b>속 단어</b>를 먼저 떠올리고, 모르던 건 눌러서 담아요</li><li><i class="sx-cut">/</i> 끊어 읽기와 S·V 표시를 보면서 <b>내 해석</b>을 써요</li><li>스티커를 떼서 내 해석과 비교해요</li><li>밑의 <b>천일문</b> 단추로 그 문법을 다시 봐요</li></ol></section>` : '';
@@ -10612,7 +10613,7 @@
   // 12/8 «관련 있는 천일문 기본 chapter 칩» → 핵심 유닛마다 이어지는 기본 유닛
   const CORE_BASIC = { 1: [8, 9, 10], 2: [8], 3: [9, 10], 4: [52, 64], 5: [101], 6: [12, 13], 7: [11, 14, 95] };
   // 12/13 «우연히 옆까지 골라진 건 인정해 줘» → 정답 그대로, 또는 정답 + 끝 한 단어 더
-  const cfSelOk = (tk, c) => { const lo = Math.min(...c), hi = Math.max(...c); return [[tk.from, tk.to], ...(tk.alt || [])].some(([f, e]) => (lo === f && hi === e) || (lo <= f && hi >= e && (f - lo) + (hi - e) === 1)); };
+  const cfSelOk = (tk, c) => { const lo = Math.min(...c), hi = Math.max(...c); return [[tk.from, tk.to], ...(tk.alt || [])].some(([f, e]) => (lo === f && hi === e) || (lo <= f && hi >= e && (f - lo) + (hi - e) === 1) || (tk.inner && lo >= f && hi <= e && (lo === f || hi === e))); };  // 12/21 «a scientific finding 이 의미상 주어인데 왜 틀려» → 기본 유닛 문제는 정답 덩어리 안의 앞·뒤 부분도 맞음
   function coreTask(no, s) {
     if (s.ask) return s.ask.mc ? { ...s.ask, k: 'S' } : { ...s.ask };
     const R = (s.roles || []).filter((r) => r.label !== '()');
@@ -10623,7 +10624,7 @@
   }
   const corePU = (no) => { const id = 'core-' + no; if (!OLPU[id]) { const u = coreU(no); if (!u) return null; OLPU[id] = { id, subj: 'core', code: u.bk, title: u.title, notes: { words: [], passages: [{ letter: `Unit ${u.no}`, type: u.title, source: `${u.bk} Ch.${u.chN}`, sents: u.sents.map((s) => ({ ...s, task: s.rep ? null : coreTask(no, s), pts: [...(s.rep ? ['수업 때 같이 본 대표 예문'] : []), ...(s.pts || [])] })) }] } }; } return OLPU[id]; };
   // 12/21 «기본·핵심·완성에서 해당하는 문장 다 · S V 나누는 거 · 의미상의 주어를 클릭하세요처럼» → 기본 유닛 「문장으로 이해하기」도 핵심과 같은 구조분석(첫 단어·끝 단어 눌러 찾기 → 구조·해석)
-  const gbPU = (un) => { const id = 'gb-' + un.unit; if (!OLPU[id]) OLPU[id] = { id, subj: 'core', code: '천일문 기본', title: un.title, notes: { words: [], passages: [{ letter: `Unit ${un.unit}`, type: un.title, source: '천일문 기본·핵심·완성', sents: (un.sentences || []).map((x) => ({ ...x, tokens: x.tokens || String(x.en || '').split(' '), roles: x.roles || [], cuts: x.cuts || [], task: x.ask ? { k: 'S', lb: '문제', ...x.ask } : null, pts: [], kp: x.point || '', ksrc: x.src || '' })) }] } }; return OLPU[id]; };
+  const gbPU = (un) => { const id = 'gb-' + un.unit; if (!OLPU[id]) OLPU[id] = { id, subj: 'core', code: '천일문 기본', title: un.title, notes: { words: [], passages: [{ letter: `Unit ${un.unit}`, type: un.title, source: '천일문 기본·핵심·완성', sents: (un.sentences || []).map((x) => ({ ...x, tokens: x.tokens || String(x.en || '').split(' '), roles: x.roles || [], cuts: x.cuts || [], task: x.ask ? { k: 'S', lb: '문제', inner: 1, ...x.ask } : null, pts: [], kp: x.point || '', ksrc: x.src || '' })) }] } }; return OLPU[id]; };
   function coreSet(no) {
     const id = 'core4:' + no; if (NXSETS[id]) return NXSETS[id]; const u = coreU(no); if (!u || !(u.qs || []).length) return null;
     const qs = u.qs.map((z, k) => ({ i: `core4:${no}:${k}`, t: 'mc', q: z.ask || String(z.q).split('<br>')[0], p: z.ask ? z.p : String(z.q).split('<br>').slice(1).join('<br>') || undefined, ...(z.ask && /<u>|<br>/.test(z.p || '') ? {} : {}), ch: z.ch, a: +z.a, exp: z.why || '', cat: z.sec ? z.sec.replace(/^심화 /, '') : `${cuNm(no)} 판별`, ty: '판별' }));
@@ -11387,7 +11388,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612211459'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612211619'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
