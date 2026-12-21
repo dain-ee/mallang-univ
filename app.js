@@ -1511,6 +1511,8 @@
   const mgBar = (a, b) => `<span class="mg-bar"><i style="width:${b ? Math.round((a / b) * 100) : 0}%"></i></span>`;
   const mgIc = (c) => `<span class="mg-ic mg-${c.cl}">${ic(c.ic)}</span>`;
   const MG_CK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.4 3.4L15 7"/></svg>';
+  // 12/22 «69강 중 2강 들었는데 왜 0%» → 조금이라도 들었으면 1%부터
+  const mgUp = (x) => (x <= 0 ? 0 : x < 1 ? 1 : Math.min(100, Math.floor(x)));
   const mgDo2 = (p, cl, big) => `<span class="mg-do ${big || ''} mg-${cl} ${p >= 100 ? 'ok' : p ? '' : 'z'}" role="img" aria-label="${p}% 들었어요"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" pathLength="100" style="--p:${p}"/></svg><b class="num">${p}<i>%</i></b></span>`;
   const mgDo = (c, l) => mgDo2(mgDone(c, l) ? 100 : mgPct(c, l), c.cl);
   // 나갈 쪽: 이 강의 쪽부터 다음 강의 쪽 앞까지 (제목에 「~8p」가 있으면 그대로)
@@ -1545,7 +1547,7 @@
     const rows = MG.map((c, i) => {
       const sg = c.seg.filter((s) => s.a <= B && s.b >= A); if (!sg.length) return '';
       const a = sg[0].a, s1 = sg[sg.length - 1], b = addD(s1.b > B ? B : s1.b, 1), L = c.lec.filter((l) => l.no <= s1.n && !(mgDone(c, l) && (mgDay(c, l) || '') < A)), m = L.reduce((q, l) => q + l.m, 0), hv = L.reduce((q, l) => q + l.m * (mgDone(c, l) ? 1 : mgPct(c, l) / 100), 0), f = m ? hv / m : 0, dn = L.filter((l) => mgDone(c, l)).length;
-      const go = t < a ? 0 : Math.min(1, mgDD(a, t) / Math.max(1, mgDD(a, s1.b))), late = f < 1 && f + 0.04 < go && !(c.end && c.end < t) ? Math.max(1, Math.round(((go - f) * m) / 45)) : 0, p = Math.floor(f * 100);
+      const go = t < a ? 0 : Math.min(1, mgDD(a, t) / Math.max(1, mgDD(a, s1.b))), late = f < 1 && f + 0.04 < go && !(c.end && c.end < t) ? Math.max(1, Math.round(((go - f) * m) / 45)) : 0, p = mgUp(f * 100);
       return `<button type="button" class="mg-gr" data-mgc="${c.id}">${mgIc(c)}<span class="mg-gn"><b>${esc(c.subj)}${late ? `<em class="mg-lt">${late}강 밀림</em>` : ''}</b><small>${esc(mgBk(c))} · ${dn}/${L.length}강</small></span><span class="mg-gt">${ln}<i class="mg-now" style="left:${x(t)}%"></i><span class="mg-gb mg-${c.cl} ${f > 0.75 ? 'fu' : ''}" style="left:${x(a)}%;width:${(mgDD(a, b) / all) * 100}%"><u style="width:${f * 100}%;--i:${i}"></u><small>${+s1.b.slice(5, 7)}/${+s1.b.slice(8)}까지</small></span></span>${mgDo2(p, c.cl)}</button>`;
     }).join('');
     return `<div class="mg-gan"><div class="mg-gh"><span></span><span class="mg-gt">${M.map((m) => `<b style="left:${m[1]}%;width:${m[2]}%">${m[0]}월</b>`).join('')}${ln}</span><span></span></div><div class="mg-gh mg-gh2"><span></span><span class="mg-gt"><b class="mg-nl" style="left:${x(t)}%">오늘</b></span><span></span></div>${rows}</div>`;
@@ -1617,7 +1619,7 @@
     const groups = mgGroups(c).map((g, i) => { const dn = g.L.filter((l) => mgDone(c, l)).length, m = g.L.reduce((q, l) => q + l.m, 0), op = g.L.includes(nx) || g.L.some((l) => T.includes(l)); return `<details class="mg-gp" ${op ? 'open' : ''}><summary><span class="mg-gi ${dn === g.L.length ? 'ok' : ''}">${dn === g.L.length ? '✓' : i + 1}</span><span class="mg-gx"><b>${esc(g.t)}</b><small>${g.L.length}강 · ${mgHm(m)}</small>${mgBar(dn, g.L.length)}</span><span class="num mg-gc">${dn}/${g.L.length}</span><i class="mg-ch" aria-hidden="true"></i></summary><div class="mg-tl">${g.L.map(row).join('')}</div></details>`; }).join('');
     const plan = c.seg.map((s) => { const A = c.lec.filter((l) => l.no <= s.n), dn = A.filter((l) => mgDone(c, l)).length; return `<div class="mg-pl"><span>${md(s.a)} ~ ${md(s.b)}</span><b>${esc(s.t)}</b><span class="num">${dn >= A.length ? '끝' : `${dn}/${A.length}강`}</span></div>`; }).join('');
     const restM = c.lec.filter((l) => !mgDone(c, l)).reduce((a, l) => a + mgLeft(c, l), 0);
-    return `<div class="mg-h1"><h1 class="h1">인강</h1>${mgLive()}</div><div class="st-wrap">${side}<div class="st-main"><section class="card mg-top mg-${c.cl}"><div class="card-h">${mgTt(c)}</div><div class="mg-topr">${mgDo2(Math.floor((c.lec.reduce((q, l) => q + l.m * (mgDone(c, l) ? 1 : mgPct(c, l) / 100), 0) / c.lec.reduce((q, l) => q + l.m, 0)) * 100), c.cl, 'big')}<p><b>${c.lec.length}강 중 ${n}강 들었어요</b>${restM ? `${mgHm(restM)} 남았어요` : '다 들었어요'}${c.note ? ` · ${esc(c.note)}` : ''}</p></div>${plan}${nx ? `<a class="btn primary big block mg-go" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-top:16px">No.${nx.no}부터 듣기</a>` : ''}</section><section class="card"><div class="card-h"><h2>강의 목록</h2><span class="tiny">들은 강의 ${n}개</span></div><div class="mg-gps mg-${c.cl}">${groups}</div></section></div></div>`;
+    return `<div class="mg-h1"><h1 class="h1">인강</h1>${mgLive()}</div><div class="st-wrap">${side}<div class="st-main"><section class="card mg-top mg-${c.cl}"><div class="card-h">${mgTt(c)}</div><div class="mg-topr">${mgDo2(mgUp((c.lec.reduce((q, l) => q + l.m * (mgDone(c, l) ? 1 : mgPct(c, l) / 100), 0) / c.lec.reduce((q, l) => q + l.m, 0)) * 100), c.cl, 'big')}<p><b>${c.lec.length}강 중 ${n}강 들었어요</b>${restM ? `${mgHm(restM)} 남았어요` : '다 들었어요'}${c.note ? ` · ${esc(c.note)}` : ''}</p></div>${plan}${nx ? `<a class="btn primary big block mg-go" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-top:16px">No.${nx.no}부터 듣기</a>` : ''}</section><section class="card"><div class="card-h"><h2>강의 목록</h2><span class="tiny">들은 강의 ${n}개</span></div><div class="mg-gps mg-${c.cl}">${groups}</div></section></div></div>`;
   }
   function mgOpen(cid, no) {
     const c = mgC(cid), l = mgL(c, no); if (!l) return; const k = c.id + ':' + l.no, dn = mgDone(c, l), my = mgMy(c, l), p = mgPct(c, l);
@@ -2944,14 +2946,33 @@
     return false;
   }
   // 12/22 «"잘했어요" 하고 끝나면 다 했다는 화면 나오고 숙제 목록으로 돌아가는 거 맞지?» → 서울대 준비 레슨은 앱 위에 통째로 띄우고, 끝내면 기록 → 숙제 목록 → 완주 창
-  function snuOpen(h, g) {
+  function snuOpen(h, g, fresh) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="${g.id}.html?v=202612212125" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    const at = (S.snu || {})[g.id];
+    // 12/22 «다 했는데 다시 들어가면 새로 시작하냐 → 결과 페이지랑 새로 풀기·내가 푼 거 다시 보기, 아래 숙제 목록으로»
+    if (at && !fresh) {
+      const L = (S.snuLog || {})[g.id], C = '①②③';
+      const mk = (o, i, picks, ans) => { const was = picks.indexOf(o), ok = o === ans, tried = picks.length && picks[0] !== ans;
+        return `<li class="${was >= 0 ? (ok ? 'ok' : 'no') : ''}"><span class="n">${C[i]}</span><span class="t">${esc(o === 'short' ? '짧은 조각' : o === 'long' ? '긴 조각' : o + '조각')}</span>${was >= 0 ? (ok ? `<em>${tried ? '다시 해서 맞혔어요' : '맞혔어요'}</em>` : '<em>처음에 고른 답</em>') : ok ? '<em class="a">정답</em>' : ''}</li>`; };
+      const rv = L ? `<section class="snu-rv" id="snuRv" hidden><h3>내가 푼 것</h3>
+        <div class="snu-q"><p class="p">1. 긴 DNA 줄에서 GAATTC 자리 찾기</p><p class="r">${L.miss ? `다른 곳을 ${L.miss}번 누른 뒤에 찾았어요` : '한 번에 찾았어요'}</p></div>
+        <div class="snu-q"><p class="p">2. 고리 DNA를 두 군데 자르면 몇 조각이 될까요?</p><ol>${['1', '2', '3'].map((o, i) => mk(o, i, L.q1 || [], '2')).join('')}</ol></div>
+        <div class="snu-q"><p class="p">3. 전기를 켜면 어느 조각이 더 멀리 내려갈까요?</p><ol>${['long', 'short'].map((o, i) => mk(o, i, L.q2 ? [L.q2] : [], 'short')).join('')}</ol><p class="r">짧은 조각은 그물에 덜 걸려서 더 멀리 가요</p></div></section>`
+        : `<section class="snu-rv" id="snuRv" hidden><p class="r">이 레슨은 푼 기록이 남기 전에 끝내서, 고른 답은 보여 줄 수 없어요. 「처음부터 다시 풀기」로 다시 볼 수 있어요.</p></section>`;
+      ov.innerHTML = `<div class="snu-res"><img class="snu-em" src="assets/snu/emblem.png" alt="서울대학교"><p class="eb">서울대 LESEC 준비</p><h1>${esc(h.title.replace(/^서울대 LESEC 준비 · /, ''))}<br>다 했어요</h1><p class="sub">${md(atDay(at))} ${new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}에 끝냈어요</p>
+        <ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>
+        <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
+        <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612212250" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
-    const onMsg = (e) => { const m = e.data || {}; if (m.type !== 'snuDone' || m.id !== g.id) return; S.snu = S.snu || {}; if (!S.snu[g.id]) { S.snu[g.id] = Date.now(); save('snu'); } close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
+    const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
+    const onMsg = (e) => { const m = e.data || {}; if (m.type !== 'snuDone' || m.id !== g.id) return; S.snu = S.snu || {}; const first = !S.snu[g.id]; S.snu[g.id] = S.snu[g.id] || Date.now(); if (m.log) { S.snuLog = { ...(S.snuLog || {}), [g.id]: m.log }; } save('snu', 'snuLog'); if (first) back(); else { close(); snuOpen(h, g); } };
     ov.querySelector('.snu-x').onclick = close; window.addEventListener('message', onMsg);
+    const rvb = ov.querySelector('[data-snurv]'); if (rvb) rvb.onclick = () => { const r = ov.querySelector('#snuRv'); r.hidden = !r.hidden; rvb.textContent = r.hidden ? '내가 푼 거 다시 보기' : '접기'; if (!r.hidden) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    const reb = ov.querySelector('[data-snure]'); if (reb) reb.onclick = () => { close(); snuOpen(h, g, 1); };
+    const bk = ov.querySelector('[data-snuback]'); if (bk) bk.onclick = back;
   }
   function hwGoStart(h) { const g = h.go; if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c' }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
   function hwSheet(id) {
@@ -3069,7 +3090,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612212125', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612212250', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11421,7 +11442,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612212125'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612212250'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

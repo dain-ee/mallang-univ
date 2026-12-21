@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 서울대 LESEC 준비</title>
-<link rel="stylesheet" href="app.css?v=202612212125">
+<link rel="stylesheet" href="app.css?v=202612212250">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font-family:"Pretendard",-apple-system,sans-serif;color:#191f28;-webkit-font-smoothing:antialiased}
@@ -244,7 +244,7 @@ h2 .q{color:#3182f6;margin-right:4px}
 <div class="bsh" id="bsh"></div>
 <script>
 const SEQ='TTACGCTAGGAATTCAGTCCATG', SITE=9;
-let step=0, found=false, cut=false, ran=false;
+let step=0, found=false, cut=false, ran=false; const LOG={miss:0,q1:[],q2:null};
 const $=s=>document.querySelector(s);
 const S=[
  {cta:'가위로 잘라 보기', html:()=>`<p class="eb">서울대 LESEC 준비 · 제한효소</p>
@@ -310,11 +310,11 @@ function bind(){
  if(step===0){ const g=$('#go'); g.onclick=()=>{ const d=$('#demo'); g.disabled=true; d.classList.add('aim');
    setTimeout(()=>d.classList.add('cut'),700); setTimeout(()=>{ d.classList.add('done'); $('#cap').innerHTML='<b>G</b> 와 <b>AATTC</b> 사이가 잘려 두 조각이 됐어요'; g.disabled=false; g.textContent='다음'; g.onclick=()=>go(1); },1150); }; }
  if(step===1){ $('#seq').onclick=e=>{ const b=e.target.closest('b'); if(!b||found) return; const i=+b.dataset.i;
-   if(i>=SITE&&i<SITE+6){ found=true; for(let k=SITE;k<SITE+6;k++) $(`[data-i="${k}"]`).classList.add('hit');
+   if(i>=SITE&&i<SITE+6){ found=true; LOG.found=1; for(let k=SITE;k<SITE+6;k++) $(`[data-i="${k}"]`).classList.add('hit');
      setTimeout(()=>sheet(true,'찾았어요!','G A A T T C, 여기가 EcoRI가 자르는 자리예요.','가위는 맨 앞 G와 그다음 A 사이를 잘라요.','다음',()=>go(2)),450); }
-   else { b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),600); sheet(false,'여기는 아니에요','G 다음에 A, A, T, T, C가 차례로 오는 곳을 찾아요.','','다시 찾기'); } }; }
+   else { LOG.miss++; b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),600); sheet(false,'여기는 아니에요','G 다음에 A, A, T, T, C가 차례로 오는 곳을 찾아요.','','다시 찾기'); } }; }
  if(step===2){ $('#q1').onclick=e=>{ const b=e.target.closest('.tile'); if(!b||cut) return;
-   if(b.dataset.v==='2'){ cut=true; b.classList.add('pick'); $('#rb').classList.add('split');
+   LOG.q1.push(b.dataset.v); if(b.dataset.v==='2'){ cut=true; b.classList.add('pick'); $('#rb').classList.add('split');
      setTimeout(()=>sheet(true,'정답이에요!','노란 점 두 곳에서 툭 끊겨서 두 조각이 됐어요.','고리는 끝이 없어서, 자른 곳 수만큼 조각이 나와요.','다음',()=>go(3)),1300); }
    else { b.classList.remove('wr'); void b.offsetWidth; b.classList.add('wr'); sheet(false,'다시 생각해 봐요', b.dataset.v==='1'?'한 군데만 자르면 고리가 한 줄로 펴지기만 해요.':'고리는 끝이 없어요. 자른 곳이 두 군데면?','','다시 고르기'); } }; }
  if(step===3){ let guess=null; const g=$('#go'), gb=$('#gb');
@@ -323,8 +323,8 @@ function bind(){
    $('#q2').onclick=e=>{ const b=e.target.closest('.tile'); if(!b||!gb.classList.contains('load')||ran) return; [...$('#q2').children].forEach(x=>x.classList.remove('pick')); b.classList.add('pick'); guess=b.dataset.v;
      g.disabled=false; g.textContent='⚡ 전기 켜기'; g.onclick=()=>{ if(ran) return; ran=true; g.disabled=true; gb.classList.add('run'); $('#cap2').textContent='전기를 켰어요. 조각들이 아래로 내려가요';
        setTimeout(()=>{ gb.classList.add('lab'); $('#cap2').textContent='짧은 조각(주황)이 더 멀리 내려갔어요'; },2300);
-       setTimeout(()=>{ const ok=guess==='short'; sheet(ok, ok?'예상이 맞았어요!':'아쉬워요, 반대예요','짧은 조각이 더 멀리 가요.','젤은 촘촘한 그물이라 긴 조각은 자꾸 걸려 조금만 가고, 짧은 조각은 쉽게 빠져나가 멀리 가요. 그래서 내려간 거리로 조각 길이를 알 수 있어요.','정리하기',()=>go(4)); },3100); }; }; }
- if(step===4){ $('#re').onclick=()=>{ found=cut=ran=false; go(0); }; $('#go').onclick=()=>{ $('#go').textContent='잘했어요!'; $('#go').disabled=true; if(window.parent!==window) setTimeout(()=>window.parent.postMessage({type:'snuDone',id:'snu'},'*'),700); }; }
+       setTimeout(()=>{ const ok=guess==='short'; LOG.q2=guess; sheet(ok, ok?'예상이 맞았어요!':'아쉬워요, 반대예요','짧은 조각이 더 멀리 가요.','젤은 촘촘한 그물이라 긴 조각은 자꾸 걸려 조금만 가고, 짧은 조각은 쉽게 빠져나가 멀리 가요. 그래서 내려간 거리로 조각 길이를 알 수 있어요.','정리하기',()=>go(4)); },3100); }; }; }
+ if(step===4){ $('#re').onclick=()=>{ found=cut=ran=false; LOG.miss=0; LOG.q1=[]; LOG.q2=null; LOG.found=0; go(0); }; $('#go').onclick=()=>{ $('#go').textContent='잘했어요!'; $('#go').disabled=true; if(window.parent!==window) setTimeout(()=>window.parent.postMessage({type:'snuDone',id:'snu',log:LOG},'*'),700); }; }
 }
 draw();
 </script>

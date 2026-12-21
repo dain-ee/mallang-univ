@@ -7162,3 +7162,32 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
   .mg-home .mg-row .mg-pdf, .mg-home .mg-row .mg-pdf-x { width: auto; padding: 0 8px !important; }
 }
 @media (max-width: 640px) { .mg-home .card-h { flex-wrap: wrap; row-gap: 6px; } .mg-home .card-h .mg-live { margin-left: 0; max-width: 100%; white-space: normal; } }
+
+/* 12/22 서울대 LESEC 준비: 다 한 레슨을 다시 열면 결과 페이지 */
+.snu-ov:has(.snu-res) { overflow-y: auto; }
+.snu-res { max-width: 560px; margin: 0 auto; padding: 56px 24px 48px; }
+.snu-res .snu-em { width: 64px; height: 64px; object-fit: contain; animation: snuIn .4s cubic-bezier(.2, 0, 0, 1) both; }
+.snu-res .eb { margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: var(--blue); }
+.snu-res h1 { margin: 0; font-size: 26px; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+.snu-res .sub { margin: 8px 0 24px; font-size: 15px; color: var(--t2); }
+.snu-sum { list-style: none; margin: 0 0 24px; padding: 16px 20px; border-radius: 16px; background: #f2f4f6; display: grid; gap: 10px; font-size: 15px; line-height: 1.55; color: #333d4b; }
+.snu-sum li::before { content: '✓'; margin-right: 8px; color: #03b26c; font-weight: 700; }
+.snu-bt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.snu-bt .btn { height: 52px; font-size: 15px; }
+.snu-rv { margin-top: 24px; display: grid; gap: 12px; animation: snuIn .3s cubic-bezier(.2, 0, 0, 1) both; }
+.snu-rv h3 { margin: 0; font-size: 18px; }
+.snu-q { padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #e5e8eb inset; }
+.snu-q .p { margin: 0 0 10px; font-size: 16px; font-weight: 700; color: #191f28; }
+.snu-q .r, .snu-rv > .r { margin: 8px 0 0; font-size: 14px; color: var(--t2); }
+.snu-q ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.snu-q li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: #f9fafb; font-size: 15px; color: #4e5968; }
+.snu-q li .n { font-weight: 700; color: #8b95a1; }
+.snu-q li em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 600; }
+.snu-q li.ok { background: #e8f3ff; color: #191f28; } .snu-q li.ok em { color: #1b64da; }
+.snu-q li.no { text-decoration: line-through; color: #8b95a1; } .snu-q li.no em { text-decoration: none; color: #8b95a1; }
+.snu-q li em.a { color: #1b64da; }
+.snu-back { width: 100%; height: 56px; margin-top: 24px; font-size: 16px; }
+.snu-rv[hidden] { display: none; }
+.snu-q li.no { text-decoration: none; } .snu-q li.no .t { text-decoration: line-through; }
+.snu-back { border: 0; border-radius: 16px; background: #3182f6; color: #fff; font-weight: 700; cursor: pointer; transition: transform .15s cubic-bezier(.2, 0, 0, 1), background-color .15s; }
+.snu-back:hover { background: #1b64da; } .snu-back:active { transform: scale(.96); }
