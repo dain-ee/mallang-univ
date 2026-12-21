@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 서울대 LESEC 준비</title>
-<link rel="stylesheet" href="app.css?v=202612212041">
+<link rel="stylesheet" href="app.css?v=202612212046">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font-family:"Pretendard",-apple-system,sans-serif;color:#191f28;-webkit-font-smoothing:antialiased}
@@ -245,7 +245,7 @@ const SEQ='TTACGCTAGGAATTCAGTCCATG', SITE=9;
 let step=0, found=false, cut=false, ran=false;
 const $=s=>document.querySelector(s);
 const S=[
- {cta:'가위로 잘라 보기', html:()=>`<p class="eb">서울대 준비 1편 · 제한효소</p>
+ {cta:'가위로 잘라 보기', html:()=>`<p class="eb">서울대 LESEC 준비 · 제한효소</p>
   <h2>제한효소는<br>DNA를 자르는 가위예요</h2>
   <div class="band y" id="demo"><span class="scis"><img src="icons/2702.svg" alt=""></span>
    <div class="dna"><span class="g l">${[...'TCTAGG'].map((c,i)=>`<b class="${i===5?'s':''}">${c}</b>`).join('')}</span><span class="gap"></span><span class="g r">${[...'AATTCA'].map((c,i)=>`<b class="${i<5?'s':''}">${c}</b>`).join('')}</span></div>
@@ -325,4 +325,57 @@ function bind(){
  if(step===4){ $('#re').onclick=()=>{ found=cut=ran=false; go(0); }; $('#go').onclick=()=>{ $('#go').textContent='잘했어요!'; $('#go').disabled=true; if(window.parent!==window) setTimeout(()=>window.parent.postMessage({type:'snuDone',id:'snu'},'*'),700); }; }
 }
 draw();
-</script></body></html>
+</script>
+<script>
+/* 12/21 «서울대도 똑같이 질문이랑 밑줄 필기»: 앱과 같은 표시 막대(형광펜·밑줄·필기·질문). 기록은 앱(정윤 서버)에 남아요 */
+(()=>{
+ const B=(()=>{ try{ return window.parent!==window && window.parent.__snuMk; }catch(e){ return null; } })(); if(!B) return;
+ const C=['y','p','b','g','v'], BL='p, li, h1, h2, h3, h4, .cap, td, th';
+ const root=()=>document.getElementById('stage')||document.querySelector('.wrap')||document.body;
+ const key=()=>'s'+step;
+ const blocks=()=>[...root().querySelectorAll(BL)].filter(b=>!b.closest('button, .mk-note, .mk-bar, #intro')&&!b.querySelector(BL));
+ const texts=b=>{ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.mk-note, sup.mk-n, button')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); const a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function wrap(b,m){ const T=texts(b); let pos=0, done=false; const a=m.o, z=m.o+m.t.length;
+   for(const n of T){ const L=n.nodeValue.length, s0=pos, e0=pos+L; pos=e0; if(e0<=a||s0>=z) continue;
+     const r=document.createRange(); r.setStart(n,Math.max(0,a-s0)); r.setEnd(n,Math.min(L,z-s0)); const mk=document.createElement('mark'); mk.className=`mk mk-${m.c}${m.u?' mk-u':''}`; mk.dataset.mk=m.id; try{ r.surroundContents(mk); done=true; }catch(e){} }
+   return done; }
+ function apply(){ root().querySelectorAll('.mk-note, sup.mk-n').forEach(x=>x.remove()); root().querySelectorAll('mark.mk').forEach(x=>x.replaceWith(...x.childNodes));
+   const BS=blocks(), L=B.get(key()), A=B.notes(); let k=0;
+   for(const m of L){ const b=BS[m.b]; if(b) wrap(b,m); }
+   for(const e of A.slice().reverse()){ const ms=L.filter(m=>m.n===e.id); if(!ms.length) continue; const last=[...root().querySelectorAll(`mark.mk[data-mk="${ms[ms.length-1].id}"]`)].pop(); if(!last) continue; k++;
+     const sup=document.createElement('sup'); sup.className='mk-n'; sup.textContent=k; last.after(sup);
+     const d=document.createElement('span'); d.className='mk-note'+(e.k==='q'?' mk-note-q':''); d.innerHTML=`<button type="button" class="mk-nx" data-mknx="${e.id}" aria-label="필기 지우기">×</button><b>${k}</b><span>${e.k==='q'?'<em>질문</em> ':''}${esc(e.body)}${e.k==='q'?`<i>${e.a?esc(e.a):'답을 기다리고 있어요'}</i>`:''}</span>`; (BS[ms[ms.length-1].b]||last.parentNode).appendChild(d); } }
+ const d0=draw; window.draw=draw=function(){ const r=d0.apply(this,arguments); setTimeout(apply,30); return r; };
+ const bar=document.createElement('div'); bar.className='mk-bar'; bar.hidden=true; document.body.appendChild(bar);
+ let cur=null; const hide=()=>{ bar.hidden=true; bar.dataset.mode=''; cur=null; };
+ const place=r=>{ bar.hidden=false; const w=bar.offsetWidth||280, h=bar.offsetHeight||56; bar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'; let t=r.bottom+12; if(t+h>innerHeight-8) t=r.top-h-12>=8?r.top-h-12:Math.max(8,innerHeight-h-8); bar.style.top=t+'px'; };
+ const menu=()=>{ const row=(u,lb)=>`<div class="mk-row"><span class="mk-lb">${lb}</span>${C.map((c,i)=>`<button type="button" class="mk-sw mk-${c}${u?' mk-u':''}" data-mkc="${c}" data-mku="${u}" aria-label="${lb} 색 ${i+1}"><i>가</i></button>`).join('')}</div>`;
+   bar.innerHTML=`${row(0,'형광펜')}${row(1,'밑줄')}<div class="mk-row mk-acts">${B.who()==='정윤'?'<button type="button" class="mk-md mk-ask" data-mka="q">질문</button>':''}<button type="button" class="mk-md" data-mka="m">필기</button></div>`; };
+ function add(c,u,nid){ const rg=cur.rg, BS=blocks(), L=B.get(key()), out=[];
+   for(const b of BS){ if(!rg.intersectsNode(b)) continue; const T=texts(b); let off=0, t='', first=-1;
+     for(const n of T){ const len=n.nodeValue.length; if(rg.intersectsNode(n)){ const a=n===rg.startContainer?rg.startOffset:0, z=n===rg.endContainer?rg.endOffset:len; if(z>a){ if(first<0) first=off+a; t+=n.nodeValue.slice(a,z); } } off+=len; }
+     if(first<0||!t.trim()) continue; const m={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),b:BS.indexOf(b),o:first,t,c,u:u?1:0}; if(nid) m.n=nid; L.push(m); out.push(m.id); }
+   B.set(key(),L); apply(); for(const id of out) root().querySelectorAll(`mark.mk[data-mk="${id}"]`).forEach(x=>x.classList.add('mk-new')); }
+ document.addEventListener('selectionchange',()=>{ clearTimeout(bar.t); bar.t=setTimeout(()=>{ const sel=getSelection(); const an=sel&&sel.anchorNode, ae=an&&(an.nodeType===1?an:an.parentElement); if(ae&&ae.closest('.mk-bar')) return;
+   const t=sel&&String(sel).trim(); if(!t||!sel.rangeCount||sel.isCollapsed){ if(bar.dataset.mode!=='form') hide(); return; }
+   const rg=sel.getRangeAt(0); if(!root().contains(rg.commonAncestorContainer)||(ae&&ae.closest('button, #intro'))) return hide(); if(bar.dataset.mode==='form') return;
+   cur={rg:rg.cloneRange(),sel:t,rect:rg.getBoundingClientRect()}; menu(); place(cur.rect); },180); });
+ bar.addEventListener('pointerdown',e=>{ if(!e.target.closest('textarea')) e.preventDefault(); });
+ bar.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b||!cur) return;
+   if(b.dataset.mkc){ add(b.dataset.mkc,b.dataset.mku==='1'); getSelection().removeAllRanges(); hide(); return; }
+   if(b.dataset.mkx!=null){ hide(); return; }
+   if(b.dataset.mka){ const k=b.dataset.mka; bar.dataset.mode='form'; bar.innerHTML=`<div class="mk-form"><p class="mk-sel">${esc(cur.sel.slice(0,80))}${cur.sel.length>80?'…':''}</p><textarea id="mk-ta" class="mk-ta" rows="3" placeholder="${k==='q'?'이 부분에서 궁금한 것을 적어요':'이 문장 옆에 적을 필기를 써요'}"></textarea><div class="mk-fb"><button type="button" class="mk-md" data-mkx>닫기</button><button type="button" class="mk-md mk-go" data-mksend="${k}">${k==='q'?'물어보기':'붙이기'}</button></div></div>`; place(cur.rect); setTimeout(()=>bar.querySelector('#mk-ta').focus(),30); return; }
+   if(b.dataset.mksend){ const k=b.dataset.mksend, body=bar.querySelector('#mk-ta').value.trim(); if(!body) return; const ctx=(root().textContent||'').replace(/\s+/g,' ').trim().slice(0,3000), at=(root().querySelector('h2, h1')||{}).textContent||'';
+     const pend=B.ask(k,cur.sel,body,ctx,at.trim()); const r0=await Promise.race([pend,new Promise(r=>setTimeout(()=>r(null),50))]);
+     const id=r0?r0.id:B.notes()[0].id; add(k==='q'?'b':'y',0,id); getSelection().removeAllRanges();
+     if(k==='m'){ hide(); return; }
+     bar.innerHTML=`<div class="mk-form"><div class="mk-sel">${esc(body)}</div><p class="mk-wait"><i></i><i></i><i></i> 답을 쓰고 있어요</p></div>`;
+     const r=await pend; apply(); bar.innerHTML=`<div class="mk-form"><div class="mk-sel">${esc(body)}</div><div class="mk-ans">${r.a?esc(r.a):'지금은 바로 답을 못 받았어요. 질문은 질문 탭에 남겨 뒀고, 선생님이 보고 답해 줄게요.'}</div><div class="mk-fb"><button type="button" class="mk-md" data-mkx>닫기</button></div></div>`; return; } });
+ document.addEventListener('click',e=>{ const nx=e.target.closest&&e.target.closest('[data-mknx]'); if(nx){ const id=nx.dataset.mknx; B.set(key(),B.get(key()).filter(m=>m.n!==id)); B.drop(id); apply(); return; }
+   const m=e.target.closest&&e.target.closest('mark.mk'); if(m&&!String(getSelection()).trim()){ const L=B.get(key()), mm=L.find(x=>x.id===m.dataset.mk); if(mm&&mm.n) return; B.set(key(),L.filter(x=>x.id!==m.dataset.mk)); apply(); return; }
+   if(!bar.contains(e.target)&&bar.dataset.mode!=='form'&&!String(getSelection()).trim()) hide(); });
+ setTimeout(apply,300);
+})();
+</script>
+</body></html>

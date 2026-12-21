@@ -2947,7 +2947,7 @@
   function snuOpen(h, g) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="${g.id}.html?v=202612212041" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="${g.id}.html?v=202612212046" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const onMsg = (e) => { const m = e.data || {}; if (m.type !== 'snuDone' || m.id !== g.id) return; S.snu = S.snu || {}; if (!S.snu[g.id]) { S.snu[g.id] = Date.now(); save('snu'); } close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3069,7 +3069,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612212041', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612212046', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11043,6 +11043,15 @@
       const mm = ((S.mk || {})[mkKey()] || []).find((x) => x.id === m.dataset.mk); if (mm && mm.n) { toast('필기가 달린 줄은 필기 칸 오른쪽 위 ×로 지워요'); return; }
       mkDrop([m.dataset.mk]); save('mk'); });
     addEventListener('scroll', () => { if (!bar.hidden && bar.dataset.mode !== 'form' && !(String(window.getSelection()).trim())) hide(); }, { passive: true });
+    // 12/21 «서울대도 똑같이 질문이랑 밑줄 필기 하게»: 서울대 LESEC 준비 레슨(따로 띄운 화면)이 표시·필기·질문을 앱 기록에 남기는 다리
+    window.__snuMk = {
+      who: () => ST.name || U.who,
+      get: (k) => ((S.mk || {})['snu:' + k] || []).slice(),
+      set: (k, L) => { S.mk = S.mk || {}; if (L.length) S.mk['snu:' + k] = L; else delete S.mk['snu:' + k]; save('mk'); },
+      notes: () => (S.ask || []).filter((x) => x.snu),
+      ask: async (k, sel, body, ctx, at) => { const e = { id: 'a' + Date.now().toString(36), at: Date.now(), k, sel: String(sel).slice(0, 300), body: String(body).slice(0, 1200), title: '서울대 LESEC 준비 · ' + at, tab: 'hw', run: null, snu: at }; S.ask = [e, ...(S.ask || [])].slice(0, 60); save('ask'); const a = k === 'q' ? await askAi(e, ctx) : ''; return { id: e.id, a }; },
+      drop: (id) => { S.ask = (S.ask || []).filter((x) => x.id !== id); save('ask'); },
+    };
     const mkR0 = render; render = function () { const r = mkR0.apply(this, arguments); setTimeout(mkApply, 30); setTimeout(ebCvFill, 40); return r; };
     setTimeout(mkApply, 600);
   })();
@@ -11412,7 +11421,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612212041'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612212046'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
