@@ -62,7 +62,7 @@
   // 11/7 선생님 «밀린 걸 하면 오늘 거에 밀린 걸 한 게 되어야지, 지난날에 한 걸로 되면 안 되지»: 끝낸 날 = doneAt 날짜 (마감 날이 아니라)
   const hwDoneToday = (h) => hwDone(h) && h.due && (h.due === today() || (h.due < today() && atDay(hwDoneAt(h) || 0) === today()));
   // 11/9 주아 «밀린 걸 오늘 했는데 오늘 할 것에서 사라짐»: 그래머 숙제는 푼 기록 시각으로 끝낸 날을 알아요
-  const hwGoAt = (h) => { const g = h.go; if (g && g.kind === 'snu') return (S.snu || {})[g.id] || 0; if (g && g.kind === 'lv') return ((S.lv || {})['d:' + lvKeyG(g)] || {}).fa || 0; if (!g || g.kind !== 'gram') return 0; const u = jgU(g.unit); return u ? Math.max(0, ...jgQs(u, g.step, g.secs).map((q) => (jgRec(u, q) || {}).at || 0)) : 0; };
+  const hwGoAt = (h) => { const g = h.go; if (g && g.kind === 'snu') return (S.snu || {})[g.rv ? g.id + '@' + h.id : g.id] || 0; if (g && g.kind === 'lv') return ((S.lv || {})['d:' + lvKeyG(g)] || {}).fa || 0; if (!g || g.kind !== 'gram') return 0; const u = jgU(g.unit); return u ? Math.max(0, ...jgQs(u, g.step, g.secs).map((q) => (jgRec(u, q) || {}).at || 0)) : 0; };
   const hwDoneAt = (h, W = S.wrong) => h.doneAt || Math.max(0, W === S.wrong ? hwGoAt(h) : 0, ...hwWr(h, W).map((id) => Math.max(W[id].clearedAt || 0, W[id].at || 0)));
   // 오늘 풀 오답: 오늘까지 낸 오답 숙제에서 아직 안 푼 것만 (전체 개수는 보여 주지 않아요)
   // + 그날 푼 것 중 틀린 건 바로 다 오늘 풀 오답에 (10/27 선생님 «그날그날 틀린 건 바로 다 오답 노트로»)
@@ -2948,7 +2948,7 @@
     if (g.kind === 'core') { if (h.src) { const L = nxLast('core4:' + g.unit); return !!L && (L.at || 0) > (h.at || 0); } return coreDone(g.unit); }  // 12/14 복습 숙제는 낸 뒤에 다시 풀어야 끝  // 12/7 천일문 핵심: 예문 다 열어 보고 판별 문제 끝
     if (g.kind === 'gram') { const u = jgU(g.unit), qs = jgQs(u, g.step, g.secs); return !!qs.length && qs.every((q) => jgRec(u, q)); }
     if (g.kind === 'jw') { const w = jwU(g.id); return !!w && w.kind === 'pick' && jpSents(w).every((x) => x.opt || jpDone(w, x)); }  // opt: 우리가 덧붙인 문장은 안 써도 끝
-    if (g.kind === 'snu') return !!(S.snu || {})[g.id];  // 12/22 서울대 LESEC 준비 레슨: 「끝냈어요」를 누르면 끝
+    if (g.kind === 'snu') return !!(S.snu || {})[g.rv ? g.id + '@' + h.id : g.id];  // 12/22 복습 숙제는 그 숙제 따로 끝  // 12/22 서울대 LESEC 준비 레슨: 「끝냈어요」를 누르면 끝
     if (g.kind === 'lv') return !!((S.lv || {})['d:' + lvKeyG(g)] || {}).done;  // 11/10 주아 DYB 단어: 그날 몫(게임 끝 · 금요일은 다시 시험까지 다 맞힘)
     if (g.kind === 'url' || g.kind === 'rep' || g.kind === 'wmd' || g.kind === 'gcon') return false;
     if (g.kind === 'jl' && g.m === 'dict') { const u = jlV({ ...g, only: 1 }); if (!u) return false; const [a, b] = jlTally(u, 'dict'); return b > 0 && a >= b; }
@@ -2961,7 +2961,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221308" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221313" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2990,11 +2990,11 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221308" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221313" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
-    const onMsg = (e) => { const m = e.data || {}; if (m.type !== 'snuDone' || m.id !== g.id) return; S.snu = S.snu || {}; const first = !S.snu[g.id]; S.snu[g.id] = S.snu[g.id] || Date.now(); if (m.log) { S.snuLog = { ...(S.snuLog || {}), [g.id]: m.log }; } save('snu', 'snuLog'); if (first) back(); else { close(); snuOpen(h, g); } };
+    const onMsg = (e) => { const m = e.data || {}; if (m.type !== 'snuDone' || m.id !== g.id) return; S.snu = S.snu || {}; const dk = g.rv ? g.id + '@' + h.id : g.id, first = !S.snu[dk]; S.snu[g.id] = S.snu[g.id] || Date.now(); S.snu[dk] = S.snu[dk] || Date.now(); if (m.log) { S.snuLog = { ...(S.snuLog || {}), [g.id]: m.log }; } save('snu', 'snuLog'); if (first) back(); else { close(); snuOpen(h, g); } };
     ov.querySelector('.snu-x').onclick = close; window.addEventListener('message', onMsg);
     const rvb = ov.querySelector('[data-snurv]'); if (rvb) rvb.onclick = () => { const r = ov.querySelector('#snuRv'); r.hidden = !r.hidden; rvb.textContent = r.hidden ? '내가 푼 거 다시 보기' : '접기'; if (!r.hidden) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const reb = ov.querySelector('[data-snure]'); if (reb) reb.onclick = () => { close(); snuOpen(h, g, 1); };
@@ -3116,7 +3116,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221308', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221313', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10632,7 +10632,7 @@
   // 매3영 문장 구조: 문장 하나씩 끊어 읽기(/) · S·V·O·C 표시 · 해석 · 그 문장에 나온 단어와 책 주석을 문장 밑에 (10/31 «문장 하나씩 보면서 구조 분석, 밑에 필기 요소 써 주고»)
   // 12/21 «맞으면 색연필로 동그라미, 틀리면 땡 하고 다시 맞히면 세모» → 번호 위에 손으로 그린 채점 표시
   const CF_PF = '<defs><filter id="cfPencil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>';
-  const CF_MK = { circ: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></g></svg>', tri: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path class="keep" d="M44 10L15 52" pathLength="1"/><path d="M15 52L55 49 44 10" pathLength="1"/></g></svg>', x: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="틀렸어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M44 10L15 52" pathLength="1"/></g></svg>' };
+  const CF_MK = { circ: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></g></svg>', tri: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path class="keep" d="M31 8L9 51" pathLength="1"/><path d="M9 51L53 51 31 8" pathLength="1"/></g></svg>', x: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="틀렸어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M31 8L9 51" pathLength="1"/></g></svg>' };
   const SX_L = { S: '주어', V: '동사', O: '목적어', C: '보어', M: '수식어', A: '부사구' };
   function m3Struct(u, ps) {
     const rv = UI.m3rv === `m3rv:${u.id}:${ps.letter}`, RS = (ps.sents || []).map((x, i) => (x.star ? i : -1)).filter((i) => i >= 0);
@@ -11484,7 +11484,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221308'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221313'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
