@@ -7811,3 +7811,7 @@ button.mwt-i { cursor: pointer; } button.mwt-i:hover { background: #f2f4f6; }
   .hw-float.corner { left: 16px !important; right: 84px !important; width: auto !important; max-width: none !important; transform: none !important; }
   body:has(.hw-float.corner) .svf-fab { display: none; }
 }
+
+/* 12/22 단어 뜻 말풍선 */
+.wd-tip { position: fixed; z-index: 90; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 3px 8px; max-width: min(320px, calc(100vw - 16px)); padding: 9px 13px; border-radius: 12px; background: #191f28; color: #fff; font-size: 15px; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .12s; }
+.wd-tip.on { opacity: 1; } .wd-tip b { font-weight: 500; color: #b0b8c1; } .wd-tip span { font-weight: 600; word-break: keep-all; }
