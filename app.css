@@ -7236,3 +7236,5 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .cl-ov2 .cl-ov-s h4 { margin: 20px 0 8px; font-size: 15px; font-weight: 700; color: #333d4b; }
 .cl-ov2 .cl-ps p { color: #4e5968; }
 .cl-book .cl-uh { margin: 32px 0 14px; padding-top: 24px; border-top: 1px solid #e5e8eb; font-size: 17px; font-weight: 700; color: #191f28; letter-spacing: -.01em; }
+/* 12/22 «버건디보단 볼색»: 완성 점은 볼 터치 분홍 */
+.cf-src.w::before { background: #ec7f92; }
