@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612221219">
+<link rel="stylesheet" href="app.css?v=202612221308">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
@@ -537,6 +537,7 @@ const PF='<defs><filter id="rpPencil" x="-20%" y="-20%" width="140%" height="140
 const PEN={circ:'<svg class="pen" viewBox="0 0 60 60" preserveAspectRatio="none" aria-label="맞았어요">'+PF+'<g filter="url(#rpPencil)"><path d="M33 6C18 5 7 15 7 30s11 25 24 24 22-11 22-25S45 5 29 6c-3 0-6 1-8 3" pathLength="1"/></g></svg>',
  tri:'<svg class="pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">'+PF+'<g filter="url(#rpPencil)"><path d="M30 7L54 51 6 50 31 8" pathLength="1"/></g></svg>',
  x:'<svg class="pen" viewBox="0 0 60 60" aria-label="틀렸어요">'+PF+'<g filter="url(#rpPencil)"><path d="M10 52L50 8" pathLength="1"/></g></svg>'};
+PEN.tri2='<svg class="pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">'+PF+'<g filter="url(#rpPencil)"><path class="keep" d="M10 52L50 8" pathLength="1"/><path d="M10 52L54 50 50 8" pathLength="1"/></g></svg>';
 let justK=null; let SLOT=null;
 function qHtml(q,k,S,ctx){ if(q.slot) SLOT={k,q}; const pick=S[k]; const ok=pick===q.a; const just=justK===k; const W=S[k+'ws']=S[k+'ws']||[]; if(pick!=null&&!ok&&!W.includes(pick)) W.push(pick); const tried=W.length>0; if(ok&&q.x) ctx.hlX=q.x;
   const res=ok?`<span class="rres ${tried?'tri':''}">${tried?'다시 해서 맞았어요':'맞았어요'}</span>`:(pick!=null?`<span class="rres no ${just?'pop':''}">땡! 다시 골라 봐요</span>`:'');
@@ -546,7 +547,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function wHtml(q,k,S){ if(S[k+'s']&&!q.model) return `<div class="q done"><div class="p">${q.p}</div><div class="cmp"><div><small>내가 쓴 주제</small>${esc(S[k])}</div></div></div>`; if(S[k+'s']) return `<div class="q done"><div class="p">${q.p}</div><div class="cmp2 ${justW===k?'just':''}"><div><small>내가 쓴 주제</small><p>${esc(S[k])}</p></div><div class="t"><small>선생님 주제</small><p>${q.model}</p></div></div><p class="cm-n ${justW===k?'just':''}">뜻이 같으면 잘 잡은 거예요.</p></div>`;
   return `<div class="q"><div class="p">${q.p}</div><textarea class="wr" data-wk="${k}" rows="2" placeholder="${q.ph||''}">${esc(S[k]||'')}</textarea><button class="btn sm" data-ws="${k}" ${(S[k]||'').trim()?'':'disabled'}>다 썼어요, 보기 열기</button></div>`; }
 function gradeOf(x,S){ const si=x.steps.length-1, qs=x.steps[si].qs||[]; const qi=qs.findIndex(q=>q.fin); if(qi<0) return ''; const k=si+'-'+qi; const f=S[k+'f0']; if(f==null) return '';
-  const ok=f===qs[qi].a; return `<span class="grade ${ok?'ok':'no'} ${justK===k?'just':''}" aria-label="${ok?'맞았어요':'틀렸어요'}">${ok?PEN.circ:PEN.x}</span>`; }
+  const ok=f===qs[qi].a, re=!ok&&S[k]===qs[qi].a; return `<span class="grade ${ok?'ok':re?'tri':'no'} ${justK===k?'just':''}" aria-label="${ok?'맞았어요':re?'다시 해서 맞았어요':'틀렸어요'}">${ok?PEN.circ:re?PEN.tri2:PEN.x}</span>`; }
 let justW=null, ENTER=false;
 function render(){
   rndBar();
@@ -653,4 +654,8 @@ cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); render(); showOv('in');
 .vwb .vn .pen{width:30px!important;height:30px!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
 .vwb .vt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .vwb{text-decoration:none}
+</style>
+<style>/* 12/22 틀린 사선은 남기고 세모 나머지 두 변만 그어요 */
+.pen path.keep{stroke-dashoffset:0!important;animation:none!important}
+.psc .grade.tri .pen{width:72px!important;left:12px}.psc .qno .grade.tri .pen{width:56px!important;left:6px}
 </style>

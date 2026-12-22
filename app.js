@@ -2961,7 +2961,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221219" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221308" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2990,7 +2990,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221219" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221308" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3116,7 +3116,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221219', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221308', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10632,7 +10632,7 @@
   // 매3영 문장 구조: 문장 하나씩 끊어 읽기(/) · S·V·O·C 표시 · 해석 · 그 문장에 나온 단어와 책 주석을 문장 밑에 (10/31 «문장 하나씩 보면서 구조 분석, 밑에 필기 요소 써 주고»)
   // 12/21 «맞으면 색연필로 동그라미, 틀리면 땡 하고 다시 맞히면 세모» → 번호 위에 손으로 그린 채점 표시
   const CF_PF = '<defs><filter id="cfPencil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>';
-  const CF_MK = { circ: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></g></svg>', tri: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M30 7L54 51 6 50 31 8" pathLength="1"/></g></svg>', x: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="틀렸어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M44 10L15 52" pathLength="1"/></g></svg>' };
+  const CF_MK = { circ: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></g></svg>', tri: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">' + CF_PF + '<g filter="url(#cfPencil)"><path class="keep" d="M44 10L15 52" pathLength="1"/><path d="M15 52L55 49 44 10" pathLength="1"/></g></svg>', x: '<svg class="cf-pen" viewBox="0 0 60 60" aria-label="틀렸어요">' + CF_PF + '<g filter="url(#cfPencil)"><path d="M44 10L15 52" pathLength="1"/></g></svg>' };
   const SX_L = { S: '주어', V: '동사', O: '목적어', C: '보어', M: '수식어', A: '부사구' };
   function m3Struct(u, ps) {
     const rv = UI.m3rv === `m3rv:${u.id}:${ps.letter}`, RS = (ps.sents || []).map((x, i) => (x.star ? i : -1)).filter((i) => i >= 0);
@@ -11484,7 +11484,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221219'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221308'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
