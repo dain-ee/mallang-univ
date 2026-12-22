@@ -7777,3 +7777,37 @@ button.mwt-i { cursor: pointer; } button.mwt-i:hover { background: #f2f4f6; }
 .cucd.gen { background: #e8f3ff; color: #191f28; box-shadow: 0 1px 2px rgba(49,130,246,.08), 0 12px 32px rgba(49,130,246,.12); } .cucd.gen .m3e { opacity: 1; color: #1b64da; }
 .cuov { align-items: center; } .cuov-l { max-height: 72vh; overflow-y: auto; } .rdx-w.one { grid-template-columns: minmax(0, 480px); justify-content: center; }
 @media (max-width: 860px) { .cuov-l { max-height: none; } }
+/* 12/22 «주아 거 핸드폰으로 하고 싶은데 될 수가 없잖아»: 학원 시험지를 휴대폰 폭에. 표는 한 줄씩 쌓고, 문장은 화면 안에서 줄바꿈 */
+@media (max-width: 700px) {
+  .qwrap.jgs, .ac-paper { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .ac-paper { padding: 20px 14px 24px; }
+  .ac-top { gap: 12px; margin-bottom: 24px; } .ac-top b { font-size: 15px; } .ac-top > div:first-child { text-align: left; } .ac-top u { min-width: 64px; }
+  .ac-h { line-height: 1.5; word-break: keep-all; }
+  .ac-tw { overflow: visible; }
+  .ac-t { min-width: 0; display: block; } .ac-t tbody { display: block; } .ac-t thead { display: none; }
+  .ac-t tr { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-top: 1px solid #c9ced4; }
+  .ac-t tr:last-child { border-bottom: 1px solid #c9ced4; }
+  .ac-t td, .ac-t td.c, .ac-t td:nth-child(n+5) { border: 0; padding: 0; width: auto; min-width: 0; word-break: keep-all; }
+  .ac-t td.c { grid-column: 1; grid-row: 1; text-align: left; }
+  .ac-t td:nth-child(2) { grid-column: 2 / 4; grid-row: 1; line-height: 30px; font-weight: 600; }
+  .ac-t td:nth-child(3):not(.ac-irr) { grid-column: 2; grid-row: 2; } .ac-t td:nth-child(4) { grid-column: 3; grid-row: 2; color: #6b7684; }
+  .ac-t td:nth-child(5) { grid-column: 2; grid-row: 3; } .ac-t td:nth-child(6) { grid-column: 3; grid-row: 3; }
+  .ac-t td:nth-child(5)::before, .ac-t td:nth-child(6)::before { display: block; margin-top: 6px; font-size: 13px; color: #6b7684; content: "비교급"; } .ac-t td:nth-child(6)::before { content: "최상급"; }
+  .ac-t td.ac-irr { grid-column: 2 / 4; grid-row: 2; }
+  .ac-bl { max-width: 100%; } .ac-bl.l { width: 180px; } .ac-bl input { height: 34px; font-size: 16px; }
+  .ac-c { min-height: 36px; padding: 2px 8px; }
+  .ac-t .ac-ok, .ac-t tr:not(:last-child) .ac-ok { position: static; margin: 10px 0 0; } .ac-ok { min-height: 40px; padding: 8px 16px; }
+}
+/* 12/22 휴대폰 폭(375) 전체 검사에서 잘리던 곳 */
+@media (max-width: 700px) {
+  .cl-t { min-width: 0; font-size: 14px; } .cl-t th, .cl-t td { padding-left: 8px; padding-right: 8px; word-break: keep-all; overflow-wrap: break-word; }
+  .card-h h2 { white-space: normal; word-break: keep-all; min-width: 0; }
+  .cl-book li.cl-row .cv .vi { white-space: normal; }
+  .tg-wk { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; } .tg-wk span { font-size: 10px; } .tg-wk > div { min-width: 0; }
+  .ak-o.num { flex-wrap: wrap; } 
+}
+/* 떠 있는 시간 막대가 「선생님께 말하기」·SV 단추와 겹쳐 답 칸까지 가리던 것 */
+@media (max-width: 700px) {
+  .hw-float.corner { left: 16px !important; right: 84px !important; width: auto !important; max-width: none !important; transform: none !important; }
+  body:has(.hw-float.corner) .svf-fab { display: none; }
+}
