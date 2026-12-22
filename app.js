@@ -2964,7 +2964,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221406" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221456" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2993,7 +2993,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221406" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221456" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3163,7 +3163,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221406', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221456', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11532,7 +11532,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221406'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221456'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -13389,8 +13389,21 @@
     const k = b.dataset.coreopen ? 'cl:cr:' + b.dataset.coreopen : b.dataset.rdcls ? `cl:md:${b.dataset.rdcls}:${b.dataset.rdix}` : b.dataset.task || (b.dataset.nx ? 'nx:' + b.dataset.nx : 'hw:' + b.dataset.hwopen); if (/^nx:l[smw]:/.test(k)) return;  // 수업 전 시험은 따로 끝나요
     const t = (($('.t', b) || b).textContent || '').trim(); UI.clItem = { k, t, at: Date.now() }; clW('copen', k);
   }, true);
+  // 12/22 «그래그래 그렇게 해»: 오늘 Unit(또는 다음 수업 Unit)이 새 챕터 첫 Unit이면 그 챕터 소개 숙제를 저절로 넣어요
+  function chovAuto() {
+    if (ROLE_T || !CH_UNITS.length || !Array.isArray(S.hw)) return; const t = today();
+    const first = (u) => !!u && CH_UNITS.find((x) => String(x.ch) === String(u.ch)) === u;
+    const add = [], has = (ch) => (S.chov || {})[ch] || S.hw.some((h) => h.go && h.go.kind === 'chov' && String(h.go.ch) === String(ch)) || add.some((h) => String(h.go.ch) === String(ch));
+    const put = (u, due) => { if (!first(u) || has(u.ch)) return; add.push({ at: Date.now(), id: 'hchov' + String(u.ch).padStart(2, '0'), due, done: false, subj: '영어', title: `천일문 Chapter ${u.ch} 시작 · ${u.chTitle || ''}`.trim(), memo: '새 챕터 소개 읽기 · 문제 없이 읽기만 · 5분', go: { kind: 'chov', ch: u.ch } }); };
+    if (S.eng && onDay('unit')) { const d = (S.eng.days || {})[t], i = d ? d.unit : S.eng.unit; if (i != null && !(d && (d.udone2 || d.udone))) put(CH_UNITS[i], t); }
+    const J = S.jwt || {}, ks = Object.keys(J).filter((k) => k <= t && (J[k].units || []).length).sort(), wd = (S.cls || {}).wd || [];
+    if (ks.length && wd.length) { const m = Math.max(...J[ks[ks.length - 1]].units.map(Number)); let nd = addD(t, 1); for (let k = 0; k < 8 && !wd.includes(new Date(nd + 'T12:00:00').getDay()); k++) nd = addD(nd, 1);
+      for (let n = m + 1; n <= m + 4; n++) { const u = cuByNo(n); if (first(u)) { const due = addD(nd, -1); put(u, due < t ? t : due); break; } } }
+    if (add.length) { S.hw = [...add, ...S.hw]; save('hw'); }
+  }
   function render() {
     if (PAR) return parRender();
+    try { chovAuto(); } catch (e) { console.warn('chovAuto', e); }
     if (UI.clItem && Date.now() - UI.clItem.at > 400 && !clIn(UI.clItem)) { const it = UI.clItem; UI.clItem = null; setTimeout(() => clAsk(it), 160); }
     setTimeout(allDoneCheck, 700); setTimeout(taskDoneCheck, 450);
     setTimeout(tdcSave, 600);
