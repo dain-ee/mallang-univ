@@ -7711,3 +7711,18 @@ button.mwt-i { cursor: pointer; } button.mwt-i:hover { background: #f2f4f6; }
 @media (max-width: 899px) { .mwt-w .rdsheet { max-height: 40vh; } }
 .mwt-w { width: 100%; box-sizing: border-box; } .mwt-w .rdsx-bar { gap: 2px; } .mwt-w .rdsheet .mwt-l { grid-auto-rows: 1fr; }
 .rdsx-card .m3n .sx-put { display: inline-flex; width: auto; } .rdsx-card .rdsx-memo textarea { min-height: 64px; }
+/* 12/22 «디자인도 이상하고» «저 이상한 주황색은 왜» 천일문 문제 화면: 주황 글자 없애고, 붙어 있던 문제·보기·정답·해설 사이를 띄워요 */
+.qz-eb { margin: 0 0 12px; color: #6b7684; font-weight: 600; }
+.qz-full > .card, .qz-full > .choices, .qz-full > .verdict, .qz-full > .explain { margin: 0 0 16px; }
+.qz-full .choices { display: grid; gap: 10px; }
+.qz-full .choice { margin: 0; min-height: 60px; border-radius: 16px; font-size: 17px; align-items: center; }
+.qz-full .qz-q { padding: 24px; }
+.qz-full .qz-q .q-text { font-size: 19px; line-height: 1.6; }
+.qz-full .q-no { display: flex; align-items: center; gap: 8px; }
+.qz-full .explain { font-size: 16px; line-height: 1.7; padding: 20px; border-radius: 16px; background: #fff; }
+.qz-full .verdict { border-radius: 16px; }
+.qz-full .qz-bar { background: #e5e8eb; }
+.cf-kp { background: #f2f8ff; box-shadow: none; }
+.cf-kp-h b, .cf-kp-h i { color: #3182f6; }
+/* 12/22 공부 시간 알약이 「선생님께 말하기」 단추를 덮던 것: 넓은 화면에선 왼쪽 아래로 */
+@media (min-width: 900px) { .hw-float.corner { left: 24px; right: auto; } }

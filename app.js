@@ -3017,7 +3017,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222100" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222123" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3046,7 +3046,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222100" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222123" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3216,7 +3216,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612222100', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612222123', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5499,7 +5499,7 @@
     if (!un) return `<div class="card empty">${ic('eng')}<b>천일문 자료를 넣는 중이에요</b></div>`;
     const qs = un.questions || []; const qi = ids.find((k) => !store[k]); const left = qi == null ? -1 : qi;
     const cur = UI.run && UI.run.kind === 'unit' && UI.run.show != null ? UI.run.show : left;
-    UI.run = { kind: 'unit', show: cur, ref, back, g3lib, ...(UI.run && UI.run.hwk ? { hwk: UI.run.hwk } : {}), ...(UI.run && UI.run.rv && cur >= 0 ? { rv: 1 } : {}), ...(UI.run && UI.run.qz && cur >= 0 ? { qz: 1 } : {}) };
+    UI.run = { kind: 'unit', show: cur, ref, back, g3lib, ...(UI.run && UI.run.hwk ? { hwk: UI.run.hwk } : {}), ...(UI.run && UI.run.rv && cur >= 0 ? { rv: 1 } : {}), ...(UI.run && UI.run.qz && cur >= 0 ? { qz: 1 } : {}), ...(UI.run && UI.run.fin && cur < 0 ? { fin: 1 } : {}) };
     const head = `<div class="row between">${back === 'g3' ? (g3lib != null ? (UI.run.mm ? `<button class="btn sm" data-lmm="${g3lib}" type="button">‹ 모의고사 문제로</button>` : `<button class="btn sm" data-lg="${g3lib}" type="button">‹ 고3 문제로</button>`) : '<button class="btn sm" data-task="g3" type="button">‹ 고3 문제로</button>') : back === 'qna' && UI.qnaFrom ? `<button class="btn sm" data-qnaback="${esc(UI.qnaFrom.id)}" type="button">‹ 질문</button>` : back === 'lib' ? '<button class="btn sm" data-lib="cheonil" type="button">‹ 천일문 목록</button>' : back === 'exam' ? '<button class="btn sm" data-go="exam" type="button">‹ 수업</button>' : '<button class="btn sm" data-go="hw" type="button">‹ 숙제</button>'}<span class="tiny">천일문 Ch.${esc(un.ch)} ${esc(un.chTitle || '')}</span></div>
       ${(() => { const jb = false ? `<button class="btn primary big block cl-jump" data-toq type="button">문제 ${ids.filter((k) => !store[k]).length}개 바로 풀기 ↓</button><p class="tiny" style="margin:-8px 0 16px;text-align:center">문제는 설명 아래 맨 끝에 있어요. 설명을 읽고 내려가도 되고, 바로 가도 돼요</p>` : '';
         if (!un.lesson) return `<div class="card"><div class="q-no">Unit ${esc(un.unit)}</div><h1 class="h1" style="margin-top:4px">${esc(un.title)}</h1><p style="line-height:1.8;color:var(--t2);margin:8px 0 0">${esc(un.concept || '')}</p></div>` + jb;
@@ -5508,7 +5508,7 @@
     if (cur < 0 || cur == null) {
       const ok = ids.filter((k) => store[k] && store[k].ok).length;
       if (ref == null && !uDone(ed) && qs.length) { const again = ed.udone; ed[un.v2 ? 'udone2' : 'udone'] = Date.now(); if (!again) S.eng.unit = Math.min((S.eng.unit || 0) + 1, CH_UNITS.length - 1); save('eng'); }  // 예전 문제로 이미 넘긴 날은 또 넘기지 않아요
-      return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}${ref == null ? doneCard(ok, ids.length, '천일문 유닛 끝! 내일은 다음 유닛이에요', '<button class="btn primary big block" data-task="words" type="button">단어 시험 보러 가기</button><button class="btn big block" data-go="home" type="button">홈으로</button>' + RV_BTN) : doneCard(ok, ids.length, `Unit ${un.unit} 끝! 틀린 문제는 오답 노트에 들어갔어요`, (back === 'exam' ? `<button class="btn primary big block" data-go="exam" type="button">수업 목록으로 ›</button>` : `<button class="btn primary big block" data-go="hw" type="button">숙제 목록으로 ›</button>`) + RV_BTN)}</div>`;  /* 11/8 윤건 «수업을 하고 나면 수업 목록이 아니라 숙제 목록으로 돌아가» */
+      return `<div class="qwrap" style="max-width:760px;margin:0 auto">${UI.run.fin ? '<div class="qz-top"><button class="btn sm" data-qzback type="button">‹ 설명 다시 보기</button></div>' : head}${ref == null ? doneCard(ok, ids.length, '천일문 유닛 끝! 내일은 다음 유닛이에요', '<button class="btn primary big block" data-task="words" type="button">단어 시험 보러 가기</button><button class="btn big block" data-go="home" type="button">홈으로</button>' + RV_BTN) : doneCard(ok, ids.length, `Unit ${un.unit} 끝! 틀린 문제는 오답 노트에 들어갔어요`, (back === 'exam' ? `<button class="btn primary big block" data-go="exam" type="button">수업 목록으로 ›</button>` : `<button class="btn primary big block" data-go="hw" type="button">숙제 목록으로 ›</button>`) + RV_BTN)}</div>`;  /* 11/8 윤건 «수업을 하고 나면 수업 목록이 아니라 숙제 목록으로 돌아가» */
     }
     const q = qs[cur], a = store[cur];
     const isOrder = q.words && q.answerText;
@@ -5535,13 +5535,13 @@
   function bindUnit() {
     if (!UI.run || UI.run.kind !== 'unit') return;
     const { un, store, ids, ref } = unitCtx(); if (!un) return;
-    { const g = $('[data-qzgo]'); if (g) g.onclick = () => { UI.run.qz = 1; render(); window.scrollTo(0, 0); }; const bk = $('[data-qzback]'); if (bk) bk.onclick = () => { delete UI.run.qz; render(); window.scrollTo(0, 0); }; }
+    { const g = $('[data-qzgo]'); if (g) g.onclick = () => { UI.run.qz = 1; render(); window.scrollTo(0, 0); }; const bk = $('[data-qzback]'); if (bk) bk.onclick = () => { delete UI.run.qz; delete UI.run.fin; render(); window.scrollTo(0, 0); }; }
     { const r = UI.run, go = (k) => { r.show = k; render(); const d = $('.progress-dots'); if (d) d.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); }, p = ids.indexOf(r.show);  // 푼 것 다시 보기
-      const b = $('[data-rv]'); if (b) b.onclick = () => { r.rv = 1; go(ids[0]); };
+      const b = $('[data-rv]'); if (b) b.onclick = () => { r.rv = 1; if (U.who !== '정윤') r.qz = 1; go(ids[0]); };
       const pv = $('#rv-prev'); if (pv) pv.onclick = () => go(ids[Math.max(0, p - 1)]);
-      const nv = $('#rv-next'); if (nv) nv.onclick = () => { if (p + 1 >= ids.length) { r.rv = 0; go(-1); } else go(ids[p + 1]); }; }
+      const nv = $('#rv-next'); if (nv) nv.onclick = () => { if (p + 1 >= ids.length) { r.rv = 0; if (r.qz) r.fin = 1; go(-1); } else go(ids[p + 1]); }; }
     const cur = UI.run.show; const q = (un.questions || [])[cur]; if (!q) { const n = $('#next'); if (n) n.onclick = () => { UI.run = null; render(); }; return; }
-    const keep = { kind: 'unit', ref, back: UI.run.back, g3lib: UI.run.g3lib };
+    const keep = { kind: 'unit', ref, back: UI.run.back, g3lib: UI.run.g3lib, ...(UI.run.hwk ? { hwk: UI.run.hwk } : {}), ...(UI.run.qz ? { qz: 1 } : {}) };  // 12/22 «문제 하나 풀고 다시 본문으로 돌아가는데»: 문제 화면이라는 표시를 다음 문제에도 이어요
     const wk = `eng:${uKey(un)}-${cur}`;
     const live = () => unitCtx().store || store;  // 누를 때 다시 찾아요 (서버 맞춤 뒤 옛 기록에 적으면 「확인」해도 안 넘어가요 10/26)
     const mark = (ok, extra) => { const store = live(); if (store[cur]) return; store[cur] = { ok, at: Date.now(), ...extra }; if (!ok) addWrong(wk, { src: 'eng', subj: 'eng', subjName: '영어', area: '천일문 ' + (un.chTitle || ''), sub: un.title, ref: { ch: un.ch, unit: un.unit, i: cur, v: un.v2 ? 2 : 0 } }); else { gotIt(wk); clearWrong(wk); } save('eng');
@@ -5553,7 +5553,7 @@
     const rs = $('#ord-reset'); if (rs) rs.onclick = () => render();
     const ok = $('#ord-ok'); if (ok) ok.onclick = () => { const t = picked.join(' '); mark(normEn(t) === normEn(q.answerText), { text: t }); };
     const fo = $('#free-ok'); if (fo) fo.onclick = () => { const t = $('#free').value; const ans = q.answerText || ''; mark(normEn(t) === normEn(ans) || (q.accept || []).some((x) => normEn(x) === normEn(t)), { text: t }); };
-    const n = $('#next'); if (n) n.onclick = () => { const st = live(), nx = ids.find((k) => !st[k]); UI.run = { ...keep, show: nx == null ? -1 : nx }; render(); toQ(); };
+    const n = $('#next'); if (n) n.onclick = () => { const st = live(), nx = ids.find((k) => !st[k]); UI.run = { ...keep, show: nx == null ? -1 : nx, ...(keep.qz && nx == null ? { fin: 1 } : {}) }; render(); toQ(); };
   }
   // 영어: 단어 10개 (외우기 → 시험)
   function wordsRun() {
@@ -11864,7 +11864,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222100'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222123'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
