@@ -3017,7 +3017,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222034" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222100" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3046,7 +3046,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222034" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222100" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3216,7 +3216,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612222034', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612222100', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10871,7 +10871,7 @@
   const ypTodayTouched = (it, t) => (it.qs || []).some((q) => { const a = nxS().a[q.i]; if (!a || !a.at) return false; const d = new Date(a.at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === t; });
   const ypPin = () => { const t = today(); for (const it of YP) if (it.day && ypDone(it)) { const b = ypAt(it), d = b && atDay(b); if (d && d < it.day) it.day = d; }  // 11/16 «이날 푼 게 아니니까 그날로 넣어 놔»: 계획한 날보다 먼저 끝낸 건 실제로 푼 날에 둬요
     for (const it of YP) if (it.day > t && NXSETS[it.id] && (ypDone(it) ? ypTodayTouched(it, t) : nxProg(NXSETS[it.id]).d > 0)) it.day = t; };
-  const ypGone = (it) => { if (it.m3h) return false; const z = NXSETS[it.id]; return !!(GONE_SJ && z && GONE_SJ.test(z.subj || '')); };  // 12/22 매3영 수업 뒤 남은 지문은 시험이 끝나도 보여요  // 12/16 시험 끝난 과목
+  const ypGone = (it) => { if (it.m3h || (it.p === 'wm' && it.test > '2026-12-18')) return false; const z = NXSETS[it.id]; return !!(GONE_SJ && z && GONE_SJ.test(z.subj || '')); };  // 12/22 매3영 수업 뒤 남은 지문은 시험이 끝나도 보여요  // 12/16 시험 끝난 과목
   const ypNow = () => { ypPin(); return YP.filter((it) => it.day <= today() && !ypGone(it) && (!ypDone(it) || it.day === today() || atDay(ypAt(it)) === today())); };  // 밀린 걸 오늘 끝냈어도 오늘 목록에 줄 그어 남겨요 (달력 개수와 맞게)  // 오늘 몫 + 밀린 것
   // 끝나는 날: 밀린 게 없으면 계획한 마지막 날, 밀렸으면 하루 몫 속도로 그만큼 뒤로
   const ypEnd = () => { if (!YP.some((it) => !ypDone(it))) return null; const days = [...new Set(YP.map((x) => x.day))], per = Math.max(1, Math.ceil(YP.length / days.length)), beh = YP.filter((it) => it.day < today() && !ypDone(it)).length; let d = days[days.length - 1], n = Math.ceil(beh / per); while (n > 0) { d = addD(d, 1); if (!(YF.off || []).includes(new Date(d + 'T00:00:00').getDay())) n--; } return d; };
@@ -11002,7 +11002,19 @@
       document.querySelectorAll('.rdsx-sn').forEach((el) => { const i = +el.dataset.rdsxi; el.classList.toggle('on', i === n); el.classList.toggle('seen', sv.includes(i)); }); return; }
     UI.rdsxKo = { ...(UI.rdsxKo || {}), [d.rdsxko]: 1 }; tmp.innerHTML = sx2(SX2); const b = box.querySelector('[data-rdsxko]'), nk = tmp.querySelector('.rdsx-ko'); if (b && nk) { nk.classList.add('rdsx-in'); b.replaceWith(nk); }
   }
+  // 12/22 «천일문 단어 클릭할 때마다 계속 깜빡여»: 단어를 누르거나 채점할 때 화면 전체 대신 그 문장만 바꿔요. 못 찾으면 전처럼 다시 그려요
+  const SXREG = {};
+  function sxPaint(t, had) {
+    const box = t.closest('[data-si]'), sec = t.closest('[data-lt]'), r = box && sec && SXREG[`${sec.dataset.mu}|${sec.dataset.lt}`], y = scrollY;
+    const tp = document.createElement('template'); if (r) tp.innerHTML = m3Struct(r.u, r.ps);
+    const nb = r && tp.content.querySelector(`[data-si="${box.dataset.si}"]`); if (!nb) { render(); scrollTo(0, y); return null; }
+    nb.style.animation = 'none'; box.replaceWith(nb);
+    if (had) { const k = `${r.u.id}:${r.ps.letter}:${box.dataset.si}`, c = (S.cfr || {})[k], cb = document.querySelector('.core-fcount b'), cs = document.querySelector('.core-fcount span');
+      if (c && !had.was && cb) { cb.textContent = cb.textContent.replace(/찾기 (\d+)\//, (m, n) => `찾기 ${+n + 1}/`); if (c.ok && cs && /^맞음 \d+개$/.test(cs.textContent)) cs.textContent = cs.textContent.replace(/\d+/, (n) => +n + 1); } }
+    return nb;
+  }
   function m3Struct(u, ps) {
+    SXREG[`${u.id}|${ps.letter}`] = { u, ps };
     const rv = UI.m3rv === `m3rv:${u.id}:${ps.letter}`, RS = (ps.sents || []).map((x, i) => (x.star ? i : -1)).filter((i) => i >= 0);
     const hk = (t) => (UI.stHide ? `<button type="button" class="st-k hid" data-stk>${esc(t || '')}</button>` : esc(t || ''));
     const stem = (w) => String(w || '').toLowerCase().replace(/[^a-z' ]/g, '').trim();
@@ -11505,19 +11517,19 @@
     document.addEventListener('click', (e) => { const c0 = e.target.closest && e.target.closest('[data-coreopen]'); if (c0) { const fc = UI.tab === 'exam' ? 1 : 0; UI.hwRun = null; UI.tab = 'hw'; UI.run = { kind: 'core', unit: +c0.dataset.coreopen, st: 'c', cls: fc }; render(); scrollTo(0, 0); return; } const rg = e.target.closest && e.target.closest('[data-rdcls]'); if (rg) { RDM.open(rg.dataset.rdcls, rg.dataset.rdix, 1); UI.hwRun = null; UI.run = null; UI.tab = 'hw'; UI.lib = 'rd'; render(); scrollTo(0, 0); return; } const rq = e.target.closest && e.target.closest('[data-rddpl]'); if (rq) { UI.rddPl = rq.dataset.rddpl || null; render(); scrollTo(0, 0); return; } const rp = e.target.closest && e.target.closest('[data-rddpv]'); if (rp) { const [n, a] = rp.dataset.rddpv.split('|'); window.open(`${location.pathname}#stu=${encodeURIComponent(n)}&peek=1&do=${encodeURIComponent(a)}`, '_blank'); return; } const tb = e.target.closest && e.target.closest('[data-tbopen]'); if (tb) { window.open(`${location.pathname}#stu=${encodeURIComponent('지원')}&peek=1&do=${tb.dataset.tbopen}`, '_blank'); return; } const t = e.target.closest && e.target.closest('[data-rdopen],[data-rdday],[data-rdgo],[data-rdi],[data-rdhome],[data-rdcls2],[data-rdback2],[data-rdreset],[data-rdnext],[data-rdpick],[data-rdtopic],[data-rdox],[data-rding],[data-rdpair],[data-rdslot],[data-rdhead],[data-rdback],[data-rddn],[data-rddend],[data-rdmk],[data-rdmfin],[data-rdmko],[data-rdlist],[data-rdmp],[data-mkgo],[data-rdstepgo],[data-rddjump],[data-rddgo],[data-rddfin],[data-mkstart],[data-rdkey],[data-rdsx],[data-rdsxback],[data-rdsxi],[data-rdsxko]'); if (t && !t.disabled) RDM.click(t); });  // 12/9 고1 독해
     document.addEventListener('click', (e) => {
       const t = e.target.closest && e.target.closest('[data-m3put],[data-m3w],[data-chg],[data-mmx],[data-m3rvdone],[data-sxopen],[data-sxall],[data-cfw],[data-cfre],[data-cfok],[data-cfskip],[data-cfmc]'); if (!t) return;
-      if (t.dataset.cfw) { const k = t.dataset.cfw, j = +t.dataset.j, c = (UI.cfSel || {})[k] || []; if (UI.cfBuzz === k) UI.cfBuzz = null; if (UI.cfJust === k) UI.cfJust = null; UI.cfSel = UI.cfSel || {}; UI.cfSel[k] = c.length === 1 ? [Math.min(c[0], j), Math.max(c[0], j)] : [j]; const y = scrollY; render(); scrollTo(0, y); return; }  // 12/9 «앞 단어 끝 단어 싫다고 그냥 쭉 드래그하고 싶다고» → 고르기는 아래 pointer 끌기로
-      if (t.dataset.cfre) { (UI.cfSel || {})[t.dataset.cfre] = []; const y = scrollY; render(); scrollTo(0, y); return; }
-      if (t.dataset.cfmc) { const k = t.dataset.cfmc, sec = t.closest('[data-lt]'), u = sec && m3U(sec.dataset.mu), si = +t.closest('[data-si]').dataset.si, sn = u && u.notes.passages[0].sents[si]; if (!sn || !sn.task) return; const ok = +t.dataset.v === +sn.task.a;
+      if (t.dataset.cfw) { const k = t.dataset.cfw, j = +t.dataset.j, c = (UI.cfSel || {})[k] || []; if (UI.cfBuzz === k) UI.cfBuzz = null; if (UI.cfJust === k) UI.cfJust = null; UI.cfSel = UI.cfSel || {}; UI.cfSel[k] = c.length === 1 ? [Math.min(c[0], j), Math.max(c[0], j)] : [j]; sxPaint(t); return; }  // 12/9 «앞 단어 끝 단어 싫다고 그냥 쭉 드래그하고 싶다고» → 고르기는 아래 pointer 끌기로
+      if (t.dataset.cfre) { (UI.cfSel || {})[t.dataset.cfre] = []; sxPaint(t); return; }
+      if (t.dataset.cfmc) { const k = t.dataset.cfmc, sec = t.closest('[data-lt]'), u = sec && m3U(sec.dataset.mu), si = +t.closest('[data-si]').dataset.si, sn = u && u.notes.passages[0].sents[si]; if (!sn || !sn.task) return; const had = { was: !!(S.cfr || {})[k] }; const ok = +t.dataset.v === +sn.task.a;
         S.cfr = { ...(S.cfr || {}), [k]: { ok, at: Date.now(), v: +t.dataset.v } }; if (!ROLE_T || PEEK) { S.sxo = { ...(S.sxo || {}), [k]: Date.now() }; save('cfr'); save('sxo'); }
-        UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[k] = 1; const y = scrollY; render(); scrollTo(0, y); return; }
-      if (t.dataset.cfok || t.dataset.cfskip) { const k = t.dataset.cfok || t.dataset.cfskip, sec = t.closest('[data-lt]'), u = sec && m3U(sec.dataset.mu), si = +t.closest('[data-si]').dataset.si, sn = u && u.notes.passages[0].sents[si]; if (!sn || !sn.task) return;
+        UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[k] = 1; sxPaint(t, had); return; }
+      if (t.dataset.cfok || t.dataset.cfskip) { const k = t.dataset.cfok || t.dataset.cfskip, sec = t.closest('[data-lt]'), u = sec && m3U(sec.dataset.mu), si = +t.closest('[data-si]').dataset.si, sn = u && u.notes.passages[0].sents[si]; if (!sn || !sn.task) return; const had = { was: !!(S.cfr || {})[k] };
         const c = (UI.cfSel || {})[k] || [], lo = Math.min(...c), hi = Math.max(...c), ok = !t.dataset.cfskip && c.length === 2 && cfSelOk(sn.task, c);
-        if (t.dataset.cfok && !ok) { UI.cfWrong = { ...(UI.cfWrong || {}), [k]: ((UI.cfWrong || {})[k] || 0) + 1 }; UI.cfSel = { ...(UI.cfSel || {}), [k]: [] }; UI.cfBuzz = k; UI.cfJust = k; const y = scrollY; render(); scrollTo(0, y); setTimeout(() => { if (UI.cfBuzz === k) UI.cfBuzz = null; if (UI.cfJust === k) UI.cfJust = null; document.querySelectorAll('.cf-q.buzz').forEach((q) => q.classList.remove('buzz')); document.querySelectorAll('.cf-ding').forEach((d) => d.remove()); document.querySelectorAll('.cf-mk.just').forEach((e) => e.classList.remove('just')); }, 900); return; }  // 12/21 «틀리면 땡 하고 다시»
+        if (t.dataset.cfok && !ok) { UI.cfWrong = { ...(UI.cfWrong || {}), [k]: ((UI.cfWrong || {})[k] || 0) + 1 }; UI.cfSel = { ...(UI.cfSel || {}), [k]: [] }; UI.cfBuzz = k; UI.cfJust = k; sxPaint(t); setTimeout(() => { if (UI.cfBuzz === k) UI.cfBuzz = null; if (UI.cfJust === k) UI.cfJust = null; document.querySelectorAll('.cf-q.buzz').forEach((q) => q.classList.remove('buzz')); document.querySelectorAll('.cf-ding').forEach((d) => d.remove()); document.querySelectorAll('.cf-mk.just').forEach((e) => e.classList.remove('just')); }, 900); return; }  // 12/21 «틀리면 땡 하고 다시»
         const tri = ok && (UI.cfWrong || {})[k] > 0; UI.cfJust = k; setTimeout(() => { if (UI.cfJust === k) UI.cfJust = null; document.querySelectorAll('.cf-mk.just').forEach((e) => e.classList.remove('just')); }, 900);  // 12/21 «내가 할 때마다 위에 것도 다시 그려져» → 방금 채점한 것만 그리는 움직임  // 12/13 «우연히 옆까지 끌린 건 인정해 줘» → 정답 + 끝 한 단어 더는 맞음(결과에 정답 범위 보여 줌)
         if (!ROLE_T || PEEK) { S.cfr = { ...(S.cfr || {}), [k]: { ok, tri, skip: !!t.dataset.cfskip, at: Date.now(), sel: c } }; S.sxo = { ...(S.sxo || {}), [k]: Date.now() }; save('cfr'); save('sxo'); }
         else { S.cfr = { ...(S.cfr || {}), [k]: { ok, tri, skip: !!t.dataset.cfskip } }; }
-        UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[k] = 1; if (ok) { try { sfx && sfx('ok'); } catch (e) {} } const y = scrollY; render(); scrollTo(0, y); return; }
-      if (t.dataset.sxopen) { UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[t.dataset.sxopen] = 1; if (!ROLE_T || PEEK) { S.sxo = { ...(S.sxo || {}), [t.dataset.sxopen]: Date.now() }; save('sxo'); } const si = t.closest('[data-si]'), sec = t.closest('[data-lt]'), idx = si ? si.dataset.si : null; const y = scrollY; render(); scrollTo(0, y); if (!RM() && idx != null) { const box = $$(`main [data-si="${idx}"]`).find((x) => !sec || x.closest('[data-lt]')?.dataset.lt === sec.dataset.lt); if (box) { box.classList.add('sx-just'); $$('.sx-l, .sx-n, .sx-l2, .sx-cut, .sx-p', box).forEach((x, k) => x.style.setProperty('--k', k)); $$('.sx-r', box).forEach((x, k) => x.style.setProperty('--k', k)); setTimeout(() => box.classList.remove('sx-just'), 2200); } } return; }
+        UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[k] = 1; if (ok) { try { sfx && sfx('ok'); } catch (e) {} } sxPaint(t, had); return; }
+      if (t.dataset.sxopen) { UI.sxOpen = UI.sxOpen || {}; UI.sxOpen[t.dataset.sxopen] = 1; if (!ROLE_T || PEEK) { S.sxo = { ...(S.sxo || {}), [t.dataset.sxopen]: Date.now() }; save('sxo'); } const box = sxPaint(t); if (box && !RM()) { box.classList.add('sx-just'); $$('.sx-l, .sx-n, .sx-l2, .sx-cut, .sx-p', box).forEach((x, k) => x.style.setProperty('--k', k)); $$('.sx-r', box).forEach((x, k) => x.style.setProperty('--k', k)); setTimeout(() => box.classList.remove('sx-just'), 2200); } return; }
       if (t.dataset.sxall != null) { UI.sxAll = !UI.sxAll; UI.sxHid = !UI.sxAll; if (!UI.sxAll) UI.sxOpen = {}; const y = scrollY; render(); scrollTo(0, y); if (!RM()) { const vis = $$('main [data-si]').filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }); vis.forEach((box, n) => setTimeout(() => { if (UI.sxAll) { box.classList.add('sx-just'); $$('.sx-l, .sx-n, .sx-l2, .sx-cut, .sx-p, .sx-r', box).forEach((x, k) => x.style.setProperty('--k', k)); setTimeout(() => box.classList.remove('sx-just'), 2200); } else { box.classList.add('sx-hide'); setTimeout(() => box.classList.remove('sx-hide'), 500); } }, n * 120)); } return; }
       const sec = t.closest('[data-lt]');
       if (t.dataset.chg) return chGram(t.dataset.chg);
@@ -11852,7 +11864,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222034'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222100'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -13592,6 +13604,7 @@
   // 11/9 «해당 할 일 이 모든 걸 끝나면 ○○ 항목을 완료했다는 완주가 나와야» · 문제 화면에서 돌아왔을 때 새로 끝난 할 일마다 한 번
   function taskDoneCheck() {
     if (TEACHER && !PEEK) return; if (UI.run || DAY_OFF() || !['home', 'hw'].includes(UI.tab)) return;
+    if (UI.lib === 'rd' && document.querySelector('main .rdtwo')) return;  // 12/22 마더텅: 마지막 문제의 문장 구조까지 보고 결과 화면에 온 뒤에 축하해요
     let T; try { T = todayTasks().tasks.filter((t) => t.icon !== 'party' && !t.memo); } catch (e) { return; }
     const key = (t) => String(t.task || t.hw || t.id || t.k + ':' + t.t), done = new Set(T.filter((t) => t.done).map(key));
     const prev = UI.tdPrev; UI.tdPrev = done; if (!prev) return; if (UI.tdSkip) { UI.tdSkip = 0; return; }
@@ -13713,6 +13726,7 @@
   // 12/22 «그래그래 그렇게 해»: 오늘 Unit(또는 다음 수업 Unit)이 새 챕터 첫 Unit이면 그 챕터 소개 숙제를 저절로 넣어요
   function chovAuto() {
     if (ROLE_T || !CH_UNITS.length || !Array.isArray(S.hw)) return; const t = today();
+    if (U.who === '윤건') return;  // 12/22 «무슨 chapter 1을 왜 해 … 아직 내지 마»: 윤건은 저절로 넣지 않고 선생님이 정해 줄 때만
     const first = (u) => !!u && CH_UNITS.find((x) => String(x.ch) === String(u.ch)) === u;
     const add = [], has = (ch) => (S.chov || {})[ch] || S.hw.some((h) => h.go && h.go.kind === 'chov' && String(h.go.ch) === String(ch)) || add.some((h) => String(h.go.ch) === String(ch));
     const put = (u, due) => { if (!first(u) || has(u.ch)) return; add.push({ at: Date.now(), id: 'hchov' + String(u.ch).padStart(2, '0'), due, done: false, subj: '영어', title: `천일문 Chapter ${u.ch} 시작 · ${u.chTitle || ''}`.trim(), memo: '새 챕터 소개 읽기 · 문제 없이 읽기만 · 5분', go: { kind: 'chov', ch: u.ch } }); };
@@ -14211,7 +14225,7 @@
   (function autoUpdate() {
     const cur = (document.querySelector('link[href*="app.css?v="]') || {}).href?.match(/v=(\d+)/)?.[1]; if (!cur) return;
     let pending = false;
-    const safe = () => !UI.run && !$('.sheet') && !P.run && ![...document.querySelectorAll('audio')].some((a) => !a.paused) && !document.activeElement?.matches('input, textarea');
+    const safe = () => !UI.run && !$('#snuOv, .rdx-ov') && !(UI.lib === 'rd' && $('main .rdtwo')) && !$('.sheet') && !P.run && ![...document.querySelectorAll('audio')].some((a) => !a.paused) && !document.activeElement?.matches('input, textarea');
     const apply = () => { if (!pending) return; if (safe()) location.reload(); };
     const check = async () => {
       if (pending) return apply();
