@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612221005">
+<link rel="stylesheet" href="app.css?v=202612221022">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
@@ -345,6 +345,17 @@ button:not(:disabled):active{transform:scale(.96)}
 .m3row button.on{background:#130212;color:#fff}
 .m3row button.ok:not(.on){background:#e6f7ee;color:#03b26c}
 body.m3emb .eye,body.m3emb .rtop{display:none}
+.in-w.one{grid-template-columns:1fr!important;max-width:560px!important;width:100%;margin:0 auto}
+.in-w.one .in-c{text-align:left}
+.in-w.one .in-lg{margin:0 0 28px!important}
+.in-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.in-steps span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:999px;background:#eef6fc;color:#1f3a4f;font-size:14px;font-weight:600}
+.in-steps i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#55a4dc;color:#fff;font-style:normal;font-size:12px;font-weight:700}
+.nbar .btn.p.go{animation:goGlow 1.6s cubic-bezier(.2,0,0,1) .7s 3}
+@keyframes goGlow{0%,100%{box-shadow:0 0 0 0 rgba(49,130,246,0)}40%{box-shadow:0 0 0 8px rgba(49,130,246,.25)}}
+.m3toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:300;padding:12px 18px;border-radius:14px;background:#191f28;color:#fff;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:inUp .3s cubic-bezier(.2,0,0,1);transition:opacity .4s,transform .4s}
+.m3toast.out{opacity:0;transform:translate(-50%,8px)}
+@media (prefers-reduced-motion:reduce){.nbar .btn.p.go{animation:none}}
 </style></head>
 <body><div class="wrap">
 <p class="eye">유형별 법칙 · 고1 학평</p>
@@ -551,9 +562,11 @@ function render(){
   const m3row='';
   const dots=x.plain?'':`<div class="dots">${['법칙',...x.steps.map((_,i)=>(i+1)+'단계')].map((t,i)=>`<span class="${i===P?'on':i<P?'ok':''}">${t}</span>`).join('')}</div>`;
   const nextLbl=P===0?'시작하기':P===N-1?(curOk?'다 풀었어요':'다 풀면 넘어가요'):(curOk?'다음 단계':'다 풀면 넘어가요');
-  const bar=`<div class="nbar">${P>0&&!x.plain?`<button class="btn o" data-pg="-1">이전</button>`:'<span></span>'}<button class="btn p" data-pg="1" ${P>0&&!curOk?'disabled':''}>${nextLbl}</button></div>`;
+  const bar=`<div class="nbar">${P>0&&!x.plain?`<button class="btn o" data-pg="-1">이전</button>`:'<span></span>'}<button class="btn p ${P>0&&curOk?'go':''}" data-pg="1" ${P>0&&!curOk?'disabled':''}>${nextLbl}</button></div>`;
   const _rb=document.querySelector('.rbody'), _ps=document.querySelector('.psc'), _sy=[_rb?_rb.scrollTop:0,_ps?_ps.scrollTop:0,window.scrollY];
   document.getElementById('view').innerHTML=`<div class="lay"><section class="card psc"><div class="card-h"><h2><span class="qno">${gradeOf(x,S)}${(x.src.match(/(\d+)번/)||[,''])[1]}</span>${x.nm}</h2><span class="tiny">${x.src}</span></div>${psgHtml(x,ctx.hlX,S)}</section><section class="card rsc">${m3row}${dots}<div class="rbody">${P===0?intro:stepsH[P-1]}</div>${bar}</section></div>`;
+  // 12/22 «이거 어떻게 해야 해»: 답을 맞히면 다음 단추를 반짝이고 짧게 알려 줘요 (헤매는 사람 마음으로)
+  if(P>0&&curOk){ const gk=x.key+':'+P; if(!(window.GOT||(window.GOT={}))[gk]){ GOT[gk]=1; const nb=document.querySelector('.nbar .btn.p'); setTimeout(()=>{ nb&&nb.scrollIntoView({block:'nearest',behavior:'smooth'}); const t=document.createElement('div'); t.className='m3toast'; t.textContent=`맞았어요 · 「${nextLbl}」를 눌러요`; document.body.appendChild(t); setTimeout(()=>t.classList.add('out'),2600); setTimeout(()=>t.remove(),3100); },700); } }
   if(ENTER){ const rb=document.querySelector('.rbody'); rb&&rb.classList.add('enter'); ENTER=false; }
   { const rb=document.querySelector('.rbody'), ps=document.querySelector('.psc'); if(rb) rb.scrollTop=_sy[0]; if(ps) ps.scrollTop=_sy[1]; window.scrollTo(0,_sy[2]); }
   // 지문 칸 표시(hlX)는 오른쪽 질문을 그린 뒤에 정해지므로 한 번 더 그려요
@@ -610,7 +623,9 @@ function showOv(mode){
     <p class="in-m">${x.plain?'1문제 · 3분쯤 걸려요':x.steps.length+'단계 · 10분쯤 걸려요'}</p>
     <button class="in-go" type="button" data-ov="go">시작해 볼까요</button>`;
   const ov=document.createElement('div'); ov.id='ov'; ov.className='intro'+(mb?' m3':'');
-  ov.innerHTML=`<div class="in-w"><div class="in-c">${left}</div><ol class="in-plan">${plan}</ol></div>`;
+  // 12/22 «리스트 중에서 하나 이렇게 하기로 하지 않았나 좌우 균형이 좀»: 매3영은 한 지문씩이라 오른쪽 카드 없이 가운데 한 칸
+  if(mb){ const st=(!fin&&!x.plain)?`<div class="in-steps">${steps.map((t,i)=>`<span><i>${i?i:'★'}</i>${t}</span>`).join('')}</div>`:''; ov.innerHTML=`<div class="in-w one"><div class="in-c">${left.replace('<button class="in-go"',st+'<button class="in-go"')}</div></div>`; }
+  else ov.innerHTML=`<div class="in-w"><div class="in-c">${left}</div><ol class="in-plan">${plan}</ol></div>`;
   document.body.appendChild(ov);
 }
 function hideOv(){ const o=document.getElementById('ov'); if(!o) return; o.classList.add('out'); setTimeout(()=>o.remove(),420); }

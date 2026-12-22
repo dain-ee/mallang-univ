@@ -2388,7 +2388,8 @@
     const TAP = '<i class="cl-tap">눌러 보기</i>';
     const BLA = ` onclick="this.classList.add('on')"`;
     const liH = (t, bl) => { const m = /^([^:：]{1,8})\s*[:：]\s*(.+)$/.exec(String(t)); return m ? `<li class="cl-lbl${bl ? ' cl-bl"'+BLA : '"'}><span class="cl-lb ${/칭찬|맞|옳/.test(m[1]) ? 'g' : /비난|틀|주의/.test(m[1]) ? 'r' : ''}">${esc(m[1])}</span><span>${dec(m[2])}</span>${bl ? TAP : ''}</li>` : `<li>${dec(t)}</li>`; };
-    const bookHtml = (B, bl) => { let out = '', ul = false, tb = false, ps = false; const endUl = () => { if (ul) { out += '</ul>'; ul = false; } if (tb) { out += '</tbody></table></div>'; tb = false; } if (ps) { out += '</div>'; ps = false; } }; for (const it of B) { if (it.k === 'b' && String(it.t).includes(' | ')) { if (ul) { out += '</ul>'; ul = false; } if (!tb) { out += '<div class="cl-tw"><table class="cl-t"><tbody>'; tb = true; } out += `<tr>${String(it.t).split(' | ').map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`; continue; } if (it.k === 'b' && /p\.p\.|[SV]′|\bS V\b|to-v|→/.test(it.t)) { endUl(); out += `<div class="cl-fm">${esc(it.t)}</div>`; continue; }  // 공식 줄은 상자로, 글은 원문 그대로 (10/31 «정윤이는 더 이쁘게 됐던 것 같은데»)
+    const bookHtml = (B, bl) => { let out = '', ul = false, tb = false, ps = false; const endUl = () => { if (ul) { out += '</ul>'; ul = false; } if (tb) { out += '</tbody></table></div>'; tb = false; } if (ps) { out += '</div>'; ps = false; } }; for (const it of B) { if (it.k === 'b' && String(it.t).includes(' | ')) { if (ul) { out += '</ul>'; ul = false; } if (!tb) { out += '<div class="cl-tw"><table class="cl-t"><tbody>'; tb = true; } out += `<tr>${String(it.t).split(' | ').map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`; continue; } if (it.k === 'b') { /* 12/22 «모야 이거 진짜»: 같은 꼴 줄이 상자·칩·점으로 제각각 → 「이름: 글」·「what to-v 뜻」·「*주의 동사」는 다 이름표 줄로 */ const t0 = String(it.t), star = /^\*/.test(t0), tt = t0.replace(/^\*/, ''), m1 = /^([^:：]{1,8})\s*[:：]\s*(.+)$/.exec(tt), m2 = !m1 && /^([A-Za-z][A-Za-z\- ]{0,14}?to-v)\s+([가-힣].*)$/.exec(tt); const lab = m1 ? m1[1] : m2 ? m2[1] : star ? '주의' : null, body = m1 ? m1[2] : m2 ? m2[2] : tt; if (lab) { if (tb) { out += '</tbody></table></div>'; tb = false; } if (ps) { out += '</div>'; ps = false; } if (!ul) { out += '<ul>'; ul = true; } out += `<li class="cl-lbl"><span class="cl-lb ${star && !m1 && !m2 ? 'r' : /칭찬|맞|옳/.test(lab) ? 'g' : /비난|틀|주의/.test(lab) ? 'r' : ''}${m2 ? ' en' : ''}">${esc(lab)}</span><span>${dec(body)}</span></li>`; continue; } }
+      if (it.k === 'b' && /p\.p\.|[SV]′|\bS V\b|to-v|→/.test(it.t)) { endUl(); out += `<div class="cl-fm">${esc(it.t)}</div>`; continue; }  // 공식 줄은 상자로, 글은 원문 그대로 (10/31 «정윤이는 더 이쁘게 됐던 것 같은데»)
       if (it.k === 'b' && String(it.t).split(' / ').length >= 3) { endUl(); out += `<div class="cl-chips">${String(it.t).split(' / ').map((x) => `<span>${esc(x)}</span>`).join('')}</div>`; continue; }
       if (it.k === 'b') { if (tb) { out += '</tbody></table></div>'; tb = false; } if (ps) { out += '</div>'; ps = false; } if (!ul) { out += '<ul>'; ul = true; } out += liH(it.t, false); continue; } if (!it.k || it.k === 'p') { if (ul) { out += '</ul>'; ul = false; } if (tb) { out += '</tbody></table></div>'; tb = false; } if (!ps) { out += '<div class="cl-ps">'; ps = true; } { const hx = dec(it.t), b = bl === 'all' || (bl && /cl-q|cl-code/.test(hx)); out += `<p${b ? ' class="cl-bl"'+BLA : ''}>${hx}${b ? TAP : ''}</p>`; } continue; } endUl(); if (it.k === 'h') out += `<h4>${esc(it.t)}</h4>`; else if (it.k === 'fs') out += `<h4 class="cl-fs">Further Study · ${esc(it.t)}</h4>`; else if (it.k === 'ex') out += `<div class="cl-ex"><span>${esc(it.t)}</span>${it.ko ? `<em>${esc(it.ko)}</em>` : ''}</div>`; else if (it.k === 'note') out += `<p class="cl-note">${esc(it.t)}</p>`; else out += `<p>${esc(it.t)}</p>`; } endUl(); return out; };
     // 12/21 «접는 것도 싫어»: Chapter Overview 는 펼친 채로, 목표는 번호 줄로
@@ -2959,7 +2960,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&v=202612221005" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&v=202612221022" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2985,7 +2986,7 @@
         <ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221005" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221022" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3111,7 +3112,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221005', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221022', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10656,7 +10657,7 @@
         ${st.hint ? `<div class="m3s-r"><b>해석 열쇠</b><span>${esc(st.hint)}</span></div>` : ''}
         ${st.g ? `<div class="m3s-r"><b>문법</b><span>${esc(st.g)}</span></div>` : ''}
         ${(st.ch || []).length ? `<div class="m3s-ch">${st.ch.map((n) => { const cu = CH_UNITS.find((x) => +x.unit === +n); return cu ? `<button type="button" class="m3s-cb" data-chg="${esc(n)}"><small>천일문</small><b>Unit ${esc(n)} ${esc(cu.title || '')}</b><i>›</i></button>` : ''; }).join('')}</div>` : ''}</div>`;
-      return `<div class="sx-s ${st ? 'star' : ''} ${u.subj !== 'm3' ? 'rdq' : ''}" data-si="${i}"><span class="st-ln num${cfMk ? ' cf-mk ' + cfMk + (UI.cfJust === sk ? ' just' : '') : ''}">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : i + 1}${cfMk ? CF_MK[cfMk] : ''}</span><div><p class="sx-en">${h}</p>${ko}${sxOn && sn.kp ? `<div class="cf-kp"><div class="cf-kp-h"><i>★</i><b>${esc(ps.letter)} 주제</b><em>${esc(ps.type || '')}</em>${sn.ksrc ? `<span>${esc(sn.ksrc)}</span>` : ''}</div><p>${esc(sn.kp)}</p></div>` : ''}${sxOn && (sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${sxOn && W.length ? `<div class="sx-w">${W.map((w) => `<span><b>${esc(w.en)}</b> ${esc(w.ko)}</span>`).join('')}</div>` : ''}${sxOn ? star : ''}${m3Inline(u, ps, sn, i)}</div></div>`;
+      return `<div class="sx-s ${st ? 'star' : ''} ${u.subj !== 'm3' ? 'rdq' : ''}" data-si="${i}"><span class="st-ln num${cfMk ? ' cf-mk ' + cfMk + (UI.cfJust === sk ? ' just' : '') : ''}">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : i + 1}${cfMk ? CF_MK[cfMk] : ''}</span><div>${sn.ksrc ? `<span class="cf-src ${/^핵심/.test(sn.ksrc) ? 'h' : /^완성/.test(sn.ksrc) ? 'w' : 'b'}">천일문 ${esc(sn.ksrc)}</span>` : ''}<p class="sx-en">${h}</p>${ko}${sxOn && sn.kp ? `<div class="cf-kp"><div class="cf-kp-h"><i>★</i><b>${esc(ps.letter)} 주제</b><em>${esc(ps.type || '')}</em></div><p>${esc(sn.kp)}</p></div>` : ''}${sxOn && (sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${sxOn && W.length ? `<div class="sx-w">${W.map((w) => `<span><b>${esc(w.en)}</b> ${esc(w.ko)}</span>`).join('')}</div>` : ''}${sxOn ? star : ''}${m3Inline(u, ps, sn, i)}</div></div>`;
     };
     const SN = ps.sents || [], M = m3Memos(u, ps.letter), myN = RS.filter((i) => ((S.m3t || {})[`${u.id}:${ps.letter}:${i}`] || '').trim().length >= 4).length, rvOk = myN >= RS.length;
     const guide = rv ? `<section class="card st-sec m3-rvg"><div class="st-kick">숙제 · ${esc(ps.letter)} 지문 복습</div><h2>★ 핵심 문장 ${RS.length}개를 내 말로 해석해요</h2><ol><li>★ 문장의 <b>속 단어</b>를 먼저 떠올리고, 모르던 건 눌러서 담아요</li><li><i class="sx-cut">/</i> 끊어 읽기와 S·V 표시를 보면서 <b>내 해석</b>을 써요</li><li>스티커를 떼서 내 해석과 비교해요</li><li>밑의 <b>천일문</b> 단추로 그 문법을 다시 봐요</li></ol></section>` : '';
@@ -11470,7 +11471,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221005'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221022'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

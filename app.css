@@ -7191,3 +7191,16 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .snu-q li.no { text-decoration: none; } .snu-q li.no .t { text-decoration: line-through; }
 .snu-back { border: 0; border-radius: 16px; background: #3182f6; color: #fff; font-weight: 700; cursor: pointer; transition: transform .15s cubic-bezier(.2, 0, 0, 1), background-color .15s; }
 .snu-back:hover { background: #1b64da; } .snu-back:active { transform: scale(.96); }
+
+/* 12/22 천일문 표 첫 칸이 「목/적/어」·「to-/v」로 쪼개지던 것 */
+.cl-t td:first-child, .cl-t th:first-child { min-width: 64px; }
+.cl-t td:first-child { hyphens: none; }
+.cl-book .cl-lb.en { font-family: inherit; color: var(--blue-d); background: var(--blue-soft); }
+.cl-t td:last-child { min-width: 88px; word-break: keep-all; }
+/* 12/22 천일문 문장 출처 꼬리표: 기본·핵심·완성 */
+.cf-src { display: inline-block; margin: 0 0 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.5; color: #4e5968; background: #f2f4f6; }
+.cf-src.h { color: #1b64da; background: #e8f3ff; }
+.cf-src.w { color: #0a7d55; background: #e6f6ef; }
+.cf-src { width: fit-content; justify-self: start; align-self: start; }
+/* 12/22 「이 수업 했다고 체크할까요?」 단추 아래 줄이 잘리던 것: 뒤에 온 .btn.big 높이 56px 가 덮었어요 */
+.cl-ask .btn.big { height: auto; min-height: 68px; padding: 12px 10px; line-height: 1.3; }
