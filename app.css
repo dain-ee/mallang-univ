@@ -7250,3 +7250,4 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .qz-full .qz-q { animation: fade .35s ease both; }
 /* 12/22 «찍 한 상태에서 세모를 마저 그어 막아» → 틀릴 때 그은 사선은 그대로, 나머지 두 변만 그어요 */
 .cf-pen path.keep { stroke-dashoffset: 0 !important; animation: none !important; }
+/* 12/22 «천일문·매3영 특징 있게» → 이모지 꼴은 그대로, 천일문은 🧩(문장 구조 맞추기), 매3영은 📅(매일 세 지문) */

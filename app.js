@@ -2961,7 +2961,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221313" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221321" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2990,7 +2990,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221313" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221321" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3116,7 +3116,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221313', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221321', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10092,14 +10092,14 @@
       return `<div class="li btnlike ${fin ? 'is-done' : ''}" data-nx="${esc(s.id)}"><div class="ico">${ic(fin ? (L.ok === L.n ? 'trophy' : 'ok') : 'pencil')}</div><div class="body"><div class="t">${esc(s.title)} · ${g.n}문제</div><div class="d">${fin ? `${nxTime(L.ms) ? '걸린 시간 ' + nxTime(L.ms) + ' · ' : ''}점수는 선생님 리포트에 가요` : g.d ? `${g.d} / ${g.n} 풀었어요 · 이어서 풀기` : esc(s.sub)}</div></div>${fin ? `<b class="num">${L.ok} / ${L.n}</b>` : '<span class="chev"></span>'}</div>`;
     };
     // 11/3 «천일문이랑 매3영은 시험이 아니라 수업» → 시험은 단어 하나, 천일문·매3영은 수업 때 같이 여는 단원
-    const chRows = (P.units || []).map(cuByNo).filter(Boolean).map((u) => { const st = (S.eng.ua || {})[uKey(u)] || {}, ids = qIds(u), n = ids.filter((k) => st[k]).length; const dn = (ids.length && n >= ids.length) || cuMan(+u.unit); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:ch:${u.unit}"><div class="ico">${ic(dn ? 'ok' : 'books')}</div><div class="body"><div class="t">천일문 Unit ${u.unit} ${esc(u.title || '')}</div><div class="d">${esc(chName(u.ch))} · 개념 → 문제${n ? ` · ${n}/${ids.length} 풀었어요` : ''}</div></div><span class="chev"></span></div>`; }).join('');
+    const chRows = (P.units || []).map(cuByNo).filter(Boolean).map((u) => { const st = (S.eng.ua || {})[uKey(u)] || {}, ids = qIds(u), n = ids.filter((k) => st[k]).length; const dn = (ids.length && n >= ids.length) || cuMan(+u.unit); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:ch:${u.unit}"><div class="ico">${ic(dn ? 'ok' : '1f9e9')}</div><div class="body"><div class="t">천일문 Unit ${u.unit} ${esc(u.title || '')}</div><div class="d">${esc(chName(u.ch))} · 개념 → 문제${n ? ` · ${n}/${ids.length} 풀었어요` : ''}</div></div><span class="chev"></span></div>`; }).join('');
     // 11/3 «둘 다 했는데 안 지워져»: 매3영은 수업에서 손댄 지문(단어·문제 하나라도 푼 지문)을 다 풀면 끝난 것으로
     const m3Rows = M3U().filter((u) => (P.m3 || []).includes(+u.no)).map((u) => {
       const qsOf = (L) => [L.c, L.q].filter(Boolean).flatMap((x) => NXSETS[x].qs), Ls = stLessons(u).filter((L) => qsOf(L).some((q) => nxS().a[q.i])), fin = Ls.filter((L) => qsOf(L).every((q) => nxS().a[q.i])), done = (Ls.length && fin.length === Ls.length) || cdOk('cl:m3:' + u.id);
       return `<div class="li btnlike ${done ? 'is-done' : ''}" data-task="cl:m3:${esc(u.id)}"><div class="ico">${ic(done ? 'ok' : 'eng')}</div><div class="body"><div class="t">매3영 ${esc(u.code || 'Day ' + u.no)} ${esc(u.title || '')}</div><div class="d">${fin.length ? `${fin.map((L) => L.m3).join('·')} 지문 끝냈어요` : '지문마다 단어 → 문제 → 문장 구조'}</div></div><span class="chev"></span></div>`;
     }).join('');
     // 12/22 «항목을 5개로 · 하나에 5개를 다 넣는 게 아니라» → 매3영은 지문 하나가 한 줄 (m3.html 유형별 법칙 화면)
-    const mxRows = (P.mx || []).filter((k) => M3X[k]).map((k) => { const X = M3X[k], dn = !!(S.m3x || {})[k] || cdOk('cl:m3x:' + k); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:m3x:${esc(k)}"><div class="ico">${ic(dn ? 'ok' : 'eng')}</div><div class="body"><div class="t">매3영 Day ${X.d} ${X.L} · ${X.nm}</div><div class="d">${dn ? '다 풀었어요' : X.sub}</div></div><span class="chev"></span></div>`; }).join('');
+    const mxRows = (P.mx || []).filter((k) => M3X[k]).map((k) => { const X = M3X[k], dn = !!(S.m3x || {})[k] || cdOk('cl:m3x:' + k); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:m3x:${esc(k)}"><div class="ico">${ic(dn ? 'ok' : '1f4c5')}</div><div class="body"><div class="t">매3영 Day ${X.d} ${X.L} · ${X.nm}</div><div class="d">${dn ? '다 풀었어요' : X.sub}</div></div><span class="chev"></span></div>`; }).join('');
     const step = (k, h, sub, body) => `<div class="cl-st"><div class="cl-st-h"><i>${k}</i><b>${h}</b>${sub ? `<span class="tiny">${sub}</span>` : ''}</div>${body}</div>`;
     const grRows = (P.gr || []).map((id) => NXU[id]).filter(Boolean).map((u) => { const L = stLessons(u).find((x) => x.nk === 'grammar'); if (!L) return '';
       const ts = Object.keys(u.tsec || {}).filter((p) => u.tsec[p] === L.k && NXSETS[`${u.id}:${p}`]).map((p) => NXSETS[`${u.id}:${p}`]), qs = [L.q, ...ts.map((x) => x.id)].filter(Boolean).flatMap((x) => NXSETS[x].qs), dn = qs.filter((q) => nxS().a[q.i]).length, done = (qs.length && dn >= qs.length && !!nxS().a[stLRead(u, L)]) || cdOk(`cl:gr:${u.id}:${L.k}`);
@@ -10152,7 +10152,8 @@
       h2 = clDoH(sel, t); if (!s2 && (B || !s1)) s2 = clEmpty(sel, t);
     } else if (!s2 && s1) s2 = '<p class="tiny" style="margin:0">수업 기록이 없어요</p>';
     const hd = l ? [l.nth ? `${esc(l.nth)}회차` : '', l.book ? esc(l.book) : ''].filter(Boolean).join(' · ') : isUp ? `${upX && upX.time ? esc(timeKo(upX.time)) + ' ' : ''}수업 예정` : s1 ? '' : '수업 기록이 없어요';
-    const body = `<div class="cl-pg-d"><b>${md(sel)} ${WDK[dowOf(sel)]}요일</b><span>${hd}</span></div>
+    const dup = UI.clSide && sel === today() && !l;  /* 12/22 «왜 굳이 두 번» → 오늘은 왼쪽 「오늘 수업」과 같아서 달력 아래엔 다시 안 그려요 */
+    const body = dup ? `<div class="cl-pg-d"><b>${md(sel)} ${WDK[dowOf(sel)]}요일</b><span>${hd}</span></div><p class="tiny" style="margin:4px 0 0">오늘 수업은 왼쪽에 있어요. 다른 날을 누르면 그날 한 것이 여기 나와요</p>` : `<div class="cl-pg-d"><b>${md(sel)} ${WDK[dowOf(sel)]}요일</b><span>${hd}</span></div>
       ${s1 ? clStep(1, h1, isUp ? '점수는 리포트로 가요' : '', s1) : ''}
       ${s2 ? clStep(s1 ? 2 : 1, h2, sub2, s2) : ''}
       ${l && l.hw ? `<p class="cl-pg-hw"><b>숙제</b> ${esc(l.hw)}</p>` : ''}`;
@@ -10193,7 +10194,7 @@
     };
     const fromTx = (d) => (d ? `${md(d)} 수업에서 이어서 · ` : '');
     const chRows = C.cu.map(({ no, from }) => { const u = cuByNo(no); if (!u) return ''; const st = (S.eng.ua || {})[uKey(u)] || {}, ids = qIds(u), n = ids.filter((k) => st[k]).length, ok = (ids.length && n >= ids.length) || cuMan(no);
-      return `<div class="li btnlike ${ok ? 'is-done' : ''}" data-task="cl:ch:${u.unit}"><div class="ico">${ic(ok ? 'ok' : 'books')}</div><div class="body"><div class="t">천일문 Unit ${u.unit} ${esc(u.title || '')}</div><div class="d">${fromTx(from)}${esc(chName(u.ch))} · ${cuMan(no) && n < ids.length ? '수업에서 했어요' : `개념 → 문제${n ? ` · ${n}/${ids.length} 풀었어요` : ''}`}</div></div><span class="chev"></span></div>`; }).join('');
+      return `<div class="li btnlike ${ok ? 'is-done' : ''}" data-task="cl:ch:${u.unit}"><div class="ico">${ic(ok ? 'ok' : '1f9e9')}</div><div class="body"><div class="t">천일문 Unit ${u.unit} ${esc(u.title || '')}</div><div class="d">${fromTx(from)}${esc(chName(u.ch))} · ${cuMan(no) && n < ids.length ? '수업에서 했어요' : `개념 → 문제${n ? ` · ${n}/${ids.length} 풀었어요` : ''}`}</div></div><span class="chev"></span></div>`; }).join('');
     const mqRows = C.mq.map(({ k: mk0, m, from }) => { const L = nxLast(m.s.id) || (cdOk('cl:mq:' + mk0) ? { man: 1 } : null);
       return `<div class="li btnlike ${L ? 'is-done' : ''}" data-task="cl:mq:${esc(m.mk.id)}:${m.k}"><div class="ico">${ic(L ? 'ok' : 'pencil')}</div><div class="body"><div class="t">${esc(m.s.title)}</div><div class="d">${fromTx(from)}${m.mm ? `모의고사 ${esc(m.mm.type || '')}` : '모의고사 빈칸추론'}${L ? ` · ${L.man ? '수업에서 했어요' : L.ok === L.n ? '맞혔어요' : '틀렸어요'}` : ''}</div></div><span class="chev"></span></div>`; }).join('');
     // 12/10 «다음 수업때는 당연히 천일문 101이랑 핵심과 그 마더텅» → 12/13 수업부터 핵심·독해 책 줄
@@ -11484,7 +11485,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221313'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221321'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
