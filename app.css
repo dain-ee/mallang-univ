@@ -7726,3 +7726,10 @@ button.mwt-i { cursor: pointer; } button.mwt-i:hover { background: #f2f4f6; }
 .cf-kp-h b, .cf-kp-h i { color: #3182f6; }
 /* 12/22 공부 시간 알약이 「선생님께 말하기」 단추를 덮던 것: 넓은 화면에선 왼쪽 아래로 */
 @media (min-width: 900px) { .hw-float.corner { left: 24px; right: auto; } }
+/* 12/22 «연필로 동그라미라도 쳤을 텐데» 지문 속 (A)[x / y] 고르기를 모든 문제 화면에: 모양은 심화 화면의 .pmk(12/13)와 똑같이 */
+.pk-o { padding: 0 4px; margin: 0 2px; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: box-shadow .15s ease, background-color .15s ease; }
+.pk-o:hover { background: rgba(0,0,0,.04); }
+.pk-o:focus-visible { outline: 2px solid #3182f6; outline-offset: 2px; }
+.pk-o.on { box-shadow: 0 0 0 1.5px var(--t2, #4e5968); background: rgba(78,89,104,.06); }
+.pk-tip { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #6b7684; }
+.qz-full .qz-q .q-text + .q-box, .qz-full .qz-q .pk-tip + .q-box { margin-top: 14px; }

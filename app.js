@@ -3017,7 +3017,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222123" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222133" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3046,7 +3046,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222123" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222133" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3191,6 +3191,36 @@
     const done = pick != null;
     return `<div class="choices">${(q.choices || []).map((c, k) => `<button class="choice ${done ? (k === q.answer ? 'right' : k === pick ? 'wrong' : '') : ''}" data-pick="${k}" type="button" ${done ? 'disabled' : ''}><span class="n">${k + 1}</span><span>${rich(c)}</span></button>`).join('')}</div>`;
   }
+  // 12/22 «(A)[하나 / 둘] 있을 때 미리 선택할 수 있게, 실제 시험이면 연필로 동그라미 쳤을 텐데»: 지문 속 (A)[x / y] 는 어느 화면이든 눌러서 동그라미를 쳐 둬요. 채점과는 상관없고 이 기기에만 남아요
+  const PK = (() => {
+    const RE = /\(([A-Ea-e])\)(\s*)\[([^\[\]]{1,200})\]/g, LS = 'mu:pk';
+    let m = {}; try { m = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { m = {}; }
+    const keep = () => { const k = Object.keys(m); for (const x of k.slice(0, Math.max(0, k.length - 300))) delete m[x]; try { localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {} };
+    const paint = (g) => { const v = m[g.dataset.pk]; g.classList.toggle('has', v != null); [...g.children].forEach((o, i) => { o.classList.toggle('on', v === i); o.setAttribute('aria-pressed', v === i); }); };
+    function wrap(n) {
+      const t = n.data; RE.lastIndex = 0; let r, at = 0; const f = document.createDocumentFragment(); let hit = false;
+      while ((r = RE.exec(t))) {
+        const op = r[3].split('/').map((x) => x.trim()); if (op.length < 2 || op.some((x) => !x)) continue;
+        hit = true; f.append(t.slice(at, r.index) + `(${r[1]})${r[2]}[`);
+        const g = document.createElement('span'); g.className = 'pk'; g.dataset.pk = `${r[1]}|${op.join('/')}|${t.slice(Math.max(0, r.index - 40), r.index)}`;
+        op.forEach((x, i) => { if (i) g.append(' / '); const o = document.createElement('span'); o.className = 'pk-o'; o.setAttribute('role', 'button'); o.tabIndex = 0; o.textContent = x; g.append(o); });
+        paint(g); f.append(g, ']'); at = r.index + r[0].length;
+      }
+      if (!hit) return; f.append(t.slice(at)); const host = n.parentElement.closest('.q-text, .q-box'); n.replaceWith(f);
+      if (host && !m.used && !(host.nextElementSibling && host.nextElementSibling.classList.contains('pk-tip'))) host.insertAdjacentHTML('afterend', '<p class="pk-tip">괄호 안의 말을 누르면 동그라미를 쳐 둘 수 있어요</p>');
+    }
+    function scan(el) {
+      if (el.nodeType === 3) { if (el.data.includes('[') && el.parentElement && !el.parentElement.closest(SKIP)) wrap(el); return; }
+      if (el.nodeType !== 1 || !el.textContent.includes('[') || el.closest(SKIP)) return;
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), L = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.includes('[') && !n.parentElement.closest(SKIP)) L.push(n); } L.forEach(wrap);
+    }
+    const SKIP = '.pk, button, a, input, textarea, script, style, [contenteditable="true"], .explain';
+    const pick = (o) => { const g = o.parentElement, i = [...g.children].indexOf(o), k = g.dataset.pk; if (m[k] === i) delete m[k]; else { delete m[k]; m[k] = i; } m.used = 1; keep(); $$('.pk').filter((x) => x.dataset.pk === k).forEach(paint); $$('.pk-tip').forEach((x) => x.remove()); };
+    document.addEventListener('click', (e) => { const o = e.target.closest && e.target.closest('.pk-o'); if (!o) return; e.preventDefault(); e.stopPropagation(); pick(o); }, true);
+    document.addEventListener('keydown', (e) => { const o = e.target.closest && e.target.closest('.pk-o'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); pick(o); } }, true);
+    new MutationObserver((ms) => { for (const x of ms) for (const n of x.addedNodes) if (n.isConnected) scan(n); }).observe(document.body, { childList: true, subtree: true });
+    return { scan };
+  })();
   // 다 풀었을 때: 큰 흰 카드 가운데 아이콘 · 점수 · 한마디, 버튼은 아래에 크게
   // 3D 유령: 한 번만 도는 동작은 볼 때마다 처음부터 다시 돌도록 매번 새 주소(blob)로 붙여요
   // ───────── 테마: 색 전체 + 3D 인형 펫 (아직 로컬 시험 중: localStorage mu:themes=1 일 때만 보여요) ─────────
@@ -3216,7 +3246,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612222123', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612222133', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11864,7 +11894,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222123'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222133'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
