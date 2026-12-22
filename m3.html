@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612221022">
+<link rel="stylesheet" href="app.css?v=202612221026">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
@@ -603,7 +603,10 @@ function showOv(mode){
   const SET=T.map((z,i)=>[z,i]).filter(([z])=>z.m3);
   const nx = mb ? undefined : (()=>{ const n=T.findIndex((z,i)=>i>cur&&!DONE[z.key]&&!z.m3); return n<0?undefined:n; })();
   const steps=['법칙',...x.steps.map(z=>z.t.replace(/^\d단계 · /,''))];
-  const plan=mb?`<li class="now ${fin?'ok':''}"><span class="pn">${fin?'✓':mb.now}</span><div><span class="pd">${fin?'다 풀었어요 · ':'지금 풀 지문 · '}${x.src.replace('고1 ','')}</span><b>Day ${mb.day} · ${mb.now} ${mb.title}</b>${x.plain?'':`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`}</div></li>`
+  // 12/22 «좌우로 되어 있는 거 좋았는데» + «리스트 중에서 하나»: 오른쪽은 오늘 매3영 다섯 개 목록, 지금 것만 단계까지
+  const DQ=(new URLSearchParams(location.search).get('d')||'').split(',').filter(Boolean);
+  const plan=mb?SET.map(([z,i])=>{ const now=i===cur, ok=(now&&fin)||(!now&&(DONE[z.key]||DQ.includes(z.key))); return `<li class="${now?'now':''} ${ok?'ok':''}"><span class="pn">${ok?'✓':z.m3.L}</span><div><span class="pd">${now?(fin?'다 풀었어요 · ':'지금 풀 지문 · '):ok?'다 풀었어요 · ':''}${z.src.replace('고1 ','')}</span><b>Day ${z.m3.day} · ${z.m3.L} ${z.m3.title}</b>${now&&!fin&&!z.plain?`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div></li>`; }).join('')
+   : 0?`<li class="now ${fin?'ok':''}"><span class="pn">${fin?'✓':mb.now}</span><div><span class="pd">${fin?'다 풀었어요 · ':'지금 풀 지문 · '}${x.src.replace('고1 ','')}</span><b>Day ${mb.day} · ${mb.now} ${mb.title}</b>${x.plain?'':`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`}</div></li>`
    : T.map((z,i)=>{ if(z.m3) return ''; const now=i===cur, ok=!!DONE[z.key]&&!(now&&!fin), n=fin&&i===nx; return `<li class="${now?'now':''} ${ok?'ok':''} ${n?'nx':''}"><span class="pn">${ok?'✓':i+1}</span><div><span class="pd">${ok?'다 풀었어요':now?'지금 풀 유형':n?'다음 유형':z.src}</span><b>${z.nm}</b>${now?`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div></li>`; }).join('');
   const til=(x.til&&x.til.length?x.til.map(t=>t.replace(/<\/?b>/g,'').replace(/:.*$/,'')):[x.sum]).map(t=>`<li>${t}</li>`).join('');
   const logo=mb?`<div class="in-lg m3c"><img src="assets/mae3/logo.png" alt="매3영"><div class="m3t"><span class="m3e">고1 · 학력평가 기출</span><b class="m3d">Day ${mb.day}</b><span class="m3n">${mb.title}</span></div></div>`:`<img class="in-lg" src="icons/${ty[0]}.svg" alt="">`;
@@ -623,9 +626,7 @@ function showOv(mode){
     <p class="in-m">${x.plain?'1문제 · 3분쯤 걸려요':x.steps.length+'단계 · 10분쯤 걸려요'}</p>
     <button class="in-go" type="button" data-ov="go">시작해 볼까요</button>`;
   const ov=document.createElement('div'); ov.id='ov'; ov.className='intro'+(mb?' m3':'');
-  // 12/22 «리스트 중에서 하나 이렇게 하기로 하지 않았나 좌우 균형이 좀»: 매3영은 한 지문씩이라 오른쪽 카드 없이 가운데 한 칸
-  if(mb){ const st=(!fin&&!x.plain)?`<div class="in-steps">${steps.map((t,i)=>`<span><i>${i?i:'★'}</i>${t}</span>`).join('')}</div>`:''; ov.innerHTML=`<div class="in-w one"><div class="in-c">${left.replace('<button class="in-go"',st+'<button class="in-go"')}</div></div>`; }
-  else ov.innerHTML=`<div class="in-w"><div class="in-c">${left}</div><ol class="in-plan">${plan}</ol></div>`;
+  ov.innerHTML=`<div class="in-w"><div class="in-c">${left}</div><ol class="in-plan">${plan}</ol></div>`;
   document.body.appendChild(ov);
 }
 function hideOv(){ const o=document.getElementById('ov'); if(!o) return; o.classList.add('out'); setTimeout(()=>o.remove(),420); }
