@@ -7764,3 +7764,16 @@ button.mwt-i { cursor: pointer; } button.mwt-i:hover { background: #f2f4f6; }
 .cu-fin .snu-bt { margin-top: 32px; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; } .cu-fin .snu-bt .btn { margin: 0; }
 .cu-end { margin-top: 10px; }
 @media (max-width: 560px) { .cu-fin > .card { padding: 24px 20px; } .cu-face { width: 72px; height: 72px; } .cu-face img { width: 96px !important; height: 96px !important; } }
+/* 12/22 천일문 완료 표지: 매3영·서울대 첫 화면(.rdx)과 같은 꼴 */
+.cucd { background: #1d2a54; color: #fff; box-shadow: 0 1px 2px rgba(29,42,84,.12), 0 12px 32px rgba(29,42,84,.22); padding: 32px; min-height: 132px; box-sizing: border-box; }
+.cucd .m3e { opacity: .75; font-size: 14px; } .cucd b { margin-top: 10px; font-size: 48px; } .cucd .m3n { margin-top: 12px; }
+.cuov-b { display: flex; gap: 8px; margin-top: 8px; } .cuov-b .mwt-skip { flex: 1; margin: 0; }
+.cuov-l li b { color: #191f28; } .cuov-l .pd { color: #6b7684; font-size: 13px; }
+.cuov-l .pn.ok, .cuov-l .pn.re { background: #e8f3ff; color: #1b64da; } .cuov-l .pn.no { background: #ffeeee; color: #d22030; }
+.cu-fx { margin-top: 10px; }
+.cucd { position: relative; overflow: hidden; } .cucd > div { position: relative; z-index: 1; }
+.cucd .m3e i { font-style: normal; font-size: 22px; font-weight: 900; color: #ee5a93; vertical-align: -3px; margin-right: 4px; }
+.cucd.ch .m3e { opacity: 1; color: #ee8db4; } .cucd.ch .m3n { color: #6ec6ef; max-width: 220px; }
+.cucd.gen { background: #e8f3ff; color: #191f28; box-shadow: 0 1px 2px rgba(49,130,246,.08), 0 12px 32px rgba(49,130,246,.12); } .cucd.gen .m3e { opacity: 1; color: #1b64da; }
+.cuov { align-items: center; } .cuov-l { max-height: 72vh; overflow-y: auto; } .rdx-w.one { grid-template-columns: minmax(0, 480px); justify-content: center; }
+@media (max-width: 860px) { .cuov-l { max-height: none; } }
