@@ -601,10 +601,19 @@
   const mmOf = (title) => { if (title && typeof title === 'object') { if (title.mmq) { const ids = title.mmq.map((id) => MM.findIndex((x) => x.id === id)).filter((i) => i >= 0); return ids.length ? ids : null; } title = title.title; } const m = String(title || '').match(/^(\d{4}년 \d+월 고\d) 모의고사 (?:(빈칸|순서·삽입|어법·어휘|대의 파악) )?\d+문제$/); if (!m || !MM.length) return null; const ids = mmPick(m[1], m[2] || '전체'); return ids.length ? ids : null; };
   const mmLeft = (ids) => ids.filter((i) => !((S.eng || {}).mmans || {})[MM[i].id]);
   // 천일문 숙제: 누르면 그 유닛 문제로, 다 풀면 저절로 「했어요」 (10/26)
+  // 12/22 «천일문 복습할 땐 다 다시 리프레시, 수업 때 한 게 남아 있으면 안 돼»: 숙제를 낸 때보다 먼저 연 문장·찾은 답은 처음 열 때 한 번 비워요 (지우면 서버에서 되살아나서 빈 값으로 덮어요). 형광펜·필기는 그대로
+  function rvFresh(h, pre) {
+    if (h.fr || ROLE_T || hwDone(h)) return; const t = h.at || Date.now();
+    const C = { ...(S.cfr || {}) }, X = { ...(S.sxo || {}) };
+    for (const k of Object.keys(C)) if (k.startsWith(pre) && C[k] && (C[k].at || 0) < t) C[k] = null;
+    for (const k of Object.keys(X)) if (k.startsWith(pre) && X[k] && +X[k] < t) X[k] = 0;
+    for (const o of ['sxOpen', 'cfSel', 'cfWrong', 'sxPeel']) for (const k of Object.keys(UI[o] || {})) if (k.startsWith(pre)) delete UI[o][k];
+    S.cfr = C; S.sxo = X; h.fr = Date.now(); save('cfr'); save('sxo'); save('hw');
+  }
   function cuHwStart(h) { const no = cuOf(h.title), i = no ? CH_UNITS.findIndex((u) => +u.unit === no) : -1; if (i < 0) return false;
     // 복습 숙제(redo)는 숙제 칸(유닛@숙제id)에 새로 풀어요. 수업 때 푼 기록은 공부로 그대로 둬요 (11/2 선생님 «그건 공부고 숙제는 리셋»)
     //   예전엔 수업 답을 지웠는데, 화면이 redo 표시를 지우고 저장해서 서버에서 옛 답이 되살아났어요
-    UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'unit', ref: i, back: 'hw', ...(h.redo ? { hwk: h.id } : {}) }; render(); window.scrollTo(0, 0); return true; }
+    if (h.redo) rvFresh(h, `gb-${CH_UNITS[i].unit}:`); UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'unit', ref: i, back: 'hw', ...(h.redo ? { hwk: h.id } : {}) }; render(); window.scrollTo(0, 0); return true; }
   function mmHwStart(h) { const ids = mmOf(h); if (!ids) return false; const L = mmLeft(ids); UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'g3', lib: (L[0] != null ? L[0] : ids[0]), mm: true, q: ids }; render(); window.scrollTo(0, 0); return true; }
   function engToday(force) {
     const t = today(); S.eng = S.eng || { unit: 0, wordDay: 0, days: {} }; S.eng.days = S.eng.days || {};
@@ -3023,7 +3032,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222326" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222347" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3052,7 +3061,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222326" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222347" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3106,7 +3115,7 @@
     document.body.appendChild(ov); document.body.style.overflow = 'hidden'; show(-1);
     return true;
   }
-  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'm3w') { m3wOpen(g.k); return true; } if (g && g.kind === 'm3s') { UI.run = null; UI.stS = 'm3'; UI.stU = g.u; UI.stT = 'L' + g.L; UI.stP = 'n'; UI.stV = 'unit'; UI.stDone = null; go('study'); UI.stOnly = g.u + ':L' + g.L; UI.m3sHw = UI.stOnly; UI.m3rv = null; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'chov') return chovOpen(h, g); if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c' }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
+  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'm3w') { m3wOpen(g.k); return true; } if (g && g.kind === 'm3s') { UI.run = null; UI.stS = 'm3'; UI.stU = g.u; UI.stT = 'L' + g.L; UI.stP = 'n'; UI.stV = 'unit'; UI.stDone = null; go('study'); UI.stOnly = g.u + ':L' + g.L; UI.m3sHw = UI.stOnly; UI.m3rv = null; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'chov') return chovOpen(h, g); if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; if (h.src) rvFresh(h, `core-${g.unit}:`); UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c', ...(h.src ? { hwAt: h.at || 1 } : {}) }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
   function hwSheet(id) {
     const h = (S.hw || []).find((x) => x.id === id); if (!h) return;
     const key = Object.keys(SUBJ_NAMES).find((k) => SUBJ_NAMES[k] === h.subj || (h.subj === '한국사' && k === 'hist'));
@@ -3252,7 +3261,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612222326', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612222347', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11259,7 +11268,7 @@
   }
   function coreRun() {
     const r = UI.run, no = r.unit, u = coreU(no); if (!u) return '<div class="qwrap"><p>준비 중이에요</p></div>';
-    const st = r.st || 'c', s = coreSet(no), L = s && nxLast(s.id), sxN = coreSxN(no), N = u.sents.length;
+    const st = r.st || 'c', s = coreSet(no), L0 = s && nxLast(s.id), L = L0 && r.hwAt && (L0.at || 0) < r.hwAt ? null : L0, sxN = coreSxN(no), N = u.sents.length;
     const seg = [['c', '① 개념'], ['sx', `② 구조분석 ${sxN >= N ? '✓' : `${sxN}/${N}`}`], ['q', `③ 판별${L ? ' ✓' : ''}`]];
     const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${(UI.run && UI.run.cls) || (UI.hwRun && UI.hwRun.from === 'exam') ? '수업' : '숙제'}</button><span class="tiny">${u.bk} · Ch.${u.chN} ${esc(u.chT)}</span></div>
       <p class="eyebrow" style="margin:16px 0 4px">${ic('books')} ${u.bk}</p><h1 class="h1" style="margin:0 0 8px">Unit ${u.no} ${esc(u.title)}</h1>
@@ -11279,10 +11288,11 @@
     }
     return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}${body}</div>`;
   }
+  function coreFresh(cs) { const t = UI.run && UI.run.hwAt, x = nxS(), st = x.st[cs.id]; if (!t || ROLE_T) return; let n = 0; for (const q of cs.qs) if (x.a[q.i] && (x.a[q.i].at || 0) < t) { delete x.a[q.i]; n++; } if (st && (st.fin || st.t0 || 0) && (st.fin || st.t0) < t) { delete x.st[cs.id]; n++; } if (n) save('nx'); }
   function bindCore() {
-    $$('[data-corest]').forEach((b) => (b.onclick = () => { const k = b.dataset.corest, cs = k === 'q' && coreSet(UI.run.unit); if (cs) { UI.run.st = 'q'; return nxStart(cs.id, UI.run.cls ? 'exam' : (UI.hwRun && UI.hwRun.from) || 'hw'); } UI.run.st = k; render(); window.scrollTo(0, 0); }));  // 12/9 «이건 또 뭐야» → 판별은 시작 카드 없이 바로 문제
+    $$('[data-corest]').forEach((b) => (b.onclick = () => { const k = b.dataset.corest, cs = k === 'q' && coreSet(UI.run.unit); if (cs) { UI.run.st = 'q'; coreFresh(cs); return nxStart(cs.id, UI.run.cls ? 'exam' : (UI.hwRun && UI.hwRun.from) || 'hw'); } UI.run.st = k; render(); window.scrollTo(0, 0); }));  // 12/9 «이건 또 뭐야» → 판별은 시작 카드 없이 바로 문제
     $$('[data-coreback]').forEach((b) => (b.onclick = () => { const R = UI.hwRun || {}, fc = UI.run && UI.run.cls; UI.hwRun = null; go(fc ? 'exam' : R.from || 'hw'); }));  // 12/13 수업에서 연 핵심은 수업 목록으로
-    $$('[data-corenx]').forEach((b) => (b.onclick = () => nxStart(b.dataset.corenx, UI.run && UI.run.cls ? 'exam' : (UI.hwRun && UI.hwRun.from) || 'hw')));
+    $$('[data-corenx]').forEach((b) => (b.onclick = () => { const cs = coreSet(UI.run.unit); if (cs) coreFresh(cs); nxStart(b.dataset.corenx, UI.run && UI.run.cls ? 'exam' : (UI.hwRun && UI.hwRun.from) || 'hw'); }));
   }
   // 11/8 «필기가 왜 스크롤 아래에 있냐고 · 바로 생겨서 바로바로 적어야» → 문장 바로 밑에 필기 칸, 모아 보기는 ④ 필기
   const m3OfSent = (u, ps, sn, i) => m3Memos(u, ps.letter).filter((m) => (m.kind === 's' && m3Key(m.t) === m3Key(sn.en)) || (m.si === i && m.kind !== 's'));
@@ -12004,7 +12014,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222326'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222347'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
