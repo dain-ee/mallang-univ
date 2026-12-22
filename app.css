@@ -7733,3 +7733,34 @@ button.mwt-i { cursor: pointer; } button.mwt-i:hover { background: #f2f4f6; }
 .pk-o.on { box-shadow: 0 0 0 1.5px var(--t2, #4e5968); background: rgba(78,89,104,.06); }
 .pk-tip { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #6b7684; }
 .qz-full .qz-q .q-text + .q-box, .qz-full .qz-q .pk-tip + .q-box { margin-top: 14px; }
+/* 12/22 천일문 결과 화면: 서울대 결과 화면(.snu-res)과 같은 꼴 */
+.cu-fin > .card { padding: 40px; margin: 8px 0 32px; }
+.cu-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.cu-fin .eb { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--blue); }
+.cu-fin h1 { margin: 0; font-size: 26px; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+.cu-fin .sub { margin: 8px 0 0; font-size: 15px; color: var(--t2); }
+.cu-face { flex: none; width: 112px; height: 112px; display: grid; place-items: center; overflow: visible; }
+.cu-face img { width: 150px !important; height: 150px !important; margin: 0 !important; object-fit: contain; }
+.cu-dots { display: flex; gap: 8px; margin: 24px 0 0; }
+.cu-dots i { flex: 1; height: 40px; display: grid; place-items: center; border-radius: 12px; font-style: normal; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cu-dots i.ok { background: #e8f3ff; color: #1b64da; } .cu-dots i.no { background: #ffeeee; color: #d22030; }
+.cu-fin h3 { margin: 32px 0 12px; font-size: 18px; }
+.cu-fin .snu-sum { margin: 0; }
+.cu-hint { margin: -8px 0 12px; font-size: 14px; color: #6b7684; }
+.cu-qs { display: grid; gap: 10px; }
+.cu-q { padding: 0; overflow: hidden; }
+.cu-q summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; list-style: none; cursor: pointer; font-size: 16px; font-weight: 600; color: #191f28; }
+.cu-q summary::-webkit-details-marker { display: none; }
+.cu-q summary i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 14px; font-weight: 700; }
+.cu-q summary i.ok { background: #e8f3ff; color: #1b64da; } .cu-q summary i.no { background: #ffeeee; color: #d22030; }
+.cu-q summary span { flex: 1; min-width: 0; line-height: 1.45; }
+.cu-q summary em { flex: none; font-style: normal; font-size: 13px; font-weight: 600; color: #6b7684; }
+.snu-q.cu-q { padding: 0; } .snu-q.cu-q > ol { margin: 0 16px; } .snu-q.cu-q > .p { margin: 4px 16px 12px; }
+.cu-ps { margin: 4px 16px 12px; padding: 14px 16px; border-radius: 12px; background: #f9fafb; font-size: 15px; line-height: 1.75; color: #333d4b; }
+.snu-q.cu-q > .r { margin: 12px 16px 0; font-size: 15px; line-height: 1.65; } .snu-q.cu-q > :last-child:not(summary) { margin-bottom: 16px; }
+.cu-q summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 2px 0 0; border-right: 2px solid #b0b8c1; border-bottom: 2px solid #b0b8c1; transform: rotate(45deg); transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
+.cu-q[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.cu-q[open] > :not(summary) { animation: fade .25s ease both; }
+.cu-fin .snu-bt { margin-top: 32px; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; } .cu-fin .snu-bt .btn { margin: 0; }
+.cu-end { margin-top: 10px; }
+@media (max-width: 560px) { .cu-fin > .card { padding: 24px 20px; } .cu-face { width: 72px; height: 72px; } .cu-face img { width: 96px !important; height: 96px !important; } }

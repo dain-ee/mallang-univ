@@ -3017,7 +3017,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222133" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222142" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3046,7 +3046,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222133" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222142" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3246,7 +3246,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612222133', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612222142', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11038,7 +11038,7 @@
     const box = t.closest('[data-si]'), sec = t.closest('[data-lt]'), r = box && sec && SXREG[`${sec.dataset.mu}|${sec.dataset.lt}`], y = scrollY;
     const tp = document.createElement('template'); if (r) tp.innerHTML = m3Struct(r.u, r.ps);
     const nb = r && tp.content.querySelector(`[data-si="${box.dataset.si}"]`); if (!nb) { render(); scrollTo(0, y); return null; }
-    nb.style.animation = 'none'; box.replaceWith(nb);
+    nb.style.animation = 'none'; box.replaceWith(nb); try { mkApply(); } catch (x) {}  // 문장에 붙은 형광펜·필기도 다시 붙여요
     if (had) { const k = `${r.u.id}:${r.ps.letter}:${box.dataset.si}`, c = (S.cfr || {})[k], cb = document.querySelector('.core-fcount b'), cs = document.querySelector('.core-fcount span');
       if (c && !had.was && cb) { cb.textContent = cb.textContent.replace(/찾기 (\d+)\//, (m, n) => `찾기 ${+n + 1}/`); if (c.ok && cs && /^맞음 \d+개$/.test(cs.textContent)) cs.textContent = cs.textContent.replace(/\d+/, (n) => +n + 1); } }
     return nb;
@@ -11419,8 +11419,10 @@
     });
   }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-askedit]'); if (!b || e.target.closest('[data-mknx], a, mark') || String(getSelection()).trim()) return; noteEdit(b.dataset.askedit); });
+  const mkRef = () => (UI.run && UI.run.kind === 'unit' && UI.run.ref != null ? UI.run.ref : null);  // 천일문은 유닛마다 따로 (Unit 46 표시가 47에도 칠해지던 것)
   function mkApply() {
-    const L = ((S.mk || {})[mkKey()]) || []; const main = $('main'); if (!main) return; const RT = mkRoots(); if (!L.length) { for (const r of RT) for (const x of $$('.mk-note, .mk-n, .mk-sum', r)) x.parentNode.removeChild(x); return; }
+    if (UI.run && UI.run.fin) return;  // 결과 화면엔 칠하지 않아요
+    const rf = mkRef(), L = (((S.mk || {})[mkKey()]) || []).filter((m) => { if (rf == null) return true; const q = m.r != null ? m.r : m.n ? (((S.ask || []).find((x) => x.id === m.n) || {}).run || {}).ref : null; return q == null || q === rf; }); const main = $('main'); if (!main) return; const RT = mkRoots(); if (!L.length) { for (const r of RT) for (const x of $$('.mk-note, .mk-n, .mk-sum', r)) x.parentNode.removeChild(x); return; }
     const B = RT.flatMap(mkBlocks);
     for (const m of L) { if (RT.some((r) => $(`mark.mk[data-mk="${m.id}"]`, r))) continue; for (const blk of B) { const tx = blk.textContent; if (m.h && !tx.replace(/\s+/g, ' ').trim().startsWith(m.h)) continue; if (tx.includes(m.t) && mkWrap(blk, m)) break; } }
     mkNotes(main, L);
@@ -11438,11 +11440,7 @@
       d.innerHTML = `<button type="button" class="mk-nx" data-mknx="${e.id}" aria-label="필기 지우기">×</button><button type="button" class="mk-ne" data-askedit="${e.id}">고치기</button><b>${n}</b><span>${e.k === 'q' ? '<em>질문</em> ' : ''}<span class="nt">${noteHtml(e.body)}</span>${e.k === 'q' ? `<i>${e.a ? `<span class="nt">${noteHtml(e.a)}</span>` : '아직 답이 없어요'}</i>` : ''}</span>`;
       blk.appendChild(d); rows.push([n, e, ms[0]]);
     }
-    if (!rows.length) return;
-    const sec = document.createElement('section'); sec.className = 'card mk-sum';
-    sec.innerHTML = `<h3>내 필기 ${rows.length}개</h3><p class="tiny">번호를 누르면 그 문장으로 가요</p>${rows.map(([k, e]) => `<button type="button" class="mk-sum-r" data-mksum="${k - 1}"><b>${k}</b><span><u>${esc(e.sel.slice(0, 60))}</u><span class="nt">${noteHtml(e.body)}</span></span></button>`).join('')}`;
-    (main.querySelector('.qwrap') || main).appendChild(sec);
-    for (const b of $$('[data-mksum]', sec)) b.onclick = () => { const t = rows[+b.dataset.mksum][2]; t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('mk-new'); void t.offsetWidth; t.classList.add('mk-new'); };
+    // 12/22 «필기가 바로 밑에 붙어 있는 건 좋은데 왜 맨 밑에도 있어» → 화면 끝 「내 필기」 목록은 없앴어요
   }
   (() => {
     const bar = document.createElement('div'); bar.className = 'mk-bar'; bar.hidden = true; document.body.appendChild(bar);
@@ -11455,7 +11453,7 @@
     const addMark = (c, nid) => { const key = mkKey(); S.mk = S.mk || {}; const L = (S.mk[key] || []).slice(), rg = cur.rg, G = new Map(), root = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { if (!rg.intersectsNode(n)) continue; const blk = mkBlk(n); if (!blk) continue; const a = n === rg.startContainer ? rg.startOffset : 0, z = n === rg.endContainer ? rg.endOffset : n.nodeValue.length; if (z <= a) continue; if (!G.has(blk)) G.set(blk, { t: '', first: n, a }); G.get(blk).t += n.nodeValue.slice(a, z); }
       for (const [blk, g] of G) { if (!g.t.trim()) continue; const T = mkTexts(blk); let off = 0; for (const x of T) { if (x === g.first) break; off += x.nodeValue.length; } off += g.a; const full = T.map((x) => x.nodeValue).join(''); let o = 0, at = full.indexOf(g.t); while (at >= 0 && at < off) { o++; at = full.indexOf(g.t, at + 1); }
-        const m = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: g.t.slice(0, 400), o, c, u: ul ? 1 : 0, h: blk.textContent.replace(/\s+/g, ' ').trim().slice(0, 20) }; if (nid) m.n = nid; L.push(m); if (mkWrap(blk, m)) $$(`mark.mk[data-mk="${m.id}"]`).forEach((x) => x.classList.add('mk-new')); }
+        const m = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: g.t.slice(0, 400), o, c, u: ul ? 1 : 0, h: blk.textContent.replace(/\s+/g, ' ').trim().slice(0, 20) }; if (mkRef() != null) m.r = mkRef(); if (nid) m.n = nid; L.push(m); if (mkWrap(blk, m)) $$(`mark.mk[data-mk="${m.id}"]`).forEach((x) => x.classList.add('mk-new')); }
       const all = Object.values(S.mk).reduce((n2, x) => n2 + x.length, 0); if (all > 200) { const k0 = Object.keys(S.mk).find((k) => k !== key && S.mk[k].length); if (k0) delete S.mk[k0]; }
       if (L.length) S.mk[key] = L; };
     const scrTitle = () => { const h = $('main h1, main h2, main .r2s-ct, main h3'); return h ? h.textContent.trim().slice(0, 80) : ''; };
@@ -11894,7 +11892,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222133'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222142'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
