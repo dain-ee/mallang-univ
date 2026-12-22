@@ -2961,7 +2961,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221128" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221134" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2978,16 +2978,19 @@
       const L = (S.snuLog || {})[g.id], C = '①②③';
       const mk = (o, i, picks, ans) => { const was = picks.indexOf(o), ok = o === ans, tried = picks.length && picks[0] !== ans;
         return `<li class="${was >= 0 ? (ok ? 'ok' : 'no') : ''}"><span class="n">${C[i]}</span><span class="t">${esc(o === 'short' ? '짧은 조각' : o === 'long' ? '긴 조각' : o + '조각')}</span>${was >= 0 ? (ok ? `<em>${tried ? '다시 해서 맞혔어요' : '맞혔어요'}</em>` : '<em>처음에 고른 답</em>') : ok ? '<em class="a">정답</em>' : ''}</li>`; };
-      const rv = L ? `<section class="snu-rv" id="snuRv" hidden><h3>내가 푼 것</h3>
+      /* 12/22 LESEC 1편부터: 레슨이 보낸 qs(문제·보기·고른 답·정답)로 어느 편이든 같은 결과 페이지 */
+      const SUM = { snu1: ['<b>DNA</b>란 A·T·G·C 네 글자가 두 줄로 짝지어 꼬인 유전 정보예요', 'A는 T와, G는 C와만 짝을 지어요', '대장균 안에는 큰 <b>염색체 DNA</b>와 작은 고리 <b>플라스미드</b>가 있어요', '대장균은 20분쯤마다 둘로 나뉘어서 실험 재료를 빨리 많이 만들 수 있어요'] };
+      const gq = (q, qi) => `<div class="snu-q"><p class="p">${qi + 1}. ${esc(q.p)}</p><ol>${q.o.map((o, i) => { const was = (q.pick || []).indexOf(o), ok = o === q.a, tried = (q.pick || []).length && q.pick[0] !== q.a; return `<li class="${was >= 0 ? (ok ? 'ok' : 'no') : ''}"><span class="n">${'①②③④'[i]}</span><span class="t">${esc(o)}</span>${was >= 0 ? (ok ? `<em>${tried ? '다시 해서 맞혔어요' : '맞혔어요'}</em>` : '<em>처음에 고른 답</em>') : ok ? '<em class="a">정답</em>' : ''}</li>`; }).join('')}</ol>${q.r ? `<p class="r">${esc(q.r)}</p>` : ''}</div>`;
+      const rv = L && L.qs ? `<section class="snu-rv" id="snuRv" hidden><h3>내가 푼 것</h3>${L.qs.map(gq).join('')}</section>` : L && g.id === 'snu' ? `<section class="snu-rv" id="snuRv" hidden><h3>내가 푼 것</h3>
         <div class="snu-q"><p class="p">1. 긴 DNA 줄에서 GAATTC 자리 찾기</p><p class="r">${L.miss ? `다른 곳을 ${L.miss}번 누른 뒤에 찾았어요` : '한 번에 찾았어요'}</p></div>
         <div class="snu-q"><p class="p">2. 고리 DNA를 두 군데 자르면 몇 조각이 될까요?</p><ol>${['1', '2', '3'].map((o, i) => mk(o, i, L.q1 || [], '2')).join('')}</ol></div>
         <div class="snu-q"><p class="p">3. 전기를 켜면 어느 조각이 더 멀리 내려갈까요?</p><ol>${['long', 'short'].map((o, i) => mk(o, i, L.q2 ? [L.q2] : [], 'short')).join('')}</ol><p class="r">짧은 조각은 그물에 덜 걸려서 더 멀리 가요</p></div></section>`
         : `<section class="snu-rv" id="snuRv" hidden><p class="r">이 레슨은 푼 기록이 남기 전에 끝내서, 고른 답은 보여 줄 수 없어요. 「처음부터 다시 풀기」로 다시 볼 수 있어요.</p></section>`;
       ov.innerHTML = `<div class="snu-res"><img class="snu-em" src="assets/snu/emblem.png" alt="서울대학교"><p class="eb">서울대 LESEC 준비</p><h1>${esc(h.title.replace(/^서울대 LESEC 준비 · /, ''))}<br>다 했어요</h1><p class="sub">${md(atDay(at))} ${new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}에 끝냈어요</p>
-        <ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>
+        ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221128" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221134" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3113,7 +3116,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221128', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221134', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11472,7 +11475,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221128'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221134'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

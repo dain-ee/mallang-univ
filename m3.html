@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612221128">
+<link rel="stylesheet" href="app.css?v=202612221134">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
@@ -246,6 +246,9 @@ button.fq.wait .gh{font-size:13px;color:#3182f6}
 .in-plan .psub{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .in-plan .psub span{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 10px 5px 6px;font-size:13px;font-weight:600;color:#333d4b}
 .in-plan .psub img{width:18px;height:18px}
+/* 12/22 «균형이 안 맞고»: 칩이 3+1로 떨어지던 것 → 넷이면 2×2, 셋이면 한 줄 */
+.in-plan .psub:has(> span:nth-child(4):last-child){display:grid;grid-template-columns:1fr 1fr}
+.in-plan .psub:has(> span:nth-child(4):last-child) span{justify-content:flex-start}
 .in-plan li.goal .pn{background:none}
 .in-plan li.goal .pn img{width:28px;height:28px;opacity:.45}
 @media (max-width:860px){.in-w{grid-template-columns:1fr;gap:24px}.intro{place-items:start center;overflow:auto}.in-plan{max-height:none}.in-c{text-align:center}.in-lg{margin:0 auto 16px!important}}
