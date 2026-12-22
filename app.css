@@ -7238,3 +7238,13 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .cl-book .cl-uh { margin: 32px 0 14px; padding-top: 24px; border-top: 1px solid #e5e8eb; font-size: 17px; font-weight: 700; color: #191f28; letter-spacing: -.01em; }
 /* 12/22 «버건디보단 볼색»: 완성 점은 볼 터치 분홍 */
 .cf-src.w::before { background: #ec7f92; }
+/* 12/22 천일문 문제: 서울대 레슨처럼 한 화면씩 */
+.qz-go { margin: 8px 0 32px; text-align: center; }
+.qz-go p { margin: 10px 0 0; font-size: 13px; color: var(--t3, #8b95a1); }
+.qz-full { max-width: 680px; margin: 0 auto; }
+.qz-top { display: flex; align-items: center; gap: 14px; margin: 4px 0 20px; }
+.qz-bar { flex: 1; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden; }
+.qz-bar i { display: block; height: 100%; background: #3182f6; border-radius: 3px; transition: width .4s cubic-bezier(.2,0,0,1); }
+.qz-cnt { font-size: 13px; color: #8b95a1; font-variant-numeric: tabular-nums; }
+.qz-eb { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #e8590c; }
+.qz-full .qz-q { animation: fade .35s ease both; }

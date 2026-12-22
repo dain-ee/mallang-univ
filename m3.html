@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612221143">
+<link rel="stylesheet" href="app.css?v=202612221219">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
@@ -521,20 +521,20 @@ function tok(h, x, S, live){
   return h.replace(/\{\{(\w+)\|([^}]+)\}\}/g,(m,id,w)=>{const g=id.slice(0,-1); const it=(x.steps||[]).flatMap(s=>s.find||[]).find(f=>f.g===g); const fd=S['f'+g]; const on=fd&&it&&it.ans.includes(id);
     return `<span class="cw ${on?'on':''} ${fd||!live?'':'can'} ${shakeId===id?'shake':''}" ${fd||!live?'':`data-tk="${id}"`}>${w}</span>`;});
 }
-function vocBtn(i,w,S){ const {k,q}=SLOT, pick=S[k], ok=pick===q.a, W=S[k+'ws']||[], tried=W.length>0; const isOk=ok&&i===q.a, isX=W.includes(i); const just=justK===k&&(i===pick);
-  return `<button type="button" class="vwb ${isOk?'right':isX?'wrong':ok?'off':''} ${just?'just':''}" data-k="${k}" data-i="${i}" ${ok||isX?'disabled':''}>${w}${isOk?PEN[tried?'tri':'circ']:isX?PEN.x:''}</button>`; }
+function vocBtn(i,w,S,n){ const {k,q}=SLOT, pick=S[k], ok=pick===q.a, W=S[k+'ws']||[], tried=W.length>0; const isOk=ok&&i===q.a, isX=W.includes(i); const just=justK===k&&(i===pick);
+  return `<button type="button" class="vwb ${isOk?'right':isX?'wrong':ok?'off':''} ${just?'just':''}" data-k="${k}" data-i="${i}" ${ok||isX?'disabled':''}>${n?`<span class="vn">${n}${isOk?PEN[tried?'tri':'circ']:isX?PEN.x:''}</span> `:''}<span class="vt">${w}</span>${!n&&(isOk||isX)?(isOk?PEN[tried?'tri':'circ']:PEN.x):''}</button>`; }
 function slotBtn(n,S){ const {k,q}=SLOT, i=n-1, pick=S[k], ok=pick===q.a, W=S[k+'ws']||[], tried=W.length>0; const isOk=ok&&i===q.a, isX=W.includes(i); const just=justK===k&&(i===pick);
   return `<button type="button" class="sl slb ${isOk?'right':isX?'wrong':''} ${just?'just':''}" data-k="${k}" data-i="${i}" ${ok||isX?'disabled':''} aria-label="${n}번 자리">( ${'①②③④⑤'[i]} )${isOk?PEN[tried?'tri':'circ']:isX?PEN.x:''}</button>`; }
 function psgHtml(x, hlX, S){
   const live=true;
-  if(/^vocab/.test(x.key)) return `<div class="psg">${x.passage.map(s=>SLOT?s[0].replace(/<u class="vw" data-v="(\d)">([^<]+)<\/u>/g,(m,i,w)=>vocBtn(+i,w,S)):s[0]).join(' ')}</div>`;
+  if(/^vocab/.test(x.key)) return `<div class="psg">${x.passage.map(s=>SLOT?s[0].replace(/([①②③④⑤])\s*<u class="vw" data-v="(\d)">([^<]+)<\/u>/g,(m,n,i,w)=>vocBtn(+i,w,S,n)).replace(/<u class="vw" data-v="(\d)">([^<]+)<\/u>/g,(m,i,w)=>vocBtn(+i,w,S)):s[0]).join(' ')}</div>`;
   if(x.parts) return `<div class="gv"><small>주어진 글</small>${x.given}</div>${['A','B','C'].map(k=>`<div class="pt"><b>(${k})</b>${tok(x.parts[k],x,S,live)}</div>`).join('')}`;
   const gv = x.given?`<div class="gv"><small>주어진 문장</small>${x.given}</div>`:'';
   const C='①②③④⑤';
   return gv+`<div class="psg">${x.passage.map(s=>s.length===1?s[0]+' ':`${SLOT&&x.key==='insert'?slotBtn(s[0],S):`<span class="sl ${hlX===s[0]?'x':''}">${x.key==='insert'?'( '+C[s[0]-1]+' )':C[s[0]-1]}</span>`} ${tok(s[1],x,S,live)} `).join('')}</div>`+(x.choices&&!x.noCh?(x.hideCh&&!S['0-0s']?`<div class="ch hid">보기는 주제를 쓴 다음에 열려요</div>`:`<div class="ch">${x.choices.join('<br>')}</div>`):'');
 }
 const PF='<defs><filter id="rpPencil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>';
-const PEN={circ:'<svg class="pen" viewBox="0 0 60 60" preserveAspectRatio="none" aria-label="맞았어요">'+PF+'<g filter="url(#rpPencil)"><path d="M31 6C17 5 7 15 7 30s11 25 24 24 22-11 22-25S42 6 27 8" pathLength="1"/></g></svg>',
+const PEN={circ:'<svg class="pen" viewBox="0 0 60 60" preserveAspectRatio="none" aria-label="맞았어요">'+PF+'<g filter="url(#rpPencil)"><path d="M33 6C18 5 7 15 7 30s11 25 24 24 22-11 22-25S45 5 29 6c-3 0-6 1-8 3" pathLength="1"/></g></svg>',
  tri:'<svg class="pen" viewBox="0 0 60 60" aria-label="다시 해서 맞았어요">'+PF+'<g filter="url(#rpPencil)"><path d="M30 7L54 51 6 50 31 8" pathLength="1"/></g></svg>',
  x:'<svg class="pen" viewBox="0 0 60 60" aria-label="틀렸어요">'+PF+'<g filter="url(#rpPencil)"><path d="M10 52L50 8" pathLength="1"/></g></svg>'};
 let justK=null; let SLOT=null;
@@ -608,9 +608,9 @@ function showOv(mode){
   const steps=['법칙',...x.steps.map(z=>z.t.replace(/^\d단계 · /,''))];
   // 12/22 «좌우로 되어 있는 거 좋았는데» + «리스트 중에서 하나»: 오른쪽은 오늘 매3영 다섯 개 목록, 지금 것만 단계까지
   const DQ=(new URLSearchParams(location.search).get('d')||'').split(',').filter(Boolean);
-  const plan=mb?SET.map(([z,i])=>{ const now=i===cur, ok=(now&&fin)||(!now&&(DONE[z.key]||DQ.includes(z.key))); return `<li class="${now?'now':''} ${ok?'ok':''}"><span class="pn">${ok?'✓':z.m3.L}</span><div><span class="pd">${now?(fin?'다 풀었어요 · ':'지금 풀 지문 · '):ok?'다 풀었어요 · ':''}${z.src.replace('고1 ','')}</span><b>Day ${z.m3.day} · ${z.m3.L} ${z.m3.title}</b>${now&&!fin&&!z.plain?`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div></li>`; }).join('')
-   : 0?`<li class="now ${fin?'ok':''}"><span class="pn">${fin?'✓':mb.now}</span><div><span class="pd">${fin?'다 풀었어요 · ':'지금 풀 지문 · '}${x.src.replace('고1 ','')}</span><b>Day ${mb.day} · ${mb.now} ${mb.title}</b>${x.plain?'':`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`}</div></li>`
-   : T.map((z,i)=>{ if(z.m3) return ''; const now=i===cur, ok=!!DONE[z.key]&&!(now&&!fin), n=fin&&i===nx; return `<li class="${now?'now':''} ${ok?'ok':''} ${n?'nx':''}"><span class="pn">${ok?'✓':i+1}</span><div><span class="pd">${ok?'다 풀었어요':now?'지금 풀 유형':n?'다음 유형':z.src}</span><b>${z.nm}</b>${now?`<div class="psub">${steps.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div></li>`; }).join('');
+  const plan=mb?SET.map(([z,i])=>{ const now=i===cur, ok=(now&&fin)||(!now&&(DONE[z.key]||DQ.includes(z.key))); return `<li class="${now?'now':''} ${ok?'ok':''}"><span class="pn">${ok?'✓':z.m3.L}</span><div><span class="pd">${now?(fin?'다 풀었어요 · ':'지금 풀 지문 · '):ok?'다 풀었어요 · ':''}${z.src.replace('고1 ','')}</span><b>Day ${z.m3.day} · ${z.m3.L} ${z.m3.title}</b></div></li>`; }).join('')
+   : 0?`<li class="now ${fin?'ok':''}"><span class="pn">${fin?'✓':mb.now}</span><div><span class="pd">${fin?'다 풀었어요 · ':'지금 풀 지문 · '}${x.src.replace('고1 ','')}</span><b>Day ${mb.day} · ${mb.now} ${mb.title}</b></div></li>`
+   : T.map((z,i)=>{ if(z.m3) return ''; const now=i===cur, ok=!!DONE[z.key]&&!(now&&!fin), n=fin&&i===nx; return `<li class="${now?'now':''} ${ok?'ok':''} ${n?'nx':''}"><span class="pn">${ok?'✓':i+1}</span><div><span class="pd">${ok?'다 풀었어요':now?'지금 풀 유형':n?'다음 유형':z.src}</span><b>${z.nm}</b></div></li>`; }).join('');
   const til=(x.til&&x.til.length?x.til.map(t=>t.replace(/<\/?b>/g,'').replace(/:.*$/,'')):[x.sum]).map(t=>`<li>${t}</li>`).join('');
   const logo=mb?`<div class="in-lg m3c"><img src="assets/mae3/logo.png" alt="매3영"><div class="m3t"><span class="m3e">고1 · 학력평가 기출</span><b class="m3d">Day ${mb.day}</b><span class="m3n">${mb.title}</span></div></div>`:`<img class="in-lg" src="icons/${ty[0]}.svg" alt="">`;
   const nxT=nx!=null?T[nx]:null;
@@ -647,3 +647,10 @@ if(EMB){ document.body.classList.add('m3emb');
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-ov="top"]'); if(b&&window.parent!==window) window.parent.postMessage({type:'m3xClose',k:EK},'*'); },true); }
 cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); render(); showOv('in');
 </script></body></html>
+
+<style>/* 12/22 «동그라미는 ⑤ 번호에, 끝이 막히게» */
+.vwb .vn{position:relative;display:inline-block;text-decoration:none}
+.vwb .vn .pen{width:30px!important;height:30px!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+.vwb .vt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.vwb{text-decoration:none}
+</style>
