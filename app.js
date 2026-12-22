@@ -3023,7 +3023,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222306" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612222326" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3052,7 +3052,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222306" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612222326" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3252,7 +3252,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612222306', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612222326', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11630,7 +11630,7 @@
       get: (k) => ((S.mk || {})['snu:' + k] || []).slice(),
       set: (k, L) => { S.mk = S.mk || {}; if (L.length) S.mk['snu:' + k] = L; else delete S.mk['snu:' + k]; save('mk'); },
       notes: () => (S.ask || []).filter((x) => x.snu),
-      ask: async (k, sel, body, ctx, at) => { const e = { id: 'a' + Date.now().toString(36), at: Date.now(), k, sel: String(sel).slice(0, 300), body: String(body).slice(0, 1200), title: '서울대 LESEC 준비 · ' + at, tab: 'hw', run: null, snu: at }; S.ask = [e, ...(S.ask || [])].slice(0, 60); save('ask'); const a = k === 'q' ? await askAi(e, ctx) : ''; return { id: e.id, a }; },
+      ask: async (k, sel, body, ctx, at, ttl) => { const e = { id: 'a' + Date.now().toString(36), at: Date.now(), k, sel: String(sel).slice(0, 300), body: String(body).slice(0, 1200), title: (ttl == null ? '서울대 LESEC 준비 · ' : ttl) + at, tab: 'hw', run: null, snu: at }; S.ask = [e, ...(S.ask || [])].slice(0, 60); save('ask'); const a = k === 'q' ? await askAi(e, ctx) : ''; return { id: e.id, a }; },
       drop: (id) => { S.ask = (S.ask || []).filter((x) => x.id !== id); save('ask'); },
     };
     const mkR0 = render; render = function () { const r = mkR0.apply(this, arguments); setTimeout(mkApply, 30); setTimeout(ebCvFill, 40); return r; };
@@ -12004,7 +12004,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222306'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612222326'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -14295,11 +14295,12 @@
     const s = e.target.closest('details > summary'); if (!s || RM()) return;
     const d = s.parentElement; e.preventDefault(); if (d._anim) return;
     const h0 = d.offsetHeight, opening = !d.open; if (opening) d.open = true;
-    const h1 = opening ? d.offsetHeight : s.offsetHeight;
+    // 12/22 «이거 닫고 나서 버벅여»: 접힌 높이를 제목 줄만으로 재서 안쪽 여백만큼 작아졌다가 튀었어요 → 진짜 접힌 높이를 재요
+    let h1 = d.offsetHeight; if (!opening) { d.open = false; h1 = d.offsetHeight; d.open = true; }
     d.style.overflow = 'hidden';
     d._anim = d.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: opening ? 320 : 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
     [...d.children].filter((c) => c !== s).forEach((c) => c.animate(opening ? [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: opening ? 320 : 180, easing: 'ease-out' }));
-    d._anim.onfinish = () => { d._anim = null; d.style.overflow = ''; if (!opening) d.open = false; };
+    d._anim.onfinish = () => { if (!opening) d.open = false; d._anim = null; d.style.overflow = ''; };
   });
 
   // ───────── 정답 축하 (팡팡) ─────────
