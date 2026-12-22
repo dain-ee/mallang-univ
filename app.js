@@ -62,7 +62,7 @@
   // 11/7 선생님 «밀린 걸 하면 오늘 거에 밀린 걸 한 게 되어야지, 지난날에 한 걸로 되면 안 되지»: 끝낸 날 = doneAt 날짜 (마감 날이 아니라)
   const hwDoneToday = (h) => hwDone(h) && h.due && (h.due === today() || (h.due < today() && atDay(hwDoneAt(h) || 0) === today()));
   // 11/9 주아 «밀린 걸 오늘 했는데 오늘 할 것에서 사라짐»: 그래머 숙제는 푼 기록 시각으로 끝낸 날을 알아요
-  const hwGoAt = (h) => { const g = h.go; if (g && g.kind === 'snu') return (S.snu || {})[g.rv ? g.id + '@' + h.id : g.id] || 0; if (g && g.kind === 'lv') return ((S.lv || {})['d:' + lvKeyG(g)] || {}).fa || 0; if (!g || g.kind !== 'gram') return 0; const u = jgU(g.unit); return u ? Math.max(0, ...jgQs(u, g.step, g.secs).map((q) => (jgRec(u, q) || {}).at || 0)) : 0; };
+  const hwGoAt = (h) => { const g = h.go; if (g && g.kind === 'snu') return (S.snu || {})[g.rv ? g.id + '@' + h.id : g.id] || 0; if (g && g.kind === 'chov') return (S.chov || {})[g.ch] || 0; if (g && g.kind === 'lv') return ((S.lv || {})['d:' + lvKeyG(g)] || {}).fa || 0; if (!g || g.kind !== 'gram') return 0; const u = jgU(g.unit); return u ? Math.max(0, ...jgQs(u, g.step, g.secs).map((q) => (jgRec(u, q) || {}).at || 0)) : 0; };
   const hwDoneAt = (h, W = S.wrong) => h.doneAt || Math.max(0, W === S.wrong ? hwGoAt(h) : 0, ...hwWr(h, W).map((id) => Math.max(W[id].clearedAt || 0, W[id].at || 0)));
   // 오늘 풀 오답: 오늘까지 낸 오답 숙제에서 아직 안 푼 것만 (전체 개수는 보여 주지 않아요)
   // + 그날 푼 것 중 틀린 건 바로 다 오늘 풀 오답에 (10/27 선생님 «그날그날 틀린 건 바로 다 오답 노트로»)
@@ -2396,7 +2396,9 @@
     // 12/21 «접는 것도 싫어»: Chapter Overview 는 펼친 채로, 목표는 번호 줄로
     const ovHtml = (O) => { const secs = []; for (const it of O) { if (it.k === 'h') secs.push({ h: it.t, L: [] }); else { if (!secs.length) secs.push({ h: 'Chapter Overview', L: [] }); secs[secs.length - 1].L.push(it); } }
       return `<div class="cl-ov2">${secs.map((x) => /goal/i.test(x.h) ? `<div class="cl-ov-s"><div class="cl-ov-h">챕터 목표</div><div class="cl-goals">${x.L.map((g) => { const m = /^(\d+)[.)]?\s+(.*)$/.exec(String(g.t)); return `<div class="cl-goal"><span>${m ? m[1] : '•'}</span><p>${dec(m ? m[2] : g.t)}</p></div>`; }).join('')}</div></div>` : `<div class="cl-ov-s"><div class="cl-ov-h">${/overview/i.test(x.h) ? '챕터 소개' : esc(x.h)}</div>${bookHtml(x.L.map((it) => it.k === 'b' ? { k: 'h', t: String(it.t).replace(/\s*[:：]\s*/, ' · ') } : it), false)}</div>`).join('')}</div>`; };
-    const book = (L.book || []).length ? `<div class="card cl-book"><div class="card-h"><h3>${ic('eng')} 교재 설명</h3><span class="cl-src">천일문 기본 원문</span></div><div class="cl-blh"><span>흐린 칸을 눌러서 하나씩 열어 봐요</span><button type="button" class="more" onclick="this.closest('.cl-book').querySelectorAll('.cl-bl').forEach((e,i)=>setTimeout(()=>e.classList.add('on'),i*60))">모두 열기</button></div>${L.overview && L.overview.length ? ovHtml(L.overview) : ''}${L.overview && L.overview.length ? '<div class="cl-uh">이번 Unit 설명</div>' : ''}${bookHtml(L.book, true)}</div>` : '';
+    if (arguments[1] === 'ov') return L.overview && L.overview.length ? ovHtml(L.overview) : '';
+    if (arguments[1] === 'ovs') { const G = []; let inOv = false; for (const it of (L.overview || [])) { if (it.k === 'h') { inOv = /overview/i.test(it.t); G.push([it]); continue; } if (inOv && it.k === 'b' && G.length && G[G.length - 1].length > 1) { G.push([{ k: 'h', t: String(it.t).replace(/\s*[:：]\s*/, ' · ') }]); continue; } if (!G.length) G.push([{ k: 'h', t: 'Chapter Overview' }]); G[G.length - 1].push(it); } return G.filter((g) => g.length > 1).map((g) => ({ h: /overview/i.test(g[0].t) ? '챕터 소개' : /goal/i.test(g[0].t) ? '챕터 목표' : g[0].t, html: ovHtml(g) })); }  // 12/22 한 장에 한 덩어리  // 12/22 챕터 소개는 따로 한 화면(chovOpen)
+    const book = (L.book || []).length ? `<div class="card cl-book"><div class="card-h"><h3>${ic('eng')} 교재 설명</h3><span class="cl-src">천일문 기본 원문</span></div><div class="cl-blh"><span>흐린 칸을 눌러서 하나씩 열어 봐요</span><button type="button" class="more" onclick="this.closest('.cl-book').querySelectorAll('.cl-bl').forEach((e,i)=>setTimeout(()=>e.classList.add('on'),i*60))">모두 열기</button></div>${bookHtml(L.book, true)}</div>` : '';
     return `<div class="card cl-top"><div class="q-no">Unit ${esc(un.unit)}</div><h1 class="h1" style="margin-top:4px">${esc(un.title)}</h1><p class="cl-hook">${esc(L.hook || '')}</p></div>
       ${book}
       ${L.table ? `<div class="card"><div class="card-h"><h3>${esc(L.table.cap || '한눈에 보기')}</h3></div><div class="cl-tw"><table class="cl-t"><thead><tr>${L.table.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.table.rows.map((r) => `<tr${r.some((c) => String(c).includes('절대 안 됨')) ? ' class="cl-no"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : ''}
@@ -2948,6 +2950,7 @@
     if (g.kind === 'core') { if (h.src) { const L = nxLast('core4:' + g.unit); return !!L && (L.at || 0) > (h.at || 0); } return coreDone(g.unit); }  // 12/14 복습 숙제는 낸 뒤에 다시 풀어야 끝  // 12/7 천일문 핵심: 예문 다 열어 보고 판별 문제 끝
     if (g.kind === 'gram') { const u = jgU(g.unit), qs = jgQs(u, g.step, g.secs); return !!qs.length && qs.every((q) => jgRec(u, q)); }
     if (g.kind === 'jw') { const w = jwU(g.id); return !!w && w.kind === 'pick' && jpSents(w).every((x) => x.opt || jpDone(w, x)); }  // opt: 우리가 덧붙인 문장은 안 써도 끝
+    if (g.kind === 'chov') return !!(S.chov || {})[g.ch];
     if (g.kind === 'snu') return !!(S.snu || {})[g.rv ? g.id + '@' + h.id : g.id];  // 12/22 복습 숙제는 그 숙제 따로 끝  // 12/22 서울대 LESEC 준비 레슨: 「끝냈어요」를 누르면 끝
     if (g.kind === 'lv') return !!((S.lv || {})['d:' + lvKeyG(g)] || {}).done;  // 11/10 주아 DYB 단어: 그날 몫(게임 끝 · 금요일은 다시 시험까지 다 맞힘)
     if (g.kind === 'url' || g.kind === 'rep' || g.kind === 'wmd' || g.kind === 'gcon') return false;
@@ -2961,7 +2964,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221321" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612221406" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -2990,7 +2993,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221321" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612221406" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3000,7 +3003,51 @@
     const reb = ov.querySelector('[data-snure]'); if (reb) reb.onclick = () => { close(); snuOpen(h, g, 1); };
     const bk = ov.querySelector('[data-snuback]'); if (bk) bk.onclick = back;
   }
-  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c' }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
+  // 12/22 «챕터 소개는 문제도 없으니 따로 빼서, 서울대처럼 새 챕터 시작하는 느낌으로 · 읽기만 해도 숙제 완료»
+  function chovOpen(h, g) {
+    const us = CH_UNITS.filter((u) => String(u.ch) === String(g.ch)); if (!us.length) return false;
+    const u0 = us.find((u) => u.lesson && (u.lesson.overview || []).length) || us[0], P = u0.lesson ? chLesson(u0, 'ovs') : [];
+    const did = !!(S.chov || {})[g.ch];
+    const old = document.getElementById('snuOv'); if (old) old.remove();
+    const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov chov-ov';
+    const plan = `<ol class="chov-plan">${us.map((u, i) => `<li class="${i === 0 ? 'now' : ''}"><span class="pn">${i + 1}</span><div><span class="pd">Unit ${esc(String(u.unit))}${i === 0 ? ' · 다음에 배워요' : ''}</span><b>${esc(u.title || '')}</b></div></li>`).join('')}</ol>`;
+    const intro = () => `<div class="chov-w"><div class="chov-l chov-in">
+        ${card(`Chapter ${esc(String(g.ch))}`, esc(u0.chTitle || ''))}
+        <h1 class="chov-h">새 챕터를 시작해요</h1>
+        <div class="chov-d">이번 챕터는 <b>${esc(u0.chTitle || '')}</b>예요. 앞으로 배울 Unit들이 무엇을 다루는지 먼저 훑어봐요. 문제 없이 읽기만 하면 끝나요.</div>
+        <p class="chov-m">${P.length}장 · 5분쯤 걸려요</p>
+        <button type="button" class="btn primary big block" data-chovgo>${did ? '다시 읽기' : '시작해 볼까요'}</button>
+      </div>${plan}</div>`;
+    const card = (big, sub) => `<div class="chov-card"><svg class="chov-rings" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="chovG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee5a93"/><stop offset=".55" stop-color="#6ec6ef"/><stop offset="1" stop-color="#2f9be0"/></linearGradient></defs><circle cx="78" cy="82" r="40" fill="none" stroke="url(#chovG)" stroke-width="22"/><circle cx="132" cy="54" r="34" fill="none" stroke="#fff" stroke-width="20"/></svg><div><p><i>*</i> 1001 SENTENCES · 천일문 기본</p><b>${big}</b><span>${sub}</span></div></div>`;
+    const steps = (k) => `<div class="chov-side"><p class="chov-sh">Chapter ${esc(String(g.ch))} 소개 · ${P.length}장</p><ol class="chov-plan">${P.map((x, i) => `<li class="${i === k ? 'now' : i < k ? 'did' : ''}"><span class="pn">${i < k ? '✓' : i + 1}</span><div><span class="pd">${i + 1}장${i === k ? ' · 지금 읽어요' : i < k ? ' · 읽었어요' : ''}</span><b>${esc(x.h)}</b></div></li>`).join('')}</ol></div>`;
+    const page = (k) => `<div class="chov-p"><div class="chov-top"><button type="button" class="btn sm" data-chovprev>‹ ${k ? '이전' : '처음'}</button><div class="qz-bar"><i style="width:${Math.round((k + 1) / P.length * 100)}%"></i></div><span class="qz-cnt">${k + 1} / ${P.length}</span></div>
+      <div class="chov-w chov-pw"><div class="chov-l">
+        <p class="chov-eb">천일문 · Chapter ${esc(String(g.ch))} · ${k + 1}장</p>
+        <h1 class="chov-h">${esc(P[k].h)}</h1>
+        <div class="cl-book chov-b"><div class="cl-blh"><span>흐린 칸을 눌러서 하나씩 열어 봐요</span><button type="button" class="more" data-chovall>모두 열기</button></div>${P[k].html}</div>
+        <button type="button" class="btn primary big block" data-chovnext>${k === P.length - 1 ? (did ? '숙제 목록으로' : '다 읽었어요') : '다음'}</button>
+      </div>${steps(k)}</div></div>`;
+    const fin = () => `<div class="chov-w chov-fin"><div class="chov-l">
+        ${card(`Chapter ${esc(String(g.ch))} 준비 끝`, esc(u0.chTitle || ''))}
+        <h1 class="chov-h">이제 Unit을 풀 차례예요</h1>
+        <div class="chov-d">다음은 <b>Unit ${esc(String(us[0].unit))} · ${esc(String(us[0].title || '').trim())}</b>예요. 방금 읽은 내용이 Unit 설명에 그대로 나와요.</div>
+        <button type="button" class="btn primary big block" data-chovend>숙제 목록으로</button>
+      </div>${plan}</div>`;
+    const close = () => { ov.remove(); document.body.style.overflow = ''; };
+    const done = () => { if (!did) { S.chov = { ...(S.chov || {}), [g.ch]: Date.now() }; save('chov'); } show(99); };
+    const leave = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
+    const show = (k) => { ov.innerHTML = (k < 0 ? intro() : k === 99 ? fin() : page(k)) + '<button type="button" class="snu-x" aria-label="닫기">✕</button>'; ov.scrollTop = 0; ov.querySelector('.snu-x').onclick = close;
+      const go = ov.querySelector('[data-chovgo]'); if (go) go.onclick = () => show(0);
+      /* 12/22 «클릭하는 거 그건 왜 안 해»: 교재 설명처럼 흐린 칸을 눌러 하나씩 열어요 */
+      const en = ov.querySelector('[data-chovend]'); if (en) en.onclick = leave;
+      if (k >= 0 && k !== 99) { const B = ov.querySelectorAll('.chov-b li, .chov-b .cl-ps p, .chov-b .cl-ex, .chov-b .cl-goal, .chov-b .cl-fm'); B.forEach((e) => { e.classList.add('cl-bl'); e.insertAdjacentHTML('beforeend', '<i class="cl-tap">눌러 보기</i>'); e.onclick = () => e.classList.add('on'); });
+        const all = ov.querySelector('[data-chovall]'); if (all) all.onclick = () => B.forEach((e, i) => setTimeout(() => e.classList.add('on'), i * 60)); }
+      const pv = ov.querySelector('[data-chovprev]'); if (pv) pv.onclick = () => show(k - 1);
+      const nx = ov.querySelector('[data-chovnext]'); if (nx) nx.onclick = () => (k === P.length - 1 ? done() : show(k + 1)); };
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden'; show(-1);
+    return true;
+  }
+  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'chov') return chovOpen(h, g); if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c' }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmDaySheet(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
   function hwSheet(id) {
     const h = (S.hw || []).find((x) => x.id === id); if (!h) return;
     const key = Object.keys(SUBJ_NAMES).find((k) => SUBJ_NAMES[k] === h.subj || (h.subj === '한국사' && k === 'hist'));
@@ -3116,7 +3163,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612221321', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612221406', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11485,7 +11532,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221321'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612221406'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -11821,7 +11868,7 @@
   const HWS = {};
   const hwS = (n) => HWS[n] || (HWS[n] = { cu: new Set(), mm: new Set(), nx: new Set(), tx: new Set(), ch: null, mmG: 1, mmTy: null, mmAmt: null, due: 'next' });
   // 12/21 «둘이 똑같은 건데»: 선생님이 낸 천일문 유닛 숙제도 오늘 천일문 줄과 같은 모양(책 아이콘, 「문제 풀기」 없이)
-  const hwIc = (h) => h.go && h.go.kind === 'snu' ? { icon: '1f9ec', t: h.title } : cuOf(h.title) ? { icon: 'eng', t: String(h.title).replace(/ 문제 풀기$/, '') } : { icon: 'pin', t: h.title };
+  const hwIc = (h) => h.go && h.go.kind === 'snu' ? { icon: '1f9ec', t: h.title } : h.go && h.go.kind === 'chov' ? { icon: '1f9e9', t: h.title } : cuOf(h.title) ? { icon: 'eng', t: String(h.title).replace(/ 문제 풀기$/, '') } : { icon: 'pin', t: h.title };
   const cuOf = (t) => { const m = String(t || '').match(/^천일문 Unit (\d+) /); return m && cuByNo(+m[1]) ? +m[1] : null; };
   const cuTitle = (no) => `천일문 Unit ${no} ${(cuByNo(no) || {}).title || ''} 문제 풀기`.replace(/\s+/g, ' ');
   const hwNext = (n) => { const r = rOf(n), c = dCls(r, dRowD(n)), nx = upcoming(c, addD(today(), 1), 3).find((u) => !u.off); return nx ? addD(nx.date, -1) : addD(today(), 6); };

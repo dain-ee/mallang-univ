@@ -7251,3 +7251,66 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 /* 12/22 «찍 한 상태에서 세모를 마저 그어 막아» → 틀릴 때 그은 사선은 그대로, 나머지 두 변만 그어요 */
 .cf-pen path.keep { stroke-dashoffset: 0 !important; animation: none !important; }
 /* 12/22 «천일문·매3영 특징 있게» → 이모지 꼴은 그대로, 천일문은 🧩(문장 구조 맞추기), 매3영은 📅(매일 세 지문) */
+/* 12/22 천일문 챕터 소개 한 화면 (서울대 레슨 첫 화면 꼴) */
+.chov-ov { overflow-y: auto; }
+.chov-w { max-width: 1040px; margin: 0 auto; padding: 64px 32px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
+.chov-eb { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #e8590c; }
+.chov-h { margin: 0; font-size: 30px; font-weight: 800; color: #191f28; letter-spacing: -.02em; }
+.chov-t { margin: 8px 0 24px; font-size: 18px; font-weight: 600; color: #4e5968; }
+.chov-b { margin: 0 0 24px; box-shadow: none; background: #f9fafb; }
+.chov-plan { list-style: none; margin: 0; padding: 0; position: sticky; top: 64px; display: flex; flex-direction: column; gap: 4px; }
+.chov-plan li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; color: #b0b8c1; }
+.chov-plan li .pn { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #f2f4f6; color: #8b95a1; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.chov-plan li .pd { display: block; font-size: 12px; }
+.chov-plan li b { display: block; font-size: 15px; font-weight: 600; margin-top: 2px; }
+.chov-plan li.now { background: #e8f3ff; color: #191f28; }
+.chov-plan li.now .pn { background: #3182f6; color: #fff; }
+.chov-plan li.now .pd { color: #3182f6; font-weight: 600; }
+@media (max-width: 860px) { .chov-w { grid-template-columns: 1fr; padding: 48px 20px 32px; gap: 24px; } .chov-plan { position: static; } }
+.chov-in { padding-top: 48px; }
+.chov-d { margin: 20px 0 12px; padding: 16px 20px; border-radius: 16px; background: #f2f4f6; font-size: 16px; line-height: 1.7; color: #333d4b; }
+.chov-m { margin: 0 0 24px; font-size: 14px; color: #8b95a1; }
+.chov-p { max-width: 760px; margin: 0 auto; padding: 32px 32px 48px; animation: fade .3s ease both; }
+.chov-top { display: flex; align-items: center; gap: 14px; margin: 0 0 24px; }
+.chov-p .chov-b { margin: 8px 0 24px; }
+/* 12/22 «이런 느낌으로»: 천일문 기본 표지(남색·분홍) 카드, 매3영 첫 화면 카드와 같은 자리 */
+.chov-card { display: flex; align-items: center; gap: 24px; padding: 20px 28px 20px 20px; margin: 0 0 32px; border-radius: 28px; background: #1d2a54; box-shadow: 0 1px 2px rgba(19,2,18,.08), 0 12px 32px rgba(29,42,84,.25); }
+.chov-card img { height: 150px; width: auto; border-radius: 8px; display: block; }
+.chov-card p { margin: 0; font-size: 13px; font-weight: 600; color: #f2a3c4; letter-spacing: .02em; }
+.chov-card b { display: block; margin-top: 6px; font-size: 40px; font-weight: 800; line-height: 1.1; color: #fff; }
+.chov-card span { display: block; margin-top: 6px; font-size: 18px; font-weight: 700; color: #6ec6ef; }
+.chov-card { padding: 28px 32px; }
+.chov-card p i { font-style: normal; font-size: 22px; font-weight: 900; color: #ee5a93; vertical-align: -3px; margin-right: 4px; }
+.chov-card p { color: #ee8db4; font-size: 14px; }
+.chov-card { position: relative; overflow: hidden; }
+.chov-card > div { position: relative; z-index: 1; }
+.chov-rings { position: absolute; right: 24px; top: 50%; width: 200px; height: 140px; transform: translateY(-50%); }
+@media (max-width: 860px) { .chov-rings { width: 130px; right: 8px; opacity: .9; } }
+/* 12/22 «왜 중앙이 안 맞냐»: 두 칸을 화면 가운데에 같은 높이로 */
+.chov-w { min-height: 100vh; align-items: center; padding-top: 48px; padding-bottom: 48px; box-sizing: border-box; }
+.chov-in { padding-top: 0; }
+.chov-plan { position: static; }
+/* 12/22 «이 색깔 왜 이래»·«나머지는 안 맞춰 놨던데»: 남색 글씨, 장마다 가운데 */
+.chov-ov .chov-eb { color: #1d2a54; }
+.chov-p { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; }
+.chov-top { position: sticky; top: 0; z-index: 2; padding: 16px 0; margin: -16px 0 8px; background: #fff; }
+.chov-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+/* 12/22 «이게 최대야?»: 장마다 두 칸·큰 제목·끝 화면 */
+.chov-p { display: block; min-height: 100vh; padding: 0 32px 48px; max-width: none; }
+.chov-p .chov-top { max-width: 1040px; margin: 0 auto; padding: 20px 0; }
+.chov-pw { min-height: calc(100vh - 140px); padding-top: 16px; padding-bottom: 32px; }
+.chov-pw .chov-h { margin: 6px 0 24px; text-wrap: balance; }
+.chov-ov .chov-b { background: none; padding: 0; box-shadow: none; margin: 0 0 28px; }
+.chov-ov .chov-b .cl-ov-h { display: none; }
+.chov-ov .chov-b .cl-blh { padding: 0 0 12px; }
+.chov-sh { margin: 0 0 12px 12px; font-size: 13px; font-weight: 600; color: #8b95a1; }
+.chov-plan li.did .pn { background: #1d2a54; color: #fff; }
+.chov-plan li.did b { color: #4e5968; }
+.chov-fin .chov-card { animation: chovPop .5s cubic-bezier(.2,0,0,1) both; }
+@keyframes chovPop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 860px) { .chov-side { display: none; } }
+.chov-pw { align-items: start; }
+.chov-pw .chov-side { position: sticky; top: 96px; padding-top: 56px; }
+.chov-ov .cl-ov2, .chov-ov .cl-ov-s { background: none; padding: 0; box-shadow: none; border: 0; }
+.chov-ov .cl-ov2 .cl-ps p, .chov-ov .cl-ov2 .cl-goal { background: #f9fafb; border-radius: 14px; }
+.chov-pw .chov-side { padding-top: 0; }
