@@ -7910,7 +7910,7 @@ main h1.h1:has(+ .dsw), main h1.h1:has(+ .grid.wn) { margin-bottom: 28px; }
 .wt-gs { display: grid; gap: 24px; margin-top: 24px; } .wt-g p { display: flex; gap: 8px; margin: 0 0 10px; font-size: 16px; } .wt-g p b { font-weight: 600; color: var(--t1); } .wt-g p span { color: var(--t3); }
 .wt-g > div { display: flex; flex-wrap: wrap; gap: 8px; } .wt-g button { max-width: 100%; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 14px; background: var(--fill2); font: inherit; font-size: 15px; color: var(--t2); text-align: left; word-break: keep-all; cursor: pointer; transition: transform .12s; } .wt-g button:active { transform: scale(.96); }
 /* 12/23 단어 끝 화면 비율 · 확인할 것 팝업 비율 · 탭 옆으로 쓱 */
-.rdx-w.top { align-items: start; }
+.rdx-w.top { align-items: stretch; position: static; border: 0; background: none; padding-top: 0; }
 .mwt-mb { padding: 20px 24px; border-radius: 20px; background: #f9fafb; max-height: 72vh; overflow: auto; } .mwt-mb p { margin: 0 0 8px; font-size: 15px; color: #6b7684; } .mwt-mb p b { color: #191f28; } .mwt-mb > div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 10px 0; } .mwt-mb > div b { flex: none; font-size: 18px; font-weight: 700; color: #191f28; } .mwt-mb > div span { font-size: 16px; color: #4e5968; text-align: right; word-break: keep-all; }
 .rdx-c > .mwt-mb { margin: 16px 0 12px; }
 .aqp-c { position: absolute; top: 24px; right: 24px; font-size: 14px; font-weight: 500; color: #8b95a1; font-variant-numeric: tabular-nums; } .aqp-x { width: 100%; margin-top: 8px; min-height: 52px; font-size: 16px; font-weight: 600; color: #6b7684; }
@@ -7982,3 +7982,51 @@ main h1.h1:has(+ .rq-g) { margin-bottom: 28px; } .rq-e { display: grid; justify-
 @container (max-width: 560px) { .rdx.inl .rdx-w { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .card.m3cv { padding: 24px 18px; } }
 .hw-tabs button b.num.red, .hw-tabs button.on b.num.red { color: #f04452; }
+
+/* 12/23 수업 카드 시험 한 줄 · 선생님별 시험 꼴 */
+.ls-ex { margin-top: 2px; } .ls-ex b { color: var(--t1, #191f28); font-weight: 700; margin-right: 2px; }
+.mid-top { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--fill2); font-size: 14px; line-height: 1.5; color: var(--t2); } .mid-top b { color: var(--t1, #191f28); margin-right: 4px; } .mid-c { display: flex; flex-direction: column; } .mid-c .mid-top { margin-top: auto; } .mid-c .mid-l { margin-bottom: 14px; }
+@media (max-width: 700px) { .st-th:has(+ .st-lsub) { flex-wrap: wrap; } }
+
+/* 12/23 선생님 숙제 탭: 학생 화면의 오늘 숙제 그대로 */
+.tl-col { display: grid; gap: 16px; min-width: 0; } .tl-col > .card { margin: 0; } .tl-card .hw-tabs { margin: 4px 0 8px; } .tl-card .hw-tabs button { font-size: 16px; } .tl-card .empty .btn { margin-top: 12px; }
+.tl-form > summary, .tl-g > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; } .tl-form > summary::-webkit-details-marker, .tl-g > summary::-webkit-details-marker { display: none; }
+.tl-form > summary h2 { margin: 0 0 4px; } .tl-form[open] > summary { margin-bottom: 16px; } .tl-g > summary { padding: 14px 0; min-height: 44px; } .tl-g > summary .t { font-weight: 600; } .tl-g > summary .d { font-size: 14px; color: var(--t3); margin-top: 2px; }
+.tl-ch { font-style: normal; font-size: 22px; line-height: 1; color: var(--t4, #b0b8c1); } .tl-form > summary .tl-ch, .tl-g > summary .tl-ch { transition: rotate .2s; } .tl-form[open] > summary .tl-ch, .tl-g[open] > summary .tl-ch { rotate: 90deg; } .tl-g[open] { background: var(--fill2); border-radius: 12px; padding: 0 12px; }
+
+/* 12/23 연습 탭: 왼쪽 목록 → 오른쪽 하나 (당근 고객센터) */
+.tq { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; } .tq > .card { margin: 0; } .tq-l { padding: 12px; }
+.tq-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px; border: 0; border-radius: 14px; background: none; font: inherit; text-align: left; color: var(--t1); cursor: pointer; transition: background-color .15s; } .tq-r > span { flex: 1; min-width: 0; } .tq-r b { display: block; font-size: 15px; font-weight: 600; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; } .tq-r small { display: block; margin-top: 2px; font-size: 13px; color: var(--t3); } .tq-r i { font-style: normal; font-size: 20px; line-height: 1; color: var(--t4, #b0b8c1); }
+.tq-r:hover, .tq-r.on { background: var(--fill2); } .tq-r.on b { font-weight: 700; }
+.tq-d { padding: 32px; } .tq-d h2 { margin: 0; font-size: 22px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; } .tq-d h3 { margin: 32px 0 12px; font-size: 17px; } .tq-dt { margin: 6px 0 0; font-size: 14px; color: var(--t3); } .tq-sum { margin: 12px 0 0; font-size: 16px; line-height: 1.65; color: var(--t2); word-break: keep-all; }
+.tq-dl { margin: 24px 0 0; display: grid; gap: 20px; } .tq-dl dt { font-size: 14px; font-weight: 600; color: var(--t3); margin-bottom: 4px; } .tq-dl dd { margin: 0; font-size: 16px; line-height: 1.65; color: var(--t1); word-break: keep-all; } .tq-tx { margin-top: 20px; } .tq-tx .tbd-p, .tq-tx .tbd-ul { font-size: 16px; } .tq-tx .tbd-p { margin-bottom: 10px; }
+.tq-s { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 24px; } .tq-s li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; } .tq-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill2); color: var(--t2); font-size: 14px; font-weight: 700; } .tq-s li > div > b { display: block; font-size: 17px; line-height: 28px; } .tq-s p { margin: 4px 0 0; font-size: 15px; line-height: 1.65; color: var(--t2); word-break: keep-all; } .tq-s .tq-ask { color: var(--blue); font-weight: 600; } .tq-s.sm { margin-top: 0; gap: 16px; } .tq-s.sm p { margin-top: 2px; color: var(--t1); }
+.tq-u { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.65; color: var(--t2); } .tq-u li + li { margin-top: 6px; } .tq-go { width: 100%; margin-top: 28px; } .tq-back { display: none; }
+.tq-who { display: flex; gap: 8px; margin: 0 0 16px; } .tq-who button { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #fff; font: inherit; font-size: 15px; font-weight: 600; color: var(--t2); cursor: pointer; } .tq-who button.on { background: var(--t1); color: #fff; }
+@media (max-width: 900px) { .tq { grid-template-columns: 1fr; } .tq .tq-d { display: none; padding: 20px; } .tq.open .tq-l { display: none; } .tq.open .tq-d { display: block; } .tq-back { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 8px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--t2); } .tq-r.on { background: none; } }
+
+/* 골라서 들어가는 목록: 아직 안 한 줄도 또렷하게 */
+.rdx-plan.pick li:not(.done):not(.now) b { color: var(--t1); } .rdx-plan.pick li:not(.now) .pd { color: var(--t3); font-size: 13px; } .rdx-plan.pick li:not(.done):not(.now) .pn { color: var(--t2); } .rdx-plan.pick li.now b { font-size: 16px; } .rdx-plan.pick li.now button { padding: 10px 14px; }
+.rdm3c.gen b.long { font-size: 26px; line-height: 1.3; word-break: keep-all; }
+.m3pick { margin-top: 40px; } .m3pick .rdx-w { align-items: stretch; } .rdx.inl { background: transparent !important; }
+@media (max-width: 640px) { .m3pick { margin-top: 72px; } }
+
+/* 왼쪽 표지가 자라서 두 칸의 위아래 끝이 맞아요 */
+.rdx-w.top > .rdx-c, .m3pick .rdx-c { display: flex; flex-direction: column; } .rdx-w.top .rdm3c, .m3pick .rdm3c { flex: 1 0 auto; } .m3pick .rdx-plan { margin: -10px 0; } .m3pick .rdx-go { margin-bottom: 0; }
+.tl-add { margin-top: 16px; min-height: 52px; }
+.th-form { scroll-margin-top: 88px; }
+@media (min-width: 900px) { .m3pick .rdm3c { gap: 36px; padding: 32px 40px; } .m3pick .rdm3c img { height: 190px; } .m3pick .rdm3c b { font-size: 64px; margin-top: 8px; } .m3pick .rdm3c .m3e { font-size: 15px; } .m3pick .rdm3c .m3n { font-size: 20px; margin-top: 12px; } }
+.rdx-ov .snu-x { z-index: 3; }
+@media (max-width: 640px) { .rdx-ov.mwt:has(.rdx-w.top) { padding-top: 80px; } }
+
+/* 12/23 «완전히 다 흰색, 서울대 그 진입이 마음에 들었던 거야»: 매3영 표지도 메뉴·회색 바탕 없이 화면 전체 */
+.card.m3cv, .card.m3cv.m3pick { position: fixed; inset: 0; z-index: 9000; margin: 0; padding: 24px; border-radius: 0; background: #fff; box-shadow: none; overflow-y: auto; display: grid; align-items: center; } .m3cv > .rdx.inl { width: 100%; min-height: 0; } .m3cv > .snu-x { position: fixed; top: 20px; right: 24px; z-index: 3; } body:has(.m3cv) { overflow: hidden; } .m3pick .rdx.inl .rdx-w { gap: 56px; }
+@media (max-width: 640px) { .card.m3cv, .card.m3cv.m3pick { padding: 80px 24px 40px; align-items: start; } .m3pick .rdx.inl .rdx-w { gap: 28px; } }
+/* 물어본 영어 */
+.tq-r { min-height: 48px; } .tq-r b { font-weight: 500; color: var(--t2); } .tq-r.on b { font-weight: 700; color: var(--t1); } .tq-r i { display: none; }
+.tq-d { padding: 40px; } .tq-d h2 { font-size: 26px; letter-spacing: -.02em; } .tq-dt { margin-top: 8px; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+.tq-a { margin-top: 28px; display: grid; gap: 20px; max-width: 680px; } .tq-a p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--t2); word-break: keep-all; } .tq-a .tq-lead { font-size: 18px; color: var(--t1); }
+.tq-ex { list-style: none; margin: 0; padding: 20px 24px; border-radius: 20px; background: var(--fill2); display: grid; gap: 18px; } .tq-ex li { display: flex; gap: 12px; } .tq-ex i { flex: none; width: 20px; font-style: normal; font-size: 17px; font-weight: 700; line-height: 27px; text-align: center; color: var(--blue); } .tq-ex .no i { color: #f04452; } .tq-ex .so i { color: var(--t3); } .tq-ex b { display: block; font-size: 17px; font-weight: 600; line-height: 1.6; color: var(--t1); overflow-wrap: anywhere; } .tq-ex .no b { color: var(--t3); font-weight: 500; } .tq-ex span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.6; color: var(--t3); word-break: keep-all; }
+.tq-kv > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--t3); } .tq-kv > .tq-ex { margin-top: 8px; }
+.tq-w > b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; } .tq-w > small { margin-left: 8px; font-size: 14px; color: var(--t3); } .tq-w > p { margin-top: 4px; font-size: 17px; color: var(--t1); } .tq-a > * + .tq-w { margin-top: 28px; }
+@media (max-width: 900px) { .tq-d { padding: 24px 20px; } .tq-d h2 { font-size: 22px; } .tq-ex { padding: 16px; } }

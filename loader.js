@@ -88,9 +88,11 @@ window.__boot = [];
     if (!st.syncKey) { ask(); return; }
     // 선생님 대시보드에서 학생을 누르면 새 탭(#stu=이름)으로 열려요. 그 탭만 그 학생 (sessionStorage)
     const hs = new URLSearchParams(location.hash.slice(1));
+    // 12/23 선생님 숙제 탭: 숨은 창(#tl=이름)에서 그 학생 화면의 오늘 숙제만 읽어 와요. 이 탭의 sessionStorage 는 건드리지 않아요
+    const TL = hs.get('tl') || ''; if (TL) window.__TL = TL;
     if (hs.get('stu')) { try { sessionStorage.setItem('mu:who', hs.get('stu')); if (hs.get('do')) sessionStorage.setItem('mu:after', hs.get('do')); if (hs.get('peek')) sessionStorage.setItem('mu:peek', '1'); } catch (e) {} history.replaceState(null, '', location.pathname); }
     const tch = st.role === 'teacher' || st.role === 'admin';
-    let tabWho = ''; try { tabWho = tch ? sessionStorage.getItem('mu:who') || '' : ''; } catch (e) {}
+    let tabWho = tch && TL ? TL : ''; if (!TL) try { tabWho = tch ? sessionStorage.getItem('mu:who') || '' : ''; } catch (e) {}
     const who = tabWho || st.who || '정윤', CK = tabWho ? CKEY + ':' + who : CKEY;
     let data = null;
     // 11/26 이 버전 묶음을 이미 받아 둔 기기면 3MB 를 다시 받지 않고 바로 열어요 (예전엔 열 때마다 새로 받았어요)
@@ -103,13 +105,13 @@ window.__boot = [];
       if (!r.ok) throw new Error('content ' + r.status);
       data = JSON.parse(await gunzip(await decrypt(new Uint8Array(await r.arrayBuffer()), await hex(st.syncKey))));
       // 자리가 모자라면 낡은 사본을 지워 학생 기록 자리를 남겨요 (11/1)
-      try { localStorage.setItem(CK, JSON.stringify(data)); } catch (e) { try { localStorage.removeItem(CK); } catch (e2) {} }
+      if (!TL) try { localStorage.setItem(CK, JSON.stringify(data)); } catch (e) { try { localStorage.removeItem(CK); } catch (e2) {} }
     } catch (e) {
       try { data = JSON.parse(localStorage.getItem(CK)); } catch (e2) {}
       if (!data) { if (String(e.message).includes('404')) { ask('저장된 코드가 맞지 않아요. 다시 넣어 주세요.'); return; } msg('인터넷 연결을 확인해 주세요'); return; }
     }
     window.UNIV = { data, sync: C, who, key: st.syncKey, role: st.role || 'student', tabStu: !!tabWho };
     const s = document.createElement('script'); s.src = 'app.js?v=' + (data.version || '') ; document.body.appendChild(s);
-    s.onload = () => { if (st.role === 'parent') return; const c = document.createElement('script'); c.src = 'chat.js?v=' + (data.version || ''); document.body.appendChild(c); };  // 「선생님께 말하기」 · 선생님 쪽지함
+    s.onload = () => { if (st.role === 'parent' || TL) return; const c = document.createElement('script'); c.src = 'chat.js?v=' + (data.version || ''); document.body.appendChild(c); };  // 「선생님께 말하기」 · 선생님 쪽지함
   })();
 })();
