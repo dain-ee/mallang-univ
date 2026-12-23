@@ -7948,3 +7948,12 @@ main h1.h1:has(+ .rq-g) { margin-bottom: 28px; } .rq-e { display: grid; justify-
 .rl3-r em { position: absolute; top: 20px; right: 20px; font-style: normal; font-size: 14px; font-weight: 600; } .rl3-r em.ok { color: var(--blue); } .rl3-r em.no { color: var(--red); }
 @media (max-width: 1000px) { .rl3 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 700px) { .rl3 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .rl3-r { padding: 16px; min-height: 120px; } }
 @media (prefers-reduced-motion: reduce) { .rl3-r, .rl3-r:hover { transition: none; transform: none; } }
+/* 12/23 «이것도 왜 이렇게 안 예쁘냐» 오늘 해낸 것 */
+.wn-e { margin: 0; font-size: 14px; font-weight: 600; color: var(--t3); }
+.wn-h { margin: 6px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; color: var(--t1); } .wn-h em { font-style: normal; color: var(--blue); }
+.wn-s { margin: 4px 0 0; font-size: 14px; color: var(--t2); }
+.wn-l { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.wn-l li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; color: var(--t1); } .wn-l li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wn-l li b { flex: none; font-weight: 700; }
+.wn-l .wn-m { padding-left: 36px; font-size: 14px; font-weight: 500; color: var(--t3); }
+.wn-ck { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); } .wn-ck svg { width: 16px; height: 16px; } .wn-ck path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.li .body .d:empty { display: none; }
