@@ -7972,3 +7972,13 @@ main h1.h1:has(+ .rq-g) { margin-bottom: 28px; } .rq-e { display: grid; justify-
 .ls-sec-h .hw-tabs { gap: 14px; } .ls-sec-h .hw-tabs button, .todo-card .hw-tabs button, .yg-front .hw-tabs button { font-size: 15px; }
 .todo-card .hw-tabs, .yg-front .hw-tabs { gap: 14px; margin: 16px 0 8px; }
 .ls-sec-h:has(.hw-tabs) + .td-prog { display: none; } .ls-sec-h:has(.hw-tabs) ~ .ls-rows { margin-top: 4px; }
+
+/* 12/23 매3영 지문 첫 화면: 단어·문제 틀과 같은 표지 (공부 탭·숙제 안) */
+.card.m3cv { padding: 40px 32px; }
+.rdx.inl { position: static; z-index: auto; padding: 0; background: none; overflow: visible; container-type: inline-size; display: block; }
+.rdx.inl .rdx-w { gap: 40px; margin: 0 auto; }
+.rdx.inl .rdx-plan li.done .pn { background: #e8f3ff; color: #3182f6; } .rdx.inl .rdx-plan li.done b { color: #4e5968; }
+@container (max-width: 760px) { .rdx.inl .rdm3c { gap: 16px; padding: 18px 20px 18px 16px; border-radius: 24px; } .rdx.inl .rdm3c img { height: 96px; } .rdx.inl .rdm3c b { font-size: 32px; } .rdx.inl .rdm3c .m3n { font-size: 14px; } .rdx.inl .rdx-h { font-size: 24px; } .rdx.inl .rdx-w { gap: 28px; } }
+@container (max-width: 560px) { .rdx.inl .rdx-w { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .card.m3cv { padding: 24px 18px; } }
+.hw-tabs button b.num.red, .hw-tabs button.on b.num.red { color: #f04452; }
