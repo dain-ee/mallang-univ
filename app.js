@@ -256,7 +256,7 @@
   // 서버에서 바뀐 게 들어오면 꼭 다시 그려요. 안 그리면 풀던 화면이 옛 기록에 답을 적어 「했는데 안 했다고」 떠요 (10/26)
   // 글자를 쓰는 중이면 안 그려요 (쓰던 답이 지워져요). 그때는 단추마다 누를 때 기록을 다시 찾아요
   const typing = () => !!document.activeElement?.matches('input, textarea, select, [contenteditable]');
-  function syncRedraw() { if (!typing()) render(); }
+  function syncRedraw() { if (window.__hand && window.__hand.busy && window.__hand.busy()) { setTimeout(syncRedraw, 700); return; } if (!typing()) render(); }  // 펜으로 쓰는 중이면 획이 끝난 뒤에 그려요
   // 받아 온 것(통째 또는 바뀐 칸만)을 지금 기록에 합쳐요. 칸마다 더 새것(_at), MERGE 가 있는 칸은 둘을 합쳐요
   function syMerge(remote, part) {
     let changed = false; if (!remote) return false;
@@ -3079,7 +3079,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612232240" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612232310" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3110,7 +3110,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612232240" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612232310" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3310,7 +3310,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612232240', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612232310', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5165,7 +5165,7 @@
       const no0 = (q, j) => q.no || j + 1, ok = (q) => rdSt(q.id).pick === q.answer;
       const one = (q, j) => { const a = rdSt(q.id), pk = q.key || 'blank', mk = fin ? (ok(q) ? 'o' : 'x') : '';
         const ch = (q.choices || []).length ? q.choices : [1, 2, 3, 4, 5].map(() => '');
-        return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="mkq${j}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${no0(q, j)}.</b> ${esc(q.q || '')}${q.points === 3 ? ' <b>[3점]</b>' : ''}</p>${q.fig ? `<img class="xp-img" src="${esc(q.fig)}" alt="" style="max-width:100%">` : ''}<div class="mkp-pass">${passageHtml(q, { step: -1 }, pk)}</div>${(q.notes || []).length ? `<p class="mkp-note">${q.notes.map(esc).join(' ')}</p>` : ''}
+        return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="mkq${j}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${no0(q, j)}.</b> ${esc(q.q || '')}${q.points === 3 ? ' <b>[3점]</b>' : ''}</p>${q.fig ? `<img class="xp-img" src="${esc(q.fig)}" alt="" style="max-width:100%">` : ''}<div class="mkp-pass" data-ink="mk:${esc(q.id)}">${passageHtml(q, { step: -1 }, pk)}</div>${(q.notes || []).length ? `<p class="mkp-note">${q.notes.map(esc).join(' ')}</p>` : ''}
           <div class="xp-ch ${ch.every((c) => String(c).length <= 14) ? 'row' : ''}">${ch.map((c, k) => `<button type="button" class="xp-c ${a.pick === k + 1 ? 'on' : ''} ${fin && q.answer === k + 1 ? 'ans' : ''}" data-rdmp="${j}:${k + 1}" ${fin ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(c || '')}</span></button>`).join('')}</div></div>`; };
       const done = L.filter((q) => rdSt(q.id).pick != null).length, sc = L.filter(ok).length;
       const tmr = `<div class="xp-tmr mkp-tmr"><span>20분 미니모의고사 ${M.n}회 · ${L.length}문항</span>${tmBar(st.t0, 20 * 60, st.fin)}<div class="xp-nums">${L.map((q, j) => `<button type="button" data-mkgo="${j}" class="${rdSt(q.id).pick != null ? 'a' : ''}">${no0(q, j)}</button>`).join('')}</div></div>`;
@@ -5316,7 +5316,7 @@
      }
      const T=TYPES.find(t=>t.key===key);
      return `<div class="rdtop"><button class="btn sm" data-rdhome type="button">‹ 목차</button><span></span></div>
-     <div class="rdtwo ${F ? 'rdflash' : ''}"><div class="rdsheet"><div class="rdsrc"><span class="q-no">${T.no} ${esc(T.nm)} · ${esc(it.src)}</span><span class="tag">${it.points}점</span></div><div class="rdqn">${rdQn(it,s)}</div><div class="rdqt">${esc(it.q)}</div>${passageHtml(it,s,key)}${it.notes.length?`<div class="rdnotes">${it.notes.map(esc).join('<br>')}</div>`:''}</div>
+     <div class="rdtwo ${F ? 'rdflash' : ''}"><div class="rdsheet" data-ink="rd:${esc(it.id)}"><div class="rdsrc"><span class="q-no">${T.no} ${esc(T.nm)} · ${esc(it.src)}</span><span class="tag">${it.points}점</span></div><div class="rdqn">${rdQn(it,s)}</div><div class="rdqt">${esc(it.q)}</div>${passageHtml(it,s,key)}${it.notes.length?`<div class="rdnotes">${it.notes.map(esc).join('<br>')}</div>`:''}</div>
      <div><div class="card">${stepsBar(N,s.step)}${R}${rdExp(it, s)}${view.dd ? nextBtn() : ''}<button class="btn sm" data-rdreset type="button" style="margin-top:${view.dd && rdOk(it, s) ? 12 : 6}px">처음부터 다시</button></div></div></div>`;
     }
     
@@ -5374,7 +5374,7 @@
     }
     function plainView() {  // 단계 정답이 아직 없는 문항: 시험지 꼴로 바로 풀기
       const key = view.key, it = RD[key][view.i || 0], s = rdSt(it.id), pk = it.key || key, T = TYPES.find((t) => t.key === pk) || { no: '', nm: it.type || '' };
-      return `<div class="rdtop"><button class="btn sm" data-rdback2 type="button">‹ ${view.day != null ? String(view.day + 1).padStart(2, '0') + '일차' : '목차'}</button></div><div class="rdtwo"><div class="rdsheet"><div class="rdsrc"><span class="q-no">${T.no} ${esc(T.nm)} · ${esc(it.src)}</span><span class="tag">${it.points}점</span></div><div class="rdqn">${rdQn(it, rdSt(it.id))}</div><div class="rdqt">${esc(it.q)}</div>${it.fig ? `<img class="rdfig" src="${esc(it.fig)}" alt="">` : ''}${passageHtml(it, { step: -1 }, pk)}${(it.notes || []).length ? `<div class="rdnotes">${it.notes.map(esc).join('<br>')}</div>` : ''}</div><div><div class="card">${view.dd && ddHead.tm ? ddHead.tm : ''}${view.dd ? rdLaw(pk, 1) : ''}${choices5(it, s, { open: true })}${s.pick != null && !mkOpen() && view.cls ? verdictHtml(s.pick === it.answer) : ''}${rdExp(it, s)}${nextBtn()}</div></div></div>`;
+      return `<div class="rdtop"><button class="btn sm" data-rdback2 type="button">‹ ${view.day != null ? String(view.day + 1).padStart(2, '0') + '일차' : '목차'}</button></div><div class="rdtwo"><div class="rdsheet" data-ink="rd:${esc(it.id)}"><div class="rdsrc"><span class="q-no">${T.no} ${esc(T.nm)} · ${esc(it.src)}</span><span class="tag">${it.points}점</span></div><div class="rdqn">${rdQn(it, rdSt(it.id))}</div><div class="rdqt">${esc(it.q)}</div>${it.fig ? `<img class="rdfig" src="${esc(it.fig)}" alt="">` : ''}${passageHtml(it, { step: -1 }, pk)}${(it.notes || []).length ? `<div class="rdnotes">${it.notes.map(esc).join('<br>')}</div>` : ''}</div><div><div class="card">${view.dd && ddHead.tm ? ddHead.tm : ''}${view.dd ? rdLaw(pk, 1) : ''}${choices5(it, s, { open: true })}${s.pick != null && !mkOpen() && view.cls ? verdictHtml(s.pick === it.answer) : ''}${rdExp(it, s)}${nextBtn()}</div></div></div>`;
     }
     function nextBtn() { if (view.dd) { const L = view.dd.list, k = view.dd.k + 1, it0 = RD[view.key][view.i || 0]; if (!rdOk(it0, rdSt(it0.id))) return ''; if (view.page !== 'sx' && (it0.sx || []).length) return `<button class="btn primary big block" style="margin-top:12px" data-rdsx type="button">다음 · 이 지문 문장 구조 보기 ›</button>`; return L[k] ? `<button class="btn primary big block" style="margin-top:12px" data-rddn type="button">${view.dd.fx ? '다음 오답' : '다음 문제 · 타이머 켜고 풀기'}</button>` : `<button class="btn primary big block" style="margin-top:12px" data-rddfin type="button">${view.dd.fx ? '오답 끝내기' : '오늘 독해 끝 · 결과 보기'}</button>`; }
       if (view.mk) { const L = RD['mini' + view.mk.n] || [], k = view.mk.k + 1; if (!mkOpen()) return `<button class="btn primary big block" style="margin-top:12px" data-rdmfin type="button">결과로</button>`; return L[k] ? `<button class="btn primary big block" style="margin-top:12px" data-rdmk="${k}" type="button">다음 문제</button>` : `<button class="btn primary big block" style="margin-top:12px" data-rdmfin type="button">다 풀었어요 · 채점 보기</button>`; }
@@ -5722,6 +5722,143 @@
     [/워드마스터|단어/, [['단어 외우기', '뜻을 가리고 떠올려 봐요'], ['단어 시험', '맞는 뜻을 골라요'], ['틀린 단어 다시', '맞힐 때까지 다시 나와요']], '외운 다음에 시험을 봐요.'],
   ];
   let covGo = null;
+  // ───────── 지문 필기 (12/23 «그 애들 영어독해에도 해야지» · «필기는 조은거같아») ─────────
+  //   펜은 지문에 바로 쓰고, 손가락은 화면을 넘기고, 보기는 누르기만 해요. 켜고 끄는 모드는 없어요. 마우스는 도구를 누른 뒤에만 써요(평소엔 글자 고르기).
+  //   지문은 늘 같은 폭으로 줄을 바꾸고 통째로 크기만 맞춰서 아이패드를 돌려도 필기 자리가 안 어긋나요. 매3영(m3.html)도 같은 코드예요
+  function inkKit(H) {
+    const COL = { pen: [['#191f28', '검정'], ['#f04452', '빨강'], ['#3182f6', '파랑']], hl: [['#ffe680', '노랑'], ['#b9efc9', '초록'], ['#ffc9dc', '분홍']] };
+    const WID = { pen: [1.5, 2.2, 3.4], hl: [11, 17, 24], er: [6, 11, 20] }, WN = ['얇게', '보통', '굵게'], TN = { pen: '펜', hl: '형광펜', er: '지우개' }, TAP = 'button,a,input,textarea,[data-tk],[data-v],[data-rdslot],mark';
+    const LS = 'mu:inkset', set = Object.assign({ tool: 'pen', c: { pen: 0, hl: 0 }, w: { pen: 1, hl: 1, er: 1 } }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })());
+    const IC = { pen: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.500z"/><path d="M14.500 6l3.500 3.500"/>', hl: '<path d="M9 14l-2 2v3h4l2-2"/><path d="M9 14l8-9 3 3-9 8z"/><path d="M4 21.500h16"/>', er: '<path d="M8.500 19L4 14.500a1.500 1.500 0 010-2.100L12.400 4a1.500 1.500 0 012.100 0L20 9.500a1.500 1.500 0 010 2.100L12.600 19z"/><path d="M8.500 8l7.500 7.500M8.500 19H20"/>', undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 010 11h-3"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5.500 5.500 0 000 11h3"/>' };
+    const svg = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+    const mouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches; 
+    // 켜짐·꺼짐은 하나예요. 켜진 도구를 한 번 더 누르면 꺼지고, 꺼지면 바가 회색이 돼요 (12/23 «활성화가 되었는지 안 되었는지 헷갈려서»). 마우스는 꺼진 채로 시작해요
+    let on = (() => { try { const v = sessionStorage.getItem('mu:inkon'); return v == null ? !mouse() : v === '1'; } catch (e) { return !mouse(); } })(); const turn = (v) => { on = v; try { sessionStorage.setItem('mu:inkon', v ? '1' : '0'); } catch (e) {} };
+    // 저장 글자: 획마다 「도구·색·굵기 + 점(앞 점과의 차이, 1/4칸)」 을 한두 글자씩. 그대로 적는 것의 1/6쯤이에요
+    const AB = Array.from({ length: 92 }, (_, i) => String.fromCharCode(35 + i)).filter((c) => c !== '\\'), AI = new Map(AB.map((c, i) => [c, i])), N = AB.length;
+    const eN = (v) => { const z = v < 0 ? -2 * v - 1 : 2 * v; if (z < 70) return AB[z]; const y = z - 70; if (y < 20 * N) return AB[70 + Math.floor(y / N)] + AB[y % N]; const x = Math.min(y - 20 * N, N * N * N - 1); return AB[90] + AB[Math.floor(x / N / N)] + AB[Math.floor(x / N) % N] + AB[x % N]; };
+    const enc = (L) => { let px = 0, py = 0; return L.map((s) => { let o = 'pher'[s.t === 'hl' ? 1 : 0] + Math.max(0, COL[s.t].findIndex((c) => c[0] === s.c)) + Math.max(0, WID[s.t].indexOf(s.w)), pr = 0; for (const q of s.p) { const x = Math.round(q[0] * 4), y = Math.round(q[1] * 4); o += eN(x - px) + eN(y - py); px = x; py = y; if (s.t === 'pen') { const r = Math.round(q[2] * 20); o += eN(r - pr); pr = r; } } return o; }).join(' '); };
+    const dec = (T) => { const L = []; let px = 0, py = 0; if (!T || typeof T !== 'string') return L; for (const w of T.split(' ')) { const t = w[0] === 'h' ? 'hl' : 'pen', s = { t, c: (COL[t][+w[1]] || COL[t][0])[0], w: WID[t][+w[2]] || WID[t][1], p: [] }; let i = 3, pr = 0; const rd = () => { const a = AI.get(w[i++]); let z = a; if (a >= 70 && a < 90) z = 70 + (a - 70) * N + AI.get(w[i++]); else if (a === 90) { const b = AI.get(w[i++]), c = AI.get(w[i++]); z = 70 + 20 * N + (b * N + c) * N + AI.get(w[i++]); } return z % 2 ? -(z + 1) / 2 : z / 2; }; while (i < w.length) { px += rd(); py += rd(); if (t === 'pen') pr += rd(); s.p.push([px / 4, py / 4, t === 'pen' ? pr / 20 : 0.5]); } if (s.p.length && s.p.every((q) => q.every(Number.isFinite))) L.push(s); } return L; };
+    // 촘촘한 점은 솎아요 (꺾이는 곳은 남겨요)
+    const thin = (P) => { const O = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const a = O[O.length - 1], b = P[i], c = P[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]))); if (d > 2.4 || (d > 1 && v > 0.45)) O.push(b); } if (P.length > 1) O.push(P[P.length - 1]); return O; };
+    const mem = {}, undo = {}, redo = {}, tops = {}, show = {}; let act = null, live = null, LW = null, F = [], LV = null;
+    const get = (id) => { const raw = H.get(id) || ''; const m = mem[id]; if (m && m.raw === raw) return m.L; return (mem[id] = { raw, L: dec(raw) }).L; };
+    const put = (id, L) => { const raw = enc(L); mem[id] = { raw, L }; H.put(id, raw); };
+    const wOf = (s, p) => s.w * (s.t === 'hl' ? 1 : 0.5 + p), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    function quad(g, s, a, c, b) { const n = Math.max(1, Math.ceil((Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(b[0] - c[0], b[1] - c[1])) / 1.6)); let x = a[0], y = a[1]; for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t, X = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], Y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]; g.lineWidth = wOf(s, a[2] + (b[2] - a[2]) * t); g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); x = X; y = Y; } }
+    const ready = (g, s) => { g.strokeStyle = g.fillStyle = s.c; g.lineCap = g.lineJoin = 'round'; };
+    const seg = (g, s, i) => { const P = s.p; quad(g, s, i === 1 ? P[0] : mid(P[i - 1], P[i]), P[i], mid(P[i], P[i + 1])); };
+    const last = (g, s) => { const P = s.p, n = P.length; if (n < 2) { g.beginPath(); g.arc(P[0][0], P[0][1], wOf(s, P[0][2]) / 2, 0, 7); g.fill(); return; } const a = n === 2 ? P[0] : mid(P[n - 2], P[n - 1]); quad(g, s, a, mid(a, P[n - 1]), P[n - 1]); };
+    function stroke(g, s) { const P = s.p, n = P.length; if (!n) return; ready(g, s); if (s.t === 'hl') { g.lineWidth = s.w; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < n - 1; i++) { const m = mid(P[i], P[i + 1]); g.quadraticCurveTo(P[i][0], P[i][1], m[0], m[1]); } g.lineTo(P[n - 1][0] + (n === 1 ? 0.1 : 0), P[n - 1][1]); g.stroke(); return; } for (let i = 1; i < n - 1; i++) seg(g, s, i); last(g, s); }
+    const OX = 14;   // 글줄 양옆 여백에도 써져요 (맨 앞 낱말에 동그라미를 치면 왼쪽이 잘렸어요)
+    const size = (M, c) => { c.width = Math.round((M.W + OX * 2) * M.k); c.height = Math.round(M.H * M.k); c.style.width = (M.W + OX * 2) * M.s + 'px'; c.style.height = M.H * M.s + 'px'; c.style.left = -OX * M.s + 'px'; c.getContext('2d').setTransform(M.k, 0, 0, M.k, OX * M.k, 0); };
+    const clear = (M, c) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(M.k, 0, 0, M.k, OX * M.k, 0); return g; };
+    const mk = (cls) => { const c = document.createElement('canvas'); c.className = cls; return c; };
+    const lay = (M, t) => { if (!M[t]) { M[t] = mk(t === 'hl' ? 'b' : ''); size(M, M[t]); M.inn.after(M[t]); } return M[t]; };   // 쓴 게 있는 층만 만들어요 (모의고사는 지문이 열둘)
+    function draw(M) { const L = get(M.id); for (const t of ['hl', 'pen']) { const A = L.filter((s) => s.t === t); if (!A.length && !M[t]) continue; const g = clear(M, lay(M, t)); for (const s of A) stroke(g, s); } M.raw = H.get(M.id) || ''; btns(); }
+    function fit(M) {
+      if (!M.w.isConnected) return; const av = M.w.clientWidth; if (!av) return; const s = Math.min(M.cap, av / M.W), h = Math.max(M.inn.offsetHeight + M.pad, M.fill ? (M.fill.clientHeight - 130) / s : 0); if (Math.abs(s - (M.s || 0)) < 0.001 && Math.abs(h - (M.H || 0)) < 1) return;
+      M.s = s; M.H = h; M.k = Math.min(s * Math.min(3, devicePixelRatio || 1), Math.sqrt(9e6 / (M.W * h))); M.inn.style.transform = `scale(${s})`; M.w.style.height = h * s + 'px'; for (const t of ['hl', 'pen']) if (M[t]) size(M, M[t]); draw(M);
+    }
+    const barHtml = () => ['pen', 'hl', 'er'].map((t) => `<button type="button" data-it="${t}" aria-label="${TN[t]}" title="${TN[t]}">${svg(t)}</button>`).join('') + '<i></i>' + [0, 1, 2].map((k) => `<button type="button" class="dot" data-ic="${k}"><span></span></button>`).join('') + `<button type="button" class="th" data-iw><span></span></button><i></i><button type="button" data-iu aria-label="되돌리기" title="되돌리기">${svg('undo')}</button><button type="button" data-ir aria-label="다시 하기" title="다시 하기">${svg('redo')}</button>`;
+    const bars = () => document.querySelectorAll('.ink-bar');
+    function paint() { const t = set.tool, off = !on; document.documentElement.classList.toggle('ink-m', on && mouse()); bars().forEach((bar) => {
+      bar.classList.toggle('off', off);
+      bar.querySelectorAll('[data-it]').forEach((x) => { const on = !off && x.dataset.it === t; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      bar.querySelectorAll('[data-ic]').forEach((x) => { const k = +x.dataset.ic, c = (COL[t] || [])[k]; x.hidden = !c; if (!c) return; x.classList.toggle('on', set.c[t] === k); x.firstChild.style.background = c[0]; x.setAttribute('aria-label', c[1]); x.title = c[1]; });
+      const b = bar.querySelector('[data-iw]'), k = set.w[t]; b.firstChild.style.height = [2, 4, 8][k] + 'px'; b.title = '굵기 ' + WN[k]; b.setAttribute('aria-label', '굵기 ' + WN[k]); }); btns(); }
+    function btns() { const id = act; bars().forEach((b) => { b.querySelector('[data-iu]').disabled = !(undo[id] || []).length; b.querySelector('[data-ir]').disabled = !(redo[id] || []).length; }); }
+    document.addEventListener('click', (e) => {
+      const v = e.target.closest && e.target.closest('[data-inkshow]'); if (v) { e.stopPropagation(); show[v.dataset.inkshow] = 1; v.remove(); scan(); return; }
+      const b = e.target.closest && e.target.closest('.ink-bar button'); if (!b) return; e.stopPropagation(); e.preventDefault();
+      if (b.dataset.iu != null || b.dataset.ir != null) { const [A, B] = b.dataset.iu != null ? [undo, redo] : [redo, undo], u = (A[act] || []).pop(); if (u != null) { (B[act] = B[act] || []).push(enc(get(act))); put(act, dec(u)); F.filter((M) => M.id === act).forEach(draw); } return btns(); }
+      if (b.dataset.it) { turn(!(on && set.tool === b.dataset.it)); set.tool = b.dataset.it; } else { if (b.dataset.ic) set.c[set.tool] = +b.dataset.ic; else set.w[set.tool] = (set.w[set.tool] + 1) % 3; }
+      try { localStorage.setItem(LS, JSON.stringify(set)); } catch (x) {} paint();
+    }, true);
+    const ro = window.ResizeObserver ? new ResizeObserver((E) => { for (const e of E) { const M = F.find((m) => m.inn === e.target || m.w === e.target); if (M && !live) fit(M); } }) : null;
+    function scan() {
+      F = F.filter((M) => { if (M.w.isConnected) return true; if (ro) { ro.unobserve(M.inn); ro.unobserve(M.w); } return false; }); let n = 0;
+      for (const M of F) if ((H.get(M.id) || '') !== M.raw && !live) draw(M);
+      document.querySelectorAll(H.sel).forEach((el) => {
+        if (el.querySelector(':scope > .ink-w, :scope > [data-inkshow]')) return; const o = H.of(el); if (!o || !o.id) return;
+        const cs = getComputedStyle(el), av = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (av <= 0) return;
+        if (av < 400 && !show[o.id]) { if (H.get(o.id)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ink-show'; b.dataset.inkshow = o.id; b.textContent = '내 필기 보기'; el.appendChild(b); } return; }   // 휴대폰: 글자가 너무 작아져서 평소엔 지문만
+        const w = document.createElement('div'), inn = document.createElement('div'); w.className = 'ink-w'; inn.className = 'ink-in'; inn.style.width = o.W + 'px';
+        [...el.childNodes].filter((x) => x !== o.head).forEach((x) => inn.appendChild(x)); w.appendChild(inn); el.appendChild(w);
+        const M = { id: o.id, w, inn, W: o.W, cap: o.cap || 1.2, pad: o.pad == null ? 48 : o.pad, fill: o.fill }; F.push(M); n++;
+        const host = o.bar && o.bar(el); if (host && !host.querySelector('.ink-bar') && av >= 400) { const b = document.createElement('div'); b.className = 'ink-bar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '필기 도구'); b.innerHTML = barHtml(); host.appendChild(b); }
+        fit(M); bind(M); if (ro) { ro.observe(inn); ro.observe(w); } if (!o.many) act = o.id;
+        if (o.roll) { const r = o.roll; if (tops[o.id]) r.scrollTop = tops[o.id]; r.addEventListener('scroll', () => { if (r.isConnected) tops[o.id] = r.scrollTop; }, { passive: true }); }
+      });
+      if (n || document.querySelector('.ink-bar:not([data-ok])')) { bars().forEach((b) => { b.dataset.ok = 1; }); paint(); }
+    }
+    const near = (s, x, y, r) => { const P = s.p; if (P.length === 1) return Math.hypot(P[0][0] - x, P[0][1] - y) < r; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], dx = P[i][0] - ax, dy = P[i][1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0; if (Math.hypot(ax + t * dx - x, ay + t * dy - y) < r) return true; } return false; };
+    const snap = (id) => { const U = undo[id] || (undo[id] = []); U.push(enc(get(id))); if (U.length > 60) U.shift(); redo[id] = []; };
+    function bind(M) {
+      const w = M.w, id0 = M.id; let id = null, sx = 0, sy = 0, btn = null, er = false, cut = false, moved = false, raw = null, hold = 0, hx = 0, hy = 0, R = null, raf = 0, tip = [], box = null, EL = null;
+      const writes = (e) => on && (e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0));
+      const at = (e) => [+((e.clientX - R.left) / M.s).toFixed(2), +((e.clientY - R.top) / M.s).toFixed(2), +(e.pointerType === 'pen' && e.pressure ? e.pressure : 0.5).toFixed(2)];
+      const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (live) drawLive(); }); };
+      const wipe = () => { if (!box) return; LV.tl.getContext('2d').clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); box = null; };
+      function drawLive() {
+        if (live.t === 'hl' || live.line) { stroke(clear(M, live.t === 'hl' ? LV.lh : LV.lv), live); return; }
+        const g = LV.lv.getContext('2d'), P = live.p; ready(g, live); for (; live.i < P.length - 1; live.i++) seg(g, live, live.i);
+        wipe(); const h = LV.tl.getContext('2d'); ready(h, live); const n = P.length, st = n > 2 ? mid(P[n - 2], P[n - 1]) : P[0], Q = [st, P[n - 1], ...tip];
+        if (Q.length === 2 && n === 1) last(h, live); else { let a = Q[0]; for (let i = 1; i < Q.length; i++) { const e = i === Q.length - 1, b = e ? Q[i] : mid(Q[i], Q[i + 1]); quad(h, live, a, e ? mid(a, b) : Q[i], b); a = b; } }
+        const X = Q.map((q) => q[0]), Y = Q.map((q) => q[1]), m = 8; box = [Math.min(...X) - m, Math.min(...Y) - m, Math.max(...X) + m, Math.max(...Y) + m];
+      }
+      const ring = (q) => { const r = WID.er[set.w.er] * M.s, z = EL.style; z.width = z.height = r * 2 + 'px'; z.opacity = q ? 1 : 0; if (q) z.transform = `translate(${q[0] * M.s - r}px,${q[1] * M.s - r}px)`; };
+      const arm = (e) => { hx = e.clientX; hy = e.clientY; clearTimeout(hold); hold = setTimeout(() => { if (!live || live.line || (btn && !moved)) return; const P = live.p, a = P[0], b = raw; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 24) return; const pr = P.reduce((x, q) => x + q[2], 0) / P.length; wipe(); live.line = pr; live.p = [[a[0], a[1], pr], [b[0], b[1], pr]]; tip = []; later(); }, 550); };
+      const erase = (A) => {
+        const r = WID.er[set.w.er], L = []; let hit = false;
+        for (const s of get(id0)) { const Q = r + (s.t === 'hl' ? s.w / 3 : 0); if (!A.some((q) => near(s, q[0], q[1], Q))) { L.push(s); continue; } hit = true; const D = [s.p[0]]; for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5) || 1; for (let k = 1; k <= n; k++) D.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, a[2] + ((b[2] - a[2]) * k) / n]); } let c = []; const out = () => { if (c.length > 1) L.push({ t: s.t, c: s.c, w: s.w, p: thin(c) }); c = []; }; for (const q of D) { if (A.some((z) => Math.hypot(z[0] - q[0], z[1] - q[1]) < Q)) out(); else c.push(q); } out(); }
+        if (!hit) return; if (!cut) { snap(id0); cut = true; } put(id0, L); draw(M);
+      };
+      const stop = (e) => { if (id !== null || on && [...e.changedTouches].some((t) => t.touchType === 'stylus')) { if (e.cancelable && !(e.type === 'touchstart' && e.target.closest(TAP))) e.preventDefault(); } };
+      w.addEventListener('touchstart', stop, { passive: false }); w.addEventListener('touchmove', stop, { passive: false });
+      w.addEventListener('pointerdown', (e) => {
+        if (!writes(e) || id !== null || H.ro && H.ro()) return; btn = e.target.closest(TAP); if (btn && /^(INPUT|TEXTAREA)$/.test(btn.tagName)) { btn = null; return; }
+        id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false; cut = false; act = id0; er = set.tool === 'er' || (e.buttons & 32) > 0; R = w.getBoundingClientRect(); raw = at(e); tip = []; box = null;
+        if (!LV) LV = { lh: mk('b'), lv: mk(''), tl: mk('') }; for (const c of [LV.lh, LV.lv, LV.tl]) { size(M, c); w.appendChild(c); } if (!EL) { EL = document.createElement('div'); EL.className = 'ink-er'; w.appendChild(EL); }
+        if (!btn) e.preventDefault(); try { w.setPointerCapture(id); } catch (x) {}
+        if (er) { ring(raw); if (!btn) erase([raw]); } else { const t = set.tool; live = { t, c: COL[t][set.c[t]][0], w: WID[t][set.w[t]], p: [raw], i: 1 }; LW = w; arm(e); if (!btn) later(); }
+      });
+      w.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return; if (Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
+        const E = e.getCoalescedEvents ? e.getCoalescedEvents() : [], A = (E.length ? E : [e]).map(at), z = A[A.length - 1];
+        if (er) { if (btn && !moved) return; ring(z); const B = []; let a = raw; for (const b of A) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4) || 1; for (let k = 1; k <= n; k++) B.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); a = b; } raw = z; erase(B); return; }
+        if (!live) return; raw = z; if (Math.hypot(e.clientX - hx, e.clientY - hy) > 3) arm(e); if (live.line) { live.p[1] = [z[0], z[1], live.line]; later(); return; }
+        for (const q of A) { const l = live.p[live.p.length - 1], n = [+(l[0] + (q[0] - l[0]) * 0.62).toFixed(2), +(l[1] + (q[1] - l[1]) * 0.62).toFixed(2), +(l[2] + (q[2] - l[2]) * 0.35).toFixed(2)]; if (Math.hypot(n[0] - l[0], n[1] - l[1]) > 0.5) live.p.push(n); }
+        const pr = live.p[live.p.length - 1][2], G = e.getPredictedEvents ? e.getPredictedEvents().slice(0, 2).map(at) : []; tip = [z, ...G].map((q) => [q[0], q[1], pr]); if (!btn || moved) later();
+      });
+      const end = (e) => {
+        if (e.pointerId !== id) return; id = null; const s = live, tap = btn && !moved, b0 = btn; live = null; btn = null; clearTimeout(hold); if (raf) { cancelAnimationFrame(raf); raf = 0; } ring(null); wipe(); clear(M, LV.lv); clear(M, LV.lh);
+        if (!er && s && !tap && (e.type === 'pointerup' || s.p.length > 3)) {
+          const l = s.p[s.p.length - 1]; if (!s.line && Math.hypot(raw[0] - l[0], raw[1] - l[1]) > 0.3) s.p.push([raw[0], raw[1], l[2]]);
+          if (s.t === 'hl' && !s.line) { const X = s.p.map((q) => q[0]), Y = s.p.map((q) => q[1]); if (Math.max(...Y) - Math.min(...Y) < 9 && Math.max(...X) - Math.min(...X) > 40) { const y = Y.reduce((a, b) => a + b, 0) / Y.length; s.p = [[s.p[0][0], y, 0.5], [raw[0], y, 0.5]]; } }
+          snap(id0); const o = { t: s.t, c: s.c, w: s.w, p: thin(s.p) }, L = [...get(id0), o]; put(id0, L); M.raw = H.get(id0) || ''; stroke(lay(M, o.t).getContext('2d'), o); btns();
+        }
+        if (!tap) { const kill = (c) => { c.stopPropagation(); c.preventDefault(); }; w.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => w.removeEventListener('click', kill, { capture: true }), 60); } else if (e.target === w && e.type === 'pointerup') b0.click();
+        setTimeout(scan, 0);
+      };
+      w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+    }
+    if (H.root()) new MutationObserver(() => { if (live && LW && !LW.isConnected) live = null; if (!live) scan(); }).observe(H.root(), { childList: true, subtree: true });
+    addEventListener('resize', () => { F.forEach(fit); scan(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => F.forEach(fit)); scan();
+    return { enc, dec, get, scan, busy: () => !!live };
+  }
+
+  // 필기는 지문마다 칸 하나(hd:<지문>)라, 쓴 지문 것만 서버로 가요
+  let handT = 0; const handS = new Set(), handF = () => { clearTimeout(handT); handT = 0; if (handS.size) { const k = [...handS]; handS.clear(); save(...k); } };
+  window.__hand = { get: (id) => S['hd:' + id] || '', put: (id, v) => { if (PEEK || ROLE_T) return; S['hd:' + id] = v; handS.add('hd:' + id); clearTimeout(handT); handT = setTimeout(handF, 900); }, ro: () => !!(PEEK || ROLE_T) };
+  addEventListener('pagehide', handF, true); document.addEventListener('visibilitychange', () => { if (document.hidden) handF(); }, true);
+  const HAND = inkKit({
+    sel: 'main [data-ink]', root: () => document.body, get: window.__hand.get, put: window.__hand.put, ro: window.__hand.ro,
+    of: (el) => { const id = el.dataset.ink; if (el.classList.contains('mkp-pass')) return { id, W: 514, cap: 1.5, pad: 0, many: 1, bar: () => { const t = document.querySelector('main .mkp-tmr'); if (t) { let h = t.querySelector('.ink-h'); if (!h) { h = document.createElement('div'); h.className = 'ink-h'; t.insertBefore(h, t.children[1] || null); } return h; } let k = document.querySelector('main .ink-stick'); const p = document.querySelector('main .mkp'); if (!k && p) { k = document.createElement('div'); k.className = 'ink-stick'; p.before(k); } return k; } };
+      if (el.classList.contains('rdsheet')) { let t = el.querySelector(':scope > .ink-top'); const src = el.querySelector(':scope > .rdsrc'); if (!t) { t = document.createElement('div'); t.className = 'ink-top'; const x = document.createElement('div'); x.className = 'ink-hd'; el.prepend(x); x.append(src, t); } return { id, head: el.querySelector(':scope > .ink-hd'), W: 560, roll: el, bar: () => t }; }
+      return { id, head: el.querySelector(':scope > .q-no'), W: U.who === '정윤' ? 400 : 600, pad: 56, bar: (x) => x.querySelector(':scope > .q-no') }; },
+  });
+  window.__hand.busy = HAND.busy;
   // ───────── 끝낸 숙제 다시 보기 (12/23 «원래 페이지로 돌아가서 내가 푼 거 그대로 그대로, 요약 말고»): 풀던 그 화면이 내가 고른 답·정답이 표시된 채로 열려요. 네 학생 · 모든 과목 ─────────
   const see3 = (no, lt) => { UI.m3f = null; m3xOpen(m3Fk(no, lt), 1); };
   const seeW = (f) => { UI.wRv = 1; try { f(); } finally { UI.wRv = 0; } };
@@ -5818,13 +5955,13 @@
     if (!CU2 && !UI.run.qz) { const nl = ids.filter((k) => !store[k]).length; return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}<div class="qz-go" data-nl="${nl}">${rvGoHtml(nl)}</div></div>`; }
     if (!CU2) { const nd = ids.filter((k) => store[k]).length; return `<div class="qz-full"><div class="qz-top"><button class="btn sm" data-qzback type="button">‹ 설명 다시 보기</button><div class="qz-bar"><i style="width:${Math.round(nd / ids.length * 100)}%"></i></div><span class="qz-cnt">${ids.indexOf(cur) + 1} / ${ids.length}</span>${redoOn() ? '<button class="btn sm" data-qzres type="button">결과로 ›</button>' : ''}</div>
       <p class="qz-eb">천일문 Unit ${esc(un.unit)} · ${esc(un.title)}</p>
-      <div class="card qz-q"><div class="q-no">문제 ${ids.indexOf(cur) + 1} <span class="tag">${esc(q.type || '')}</span></div><div style="margin-top:8px">${qBody(q)}</div></div>
+      <div class="card qz-q" data-ink="ch:${un.v2 ? 'v' : ''}${esc(un.unit)}:${esc(cur)}${UI.run.hwk ? '@' + esc(UI.run.hwk) : ''}"><div class="q-no">문제 ${ids.indexOf(cur) + 1} <span class="tag">${esc(q.type || '')}</span></div><div style="margin-top:8px">${qBody(q)}</div></div>
       ${isOrder ? `<div class="card"><div id="ord-out" class="q-text" style="min-height:32px">${a ? esc(a.text) : ''}</div><div class="chips" style="flex-wrap:wrap;margin-top:12px" id="ord-in">${a ? '' : sshuffle(q.words.map((w, k) => [w, k]), 'ord:' + q.words.join(' ')).map(([w, k]) => `<button class="chip" data-w="${k}" type="button">${esc(w)}</button>`).join('')}</div>${a ? '' : '<div class="row" style="margin-top:12px"><button class="btn" id="ord-reset" type="button">다시</button><button class="btn primary" id="ord-ok" type="button">확인</button></div>'}</div>`
         : q.choices ? choicesHtml(q, a ? a.pick : null) : `<div class="card"><textarea class="inp" id="free" placeholder="답을 써 보세요" ${a ? 'disabled' : ''}>${a ? esc(a.text || '') : ''}</textarea>${a ? '' : '<button class="btn primary block" style="margin-top:12px" id="free-ok" type="button">확인</button>'}</div>`}
       ${a ? `${verdict(a.ok)}${isOrder || !q.choices ? `<div class="explain"><b>정답</b> ${esc((q.accept && q.accept.length ? q.accept.join(' / ') : '') || q.answerText || (q.choices ? q.choices[q.answer] : ''))}</div>` : ''}${q.exp ? `<div class="explain"><b>해설</b><br>${esc(q.exp)}</div>` : ''}${UI.run.rv ? rvBar(UI.run, ids.indexOf(cur), ids.length) : `<div class="cta-bar"><button class="btn primary big block" id="next" type="button">${ids.some((k) => !store[k]) ? '다음 문제' : '결과 보기'}</button></div>`}` : ''}</div>`; }
     const out9 = `<div class="qwrap ${CU2 ? 'cu-2' : ''}" style="max-width:${CU2 ? 1240 : 760}px;margin:0 auto">${CU2 ? head.slice(0, hk0) + '<div class="cu-2g"><div class="cu-l">' + head.slice(hk0) + '</div><div class="cu-r">' : head}
       <div class="progress-dots" data-dj="show">${ids.map((k) => `<i data-k="${k}" class="${store[k] ? (store[k].ok ? 'ok' : 'no') : k === cur ? 'cur' : ''}"></i>`).join('')}</div>
-      <div class="card"><div class="q-no">문제 ${ids.indexOf(cur) + 1} <span class="tag">${esc(q.type || '')}</span></div><div style="margin-top:8px">${qBody(q)}</div></div>
+      <div class="card" data-ink="ch:${un.v2 ? 'v' : ''}${esc(un.unit)}:${esc(cur)}${UI.run.hwk ? '@' + esc(UI.run.hwk) : ''}"><div class="q-no">문제 ${ids.indexOf(cur) + 1} <span class="tag">${esc(q.type || '')}</span></div><div style="margin-top:8px">${qBody(q)}</div></div>
       ${isOrder ? `<div class="card"><div id="ord-out" class="q-text" style="min-height:32px">${a ? esc(a.text) : ''}</div><div class="chips" style="flex-wrap:wrap;margin-top:12px" id="ord-in">${a ? '' : sshuffle(q.words.map((w, k) => [w, k]), 'ord:' + q.words.join(' ')).map(([w, k]) => `<button class="chip" data-w="${k}" type="button">${esc(w)}</button>`).join('')}</div>${a ? '' : '<div class="row" style="margin-top:12px"><button class="btn" id="ord-reset" type="button">다시</button><button class="btn primary" id="ord-ok" type="button">확인</button></div>'}</div>`
         : q.choices ? choicesHtml(q, a ? a.pick : null) : `<div class="card"><textarea class="inp" id="free" placeholder="답을 써 보세요" ${a ? 'disabled' : ''}>${a ? esc(a.text || '') : ''}</textarea>${a ? '' : '<button class="btn primary block" style="margin-top:12px" id="free-ok" type="button">확인</button>'}</div>`}
       ${a ? `${verdict(a.ok)}${isOrder || !q.choices ? `<div class="explain"><b>정답</b> ${esc((q.accept && q.accept.length ? q.accept.join(' / ') : '') || q.answerText || (q.choices ? q.choices[q.answer] : ''))}</div>` : ''}${q.exp ? `<div class="explain"><b>해설</b><br>${esc(q.exp)}</div>` : ''}${UI.run.rv ? rvBar(UI.run, ids.indexOf(cur), ids.length) : `<div class="cta-bar"><button class="btn primary big block" id="next" type="button">${ids.some((k) => !store[k]) ? '다음 문제' : '결과 보기'}</button></div>`}` : ''}
@@ -12218,7 +12355,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612232240'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612232310'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
