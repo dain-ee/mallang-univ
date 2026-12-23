@@ -3036,7 +3036,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam') UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612231549" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612231557" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3066,7 +3066,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612231549" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612231557" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3266,7 +3266,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612231549', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612231557', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5680,7 +5680,7 @@
     const st = STEPS.find(([re]) => re.test(t)), P = st ? st[1] : [], cu = /^천일문/.test(t), m3 = /^매3영/.test(t), wk = wmKind(t), wmm = wk && t.match(/(워드마스터 (?:하이스트|수능 2000))\s*(Day [\d·~,]+)?\s*·?\s*(.*)$/), mm = t.match(/^(천일문(?: 핵심| 완성)? Unit \d+|매3영 Day \d+(?: [A-G])?|워드마스터 (?:하이스트|수능 2000)?|.*?워드마스터 수능 2000)\s*(.*)$/), big = wmm && wmm[2] ? wmm[2] : mm ? mm[1].replace(/^(천일문|매3영) /, '').replace(/^단어 외우기 · /, '').trim() : t, rest = wmm && wmm[2] ? wmm[3] : mm ? mm[2].replace(/ 복습$/, '') : '';
     const ov = document.createElement('div'); ov.className = 'rdx rdx-ov cvst'; const off = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('popstate', off); };
     ov.innerHTML = `<div class="rdx-w ${P.length ? '' : 'one'}"><div class="rdx-c"><div class="rdm3c ${m3 ? '' : cu ? 'cucd ch' : wk ? `cucd wm ${wk}` : 'cucd gen'}">${m3 ? '<img src="assets/mae3/logo.png" alt="매3영">' : cu ? CHOV_RINGS : wk ? wmW(wk) : ''}<div><span class="m3e">${cu ? '<i>*</i> 천일문' : wmm && wmm[2] ? wmm[1] : m3 ? '고1 · 학력평가 기출' : esc((h && h.subj) || (/단어|워드마스터/.test(t) ? '영어 단어' : CL ? '오늘 수업' : '오늘 숙제'))}</span><b class="${big.length > 9 ? 'sm' : ''}">${esc(big)}</b>${rest ? `<span class="m3n">${esc(rest)}</span>` : ''}</div></div>
-      <h1 class="rdx-h">${nxk ? '시험을 시작해요' : /복습$/.test(t) ? '배운 것을 다시 봐요' : /문장 구조와 해석/.test(t) ? '문장을 하나씩 읽어 봐요' : /단어|워드마스터/.test(t) ? '오늘 단어를 외워요' : /^(꼭 읽기|오늘의 기사)/.test(t) ? '오늘 소식을 읽어요' : /^오늘 틀린 문제/.test(t) ? '틀린 문제를 다시 풀어요' : CL ? (cu ? '이 유닛을 배워요' : '수업을 시작해요') : '오늘 숙제를 시작해요'}</h1><div class="rdx-d">${st ? st[2] : `다 풀면 ${CL ? '수업' : '숙제'} 목록에 줄이 그어져요.`}</div>${sub ? `<p class="rdx-m">${esc(sub)}</p>` : ''}
+      <div class="rdx-hr"><h1 class="rdx-h">${nxk ? '시험을 시작해요' : /복습$/.test(t) ? '배운 것을 다시 봐요' : /문장 구조와 해석/.test(t) ? '문장을 하나씩 읽어 봐요' : /단어|워드마스터/.test(t) ? '오늘 단어를 외워요' : /^(꼭 읽기|오늘의 기사)/.test(t) ? '오늘 소식을 읽어요' : /^오늘 틀린 문제/.test(t) ? '틀린 문제를 다시 풀어요' : CL ? (cu ? '이 유닛을 배워요' : '수업을 시작해요') : '오늘 숙제를 시작해요'}</h1>${sub ? `<p class="rdx-m">${esc(sub)}</p>` : ''}</div>
       <button type="button" class="rdx-go" data-cvgo>시작해 볼까요</button></div>${P.length ? `<ol class="rdx-plan rdx-law">${P.map(([a, d], i) => `<li><div class="rdx-li"><span class="pn">${i + 1}</span><div><span class="pd">${esc(d)}</span><b>${esc(a)}</b></div></div></li>`).join('')}</ol>` : ''}</div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     ov.onclick = (ev) => { const q = ev.target.closest('button'); if (!q) return; off(); if (q.dataset.cvgo == null) return; const x = document.contains(b) ? b : $$('main [data-task], main [data-hwopen], main [data-nx]').find((y) => nxk ? y.dataset.nx === nxk : (h ? y.dataset.hwopen === h.id : y.dataset.task === k)); if (!x) return; covGo = x; x.click(); covGo = null; };
     window.addEventListener('popstate', off); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
@@ -8746,7 +8746,7 @@
   const jSet = (k, id, v) => { (S[k] = S[k] || {})[id] = { ...(v || {}), at: Date.now() }; save(k); };
   const jDel = (k, id) => { if ((S[k] || {})[id]) { S[k][id] = { off: 1, at: Date.now() }; save(k); } };
   const jSeed = (arr, seed) => { let h = 7; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const JX_K = ['jr', 'jw', 'gram'];
+  const JX_K = ['jl', 'jr', 'jw', 'lv', 'gram'];
   const jFx = (ok, el) => { if (!ok) { UI.jRun = 0; return; } UI.jRun = (UI.jRun || 0) + 1; ding(UI.jRun); if (el) { const b = el.getBoundingClientRect(); boom(b.left + b.width / 2, b.top, UI.jRun >= 5 ? 2 : 1); } };
   const jKeep = () => { const y = scrollY; render(); window.scrollTo(0, y); };  // 보던 자리 그대로 다시 그림
   const jSay = (t) => { try { speechSynthesis.cancel(); const x = new SpeechSynthesisUtterance(t); x.lang = 'en-US'; x.rate = 0.85; speechSynthesis.speak(x); } catch (e) {} };
@@ -8854,6 +8854,7 @@
     return lvRnd([...L.map((t, i) => ({ t, id: 'r' + i })), ...extra.map((t, i) => ({ t, id: 'f' + i }))]);
   }
   // ── 화면 열기 · 그날 몫 만들기
+  // 12/23 «그렇게까지 필요 없고 그냥 윤건이 매3영만큼만»: 주아 단어도 같은 틀 (목록 · 뜻 가리기 → 시험 → 틀린 단어 다시 → 끝)
   function lvFrame(words, key, nm, fin, o = {}) {
     const W = words.map((w) => { const ch = lvKoCh(w); return { lt: String(w.day), en: lvSp(w)[0], ko: w.k, w, q: { q: lvSp(w)[0], ch, a: ch.indexOf(w.k) } }; });
     m3wOpen(key, { W, Ls: [...new Set(W.map((x) => x.lt))], nm, gr: (lt) => `Day ${lt}`, note: 0, say: 1, ...o, fin });
@@ -8868,6 +8869,7 @@
   }
   function lvOpen(g, o = {}) {
     const T = lvTest(g.test) || lvTestOf(g.date); if (!T || !lvPlan(T, g.date, g.part)) return false;
+    if (!lvPlan(T, g.date, g.part).mock) return lvWin({ test: T.date, date: g.date, part: g.part || '', ...(g.st ? { st: g.st } : {}) });
     UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'lv', test: T.date, date: g.date, part: g.part || '', stage: 'list', step: 0, seen: {}, ...(g.once ? { once: 1 } : {}), ...(g.st ? { st: g.st } : {}), ...o };
     if (!o.stage && !g.once && lvNew(UI.run) && lvNth(UI.run) === 1) { lvGo(UI.run); return true; }  // 외우기는 카드가 문제 안에 있어요
     render(); window.scrollTo(0, 0); return true;
@@ -8881,7 +8883,7 @@
   // 11/22 «소리나 그림만 보고 맞혀서 단어와 뜻이 안 이어져요» → 새 라운드(수업 한 번 보기 빼고)는 먼저 혼자 떠올려 써요. 보기·타일은 「생각이 안 나요」 뒤에만
   const lvRc = (r) => lvNew(r) && !r.once;
   const LV_STEP = ['외우기', '복습', '마지막 복습', '쓰기'];
-  const lvStepGoal = (r, n) => (lvNew(r) ? ['카드를 한 장씩 뒤집어 외우고, 바로 뜻을 혼자 써요 · 20개', '뜻 쓰기 → 영어 쓰기', '영어 쓰기 → 뜻 쓰기', '뜻 보고 영어로 쓰기 · 20개'] : ['뜻 고르기 → 영어 고르기', '소리 조각 → 글자 맞추기', '뜻 고르기 → 영어 쓰기'])[n - 1] || '';
+  const lvStepGoal = (r, n) => (lvNew(r) ? ['한 단어씩 외우고, 바로 뜻을 혼자 써요 · 20개', '뜻 쓰기 → 영어 쓰기', '영어 쓰기 → 뜻 쓰기', '뜻 보고 영어로 쓰기 · 20개'] : ['뜻 고르기 → 영어 고르기', '소리 조각 → 글자 맞추기', '뜻 고르기 → 영어 쓰기'])[n - 1] || '';
   // 1·2·3단계 띠: 무엇이 먼저인지 보이게
   function lvSteps(r) { const n = lvNth(r); if (!n || r.once) return ''; return `<div class="lv-steps" role="list">${LV_STEP.slice(0, lvNew(r) ? 4 : 3).map((t, i) => `<span class="lv-step ${i + 1 < n ? 'ok' : i + 1 === n ? 'on' : ''}" role="listitem" style="--i:${i}"><b>${i + 1}단계</b>${esc(t)}</span>`).join('<i class="lv-step-ar" aria-hidden="true">›</i>')}</div>`; }
   // 숙제 줄 앞 작은 이름표: 「1단계」·「2단계」·「3단계」, 모의시험은 「3단계 뒤」
@@ -8969,7 +8971,7 @@
     if (!mk) { r.stage = 'mock'; r.ma = {}; r.noWarm = 0; render(); return window.scrollTo(0, 0); }
     r.stage = 'mres'; render(); window.scrollTo(0, 0);
   }
-  function lvDrill(r) { const mk = lvS()['mk:' + lvKey(r)] || {}, wr = (mk.re ? mk.re.wr : mk.wr) || []; r.drillN = ((mk.re && mk.re.k) || 0) + 1; lvBuild(r, wr.map(lvByEn).filter(Boolean), 'drill'); render(); window.scrollTo(0, 0); lvFocus(); }
+  function lvDrill(r) { const mk = lvS()['mk:' + lvKey(r)] || {}, wr = (mk.re ? mk.re.wr : mk.wr) || []; r.drillN = ((mk.re && mk.re.k) || 0) + 1; const L = wr.map(lvByEn).filter(Boolean); if (!L.length) return; lvFrame(L, `lvd:${lvKey(r)}:${r.drillN}:${Date.now()}`, '틀린 단어', () => { r.stage = 'retest'; r.ma = {}; }, { go: '틀린 단어 다시 시험 보기' }); }
   // 11/22 풀다가 번호·카드 다시 보기로 아직 안 끝난 단어의 뜻을 보면, 그 단어는 이번에 맞혀도 모르는 단어로 쳐요
   function lvPeek(r, en) { const W = r.W && r.W[en]; if (!lvRc(r) || !W || W.s === 0 || W.pk || !((r.q || []).includes(en) || (r.lap || []).includes(en))) return; W.pk = 1; toast('카드를 봤으니 이 단어는 조금 뒤에 한 번 더 나와요'); }
   function lvFocus() { setTimeout(() => { const i = $('main .lv-in'); if (i && !i.disabled) i.focus({ preventScroll: true }); }, 60); }
@@ -8996,15 +8998,15 @@
       <p class="tiny" style="margin:0">서로 다른 이틀 넘게 끝까지 맞힌 단어만 외운 걸로 세요 · 시험은 ${T.n}개 중 ${T.pass}개 넘으면 통과</p>
       <div class="lv-plan">${T.plan.map(cell).join('')}</div></section>`;
   }
-  function lvHead(r, right = '') { return `<div class="row between"><button class="btn sm" data-go="hw" type="button">‹ 숙제</button><span class="tiny">${right || esc(LVJ.book)}</span></div>`; }
+  function lvHead(r, right = '') { return `${JX_X}${right ? `<p class="rdsx-k jx-eb">${right}</p>` : ''}`; }
   function lvList(r) {
     const T = lvTest(r.test), P = lvPlan(T, r.date, r.part), before = new Set(T.plan.filter((x) => x.date < P.date).flatMap((x) => x.days)), all = lvAll(P.days), d = lvDay(r);
     const seenAll = d.seen || all.every((w) => r.seen[w.en]), n = all.filter((w) => r.seen[w.en]).length;
     const goal = r.once ? '수업에서는 한 번만 봐요 · 카드로 한 번 보고 → 단어마다 뜻 고르기 한 번' : P.mock ? '카드로 한 번 보고 → 덜 외운 단어 데우기 → 시험지 그대로 모의시험 40문제 → 틀린 것 다시 외우고 다시 시험' : '카드 보기 → 네 단어씩: 뜻 고르기 한 번 → 소리 조각 → 뜻 쓰기 2번 → 영어 쓰기 3번(앞글자 힌트 → 힌트 없이) → 마지막에 학원 시험지 그대로';
-    const sec = (dy) => { const L = all.filter((w) => w.day === dy), nw = !before.has(dy); return `<div class="lv-sec"><div class="row between"><b>Day ${dy} · ${nw ? '새 단어' : '배운 단어'}</b><span class="tiny">${L.length}개</span></div><div class="lv-cards">${L.map((w, k) => `<div class="lv-card ${r.seen[w.en] ? 'seen' : ''}" data-lvflip="${esc(w.en)}" role="button" tabindex="0" style="--i:${Math.min(k, 20)}"><div class="lv-in3"><div class="lv-f lv-front">${lvPic(w)}${lvChunks(w)}<span class="tiny lv-hint">눌러서 뜻 보기</span></div><div class="lv-f lv-back">${lvPic(w, 'lv-pic-bk')}<b>${esc(w.k)}</b><span class="tiny">${esc(w.ko)}</span></div></div>${lvSay(w)}<i class="lv-ck"></i></div>`).join('')}</div></div>`; };
-    return `<div class="qwrap lv" style="max-width:760px;margin:0 auto">${lvHead(r)}${lvSteps(r)}<h1 class="h1">${esc(lvPlanLabel(T, P))}</h1><p class="sub" style="margin:0">${md(P.date)} ${esc(wdName(P.date))} 몫 · ${esc(lvNth(r) && lvNth(r) <= 4 && !r.once ? `${lvNth(r)}단계 ${LV_STEP[lvNth(r) - 1]} · ${lvStepGoal(r, lvNth(r))}` : goal)}</p>${lvTop(r)}
-      <section class="card"><div class="row between"><h3 style="margin:0">먼저 카드 보기</h3><span class="lv-hr"><span class="tiny lv-cnt"><b class="num">${seenAll ? all.length : n}</b> / ${all.length} 봤어요</span><button type="button" class="btn sm lv-all" data-lvflipall>전체 뒤집기</button></span></div><p class="tiny" style="margin:6px 0 0">색 글자는 소리 덩어리예요. 🔊 를 누르면 소리가 나요. 카드를 누르면 뒤집혀요</p>${[...new Set(all.map((w) => w.day))].map(sec).join('')}</section>
-      <div class="cta-bar"><button class="btn primary big block lv-golist ${seenAll ? 'ready' : ''}" data-lvgo type="button" ${seenAll ? '' : 'aria-disabled="true"'}>${seenAll ? (d.seen && (d.n || lvS()['mk:' + lvKey(r)]) ? '이어서 하기' : P.mock ? '다 봤어요 · 시험 준비 시작' : '다 봤어요 · 게임 시작') : `카드 ${all.length - n}장 더 넘겨 봐요`}</button></div></div>`;
+    const li = Math.min(r.li == null ? Math.max(0, all.findIndex((w) => !r.seen[w.en])) : r.li, all.length - 1), w = all[li], last = li === all.length - 1; r.li = li; r.seen[w.en] = 1;
+    const left = [...new Set(all.map((x) => x.day))].map((dy) => `<p class="mwt-g">Day ${dy} <span>${before.has(dy) ? '배운 단어' : '새 단어'}</span></p><div class="mwt-l">${all.map((x, k) => (x.day === dy ? `<button type="button" class="mwt-i ${k === li ? 'on' : ''}" data-lvli="${k}"><b>${esc(lvSp(x)[0])}</b><span>${esc(x.k)}</span></button>` : '')).join('')}</div>`).join('');
+    const go = d.seen && (d.n || lvS()['mk:' + lvKey(r)]) ? '이어서 하기' : P.mock ? '다 외웠어요 · 시험 준비' : '다 외웠어요 · 문제 풀기', open = seenAll || all.every((x) => r.seen[x.en]), fin = last || (seenAll && d.seen);
+    return `<div class="qwrap lv jx">${jxHead(esc(lvNth(r) && lvNth(r) <= 4 && !r.once ? `${lvNth(r)}단계 · ${LV_STEP[lvNth(r) - 1]}` : 'DYB 단어'), `${li + 1} / ${all.length}`, esc(lvPlanLabel(T, P)))}${jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">Day ${w.day}</span></div>${jxBar(all.length, (j) => (j === li ? 'on' : r.seen[all[j].en] ? 'did' : ''))}<div class="mwt-big rdsx-in">${lvPic(w, 'jx-lp')}<b>${esc(lvSp(w)[0])}</b><p>${esc(w.k)}</p><button type="button" class="jx-play" data-lvsay="${esc(lvSp(w)[0])}">소리 듣기</button></div><div class="rdsx-foot">${li ? `<button type="button" class="btn big" data-lvli="${li - 1}">‹ 이전</button>` : ''}${!fin ? `<button type="button" class="btn primary big" data-lvli="${li + 1}">다음 단어 ›</button>` : open ? `<button type="button" class="btn primary big" data-lvgo>${go}</button>` : `<button type="button" class="btn primary big" data-lvli="${all.findIndex((x) => !r.seen[x.en])}">안 본 단어 보기 ›</button>`}</div>`)}</div>`;
   }
   function lvLadder(s) { return `<span class="lv-lad">${[1, 2, 3, 4, 5, 6].map((k) => `<i class="${k < s ? 'on' : k === s ? 'cur' : ''}"></i>`).join('')}</span>`; }
   // 쓰기 힌트: 그 단계에서 맞힌 횟수(k)가 늘수록 줄어요. 마지막 한 바퀴·시험지엔 없어요
@@ -9023,10 +9025,14 @@
     const c = V ? V.cur : r.cur; if (!c) return '';
     const w = r.words.find((x) => x.en === c.en), fin = r.tot - r.q.length - r.lap.length, fb = V ? V.fb : r.fb, s = c.s;
     const ttl = r.mode === 'drill' ? '틀린 단어 다시 외우기' : r.mode === 'warm' ? '시험 전 데우기' : r.nth && r.nth <= 4 && !r.once ? `${r.nth}단계 · ${LV_STEP[r.nth - 1]}` : '오늘 단어 게임';
-    const back = `<button type="button" class="btn sm lv-relist" data-lvtolist>‹ 카드 다시 보기</button>`;
-    const hud = `<div class="lv-hud"><div class="nx-bar lv-pbar"><i style="width:${Math.round((fin / Math.max(1, r.tot)) * 100)}%"></i></div><div class="row between"><span class="tiny"><b class="num">${fin}</b> / ${r.tot} 단어 끝</span><span class="lv-stat"><span class="lv-star ${r.star !== r.starShown ? 'bump' : ''}">⭐ <b class="num">${r.star}</b></span>${r.combo >= 2 ? `<span class="lv-combo ${r.combo !== r.comboShown ? 'bump' : ''}">🔥 ${r.combo} 콤보</span>` : ''}</span></div></div>`;
+    const back = `<button type="button" class="btn sm lv-relist" data-lvtolist>단어 다시 보기</button>`;
+    const wrapLv = (right) => `<div class="qwrap lv jx">${jxHead(esc(ttl), `${fin} / ${r.tot}`, esc([lvTest(r.test) ? lvPlanLabel(lvTest(r.test), lvPlan(lvTest(r.test), r.date, r.part)) : '', r.nth && r.nth <= 4 && !r.once ? lvStepGoal(r, r.nth) : ''].filter(Boolean).join(' · ')), back)}${jxTwo(left, right)}</div>`;
     r.starShown = r.star; r.comboShown = r.combo;
-    const lab = `<div class="row between lv-lab"><span class="lv-stg ${c.lap ? 'lap' : ''}">${LV_NO[c.lap ? 7 : s]} ${esc(c.lap ? '마지막 한 바퀴 · ' + LV_ST[s] : (c.help ? '도움 · ' : '') + LV_ST[s])}</span>${c.lap ? '' : lvLadder(r.W[c.en].s >= 7 ? 7 : Math.min(c.s0 || s, 6))}</div>`;
+    const kth = r.words.findIndex((x) => x.en === c.en), isDone = (en) => !r.q.includes(en) && !r.lap.includes(en), askEn = s === 0 || s === 1 || s === 5;
+    const bar = jxBar(r.words.length, (j) => (j === kth ? 'on' : isDone(r.words[j].en) ? 'did' : '')), top = (t) => `<div class="rdsx-top"><span class="rdsx-k">${kth + 1} / ${r.words.length} · ${esc(t)}</span></div>${bar}`;
+    const lab = top(c.lap ? '마지막 한 바퀴 · ' + LV_ST[s] : (c.help ? '도움 · ' : '') + LV_ST[s]);
+    // 왼쪽 목록: 지금 묻는 쪽(영어나 뜻)만 보이고, 끝낸 단어는 둘 다 보여요
+    const left = `<div class="mwt-l">${r.words.map((x, k) => { const d = isDone(x.en); return `<button type="button" class="mwt-i t ${x.en === c.en ? 'on' : ''} ${d ? 'ok' : ''}" data-lvnum="${k}"><b>${esc(askEn ? lvSp(x)[0] : x.k)}</b><span>${d ? esc(askEn ? x.k : lvSp(x)[0]) : ''}</span>${d ? '<i>끝</i>' : ''}</button>`; }).join('')}</div>`;
     const picQ = !lvNew(r) && (s === 1 || s === 2) && r.nth && r.nth <= 2 && !c.lap ? lvPic(w, 'lv-pic-q') : '';  // 11/22 새 라운드는 그림을 답한 뒤 결과 카드에서만  // 11/15 «처음 2단계까지 아이콘을 띄워 줘, 아이콘을 보고 맞출 수 있게»
     // 11/21 «2·3·4단계는 소리를 처음에 들을 수 없게, 답 결과가 나왔을 때만 바로 나오거나 눌러서 더 듣게» → 풀기 전 문제 칸에는 🔊 없음 (결과 카드에는 있어요)
     const say0 = (ww) => ((r.nth >= 2 || lvNew(r)) && !V ? '' : lvSay(ww));  // 11/22 새 라운드는 1단계도 풀기 전 소리 없음
@@ -9051,19 +9057,14 @@
       fbh = `<div class="lv-fb">${fb.help ? `<div class="verdict no">${ic('think')}<span>${fb.right ? (fb.pk ? '카드를 보고 맞혔어요' : '도움 받아 맞혔어요') : '정답을 확인해요'}</span></div>` : verdict(fb.ok)}<div class="lv-rev card">${lvPic(w, 'lv-pic-rev')}${lvChunks(w, 'big')}${lvSay(w)}<b class="lv-ko2">${esc(w.k)}</b><span class="tiny">${esc(w.ko)}</span>${mine}${!V && r.up === c.en && !c.lap ? `<span class="lv-upt">${LV_NO[Math.min(r.W[c.en].s, 7)]} ${r.W[c.en].s >= 7 ? '여섯 단계 끝! 마지막 한 바퀴에서 또 나와요' : '다음 단계로 올라가요'}</span>` : ''}${!V && !fb.ok ? `<span class="lv-upt no">${r.learn ? '다음 단어 하나 뒤에 카드로 다시 보고 풀어요' : fb.help ? '조금 뒤에 혼자 힘으로 다시 써요' : lvRc(r) && r.seq ? '조금 뒤에 다시 나와요 · 혼자 맞힐 때까지 나와요' : '조금 뒤에 다시 나와요 · 두 번 연속 맞히면 올라가요'}</span>` : ''}</div>
         ${V ? '<button class="btn primary big block" data-lvview="" type="button">지금 문제로 돌아가기 ›</button>' : `<button class="btn ${fb.ok ? '' : 'primary'} big block" data-lvnext type="button">${fb.ok ? '다음' : '알겠어요 · 다음'}</button>`}</div>`;
     }
-    const done = (en) => !r.q.includes(en) && !r.lap.includes(en);
-    const nums = `<div class="lv-nums" role="list">${r.words.map((x, k) => { const W = r.W[x.en], lv = W ? Math.min(7, W.s) : 7;
-      return `<button type="button" class="${x.en === c.en ? 'on' : ''} ${done(x.en) ? 'ok' : ''}" style="--lv:${lv};--p:${done(x.en) ? 100 : !W ? 100 : r.seq ? Math.round((Math.max(0, r.seq.indexOf(W.s)) / r.seq.length) * 100) : Math.round(((Math.min(7, W.s) - 1) / 6) * 100)}%" data-lvnum="${k}" aria-label="${k + 1}번 ${esc(x.en)}"><i class="lv-wat" aria-hidden="true"></i><span>${k + 1}</span></button>`; }).join('')}</div><p class="tiny lv-nums-l">맞힐 때마다 물이 차올라요 · 가득 차면 그 단어는 끝 · 번호를 누르면 풀었던 화면을 봐요</p>`;
-    if (s === 0 && !V) { const fl = r.flip === c.en, k = r.words.findIndex((x) => x.en === c.en) + 1, re = (r.W[c.en] || {}).re;
-      const card = `<div class="lv-card lv-solo ${fl ? 'flip' : ''}" data-lvsolo role="button" tabindex="0"><div class="lv-in3"><div class="lv-f lv-front">${lvPic(w, 'lv-pic-solo')}${lvChunks(w, 'big')}<span class="tiny lv-hint">눌러서 뜻 보기</span></div><div class="lv-f lv-back">${lvPic(w, 'lv-pic-bk lv-pic-solo')}<span class="lv-solo-en">${esc(lvSp(w)[0])}</span><b>${esc(w.k)}</b><span class="tiny">${esc(w.ko)}</span></div></div>${lvSay(w)}</div>`;
-      return `<div class="qwrap lv" style="max-width:640px;margin:0 auto">${lvHead(r, esc(ttl)).replace('</span></div>', '</span>' + back + '</span></div>').replace('<span class="tiny">', '<span class="lv-hd-r"><span class="tiny">')}${lvSteps(r)}${hud}${nums}<div class="row between lv-lab"><span class="lv-stg">${k}번째 단어 · ${re ? '한 번 더 보고 외워요' : '카드를 뒤집어 뜻을 외워요'}</span></div>${card}
-        <p class="tiny lv-solo-t">${fl ? '소리 내어 두 번 읽고, 뜻을 머릿속으로 말해 봐요' : '영어를 먼저 소리 내어 읽고 뒤집어요'}</p><div class="cta-bar"><button class="btn primary big block lv-solo-go ${fl ? 'ready' : ''}" data-lvlearn type="button" ${fl ? '' : 'aria-disabled="true"'}>${fl ? '외웠어요 · 바로 문제' : '카드를 눌러 뒤집어요'}</button></div></div>`; }
-    return `<div class="qwrap lv" style="max-width:640px;margin:0 auto">${lvHead(r, esc(ttl)).replace('</span></div>', '</span>' + back + '</span></div>').replace('<span class="tiny">', '<span class="lv-hd-r"><span class="tiny">')}${lvSteps(r)}${hud}${nums}${V ? `<div class="lv-viewb">${r.words.findIndex((x) => x.en === c.en) + 1}번 · 내가 풀었던 화면이에요</div>` : lab}<section class="card lv-q">${prompt}${V ? '' : lvHint(r, w, c)}</section>${body}${fbh}</div>`;
+    if (s === 0 && !V) { const fl = r.flip === c.en;
+      return wrapLv(`${top((r.W[c.en] || {}).re ? '한 번 더 외우기' : '단어 외우기')}<div class="mwt-big rdsx-in lv-sb ${fl ? 'flip' : ''}" data-lvsolo>${lvPic(w, 'jx-lp')}<b>${esc(lvSp(w)[0])}</b><p class="lv-sk">${esc(w.k)}</p><button type="button" class="jx-play" data-lvsay="${esc(lvSp(w)[0])}">소리 듣기</button></div><div class="rdsx-foot"><button class="btn primary big" data-lvlearn type="button">${fl ? '외웠어요 · 문제 풀기 ›' : '뜻 보기'}</button></div>`); }
+    return wrapLv(`${V ? `<div class="lv-viewb">${r.words.findIndex((x) => x.en === c.en) + 1}번 · 내가 풀었던 화면이에요</div>` : lab}<section class="card lv-q">${prompt}${V ? '' : lvHint(r, w, c)}</section>${body}${fbh}`);
   }
   function lvSheet(r, retest) {
     const mk = lvS()['mk:' + lvKey(r)] || {}, wr = retest ? ((mk.re ? mk.re.wr : mk.wr) || []) : null, L = lvSheetItems(r).filter((x) => !wr || wr.includes(x.w.en)), T = lvTest(r.test), P = lvPlan(T, r.date, r.part);
     const blank = L.filter((x) => !String((r.ma || {})[x.w.en] || '').trim()).length;
-    return `<div class="qwrap lv" style="max-width:760px;margin:0 auto">${lvHead(r, retest ? '틀린 단어 다시 시험' : '모의시험')}<h1 class="h1">${retest ? `틀린 ${L.length}개 다시 시험` : `DYB 단어 모의시험 · Day ${P.days.join('~')}`}</h1>
+    return `<div class="qwrap lv jx mid">${lvHead(r, retest ? '틀린 단어 다시 시험' : '모의시험')}<h1 class="h1">${retest ? `틀린 ${L.length}개 다시 시험` : `DYB 단어 모의시험 · Day ${P.days.join('~')}`}</h1>
       <p class="sub" style="margin:0">${retest ? '이것만 보면 오늘 숙제 끝이에요' : `${r.noWarm ? '다 외운 단어라 데우기 없이 바로 시험이에요 · ' : ''}학원 시험지랑 똑같아요 · ${L.length}문제 중 ${Math.round((T.pass / T.n) * L.length)}개 맞히면 통과`}</p>
       <section class="card lv-sheet"><div class="lv-rule"><span><b>홀수</b> 뜻 보고 영어 쓰기</span><span><b>짝수</b> 영어 보고 뜻 쓰기</span></div>
       <ol class="lv-rows">${L.map((x, k) => `<li class="lv-row" style="--i:${Math.min(k, 24)}"><span class="lv-no num">${x.no}</span><span class="lv-pq ${x.en ? 'ko' : 'en'}">${esc(x.en ? x.w.k : lvSp(x.w)[0].replace(/^dialog$/, 'dialog(ue)'))}</span><input class="inp sm lv-min" data-lvm="${esc(x.w.en)}" value="${esc((r.ma || {})[x.w.en] || '')}" ${x.en ? 'lang="en" autocapitalize="off" spellcheck="false" placeholder="영어"' : 'placeholder="뜻"'} autocomplete="off" autocorrect="off" enterkeyhint="next"></li>`).join('')}</ol></section>
@@ -9073,7 +9074,7 @@
     const T = lvTest(r.test), mk = lvS()['mk:' + lvKey(r)] || {}, re = mk.re, cur = re || mk, pass = mk.sc >= Math.round((T.pass / T.n) * mk.n), L = lvSheetItems(r), wr = cur.wr || [];
     const rows = L.filter((x) => wr.includes(x.w.en)).map((x, k) => `<div class="li lv-wr" style="--k:${k}"><span class="lv-no num">${x.no}</span><div class="body"><div class="t">${esc(x.en ? x.w.k : lvSp(x.w)[0])} → <b>${x.en ? lvChunks(x.w) : esc(x.w.k)}</b></div><div class="d">내 답 ${String((cur.a || {})[x.w.en] || '').trim() ? `<s>${esc(cur.a[x.w.en])}</s>` : '빈칸'}</div></div></div>`).join('');
     const pct = Math.round((mk.sc / Math.max(1, mk.n)) * 100), line = Math.round((T.pass / T.n) * 100);
-    return `<div class="qwrap lv" style="max-width:640px;margin:0 auto">${lvHead(r, '모의시험 결과')}
+    return `<div class="qwrap lv jx mid">${lvHead(r, '모의시험 결과')}
       <section class="card lv-score"><span class="eyebrow">${re ? '처음 본 모의시험' : '모의시험'}</span><div class="lv-big"><b class="num" data-countup>${mk.sc}</b><span>/ ${mk.n}</span><span class="tag ${pass ? 'blue' : 'warn'}" style="margin-left:auto">${pass ? '통과 점수예요' : `통과까지 ${Math.max(0, Math.round((T.pass / T.n) * mk.n) - mk.sc)}개`}</span></div>
         <div class="lv-pass"><div class="nx-bar"><i style="width:${pct}%"></i></div><span class="lv-line" style="left:${line}%"><em>${T.pass}개 통과</em></span></div>
         ${re ? `<p class="tiny" style="margin:12px 0 0">다시 시험 ${re.k || 1}번째 · ${re.sc} / ${re.n} 맞힘</p>` : ''}</section>
@@ -9085,8 +9086,8 @@
     const nx = T.plan.find((p) => p.date > r.date), btn = UI.hwRun ? `<button class="btn primary big block" data-hwfin type="button">숙제 목록으로</button>` : `<button class="btn primary big block" data-go="hw" type="button">숙제 목록으로</button>`;
     const stat = `<div class="lv-dstat"><div><span class="tiny">푼 문제</span><b class="num">${d.n || 0}</b></div><div><span class="tiny">별</span><b class="num">⭐ ${d.star || 0}</b></div><div><span class="tiny">최고 콤보</span><b class="num">🔥 ${d.cb || 0}</b></div></div>
       <div class="lv-dm"><div class="row between"><b>시험 범위 ${all.length}개 중 외운 단어</b><span class="num"><b>${m}</b> / ${all.length}</span></div><div class="nx-bar"><i style="width:${Math.round((m / all.length) * 100)}%"></i></div>${m < all.length && !P.mock ? `<p class="tiny" style="margin:4px 0 0">오늘 끝낸 단어도 다른 날 한 번 더 맞히면 외운 단어로 세요</p>` : ''}${nx && !P.mock ? `<p class="tiny" style="margin:0">${md(nx.date)} ${esc(wdName(nx.date))}: ${esc(lvPlanLabel(T, nx))}</p>` : ''}</div>`;
-    if (P.mock && mk) return `<div class="qwrap lv" style="max-width:640px;margin:0 auto">${lvHead(r)}${doneCard(mk.sc, mk.n, `모의시험 ${mk.sc}/${mk.n}${mk.re ? ` · 틀린 단어 다시 시험까지 다 맞혔어요` : ''}. 오늘 학원 시험 잘 볼 수 있어요!`, btn, stat)}</div>`;
-    return `<div class="qwrap lv" style="max-width:640px;margin:0 auto">${lvHead(r)}${doneCard(d.ok || 0, d.n || 0, `오늘 단어 끝! ${lvAll(P.days).length}개를 여섯 단계 끝까지 올리고 마지막 한 바퀴까지 다 맞혔어요`, btn, stat)}</div>`;
+    if (P.mock && mk) return `<div class="qwrap lv jx mid">${lvHead(r)}${doneCard(mk.sc, mk.n, `모의시험 ${mk.sc}/${mk.n}${mk.re ? ` · 틀린 단어 다시 시험까지 다 맞혔어요` : ''}. 오늘 학원 시험 잘 볼 수 있어요!`, btn, stat)}</div>`;
+    return `<div class="qwrap lv jx mid">${lvHead(r)}${doneCard(d.ok || 0, d.n || 0, `오늘 단어 ${r.tot || lvAll(P.days).length}개를 끝까지 다 맞혔어요`, btn, stat)}</div>`;
   }
   function lvRun() {
     const r = UI.run; if (!LVJ || !lvTest(r.test)) return jEmpty('단어 시험 범위를 넣는 중이에요');
@@ -9107,10 +9108,9 @@
       b.textContent = back ? '전체 뒤집기' : '전체 앞면으로'; tick(); }));
     const g = $('[data-lvgo]'); if (g) g.onclick = () => { if (g.getAttribute('aria-disabled')) { const C = $$('[data-lvflip]'), left = C.filter((cd) => !r.seen[cd.dataset.lvflip]);
       toast(`먼저 카드를 뒤집어 주세요 · ${left.length}장 남았어요`); const f = left[0]; if (f) { f.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' }); f.classList.remove('lv-nudge'); void f.offsetWidth; f.classList.add('lv-nudge'); } return; } lvGo(r); };
-    { const cd = $('[data-lvsolo]'), go = $('[data-lvlearn]'), flip = () => { if (!r.cur) return; r.flip = r.flip === r.cur.en ? null : r.cur.en; cd.classList.toggle('flip', r.flip === r.cur.en); tick(); if (r.flip) { const w = r.words.find((x) => x.en === r.cur.en); if (w) jSay(lvSp(w)[0]); }
-        if (go) { const on = r.flip === r.cur.en; go.classList.toggle('ready', on); if (on) { go.removeAttribute('aria-disabled'); go.textContent = '외웠어요 · 바로 문제'; bump(go, 'tap-pop'); } } const t = $('.lv-solo-t'); if (t && r.flip === r.cur.en) t.textContent = '소리 내어 두 번 읽고, 뜻을 머릿속으로 말해 봐요'; };
-      if (cd) { cd.onclick = flip; cd.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } }; }
-      if (go) go.onclick = () => { if (go.getAttribute('aria-disabled')) { if (cd) { bump(cd, 'tap-pop'); } return; } r.flip = null; lvAnswer(r, true, ''); }; }
+    { const cd = $('[data-lvsolo]'), go = $('[data-lvlearn]');
+      if (cd && go) go.onclick = () => { if (!r.cur) return; if (r.flip !== r.cur.en) { r.flip = r.cur.en; cd.classList.add('flip'); go.textContent = '외웠어요 · 문제 풀기 ›'; tick(); const w = r.words.find((x) => x.en === r.cur.en); if (w) jSay(lvSp(w)[0]); return; } r.flip = null; lvAnswer(r, true, ''); }; }
+    $$('[data-lvli]').forEach((b) => (b.onclick = () => { r.li = +b.dataset.lvli; tick(); jKeep(); }));
     $$('[data-lvtolist]').forEach((b) => (b.onclick = () => { if (r.cur && !r.fb) lvPeek(r, r.cur.en); r.paused = 1; r.stage = 'list'; render(); window.scrollTo(0, 0); }));
     // 번호: 누르면 그 단어 카드를 잠깐 봐요 (문제 순서는 그대로)
     $$('[data-lvview]').forEach((b) => (b.onclick = () => { r.view = null; render(); window.scrollTo(0, 0); lvFocus(); }));
@@ -9120,6 +9120,7 @@
       const w = w0, W = r.W[w.en], st = !W || W.s >= 8 || (!r.q.includes(w.en) && !r.lap.includes(w.en)) ? '오늘 끝냈어요' : W.s >= 7 ? '마지막 한 바퀴 남았어요' : `${W.s}단계 하는 중이에요`;
       lvPeek(r, w.en); sheet(`<div class="app-sh lv-peek"><span class="tiny">${+b.dataset.lvnum + 1}번 · ${esc(st)}</span><div class="lv-pr" style="margin:12px 0 4px">${lvChunks(w, 'big')}${lvSay(w)}</div><b class="lv-peek-k">${esc(w.k)}</b><p class="tiny" style="margin:4px 0 0">${esc(w.ko)}</p>${r.q.includes(w.en) || r.lap.includes(w.en) ? (w.en === (r.cur || {}).en ? '<p class="tiny" style="margin:16px 0 0">지금 풀고 있는 단어예요</p>' : '<button class="btn primary big block" type="button" id="lvpk-go" style="margin-top:20px">이 단어 지금 풀기</button>') : ''}<button class="btn ${r.q.includes(w.en) || r.lap.includes(w.en) ? '' : 'primary '}big block" type="button" id="lvpk-ok" style="margin-top:8px">닫기</button></div>`, (el, close) => { $('#lvpk-ok', el).onclick = close; const g = $('#lvpk-go', el); if (g) g.onclick = () => { close(); r.fb = null; r.step--; lvPick(r, w.en); render(); window.scrollTo(0, 0); lvFocus(); }; });
     }));
+    { const on = $('.lv.jx .mwt-i.on'), sh = $('.lv.jx .rdsheet'); if (on && sh && sh.scrollHeight > sh.clientHeight) sh.scrollTop = Math.max(0, on.offsetTop - sh.offsetTop - sh.clientHeight / 2); }
     { const on = $('.lv-nums button.on'), box = $('.lv-nums'); if (on && box) { const d = on.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - on.offsetWidth) / 2; box.scrollLeft = Math.max(0, box.scrollLeft + d); } }
     $$('[data-lvch]').forEach((b) => (b.onclick = () => { const c = r.cur, w = r.words.find((x) => x.en === c.en), o = c.ch[+b.dataset.lvch]; lvAnswer(r, c.s === 1 ? o === w.k : o === lvSp(w)[0], o); }));
     // 조각·글자 타일: 다시 그리지 않고 그 자리에서 채워요
@@ -9188,57 +9189,43 @@
     const play = () => { jlAud.currentTime = Math.max(0, s - 0.15); jlAud.play().catch(() => {}); if (btn) btn.classList.add('on'); if (e) jlT = setInterval(() => { if (jlAud.currentTime >= e + 0.4 || jlAud.ended) jlStop(); }, 50); };  // 시계 말고 실제 재생 위치로 멈춰요 (처음엔 음원 받느라 늦게 시작해서 끝이 잘렸어요 10/31)
     if (jlAud.readyState >= 1) play(); else jlAud.addEventListener('loadedmetadata', play, { once: true });
   }
-  function jHeadL(book, title, sub, modes, cur, attr) {
-    return `<div class="row between"><button class="btn sm" data-go="hw" type="button">‹ 숙제</button><span class="tiny">${esc(book)}</span></div>
-      <h1 class="h1" style="margin-top:12px">${esc(title)}</h1>${sub ? `<p class="eyebrow" style="margin:0">${esc(sub)}</p>` : ''}
-      <div class="seg" style="margin:16px 0">${modes.map(([k, nm, tl]) => `<button type="button" class="${k === cur ? 'on' : ''}" ${attr}="${k}">${esc(nm)}${tl ? ` <small class="j-tl">${tl}</small>` : ''}</button>`).join('')}</div>`;
-  }
-  // 타일: 그래머(gramLib)와 같은 모양 · 유닛 번호 · 제목 · 단계별 진행 막대
   function jlRun() {
     const r = UI.run, u = jlV(r); if (!u) return jEmpty('리스닝 자료를 넣는 중이에요');
     const m = JL_M[r.m] ? r.m : 'words', ti = r.only ? 0 : Math.max(0, Math.min(r.t || 0, u.tracks.length - 1)), T = u.tracks[ti], K = (x, i) => jlK(u, T, x, i);
-    let h = jHeadL('🎧 ' + u.book, `Unit ${u.unit} · ${u.title}`, u.pages, Object.entries(JL_M).filter(([k]) => !r.only || k !== 'dict').map(([k, nm]) => { const [a, b] = jlTally(u, k); return [k, nm, b ? `${a}/${b}` : '']; }), m, 'data-jlm');
-    if (r.only) h += `<div class="jg-only"><span>📌 오늘 숙제는 ${esc(u.tracks[0].page)}쪽만 · 단어 ${u.words.length}개 → 한 문장씩 듣기 → 교과서 문제</span><button class="btn sm" data-jlwide type="button">전체 보기</button></div>`;
-    const tracks = `<div class="row wrap j-chips">${u.tracks.map((t, i) => `<button class="chip sm ${i === ti ? 'on' : ''}" data-jlt="${i}" type="button">${esc(t.page)}쪽 ${esc(t.title)}</button>`).join('')}<button class="chip sm ${UI.jlSlow ? 'on' : ''}" data-jlslow type="button">천천히 듣기</button></div>`;
-    const all = `<button class="btn sm soft jl-play" data-jlall type="button">▶ 전체 듣기</button>`;
-    if (m === 'words') {
-      h += `<section class="card"><div class="card-h"><h3>단어 ${u.words.length}개</h3><div class="seg j-seg"><button type="button" class="${UI.jlHide ? '' : 'on'}" data-jlhide="0">뜻 보기</button><button type="button" class="${UI.jlHide ? 'on' : ''}" data-jlhide="1">뜻 가리기</button></div></div>
-        <p class="tiny j-help">단어를 누르면 소리가 나요. 뜻을 떠올려 보고 알면 오른쪽을 체크해요</p>
-        <div class="j-list">${u.words.map(([en, ko, em]) => { const on = jGet('jl', `${u.unit}:w:${en}`); return `<div class="j-row ${on ? 'ok' : ''}"><button class="j-say" data-jsay="${esc(en)}" type="button">${em ? `<span class="j-em">${em}</span>` : ''}<b>${esc(en)}</b><span class="j-spk" aria-hidden="true">🔊</span></button><span class="j-ko ${UI.jlHide && !on ? 'hid' : ''}" data-jrev>${esc(ko)}</span><button class="tk j-tk ${on ? 'on' : ''}" data-jlknow="${esc(en)}" type="button"><span>알아요</span><i></i></button></div>`; }).join('')}</div></section>`;
-      if (!r.only && (u.pic || []).filter((x) => x && x[1]).length) h += `<section class="card" style="margin-top:16px"><div class="card-h"><h3>그림 맞추기 정답</h3><span class="tiny">${esc(u.tracks[0].page)}쪽</span></div><div class="row wrap">${u.pic.filter((x) => x && x[1]).map(([a, w]) => `<span class="tag"><b>${esc(a)}</b>&nbsp;${esc(w)}</span>`).join('')}</div></section>`;
-    } else if (m === 'lines') {
-      const sh = UI.jlShow || 'both';
-      h += tracks + `<section class="card"><div class="card-h"><h3>${esc(T.title)} <span class="tiny j-sub">${esc(T.sub || '')}</span></h3>${all}</div>
-        <div class="seg" style="margin-bottom:8px">${[['both', '영어와 뜻'], ['en', '영어만'], ['none', '듣기만 (도전)']].map(([k, nm]) => `<button type="button" class="${sh === k ? 'on' : ''}" data-jlshow="${k}">${nm}</button>`).join('')}</div>
-        <p class="tiny j-help">▶ 를 눌러 한 문장씩 듣고 따라 말해요. 가린 글은 누르면 보여요</p>
-        <ol class="j-lines">${T.lines.map((l, i) => { const on = jGet('jl', K('l', i)); return `<li class="${on ? 'ok' : ''}"><button class="jl-play j-pl" data-jlp="${i}" type="button" aria-label="듣기">▶</button><div class="j-tx">${l.who ? `<span class="j-who">${esc(l.who)}</span>` : ''}<p class="j-en ${sh === 'none' ? 'hid' : ''}" data-jrev>${esc(l.en)}</p><p class="j-kol ${sh !== 'both' ? 'hid' : ''}" data-jrev>${esc(l.ko)}</p></div><button class="tk j-tk ${on ? 'on' : ''}" data-jlheard="${i}" type="button"><span>들었어요</span><i></i></button></li>`; }).join('')}</ol></section>`;
-    } else if (m === 'quiz') {
-      const L = (T.qs || []).map((q, i) => [q, i]).filter(([q]) => jlQOk(q)), done = L.filter(([, i]) => jGet('jl', K('q', i))), right = done.filter(([, i]) => jGet('jl', K('q', i)).ok);
-      h += tracks + `<section class="card"><div class="card-h"><h3>${esc(T.page)}쪽 ${esc(T.title)} <span class="tiny j-sub">Track ${esc(T.track)}</span></h3>${all}</div>
-        <div class="row between j-help"><p class="tiny" style="margin:0">먼저 전체를 듣고 풀어요. 한 번 고르면 바로 채점돼요${done.length ? ` · <b>${right.length}/${done.length} 맞힘</b>` : ''}</p>${done.length ? '<button class="btn sm" data-jlre="q" type="button">이 쪽 다시 풀기</button>' : ''}</div>
-        ${L.length ? `<ol class="j-qs">${L.map(([q, i]) => { const a = jGet('jl', K('q', i)); return `<li><p class="j-q">${q.part ? `<span class="tag">${esc(q.part)}</span> ` : ''}${esc(q.q)}</p><p class="tiny" style="margin:4px 0 10px">${esc(q.ko || '')}</p>
-          <div class="jg-ops j-ops">${q.ops.map((o, j) => `<button type="button" class="chip jg-op ${a && o === q.ans ? 'right' : a && o === a.p ? 'wrong' : ''}" data-jlq="${i}" data-o="${j}" ${a ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
-          ${a ? `<div class="j-fb">${verdict(a.ok)}<div class="explain">${a.ok ? '' : `<b>정답</b> ${esc(q.ans)}<br>`}${esc(q.why || '')}${(q.ref || []).filter((x) => T.lines[x]).length ? `<div class="row wrap" style="margin-top:10px">${q.ref.filter((x) => T.lines[x]).map((x) => `<button type="button" class="chip sm jl-play" data-jlp="${x}">▶ ${esc(jCut(T.lines[x].en))}</button>`).join('')}</div>` : ''}</div></div>` : ''}</li>`; }).join('')}</ol>` : '<div class="empty"><b>이 쪽은 낼 문제가 없어요</b></div>'}</section>`;
-    } else {
-      const L = T.lines.map((l, i) => [l, i]).filter(([l]) => l.key), pool = [...new Set(u.tracks.flatMap((t) => t.lines.map((l) => l.key).filter(Boolean)))];
-      const done = L.filter(([, i]) => jGet('jl', K('d', i)));
-      h += tracks + `<section class="card"><div class="card-h"><h3>${esc(T.page)}쪽 ${esc(T.title)}</h3>${all}</div>
-        <div class="row between j-help"><p class="tiny" style="margin:0">▶ 듣고 빈칸에 들어갈 낱말을 골라요${done.length ? ` · <b>${done.filter(([, i]) => jGet('jl', K('d', i)).ok).length}/${done.length} 맞힘</b>` : ''}</p>${done.length ? '<button class="btn sm" data-jlre="d" type="button">이 쪽 다시 하기</button>' : ''}</div>
-        <ol class="j-lines">${L.map(([l, i]) => { const a = jGet('jl', K('d', i)), sd = `${u.unit}:${T.id}:${i}`;
-          const ops = jSeed([l.key, ...jSeed(pool.filter((x) => x.toLowerCase() !== l.key.toLowerCase()), sd).slice(0, 2)], sd + ':o');
-          const rx = new RegExp(`\\b${esc(l.key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`), en = esc(l.en).replace(rx, a ? `<b class="j-got ${a.ok ? '' : 'no'}">${esc(l.key)}</b>` : '<span class="j-gap"></span>');
-          return `<li class="${a ? (a.ok ? 'ok' : 'no') : ''}"><button class="jl-play j-pl" data-jlp="${i}" type="button" aria-label="듣기">▶</button><div class="j-tx"><p class="j-en">${en}</p><p class="j-kol">${esc(l.ko)}</p>
-            <div class="jg-ops j-ops sm">${ops.map((o) => `<button type="button" class="chip jg-op ${a && o === l.key ? 'right' : a && o === a.p ? 'wrong' : ''}" data-jld="${i}" data-o="${esc(o)}" ${a ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div></li>`; }).join('')}</ol></section>`;
-    }
-    if (r.only) { const nx = { words: ['lines', '다음: 한 문장씩 듣기'], lines: ['quiz', '다음: 교과서 문제'] }[m]; h += `<div class="cta-bar">${nx ? `<button class="btn primary big block" data-jlm="${nx[0]}" type="button">${nx[1]} ›</button>` : '<button class="btn primary big block" data-go="hw" type="button">숙제로</button>'}</div>`; }
-    return `<div class="qwrap j-wrap">${h}</div>`;
+    r.m = m;
+    const M = Object.fromEntries(Object.entries(JL_M).filter(([k]) => !r.only || k !== 'dict')), mk = Object.keys(M), nxM = mk[mk.indexOf(m) + 1];
+    const W = m === 'words' ? u.words.map((x) => ({ t: x[0], d: x[1], x, k: `${u.unit}:w:${x[0]}` })) : m === 'lines' ? T.lines.map((l, i) => ({ t: l.en, d: l.ko, x: l, i, k: K('l', i) })) : m === 'quiz' ? (T.qs || []).map((q, i) => ({ t: q.q, d: '', x: q, i, k: K('q', i) })).filter((y) => jlQOk(y.x)) : T.lines.map((l, i) => ({ t: l.ko, d: '', x: l, i, k: K('d', i) })).filter((y) => y.x.key);
+    const rec = (y) => jGet('jl', y.k), un = W.findIndex((y) => !rec(y)), j = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)), c = W[j], sh = UI.jlShow || 'both', hd = m === 'words' ? !!UI.jlHide : sh !== 'both';
+    const tool = `<div class="jx-tl">${jxSeg(M, m, 'data-jlm')}${r.only ? '<button class="btn sm" data-jlwide type="button">전체 보기</button>' : ''}</div>`;
+    const top = jxHead(`Unit ${esc(u.unit)} · ${esc(u.title)}`, `${W.filter(rec).length} / ${W.length}`, r.only ? `오늘은 ${esc(T.page)}쪽만 해요` : esc(u.pages), tool);
+    if (!c) return `<div class="qwrap jx">${top}<div class="card empty"><b>이 쪽은 낼 문제가 없어요</b></div></div>`;
+    if (m === 'quiz') { const dn = W.filter(rec), ok = dn.filter((y) => rec(y).ok).length, fin = dn.length === W.length;
+      return `<div class="qwrap jgs jx mid">${top}<div class="row wrap j-chips">${r.only ? '' : u.tracks.map((t, i) => `<button class="chip sm ${i === ti ? 'on' : ''}" data-jlt="${i}" type="button">${esc(t.page)}쪽 ${esc(t.title)}</button>`).join('')}<button class="btn sm soft jl-play" data-jlall type="button">▶ 전체 듣기</button><button class="chip sm ${UI.jlSlow ? 'on' : ''}" data-jlslow type="button">천천히 듣기</button></div>
+        <div class="xp-paper ac-paper">${acTop([esc(T.title), esc(u.book)], `Unit${esc(u.unit)}`, W.length, ok, fin)}<h3 class="ac-h">먼저 전체를 듣고 알맞은 답을 고르세요.</h3>${W.map((y, i) => { const q = y.x, a = rec(y); return acLine('jlq-' + y.i, i + 1, a, `${esc(q.q)}<div class="ac-kq">${esc(q.ko || '')}</div>${acOps(q.ops.map((o) => o.replace(/^[a-e]\. /, '')), (k) => `data-jlq="${y.i}" data-o="${k}"`, (c) => a.p.replace(/^[a-e]\. /, '') === c, (c) => q.ans.replace(/^[a-e]\. /, '') === c, a)}${a && !a.ok ? `<div class="ac-why">${esc(q.why || '')}</div>` : ''}${a ? (q.ref || []).filter((x) => T.lines[x]).map((x) => `<button type="button" class="jl-play jx-play" data-jlp="${x}">▶ ${esc(jCut(T.lines[x].en))}</button>`).join('') : ''}`); }).join('')}<div class="ac-end"></div></div>
+        ${fin && !(UI.hwRun && hwFinBar()) ? resCard(ok, W.length, '<button class="btn big block" data-jlre="q" type="button">처음부터 다시 풀기</button>') : ''}</div>`; }
+    const tracks = m === 'words' ? '' : `<div class="row wrap j-chips">${r.only ? '' : u.tracks.map((t, i) => `<button class="chip sm ${i === ti ? 'on' : ''}" data-jlt="${i}" type="button">${esc(t.page)}쪽 ${esc(t.title)}</button>`).join('')}<button class="btn sm soft jl-play" data-jlall type="button">▶ 전체 듣기</button><button class="chip sm ${UI.jlSlow ? 'on' : ''}" data-jlslow type="button">천천히 듣기</button></div>`;
+    const left = tracks + (m === 'words' ? `<div class="mwt-l">${W.map((y, i) => `<button type="button" class="mwt-i t ${i === j ? 'on' : ''} ${rec(y) ? 'ok' : ''}" data-jlj="${i}"><b>${esc(y.t)}</b><span class="${hd && !rec(y) ? 'hid' : ''}">${esc(y.d)}</span>${rec(y) ? '<i>알아요</i>' : ''}</button>`).join('')}</div>` : m === 'lines' && sh === 'none' ? `<div class="jx-ng">${W.map((y, i) => `<button type="button" class="${i === j ? 'on' : ''} ${rec(y) ? 'ok' : ''}" data-jlj="${i}" aria-label="${i + 1}번 문장">${i + 1}</button>`).join('')}</div>` : W.map((y, i) => { const a = rec(y); return jxRow(`data-jlj="${i}"`, i + 1, esc(y.t), m === 'lines' && sh === 'both' ? esc(y.d) : '', i === j, a && (m === 'lines' || a.ok)).replace('class="pn "', `class="pn ${a && m !== 'lines' && !a.ok ? 'no' : ''}"`); }).join(''));
+    const a = rec(c), nav = (t) => jxFoot(j ? jxPrev(`data-jlj="${j - 1}"`) : '', m === 'words' || m === 'lines' ? jxNext(`data-jlok="${esc(c.k)}"`, t) : a ? (j < W.length - 1 ? jxNext(`data-jlj="${j + 1}"`, '다음 문제 ›') : nxM ? jxNext(`data-jlm="${nxM}"`, `다음 · ${esc(M[nxM])} ›`) : jxNext('data-jlend', '숙제 목록으로')) : '');
+    const last = j === W.length - 1, play = (i, t) => `<button type="button" class="jl-play jx-play" data-jlp="${i}">▶ ${t}</button>`;
+    let bd = '';
+    if (m === 'words') bd = `<div class="mwt-big rdsx-in">${c.x[2] ? `<span class="jx-em">${c.x[2]}</span>` : ''}<b>${esc(c.t)}</b>${hd && !a ? '<p class="hid" data-jrev>뜻 보기</p>' : `<p>${esc(c.d)}</p>`}<button type="button" class="jx-play" data-jsay="${esc(c.t)}">소리 듣기</button></div>${nav(last ? `알아요 · ${nxM ? esc(M[nxM]) : '끝'} ›` : '알아요 · 다음 단어 ›')}`;
+    else if (m === 'lines') bd = `<div class="jx-seg in">${[['both', '영어와 뜻'], ['en', '영어만'], ['none', '듣기만']].map(([k, nm]) => `<button type="button" class="${sh === k ? 'on' : ''}" data-jlshow="${k}">${nm}</button>`).join('')}</div><div class="mwt-big jx-ln rdsx-in">${c.x.who ? `<span class="j-who">${esc(c.x.who)}</span>` : ''}${sh === 'none' ? '<b class="q">잘 들어 봐요</b>' : `<b>${esc(c.t)}</b>`}${sh === 'both' ? `<p>${esc(c.d)}</p>` : ''}${play(c.i, '이 문장 듣기')}</div>${nav(last ? `따라 말했어요 · ${nxM ? esc(M[nxM]) : '끝'} ›` : '따라 말했어요 · 다음 ›')}`;
+    else { const l = c.x, pool = [...new Set(u.tracks.flatMap((t) => t.lines.map((y) => y.key).filter(Boolean)))], sd = `${u.unit}:${T.id}:${c.i}`, ops = jSeed([l.key, ...jSeed(pool.filter((x) => x.toLowerCase() !== l.key.toLowerCase()), sd).slice(0, 2)], sd + ':o');
+      const rx = new RegExp(`\\b${esc(l.key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`), en = esc(l.en).replace(rx, a ? `<b class="j-got ${a.ok ? '' : 'no'}">${esc(l.key)}</b>` : '<span class="j-gap"></span>');
+      bd = `<div class="jx-ln2"><p class="j-big">${en}</p><p class="jx-tip">${esc(l.ko)}</p>${play(c.i, '이 문장 듣기')}</div><div class="mwt-ch rdsx-in">${ops.map((o, k) => `<button type="button" class="${!a ? '' : o === l.key ? 'ok' : o === a.p ? 'no' : 'dim'}" data-jld="${c.i}" data-o="${esc(o)}" ${a ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(o)}</span></button>`).join('')}</div>${a ? `<div class="mwt-v ${a.ok ? 'ok' : 'no'}">${a.ok ? '맞았어요' : `아쉬워요. 정답은 「${esc(l.key)}」예요`}</div>` : ''}${nav()}`; }
+    const re = (m === 'quiz' || m === 'dict') && W.every(rec) ? `<button class="btn sm" data-jlre="${m === 'quiz' ? 'q' : 'd'}" type="button">처음부터 다시</button>` : m === 'words' ? `<button class="btn sm" data-jlhide="${UI.jlHide ? 0 : 1}" type="button">${UI.jlHide ? '뜻 다 보기' : '뜻 가리기'}</button>` : '';
+    return `<div class="qwrap jx">${top}${jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">${esc(M[m])} ${j + 1} / ${W.length}</span>${re}</div>${jxBar(W.length, (i) => (i === j ? 'on' : rec(W[i]) ? 'did' : ''))}${bd}`)}</div>`;
   }
   function bindJl() {
     const r = UI.run, u = jlV(r); if (!u) return;
+    const at = (o) => { jlStop(); UI.run = { ...r, ...o }; jKeep(); };
+    $$('[data-jlj]').forEach((b) => (b.onclick = () => at({ j: +b.dataset.jlj })));
+    $$('[data-jlok]').forEach((b) => (b.onclick = () => { const k = b.dataset.jlok; if (!jGet('jl', k)) { jSet('jl', k, { ok: 1 }); jFx(true, b); } const n = r.m === 'words' ? u.words.length : u.tracks[r.only ? 0 : Math.max(0, Math.min(r.t || 0, u.tracks.length - 1))].lines.length; if (r.j < n - 1) return at({ j: r.j + 1 }); const mk = Object.keys(JL_M).filter((x) => !r.only || x !== 'dict'), nx = mk[mk.indexOf(r.m) + 1]; at(nx ? { m: nx, j: null } : {}); window.scrollTo(0, 0); }));
+    $$('[data-jlend]').forEach((b) => (b.onclick = () => { const f = $('main [data-hwfin]') || $('main .snu-x'); if (f) f.click(); }));
     const T = u.tracks[r.only ? 0 : Math.max(0, Math.min(r.t || 0, u.tracks.length - 1))], K = (x, i) => jlK(u, T, x, i);
-    $$('[data-jlwide]').forEach((b) => (b.onclick = () => { jlStop(); UI.run = { ...r, only: 0 }; render(); window.scrollTo(0, 0); }));
-    $$('[data-jlm]').forEach((b) => (b.onclick = () => { jlStop(); UI.run = { ...r, m: b.dataset.jlm }; render(); window.scrollTo(0, 0); }));
-    $$('[data-jlt]').forEach((b) => (b.onclick = () => { jlStop(); UI.run = { ...r, t: +b.dataset.jlt }; jKeep(); }));
+    $$('[data-jlwide]').forEach((b) => (b.onclick = () => { jlStop(); UI.run = { ...r, only: 0, j: null }; render(); window.scrollTo(0, 0); }));
+    $$('[data-jlm]').forEach((b) => (b.onclick = () => { jlStop(); UI.run = { ...r, m: b.dataset.jlm, j: null }; render(); window.scrollTo(0, 0); }));
+    $$('[data-jlt]').forEach((b) => (b.onclick = () => { jlStop(); UI.run = { ...r, t: +b.dataset.jlt, j: null }; jKeep(); }));
     $$('[data-jlslow]').forEach((b) => (b.onclick = () => { UI.jlSlow = !UI.jlSlow; if (jlAud) jlAud.playbackRate = UI.jlSlow ? 0.8 : 1; b.classList.toggle('on', UI.jlSlow); }));
     $$('[data-jlhide]').forEach((b) => (b.onclick = () => { UI.jlHide = b.dataset.jlhide === '1'; jKeep(); }));
     $$('[data-jlshow]').forEach((b) => (b.onclick = () => { UI.jlShow = b.dataset.jlshow; jKeep(); }));
@@ -9250,7 +9237,7 @@
     $$('[data-jlall]').forEach((b) => (b.onclick = () => { if (b.classList.contains('on')) { jlStop(); return; } jlPlay(T.url, T.lines[0].s, 0, b); }));
     $$('[data-jlq]').forEach((b) => (b.onclick = () => { const i = +b.dataset.jlq, q = T.qs[i], k = K('q', i); if (!q || jGet('jl', k)) return; const p = q.ops[+b.dataset.o], ok = p === q.ans; jSet('jl', k, { p, ok }); jFx(ok, b); jKeep(); }));
     $$('[data-jld]').forEach((b) => (b.onclick = () => { const i = +b.dataset.jld, l = T.lines[i], k = K('d', i); if (!l || jGet('jl', k)) return; const p = b.dataset.o, ok = p.toLowerCase() === l.key.toLowerCase(); jSet('jl', k, { p, ok }); jFx(ok, b); jKeep(); }));
-    $$('[data-jlre]').forEach((b) => (b.onclick = () => { const x = b.dataset.jlre; (x === 'q' ? T.qs : T.lines).forEach((_, i) => jDel('jl', K(x, i))); jKeep(); }));
+    $$('[data-jlre]').forEach((b) => (b.onclick = () => { const x = b.dataset.jlre; (x === 'q' ? T.qs : T.lines).forEach((_, i) => jDel('jl', K(x, i))); at({ j: 0 }); }));
   }
 
   // ── 📘 Benchmark Reading 5.3: 해석을 잘하는 게 목표 · 단어 → 끊어 읽기 → 해석 고르기 → 해석 해 보기 → 교과서 문제
@@ -12142,7 +12129,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612231549'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612231557'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

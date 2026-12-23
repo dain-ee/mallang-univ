@@ -8073,3 +8073,7 @@ body.jfull .main { padding: 56px 24px 60px; } .jx { max-width: 1216px; margin: 0
 .jx .rdd-t em { white-space: nowrap; } @media (max-width: 899px) { .jx .rdd-h { align-items: stretch; } .jx .rdd-h > .btn.sm { align-self: flex-start; } .ac-bl.m { width: 104px; } }
 
 /* 끝난 뒤 목록 단추는 하나만 */ body.jfull .main:has(.rdsx-foot [data-jlend], .rdsx-foot [data-go="hw"]) .hw-finbar { display: none; } @media (max-width: 640px) { .rdx.cvst .rdx-w { padding-top: 76px; } }
+
+/* 12/23 듣기만: 번호판 */ .jx-ng { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; } .jx-ng button { height: 52px; border: 0; border-radius: 12px; background: #f9fafb; color: #4e5968; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color .15s, scale .15s; } .jx-ng button:active { scale: .96; } .jx-ng button.ok { color: #3182f6; } .jx-ng button.on { background: #e8f3ff; color: #1b64da; }
+
+/* 12/23 문제 수는 제목 줄 오른쪽 끝에 (길면 아랫줄) */ .rdx-hr { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; } .rdx-hr .rdx-h, .rdx-hr .rdx-m { margin-bottom: 0; } .rdx-hr .rdx-m { margin-top: 0; } .rdx-hr + .rdx-go { margin-top: 24px; }
