@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 서울대 LESEC 준비</title>
-<link rel="stylesheet" href="app.css?v=202612240037">
+<link rel="stylesheet" href="app.css?v=202612240149">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font-family:"Pretendard",-apple-system,sans-serif;color:#191f28;-webkit-font-smoothing:antialiased}
@@ -325,6 +325,24 @@ function bind(){
        setTimeout(()=>{ gb.classList.add('lab'); $('#cap2').textContent='짧은 조각(주황)이 더 멀리 내려갔어요'; },2300);
        setTimeout(()=>{ const ok=guess==='short'; LOG.q2=guess; sheet(ok, ok?'예상이 맞았어요!':'아쉬워요, 반대예요','짧은 조각이 더 멀리 가요.','젤은 촘촘한 그물이라 긴 조각은 자꾸 걸려 조금만 가고, 짧은 조각은 쉽게 빠져나가 멀리 가요. 그래서 내려간 거리로 조각 길이를 알 수 있어요.','정리하기',()=>go(4)); },3100); }; }; }
  if(step===4){ $('#re').onclick=()=>{ found=cut=ran=false; LOG.miss=0; LOG.q1=[]; LOG.q2=null; LOG.found=0; go(0); }; $('#go').onclick=()=>{ $('#go').textContent='잘했어요!'; $('#go').disabled=true; if(window.parent!==window) setTimeout(()=>window.parent.postMessage({type:'snuDone',id:'snu',log:LOG},'*'),700); }; }
+}
+/* 12/24 «다시 보기는 지금까지 했던 화면 그대로»: #rv= 로 열면 내가 고른 답이 표시된 채 같은 화면을 넘겨 봐요 */
+const RV=(()=>{try{const m=location.hash.match(/rv=([^&]+)/);return m?JSON.parse(decodeURIComponent(m[1])):null}catch(e){return null}})();
+const rvE=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function rvMark(sel,vals,picks,ans,r){ const box=$(sel); if(!box) return; [...box.querySelectorAll('.tile')].forEach((b,i)=>{ const v=vals[i]; b.classList.add('rvx'); if(v===ans) b.classList.add('rvok'); else if(picks.includes(v)) b.classList.add('rvno'); });
+ const w=picks.filter(v=>v!==ans).map(v=>{ const i=vals.indexOf(v), b=box.querySelectorAll('.tile')[i]; return b?b.textContent.trim():v; });
+ box.insertAdjacentHTML('afterend','<p class="rvn">'+(picks.length?(w.length?'처음에 「'+rvE(w[0])+'」를 골랐다가 다시 풀어서 맞혔어요.':'한 번에 맞혔어요.'):'')+(r?' '+rvE(r):'')+'</p>'); }
+function rvNav(){ const last=step===S.length-1; $('#cta').innerHTML=(step>0?'<button class="btn o" id="pv">이전</button>':'')+'<button class="btn p" id="go">'+(last?'닫기':'다음')+'</button>';
+ if($('#pv')) $('#pv').onclick=()=>go(step-1); $('#go').onclick=()=>last?window.parent.postMessage({type:'snuClose'},'*'):go(step+1); }
+if(RV){ const it=document.getElementById('intro'); if(it) it.remove();
+ document.head.insertAdjacentHTML('beforeend','<style>.tile.rvok{box-shadow:inset 0 0 0 2px #3182f6}.tile.rvno{box-shadow:inset 0 0 0 2px #f04452;opacity:.8}.tile.rvx{pointer-events:none}.rvn{margin:14px 0 0;font-size:14px;line-height:1.5;color:#4e5968}</style>');
+ found=cut=ran=true;
+ bind=function(){
+  if(step===1){ for(let k=SITE;k<SITE+6;k++){ const x=$(`[data-i="${k}"]`); if(x) x.classList.add('hit'); } const s=$('#seq'); if(s){ s.style.pointerEvents='none'; s.parentNode.insertAdjacentHTML('afterend','<p class="rvn">'+(RV.miss?'다른 곳을 '+(+RV.miss)+'번 누른 뒤에 찾았어요.':'한 번에 찾았어요.')+'</p>'); } }
+  if(step===2) rvMark('#q1',[...$('#q1').querySelectorAll('.tile')].map(b=>b.dataset.v),RV.q1||[],'2','고리는 자른 곳 수만큼 조각이 나와요.');
+  if(step===3){ const gb=$('#gb'); if(gb) gb.classList.add('load','run','lab'); const a=$('#ask'); if(a) a.classList.add('on'); const c=$('#cap2'); if(c) c.textContent='짧은 조각(주황)이 더 멀리 내려갔어요';
+   rvMark('#q2',[...$('#q2').querySelectorAll('.tile')].map(b=>b.dataset.v),RV.q2?[RV.q2]:[],'short','짧은 조각은 그물에 덜 걸려서 더 멀리 가요.'); }
+  rvNav(); };
 }
 draw();
 </script>

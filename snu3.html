@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 서울대 LESEC 준비</title>
-<link rel="stylesheet" href="app.css?v=202612240037">
+<link rel="stylesheet" href="app.css?v=202612240149">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font-family:"Pretendard",-apple-system,sans-serif;color:#191f28;-webkit-font-smoothing:antialiased}
@@ -269,6 +269,19 @@ function bind(){
  if(step===0) $('#go').onclick=()=>go(1);
  if(step>=1&&step<=Q.length) quiz(step-1);
  if(step===S.length-1){ $('#re').onclick=()=>{ Q.forEach(q=>q.pick=[]); go(0); }; $('#go').onclick=()=>{ $('#go').textContent='잘했어요!'; $('#go').disabled=true; if(window.parent!==window) setTimeout(()=>window.parent.postMessage({type:'snuDone',id:'snu3',log:LOG},'*'),700); }; }
+}
+/* 12/24 «다시 보기는 지금까지 했던 화면 그대로»: #rv= 로 열면 내가 고른 답이 표시된 채 같은 화면을 넘겨 봐요 */
+const RV=(()=>{try{const m=location.hash.match(/rv=([^&]+)/);return m?JSON.parse(decodeURIComponent(m[1])):null}catch(e){return null}})();
+const rvE=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function rvMark(sel,vals,picks,ans,r){ const box=$(sel); if(!box) return; [...box.querySelectorAll('.tile')].forEach((b,i)=>{ const v=vals[i]; b.classList.add('rvx'); if(v===ans) b.classList.add('rvok'); else if(picks.includes(v)) b.classList.add('rvno'); });
+ const w=picks.filter(v=>v!==ans).map(v=>{ const i=vals.indexOf(v), b=box.querySelectorAll('.tile')[i]; return b?b.textContent.trim():v; });
+ box.insertAdjacentHTML('afterend','<p class="rvn">'+(picks.length?(w.length?'처음에 「'+rvE(w[0])+'」를 골랐다가 다시 풀어서 맞혔어요.':'한 번에 맞혔어요.'):'')+(r?' '+rvE(r):'')+'</p>'); }
+function rvNav(){ const last=step===S.length-1; $('#cta').innerHTML=(step>0?'<button class="btn o" id="pv">이전</button>':'')+'<button class="btn p" id="go">'+(last?'닫기':'다음')+'</button>';
+ if($('#pv')) $('#pv').onclick=()=>go(step-1); $('#go').onclick=()=>last?window.parent.postMessage({type:'snuClose'},'*'):go(step+1); }
+if(RV){ const it=document.getElementById('intro'); if(it) it.remove();
+ document.head.insertAdjacentHTML('beforeend','<style>.tile.rvok{box-shadow:inset 0 0 0 2px #3182f6}.tile.rvno{box-shadow:inset 0 0 0 2px #f04452;opacity:.8}.tile.rvx{pointer-events:none}.rvn{margin:14px 0 0;font-size:14px;line-height:1.5;color:#4e5968}</style>');
+ (RV.qs||[]).forEach((q,i)=>{ if(Q[i]) Q[i].pick=q.pick||[]; });
+ bind=function(){ const qi=step-1; if(qi>=0&&qi<Q.length&&$('#q'+qi)){ const q=Q[qi]; rvMark('#q'+qi,q.o,q.pick,q.a,q.r); } rvNav(); };
 }
 draw();
 </script>

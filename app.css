@@ -8129,3 +8129,12 @@ button.mwt-i.t { cursor: pointer; } .mwt-i.t b { padding-right: 34px; overflow-w
 .wb-in { grid-template-columns: 1fr; gap: 10px; } .wb-in .inp { text-align: center; font-size: 20px; font-weight: 600; } .wb-see { min-height: 56px; display: grid; place-items: center; font-size: 24px; color: #191f28; } .wb-see:empty::before { content: '여기에 답이 보여요'; font-size: 15px; color: #8b95a1; }
 .wb-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .wb-pad button { height: 52px; padding: 0; border: 0; border-radius: 14px; background: #e8ebee; color: #333d4b; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: scale .12s cubic-bezier(.2,0,0,1), background-color .12s; } .wb-pad .d { background: #f7f8fa; color: #191f28; font-size: 20px; font-variant-numeric: tabular-nums; } .wb-pad button:active { scale: .96; background: #dfe3e8; } .wb-pad .ok { background: #3182f6; color: #fff; } .wb-pad .ok:active { background: #1b64da; }
 .wb-tq { min-width: 0; } .wb-tq img { display: block; max-width: min(100%, 380px); height: auto; margin: 18px auto 0; mix-blend-mode: multiply; }
+
+/* 12/24 천일문 핵심 표지: 핵심 책 색(붉은 벽돌색 바탕 · 청록 글자 · 주황 고리) */
+.cucd.ch.core { background: #8f2b23; color: #fff; box-shadow: 0 1px 2px rgba(90,24,18,.14), 0 12px 32px rgba(143,43,35,.26); }
+.cucd.ch.core .m3e { color: #45c3c8; } .cucd.ch.core .m3n { color: #f3a06a; }
+.cucd.ch.core .chov-rings circle:first-of-type { stroke: #e8452f; }
+
+/* 12/24 끝낸 것을 다시 열었을 때의 결과 카드: 유령·폭죽 없이 점수만 차분하게 */
+.done-card.quiet .done-ic { display: none; }
+.done-card.quiet { padding-top: 28px; }
