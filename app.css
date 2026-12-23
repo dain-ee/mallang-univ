@@ -8099,3 +8099,8 @@ button.mwt-i.t { cursor: pointer; } .mwt-i.t b { padding-right: 34px; overflow-w
 @media (max-width: 1023px) { .mkp .xp-cols { column-count: 1; column-rule: 0; } }
 .cu-r [data-ink] > .q-no .ink-bar { flex-basis: 100%; margin: 0 0 0 -11px; } .cu-r [data-ink] + .choices { margin-top: 12px; }
 @media (min-width: 641px) and (max-width: 1023px) { .mkp-tmr .ink-h { min-width: 424px; display: flex; justify-content: flex-end; } }
+/* 12/23 끝낸 지문: 문제 · 단어 시험 · 문장 구조 오가기 */
+.rv3 { display: flex; gap: 8px; flex: none; flex-wrap: wrap; } .rv3 button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #4e5968; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color .15s, scale .15s cubic-bezier(.2,0,0,1); } .rv3 button:hover { background: #f9fafb; } .rv3 button:active { scale: .96; } .rv3 button.on { background: #3182f6; color: #fff; cursor: default; }
+.rdx-c .rv3 { justify-content: center; margin-top: 16px; } .rdx-c .rv3 button:not(.on) { background: #f2f4f6; }
+.st-wrap.only .st-head .rv3 { grid-column: 2; grid-row: 1 / span 3; align-self: end; } @media (max-width: 860px) { .st-wrap.only .st-head .rv3 { grid-column: 1 / -1; grid-row: auto; margin-top: 12px; } } @media (max-width: 400px) { .rv3 { gap: 6px; } .rv3 button { padding: 0 14px; } }
+@media (max-width: 860px) { .mwt-w .rdd-h { flex-wrap: wrap; } .mwt-w .rdd-h .rv3 { flex: 1 0 100%; } }
