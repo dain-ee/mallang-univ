@@ -7957,3 +7957,18 @@ main h1.h1:has(+ .rq-g) { margin-bottom: 28px; } .rq-e { display: grid; justify-
 .wn-l .wn-m { padding-left: 36px; font-size: 14px; font-weight: 500; color: var(--t3); }
 .wn-ck { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); } .wn-ck svg { width: 16px; height: 16px; } .wn-ck path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .li .body .d:empty { display: none; }
+/* 12/23 밀린 숙제 따로 모으기 */
+.hw-seg { margin: 4px 0 12px; } .hw-seg button b { margin-left: 2px; font-weight: 700; } .hw-seg button.on b { color: var(--blue); }
+.lt-row { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--fill); font-size: 15px; font-weight: 600; color: var(--t1); text-align: left; cursor: pointer; } .lt-row > span:first-child { flex: 1; } .lt-row b { font-weight: 700; } .lt-row:active { scale: .98; }
+.ls-sec .lt-row { background: var(--card); }
+.todo-card .todo-l .d { display: none; }
+
+.hw-seg button { flex: 1 1 0; } .lt-c { font-style: normal; color: var(--t3); font-size: 18px; line-height: 1; }
+
+/* 12/23 «위에 바 때문에 안 이뻐»: 막대·회색 상자 없이 제목 자리가 탭 */
+.hw-tabs { display: flex; gap: 20px; flex: 1; min-width: 0; } .hw-tabs button { padding: 8px 0; margin: -8px 0; border: 0; background: none; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--t4, #b0b8c1); cursor: pointer; white-space: nowrap; transition: color .15s; } .hw-tabs button.on { color: var(--t1); } .hw-tabs button.on b { color: var(--blue); }
+@media (max-width: 700px) { .hw-tabs { gap: 16px; } .hw-tabs button { font-size: 18px; } }
+
+.ls-sec-h .hw-tabs { gap: 14px; } .ls-sec-h .hw-tabs button, .todo-card .hw-tabs button, .yg-front .hw-tabs button { font-size: 15px; }
+.todo-card .hw-tabs, .yg-front .hw-tabs { gap: 14px; margin: 16px 0 8px; }
+.ls-sec-h:has(.hw-tabs) + .td-prog { display: none; } .ls-sec-h:has(.hw-tabs) ~ .ls-rows { margin-top: 4px; }
