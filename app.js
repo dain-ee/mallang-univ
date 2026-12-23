@@ -3178,7 +3178,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612240016" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612240037" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3209,7 +3209,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612240016" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612240037" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3389,7 +3389,7 @@
   // ───────── 테마: 색 전체 + 3D 인형 펫 (아직 로컬 시험 중: localStorage mu:themes=1 일 때만 보여요) ─────────
   // 11/3 선생님 «아이들 화면이 내가 눌러서 보는 화면이랑 항상 같아야 해» → 학생 화면 보기(PEEK)에선 시험용 테마를 안 써요
   const SKIN_DEV = !PEEK && (() => { try { return localStorage.getItem('mu:themes') === '1'; } catch (e) { return false; } })();
-  const SKINS = { ghost: { n: '말랑 유령', c: '#3182f6', d: '기본' }, kitty: { n: '헬로키티', c: '#e8384f', d: '빨간 리본' }, monchhichi: { n: '몬치치', c: '#e2333d', d: '털인형 빨간 리본' }, melody: { n: '마이멜로디', c: '#e35d93', d: '분홍 두건' }, chiikawa: { n: '치이카와', c: '#e07686', d: '말랑 하양' }, cinnamoroll: { n: '시나모롤', c: '#5aa6e6', d: '하늘 구름' }, kuromi: { n: '쿠로미', c: '#8a63c9', d: '검은 두건 해골' }, bamdol: { n: '밤돌이', c: '#12a594', d: '나뭇잎 셔츠' }, rilakkuma: { n: '리락쿠마', c: '#c8792a', d: '갈색 곰 노란 귀' }, korilakkuma: { n: '코리락쿠마', c: '#e07a8c', d: '크림 곰 빨간 단추' }, teacher: { n: '선생님', c: '#111111', d: '검은 터틀넥 선글라스' }, bunny: { n: '토끼 소녀', c: '#ee7fa6', d: '분홍 니트 토끼 인형' }, headphone: { n: '헤드폰 소녀', c: '#b394e6', d: '분홍 헤드폰 흰 스웨터' }, woni: { n: '리센느 원이', c: '#5b8fd6', d: '볼 콕 손하트' }, rescene: { n: '리센느', c: '#5b8fd6', d: '다섯 멤버' }, ian: { n: '이안', c: '#5b8fd6', d: '하츠투하츠 손하트' } };
+  const SKINS = { ghost: { n: '말랑 유령', c: '#3182f6', d: '기본' }, kitty: { n: '헬로키티', c: '#e8384f', d: '빨간 리본' }, monchhichi: { n: '몬치치', c: '#e2333d', d: '털인형 빨간 리본' }, melody: { n: '마이멜로디', c: '#e35d93', d: '분홍 두건' }, chiikawa: { n: '치이카와', c: '#e07686', d: '말랑 하양' }, cinnamoroll: { n: '시나모롤', c: '#5aa6e6', d: '하늘 구름' }, kuromi: { n: '쿠로미', c: '#8a63c9', d: '검은 두건 해골' }, bamdol: { n: '밤돌이', c: '#12a594', d: '나뭇잎 셔츠' }, rilakkuma: { n: '리락쿠마', c: '#c8792a', d: '갈색 곰 노란 귀' }, korilakkuma: { n: '코리락쿠마', c: '#e07a8c', d: '크림 곰 빨간 단추' }, teacher: { n: '선생님', c: '#111111', d: '검은 터틀넥 선글라스' }, bunny: { n: '토끼 소녀', c: '#ee7fa6', d: '분홍 니트 토끼 인형' }, headphone: { n: '헤드폰 소녀', c: '#b394e6', d: '분홍 헤드폰 흰 스웨터' } };
   const SKIN_Q = new URLSearchParams(location.search).get('skin');  // 시험용: 탭마다 다른 테마 (?skin=kitty)
   const owned = () => (S.profile.skins || []).filter((k) => SKINS[k]);
   // 선생님 내 정보 (이름·생일·MBTI·테마): 학생 기록과 따로 서버 「_선생님」 칸에 저장해요
@@ -3401,15 +3401,15 @@
   function tSave() { TP._at = Date.now(); try { localStorage.setItem(TPK, JSON.stringify(TP)); } catch (e) {} rpc('univ_put', { p_student: TPN, p_code: U.key, p_data: { profile: TP } }).catch(() => {}); }
   async function tLoad() { try { const r = await rpc('univ_get', { p_student: TPN, p_code: U.key }); const q = r && r.profile; if (q && (q._at || 0) > (TP._at || 0)) { Object.assign(TP, q); try { localStorage.setItem(TPK, JSON.stringify(TP)); } catch (e) {} render(); } } catch (e) {} }
   // 12/18 «다 하나의 원본 테마로»: 선생님·학생 모두 기본 테마 하나
-  const skin = () => (SKIN_DEV && SKINS[SKIN_Q]) ? SKIN_Q : 'ghost';
+  const skin = () => DASH_ONLY ? (SKINS[TP.skin] && (TP.skin === 'ghost' || GIFTS.includes(TP.skin)) ? TP.skin : 'ghost') : (SKIN_DEV && SKINS[SKIN_Q] ? SKIN_Q : SKINS[S.profile.skin] && (SKIN_DEV || owned().includes(S.profile.skin)) ? S.profile.skin : 'ghost');
   
   // 테마 선물: 선생님이 보내면 「띵동!」 → 물음표 상자가 두근두근 → 짜잔. 열심히 하면 하나씩 받아요
-  const GIFTS = ['melody', 'kitty', 'chiikawa', 'cinnamoroll', 'kuromi', 'bamdol', 'rilakkuma', 'korilakkuma', 'monchhichi', 'teacher', 'woni', 'rescene', 'ian', 'bunny', 'headphone'];  // 지금 보낼 수 있는 테마 (scripts/build.py PETS_LIVE 와 같게)
+  const GIFTS = ['melody', 'kitty', 'chiikawa', 'cinnamoroll', 'kuromi', 'bamdol', 'rilakkuma', 'korilakkuma', 'monchhichi', 'teacher', 'bunny', 'headphone'];  // 지금 보낼 수 있는 테마 (scripts/build.py PETS_LIVE 와 같게)
   // 테마 선물은 여러 개를 줄 수 있어요: S.gifts = [{ skin, at, open }] (예전 S.gift 하나도 같이 읽음)
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612240016', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612240037', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5989,10 +5989,11 @@
     UI.seeT = Date.now() + 2500; UI.seeNow = 1; let ok = false; try { ok = seeDone(b.dataset.task || '', h); } finally { UI.seeNow = 0; } if (!ok && /끝\s*$/.test(b.innerText)) { UI.seeNow = 1; setTimeout(() => { UI.seeNow = 0; }, 0); } if (ok) { e.preventDefault(); e.stopImmediatePropagation(); } else UI.seeT = 0;
   }, true);
   document.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('main [data-task], main [data-hwopen], main [data-nx]'); if (!b || (b.dataset.nx && (UI.tab !== 'exam' || UI.run || !/^l[smw]:/.test(b.dataset.nx)))) return; if (covGo === b) { covGo = null; return; }
+    const b = e.target.closest && e.target.closest('main [data-task], main [data-hwopen], main [data-nx], main [data-coreopen]'); if (!b || (b.dataset.nx && (UI.tab !== 'exam' || UI.run || !/^l[smw]:/.test(b.dataset.nx)))) return; if (covGo === b) { covGo = null; return; }
     if (e.target.closest('a, input, label') || b.classList.contains('is-done') || (b.closest('.li') || b).classList.contains('is-done') || ROLE_T) return;
     const CL = UI.tab === 'exam', k = b.dataset.task || '', nxk = b.dataset.nx || '', h = b.dataset.hwopen ? (S.hw || []).find((x) => x.id === b.dataset.hwopen) : null, g = (h && h.go) || {};
-    if (h ? /^(snu|chov|m3w|url|rep)$/.test(g.kind || '') || hwDone(h) : nxk ? nxLast(nxk) : CL ? !/^cl:(ch|mq|hd|gr|rd):/.test(k) : !/^(unit$|words$|wrong$|pp:|yp:|sci$|g3$|drill:|news:)/.test(k) || k.startsWith('wb:') || (YP.find((x) => x.id === k) || {}).m3h || (/^pp:wm:/.test(k) && (S.m3w || {})[k.slice(3)])) return;
+    const co = b.dataset.coreopen || '';
+    if (co ? false : h ? /^(snu|chov|m3w|url|rep)$/.test(g.kind || '') || hwDone(h) : nxk ? nxLast(nxk) : CL ? !/^cl:(ch|mq|hd|gr|rd):/.test(k) : !/^(unit$|words$|wrong$|pp:|yp:|sci$|g3$|drill:|news:)/.test(k) || k.startsWith('wb:') || (YP.find((x) => x.id === k) || {}).m3h || (/^pp:wm:/.test(k) && (S.m3w || {})[k.slice(3)])) return;
     const li = b.closest('.li') || b, tE = $('.t', li); if (!tE && !h) return; const nm = h ? h.title : tE.cloneNode(true); if (!h) $$('.tag', nm).forEach((x) => x.remove()); const t = String(h ? nm : nm.textContent).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/\s+/g, ' ').trim(), sub = (($('.d', li) || {}).textContent || '').trim(); if (!t || /다 끝내면 풀어요/.test(sub)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const st = STEPS.find(([re]) => re.test(t)), P = st ? st[1] : [], cu = /^천일문/.test(t), m3 = /^매3영/.test(t), wk = wmKind(t), wmm = wk && t.match(/(워드마스터 (?:하이스트|수능 2000))\s*(Day [\d·~,]+)?\s*·?\s*(.*)$/), mm = t.match(/^(천일문(?: 핵심| 완성)? Unit \d+|매3영 Day \d+(?: [A-G])?|워드마스터 (?:하이스트|수능 2000)?|.*?워드마스터 수능 2000)\s*(.*)$/), big = wmm && wmm[2] ? wmm[2] : mm ? mm[1].replace(/^(천일문|매3영) /, '').replace(/^단어 외우기 · /, '').trim() : t, rest = wmm && wmm[2] ? wmm[3] : mm ? mm[2].replace(/ 복습$/, '') : '';
@@ -6000,7 +6001,7 @@
     ov.innerHTML = `<div class="rdx-w ${P.length ? '' : 'one'}"><div class="rdx-c"><div class="rdm3c ${m3 ? '' : cu ? 'cucd ch' : wk ? `cucd wm ${wk}` : 'cucd gen'}">${m3 ? '<img src="assets/mae3/logo.png" alt="매3영">' : cu ? CHOV_RINGS : wk ? wmW(wk) : ''}<div><span class="m3e">${cu ? '<i>*</i> 천일문' : wmm && wmm[2] ? wmm[1] : m3 ? '고1 · 학력평가 기출' : esc((h && h.subj) || (/단어|워드마스터/.test(t) ? '영어 단어' : CL ? '오늘 수업' : '오늘 숙제'))}</span><b class="${big.length > 9 ? 'sm' : ''}">${esc(big)}</b>${rest ? `<span class="m3n">${esc(rest)}</span>` : ''}</div></div>
       <div class="rdx-hr"><h1 class="rdx-h">${nxk ? '시험을 시작해요' : /복습$/.test(t) ? '배운 것을 다시 봐요' : /문장 구조와 해석/.test(t) ? '문장을 하나씩 읽어 봐요' : /단어|워드마스터/.test(t) ? '오늘 단어를 외워요' : /^(꼭 읽기|오늘의 기사)/.test(t) ? '오늘 소식을 읽어요' : /^오늘 틀린 문제/.test(t) ? '틀린 문제를 다시 풀어요' : CL ? (cu ? '이 유닛을 배워요' : '수업을 시작해요') : '오늘 숙제를 시작해요'}</h1>${sub ? `<p class="rdx-m">${esc(sub.replace(/^\d+개 외우고 떠올리기 · /, ''))}</p>` : ''}</div>
       <button type="button" class="rdx-go" data-cvgo>시작해 볼까요</button></div>${P.length ? `<ol class="rdx-plan rdx-law">${P.map(([a, d], i) => `<li><div class="rdx-li"><span class="pn">${i + 1}</span><div><span class="pd">${esc(d)}</span><b>${esc(a)}</b></div></div></li>`).join('')}</ol>` : ''}</div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    ov.onclick = (ev) => { const q = ev.target.closest('button'); if (!q) return; off(); if (q.dataset.cvgo == null) return; const x = document.contains(b) ? b : $$('main [data-task], main [data-hwopen], main [data-nx]').find((y) => nxk ? y.dataset.nx === nxk : (h ? y.dataset.hwopen === h.id : y.dataset.task === k)); if (!x) return; covGo = x; x.click(); covGo = null; };
+    ov.onclick = (ev) => { const q = ev.target.closest('button'); if (!q) return; off(); if (q.dataset.cvgo == null) return; const x = document.contains(b) ? b : $$('main [data-task], main [data-hwopen], main [data-nx], main [data-coreopen]').find((y) => co ? y.dataset.coreopen === co : nxk ? y.dataset.nx === nxk : (h ? y.dataset.hwopen === h.id : y.dataset.task === k)); if (!x) return; covGo = x; x.click(); covGo = null; };
     window.addEventListener('popstate', off); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   }, true);
   function unitFixGo() { const { un, store, ids } = unitCtx(), b = unitBad(un, store, ids); if (!b.length) return; UI.run = { ...UI.run, show: -1, fx: { q: b.slice(), n: b.length, pick: null } }; render(); window.scrollTo(0, 0); }
@@ -10004,12 +10005,12 @@
     UI.tab = back || 'exam'; UI.run = { kind: NXSETS[id].kind === 'words' ? 'nxw' : 'nx', id, back: back || 'exam', ...((pp || ((UI.xpTry || U.who === '주아') && /^l[smw]:/.test(id))) && (YG_CLS || U.who === '주아' || (UI.xpTry && JW_CLS)) && (back || 'exam') === 'exam' ? { pp: 1 } : {})  /* 12/18 시험 종이 꼴 통일은 시안 승인 전이라 끔 (미리 보기에서 UI.xpTry 로만) */ }; render(); if (!keep) window.scrollTo(0, 0); }
   function nxFinish(s, ok, n) {
     if (s.tk && tkNext(s)) return;  // 용어 세트는 세 단계 다 끝나야 (11/29)
-    const x = nxS(), st = (x.st[s.id] = x.st[s.id] || {}); if (st.fin) return; const at = Date.now(); st.fin = at;
+    const x = nxS(), st = (x.st[s.id] = x.st[s.id] || {}); if (st.fin) return; const la = Math.max(0, ...s.qs.map((q) => +(nxStore(s)[q.i] || {}).at || 0)), at = !st.t0 && la && Date.now() - la > 6e5 ? la : Date.now(); st.fin = at;
     { const b = nxBl(s.qs, nxStore(s)); if (b) [ok, n] = b; }
     x.done.push({ id: s.id, title: s.title, kind: s.kind, ok, n, at, ms: st.t0 ? at - st.t0 : 0 }); if (x.done.length > 80) x.done = x.done.slice(-80);
     let hw = false; for (const h of S.hw || []) if (h.nx === s.id && !h.done) { h.done = true; h.doneAt = at; hw = true; }
     save('nx', ...(hw ? ['hw'] : []));
-    if (!RM() && ok / n >= 0.6) setTimeout(() => boom(innerWidth / 2, innerHeight * 0.35, ok === n ? 3 : 1), 200);
+    if (!RM() && ok / n >= 0.6 && Date.now() - at < 5000) setTimeout(() => boom(innerWidth / 2, innerHeight * 0.35, ok === n ? 3 : 1), 200);
   }
   function nxTop(s, k, n, sub, bar, extra = '') {
     const r = UI.run;
@@ -10619,8 +10620,8 @@
   // 시험 탭
   function nxRow(s, opt = {}) {
     const p = nxProg(s), L = nxLast(s.id), words = s.kind === 'words', got = words ? s.qs.filter((q) => nxWdGot(s.mode, q.w.id)).length : 0;
-    const d = words ? (got ? `외움 ${got} / ${s.qs.length}` : `${s.qs.length}개 · 뜻·영어 둘 다 외우면 끝`) : L && p.d >= p.n ? `${md(new Date(L.at).toLocaleDateString('sv'))} · ${L.ok} / ${L.n} 맞힘` : p.d ? `${p.d} / ${p.n} 풀었어요 · 이어서 풀어요` : `${p.n}문제`;
-    const tag = L ? `<span class="tag blue">${Math.round((L.ok / L.n) * 100)}점</span>` : p.d || got ? '<span class="tag">이어 풀기</span>' : '';
+    const d = words ? (got ? `외움 ${got} / ${s.qs.length}` : `${s.qs.length}개 · 뜻·영어 둘 다 외우면 끝`) : L && p.d >= p.n ? `${md(new Date(L.at).toLocaleDateString('sv'))} · ${L.ok} / ${L.n} 맞힘` : p.d >= p.n ? `다 풀었어요 · ${p.ok} / ${p.qn} 맞힘` : p.d ? `${p.d} / ${p.n} 풀었어요 · 이어서 풀어요` : `${p.n}문제`;
+    const tag = L ? `<span class="tag blue">${Math.round((L.ok / L.n) * 100)}점</span>` : p.d >= p.n && !words ? '' : p.d || got ? '<span class="tag">이어 풀기</span>' : '';
     return `<div class="li btnlike" data-nx="${esc(s.id)}"><div class="ico">${ic(opt.icon || (s.kind === 'mock' ? 'score' : words ? 'books' : 'pencil'))}</div><div class="body"><div class="t">${esc(opt.title || s.title)}</div><div class="d">${esc(opt.d || d)}</div></div>${tag}<span class="chev"></span></div>`;
   }
   function nxTile(u) {
@@ -11981,7 +11982,7 @@
     if (UI.run && UI.run.fin) return;  // 결과 화면엔 칠하지 않아요
     const rf = mkRef(), L = (((S.mk || {})[mkKey()]) || []).filter((m) => { if (rf == null) return true; const q = m.r != null ? m.r : m.n ? (((S.ask || []).find((x) => x.id === m.n) || {}).run || {}).ref : null; return q == null || q === rf; }); const main = $('main'); if (!main) return; const RT = mkRoots(); if (!L.length) { for (const r of RT) for (const x of $$('.mk-note, .mk-n, .mk-sum', r)) x.parentNode.removeChild(x); return; }
     const B = RT.flatMap(mkBlocks);
-    for (const m of L) { if (RT.some((r) => $(`mark.mk[data-mk="${m.id}"]`, r))) continue; for (const blk of B) { const tx = blk.textContent; if (m.h && !tx.replace(/\s+/g, ' ').trim().startsWith(m.h)) continue; if (tx.includes(m.t) && mkWrap(blk, m)) break; } }
+    for (const m of L) { if (RT.some((r) => $(`mark.mk[data-mk="${m.id}"]`, r))) continue; for (const blk of B) { const tx = blk.textContent; if (m.h && !tx.replace(/\s+/g, ' ').trim().startsWith(m.h)) continue; { const ik = (blk.closest('[data-ink]') || { dataset: {} }).dataset.ink || ''; if (m.k ? m.k !== ik : ik && m.t.trim().length < 12 && !m.n) continue; } if (tx.includes(m.t) && mkWrap(blk, m)) break; } }
     mkNotes(main, L);
   }
   // 11/24 «필기를 왜 아래에다가 해놔 … 본문에 연결돼서 한눈에» → 필기·질문은 끌어 놓은 문장 바로 밑에 번호와 함께 붙고, 화면 끝에 번호 목록
@@ -12010,7 +12011,7 @@
     const addMark = (c, nid) => { const key = mkKey(); S.mk = S.mk || {}; const L = (S.mk[key] || []).slice(), rg = cur.rg, G = new Map(), root = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { if (!rg.intersectsNode(n)) continue; const blk = mkBlk(n); if (!blk) continue; const a = n === rg.startContainer ? rg.startOffset : 0, z = n === rg.endContainer ? rg.endOffset : n.nodeValue.length; if (z <= a) continue; if (!G.has(blk)) G.set(blk, { t: '', first: n, a }); G.get(blk).t += n.nodeValue.slice(a, z); }
       for (const [blk, g] of G) { if (!g.t.trim()) continue; const T = mkTexts(blk); let off = 0; for (const x of T) { if (x === g.first) break; off += x.nodeValue.length; } off += g.a; const full = T.map((x) => x.nodeValue).join(''); let o = 0, at = full.indexOf(g.t); while (at >= 0 && at < off) { o++; at = full.indexOf(g.t, at + 1); }
-        const m = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: g.t.slice(0, 400), o, c, u: ul ? 1 : 0, h: blk.textContent.replace(/\s+/g, ' ').trim().slice(0, 20) }; if (mkRef() != null) m.r = mkRef(); if (nid) m.n = nid; L.push(m); if (mkWrap(blk, m)) $$(`mark.mk[data-mk="${m.id}"]`).forEach((x) => x.classList.add('mk-new')); }
+        const m = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: g.t.slice(0, 400), o, c, u: ul ? 1 : 0, h: blk.textContent.replace(/\s+/g, ' ').trim().slice(0, 20) }; if (mkRef() != null) m.r = mkRef(); { const ik = blk.closest('[data-ink]'); if (ik) m.k = ik.dataset.ink; } if (nid) m.n = nid; L.push(m); if (mkWrap(blk, m)) $$(`mark.mk[data-mk="${m.id}"]`).forEach((x) => x.classList.add('mk-new')); }
       const all = Object.values(S.mk).reduce((n2, x) => n2 + x.length, 0); if (all > 200) { const k0 = Object.keys(S.mk).find((k) => k !== key && S.mk[k].length); if (k0) delete S.mk[k0]; }
       if (L.length) S.mk[key] = L; };
     const scrTitle = () => { const h = $('main h1, main h2, main .r2s-ct, main h3'); return h ? h.textContent.trim().slice(0, 80) : ''; };
@@ -12455,7 +12456,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612240016'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612240037'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
