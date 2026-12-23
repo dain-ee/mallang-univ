@@ -7509,7 +7509,7 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .rdx-plan li.now .pn { background: #3182f6; color: #fff; }
 .rdx-plan li.now .pd { color: #3182f6; font-weight: 600; }
 .rdx-plan li.now b { color: #191f28; font-size: 18px; font-weight: 700; }
-.rdx-plan li.did .pn { background: #fff0f1; color: #f04452; }
+.rdx-plan li.did .pn { background: #e8f3ff; color: #3182f6; }
 .rdx-plan li.did b { color: #4e5968; }
 .rdx .snu-x { position: fixed; top: 20px; right: 24px; }
 @media (max-width: 860px) { .rdx { place-items: start center; } .rdx-w { grid-template-columns: 1fr; gap: 32px; padding-top: 24px; } }
@@ -8077,3 +8077,10 @@ body.jfull .main { padding: 56px 24px 60px; } .jx { max-width: 1216px; margin: 0
 /* 12/23 듣기만: 번호판 */ .jx-ng { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; } .jx-ng button { height: 52px; border: 0; border-radius: 12px; background: #f9fafb; color: #4e5968; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color .15s, scale .15s; } .jx-ng button:active { scale: .96; } .jx-ng button.ok { color: #3182f6; } .jx-ng button.on { background: #e8f3ff; color: #1b64da; }
 
 /* 12/23 문제 수는 제목 줄 오른쪽 끝에 (길면 아랫줄) */ .rdx-hr { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; } .rdx-hr .rdx-h, .rdx-hr .rdx-m { margin-bottom: 0; } .rdx-hr .rdx-m { margin-top: 0; } .rdx-hr + .rdx-go { margin-top: 24px; }
+/* 12/23 «태블릿 너무 안 이쁜데»: 세로 태블릿에서 시작·끝 화면이 옆으로 늘어나지 않게, 가로에서 보던 폭으로 가운데에 */
+@media (min-width: 641px) and (max-width: 860px) { .rdx:not(.inl) { place-items: safe center center; } .rdx:not(.inl) .rdx-w { grid-template-columns: minmax(0, 480px); justify-content: center; gap: 40px; padding: 72px 0 40px; } .card.m3cv .rdx.inl .rdx-w { grid-template-columns: minmax(0, 480px); justify-content: center; gap: 40px; } }
+
+/* 12/23 빈 오답 노트: 단추는 카드 바닥에 */ .wt.wn-zero .wn-go { flex: none; margin-top: 32px; } @media (min-width: 900px) { .wt.wn-zero .wn-go { margin-top: auto; } } .wn-zero + .wt .wt-lg { margin-top: 24px; }
+
+.wn-gh { flex: 1; display: grid; place-items: center; min-height: 148px; padding: 16px 0 0; } .gh-wn { width: 116px; height: 116px; object-fit: contain; } .wt.wn-zero .wn-go { margin-top: 24px !important; }
+button.mwt-i.t { cursor: pointer; } .mwt-i.t b { padding-right: 34px; overflow-wrap: anywhere; } @media (max-width: 640px) { .mwt-i.t b { padding-right: 0; } .mwt-i.t i { position: static; order: 3; margin-top: 2px; } }

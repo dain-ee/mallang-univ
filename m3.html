@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612231607">
+<link rel="stylesheet" href="app.css?v=202612232240">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
@@ -359,6 +359,11 @@ body.m3emb .eye,body.m3emb .rtop{display:none}
 .m3toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:300;padding:12px 18px;border-radius:14px;background:#191f28;color:#fff;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:inUp .3s cubic-bezier(.2,0,0,1);transition:opacity .4s,transform .4s}
 .m3toast.out{opacity:0;transform:translate(-50%,8px)}
 @media (prefers-reduced-motion:reduce){.nbar .btn.p.go{animation:none}}
+/* 12/23 «태블릿 너무 안 이쁜데»: 세로 태블릿은 가로에서 보던 폭으로 가운데에, 글은 왼쪽 맞춤 */
+@media (max-width:860px){.in-c{text-align:left}.intro .in-lg.m3c{margin:0 0 20px!important}}
+@media (min-width:641px) and (max-width:860px){.intro{place-items:safe center center}.in-w{grid-template-columns:minmax(0,480px);justify-content:center;gap:40px;padding:72px 0 40px}.intro .in-lg.m3c{padding:20px 28px 20px 20px;gap:20px}}
+
+.nbar.rvb .btn.o{min-width:0;padding:0 18px}.nbar.rvb .btn.p{flex:1;min-width:0}
 </style></head>
 <body><div class="wrap">
 <p class="eye">유형별 법칙 · 고1 학평</p>
@@ -614,6 +619,9 @@ function wHtml(q,k,S){ if(S[k+'s']&&!q.model) return `<div class="q done"><div c
 function gradeOf(x,S){ const si=x.steps.length-1, qs=x.steps[si].qs||[]; const qi=qs.findIndex(q=>q.fin); if(qi<0) return ''; const k=si+'-'+qi; const f=S[k+'f0']; if(f==null) return '';
   const ok=f===qs[qi].a, re=!ok&&S[k]===qs[qi].a; return `<span class="grade ${ok?'ok':re?'tri':'no'} ${justK===k?'just':''}" aria-label="${ok?'맞았어요':re?'다시 해서 맞았어요':'틀렸어요'}">${ok?PEN.circ:re?PEN.tri2:PEN.gx}</span>`; }
 let justW=null, ENTER=false;
+// 12/23 «원래 페이지로 돌아가서 내가 푼 거 그대로»: ?rv 면 앱에 남은 풀이를 얹어서 답이 표시된 채로 열어요
+const RVT=new URLSearchParams(location.search).get('rv'); let RVL=null; try{ RVL=RVT&&window.parent!==window&&window.parent.__m3L?JSON.parse(JSON.stringify(window.parent.__m3L(new URLSearchParams(location.search).get('k')))):null; }catch(e){}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-rvto]'); if(b) window.parent.postMessage({type:'m3xRv',k:new URLSearchParams(location.search).get('k'),to:b.dataset.rvto},'*'); });
 function render(){
   rndBar();
   document.getElementById('tabs').innerHTML=T.map((x,i)=>`<button class="${i===cur?'on':''} ${x.m3?'m3tab':''}" data-t="${i}">${x.m3?`<small>매3영</small> ${x.m3.day}${x.m3.L}`:x.nm}</button>`).join('');
@@ -632,8 +640,9 @@ function render(){
   const dots=x.plain?'':`<div class="dots">${['법칙',...x.steps.map((_,i)=>(i+1)+'단계')].map((t,i)=>`<span class="${i===P?'on':i<P?'ok':''}">${t}</span>`).join('')}</div>`;
   const nextLbl=P===0?'시작하기':P===N-1?(curOk?'다 풀었어요':'다 풀면 넘어가요'):(curOk?'다음 단계':'다 풀면 넘어가요');
   const bar=`<div class="nbar">${P>0&&!x.plain?`<button class="btn o" data-pg="-1">이전</button>`:'<span></span>'}<button class="btn p ${P>0&&curOk?'go':''}" data-pg="1" ${P>0&&!curOk?'disabled':''}>${nextLbl}</button></div>`;
+  const bar2=RVL&&P===N-1?`<div class="nbar rvb"><button class="btn o" type="button" data-rvto="w">단어 시험</button><button class="btn o" type="button" data-rvto="s">문장 구조</button><button class="btn p" type="button" data-rvto="x">${RVT==='c'?'수업':'숙제'} 목록으로</button></div>`:bar;
   const _rb=document.querySelector('.rbody'), _ps=document.querySelector('.psc'), _sy=[_rb?_rb.scrollTop:0,_ps?_ps.scrollTop:0,window.scrollY];
-  document.getElementById('view').innerHTML=`<div class="lay"><section class="card psc"><div class="card-h"><h2><span class="qno">${gradeOf(x,S)}${(x.src.match(/(\d+)번/)||[,''])[1]}</span>${x.nm}</h2><span class="tiny">${x.src}</span></div>${psgHtml(x,ctx.hlX,S)}</section><section class="card rsc">${m3row}${dots}<div class="rbody">${P===0?intro:stepsH[P-1]}</div>${bar}</section></div>`;
+  document.getElementById('view').innerHTML=`<div class="lay"><section class="card psc"><div class="card-h"><h2><span class="qno">${gradeOf(x,S)}${(x.src.match(/(\d+)번/)||[,''])[1]}</span>${x.nm}</h2><span class="tiny">${x.src}</span></div>${psgHtml(x,ctx.hlX,S)}</section><section class="card rsc">${m3row}${dots}<div class="rbody">${P===0?intro:stepsH[P-1]}</div>${bar2}</section></div>`;
   // 12/22 «이거 어떻게 해야 해»: 답을 맞히면 다음 단추를 반짝이고 짧게 알려 줘요 (헤매는 사람 마음으로)
   if(P>0&&curOk){ const gk=x.key+':'+P; if(!(window.GOT||(window.GOT={}))[gk]){ GOT[gk]=1; const nb=document.querySelector('.nbar .btn.p'); setTimeout(()=>{ nb&&nb.scrollIntoView({block:'nearest',behavior:'smooth'}); const t=document.createElement('div'); t.className='m3toast'; t.textContent=`맞았어요 · 「${nextLbl}」를 눌러요`; document.body.appendChild(t); setTimeout(()=>t.classList.add('out'),2600); setTimeout(()=>t.remove(),3100); },700); } }
   if(ENTER){ const rb=document.querySelector('.rbody'); rb&&rb.classList.add('enter'); ENTER=false; }
@@ -712,7 +721,7 @@ if(EMB){ document.body.classList.add('m3emb');
     const b=document.querySelector('#ov [data-ov="top"]'); if(b) b.textContent=FLW?'다음 · 문장 구조 보기':'수업 목록으로'; };
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-ov="top"]'); if(b&&window.parent!==window) window.parent.postMessage({type:'m3xClose',k:EK,next:FLW},'*'); },true); }
 window.m3now=()=>T[cur];
-cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); render(); showOv('in');
+cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); if(RVL&&EMB){ st[EK]=RVL; pg[EK]=T[cur].plain?1:T[cur].steps.length; window.GOT={}; for(let i=0;i<12;i++) GOT[EK+':'+i]=1; render(); } else { render(); showOv('in'); }
 </script>
 <script>
 /* 12/22 «매3영은 왼쪽 본문에 밑줄이 아예 안 됐어»: 지문을 끌면 앱과 같은 표시 막대. 기록은 앱에 남아요 */
