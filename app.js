@@ -37,7 +37,7 @@
   const DAY_CUT = 5 * 36e5, atDay = (at) => fmtDay(new Date(at - DAY_CUT));
   const realToday = () => atDay(Date.now());
   const today = () => atDay(Date.now() + DAY_OFF() * 864e5);
-  const md = (s) => { const [, m, d] = String(s).split('-').map(Number); return `${m}월 ${d}일`; };
+  const md = (s) => { const [, m, d] = String(s).split('-').map((x) => parseInt(x, 10)); return `${m}월 ${d}일`; };
   const dday = (s) => Math.ceil((new Date(s + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const isWeekend = (d = new Date()) => d.getDay() === 0 || d.getDay() === 6;
@@ -630,7 +630,7 @@
     if (!S.eng.days[t] && !anyEng() && !force) return { off: true, unit: S.eng.unit || 0, words: S.eng.wordDay || 0, g3: S.eng.g3 || 0, uans: {}, wans: {} };
     // 12/22 «저번에 Day 4 라 하지 않았어?» → 단어를 다시 시작한 날(wSet.from)부터는 wSet.k + 그 뒤로 끝낸 날 수 (wordDay 는 기기 사본과 큰 쪽으로 합쳐져서 못 내려요)
     const wS = S.eng.wSet, wNow = wS && t >= wS.from ? Object.keys(S.eng.days).filter((k) => k >= wS.from && k < t).reduce((k) => wSkipNext(k), wS.k) : null;  // 다시 시작한 뒤로는 하루에 한 묶음씩 (못 한 날은 건너뛰어요 · 10/25 결정과 같아요)
-    if (!S.eng.days[t]) { S.eng.days[t] = { unit: S.eng.unit || 0, words: wNow != null ? wNow : S.eng.wordDay || 0, g3: S.eng.g3 || 0, uans: {}, wans: {} }; save('eng'); }
+    if (!S.eng.days[t]) { S.eng.days[t] = { unit: S.eng.unit || 0, words: wNow != null ? wNow : S.eng.wordDay || 0, g3: S.eng.g3 || 0, uans: {}, wans: {}, ...(DAY_OFF() ? { pk: 1 } : {}) }; save('eng'); }
     { const d0 = S.eng.days[t]; if (wNow != null && d0.words !== wNow && ((!Object.keys(d0.wans || {}).length && !d0.wdone) || (t === wS.from && wS.at && d0.wdone && d0.wdone < wS.at))) { if (d0.wdone) d0.was = { words: d0.words, wans: d0.wans, wdone: d0.wdone }; d0.words = wNow; d0.wans = {}; delete d0.wdone; save('eng'); } }  /* 12/22 «그렇게 해» → 다시 시작하라고 정하기 전에 끝낸 그날 몫은 Day 4로 다시 (끝낸 건 was 에 남겨요) */  // 서버 것을 받기 전에 만든 오늘 몫도 바로잡아요
     if (S.eng.days[t].g3 == null) S.eng.days[t].g3 = S.eng.g3 || 0;
     engSkip(t);
@@ -1138,8 +1138,9 @@
     const off = !anyTask(new Date()) && !S.sci.days[today()] && !S.eng.days[today()];
     const has = (k) => !off && (onDay(k) || (!!(k === 'sci' ? S.sci.days[today()] : S.eng.days[today()]) && !(planEnd(k) && planEnd(k) < today())));  // 11/9 그만하기로 한 과제는 그날 기록이 있어도 안 내요
     // 지난번에 다 못 한 건 그대로 이어서 나와요 · 어제와 같은 숙제처럼 보이지 않게 알려 줘요
-    const prevEng = Object.entries(S.eng.days).filter(([dk]) => dk < today()).sort().map(([, v]) => v);
-    const carried = (k) => k === 'unit' ? !unitDone && prevEng.some((v) => v.unit === ed.unit) : k === 'words' ? !wordsDone && Object.entries(S.eng.days).filter(([dk]) => dk < today() && (!S.eng.wSet || dk >= S.eng.wSet.from)).some(([, v]) => v.words === ed.words) : !g3Did(ed) && prevEng.some((v) => v.g3 === ed.g3);
+    const pkOnly = (v) => v.pk && !Object.keys(v.uans || {}).length && !Object.keys(v.wans || {}).length;  // 지난 날을 열어 보기만 한 기록
+    const prevEng = Object.entries(S.eng.days).filter(([dk, v]) => dk < today() && !pkOnly(v)).sort().map(([, v]) => v);
+    const carried = (k) => k === 'unit' ? !unitDone && prevEng.some((v) => v.unit === ed.unit) : k === 'words' ? !wordsDone && Object.entries(S.eng.days).filter(([dk, v]) => dk < today() && !pkOnly(v) && (!S.eng.wSet || dk >= S.eng.wSet.from)).some(([, v]) => v.words === ed.words) : !g3Did(ed) && prevEng.some((v) => v.g3 === ed.g3);
     const cdesc = (k, d) => (carried(k) ? `지난번에 이어서 · ${d}` : d);
     if (off) tasks.push({ k: 'hw', icon: 'party', t: '오늘은 매일 과제가 쉬는 날이에요', d: '요일은 숙제 탭의 「매일 과제 요일」에서 바꿀 수 있어요', done: true });
     for (const d of openDrills().slice(0, 4)) tasks.push({ k: 'drill:' + d.id, icon: 'target', t: `${d.title || d.area} ${d.qs.length}문제`, d: '선생님이 낸 약한 영역 문제', done: false });
@@ -3007,10 +3008,14 @@
     return false;
   }
   // 12/22 «"잘했어요" 하고 끝나면 다 했다는 화면 나오고 숙제 목록으로 돌아가는 거 맞지?» → 서울대 준비 레슨은 앱 위에 통째로 띄우고, 끝내면 기록 → 숙제 목록 → 완주 창
-  const YG_M3H = [[[8], ['2026-12-23', '2026-12-24', '2026-12-25']], [[10, 11], ['2026-12-27', '2026-12-28']], [[12, 13], ['2026-12-30', '2026-12-31', '2027-01-01']], [[14], ['2027-01-03', '2027-01-04']]];
+  const YG_M3H = [[[8], ['2026-12-23', '2026-12-24', '2026-12-25']], [[10], ['2026-12-27', '2026-12-28']], [[11], ['2026-12-30', '2026-12-31', '2027-01-01']], [[12], ['2027-01-03', '2027-01-04']], [[13], ['2027-01-06', '2027-01-07', '2027-01-08']], [[14], ['2027-01-10', '2027-01-11']]];  // 12/23 수업마다 매3영 하루치 (선생님 확인한 표)
   const M3X = { m8a: { d: 8, L: 'A', nm: '내용 불일치', sub: '2025년 6월 학평 26번 · 바로 답 고르기' }, m8b: { d: 8, L: 'B', nm: '내용 불일치', sub: '2024년 9월 학평 26번 · 바로 답 고르기' },
     vocab: { d: 9, L: 'A', nm: '어휘', sub: '2025년 3월 학평 30번 · 법칙 → 단계 풀이' }, vocabB: { d: 9, L: 'B', nm: '어휘', sub: '2024년 6월 학평 30번 · 법칙 → 단계 풀이' }, vocabC: { d: 9, L: 'C', nm: '어휘', sub: '2023년 3월 학평 30번 · 법칙 → 단계 풀이' } };
   // 12/22 «매3영 할 때 단어 시험 있지 않았어? 단어 리스트 보여 주고, 이 틀로, 오늘 수업에도»: 그날 수업 지문의 단어만. 왼쪽 목록 · 오른쪽 한 낱말씩 → 시험
+  // 12/23 Day 10~14 는 수업에서 A~C 지문: 줄 하나가 지문 하나 (단어 → 문제 → 문장 구조는 원래 매3영 화면)
+  for (const [d, nm] of [[10, '어법'], [11, '글의 순서'], [12, '문장 넣기'], [13, '요약문'], [14, '장문']]) for (const L of 'ABC') M3X[`d${d}${L}`] = { d, L, nm, uid: `m3d${d}`, sub: '단어 → 문제 → 문장 구조' };
+  const mxL = (k) => { const X = M3X[k], u = X && X.uid && NXU[X.uid]; return u ? { u, L: stLessons(u).find((x) => x.m3 === X.L) } : null; };
+  const mxDn = (k) => { if ((S.m3x || {})[k] || (S.cdone || {})['cl:m3x:' + k]) return true; const x = mxL(k); if (!x || !x.L) return false; const qs = [x.L.c, x.L.q].filter(Boolean).flatMap((i) => NXSETS[i].qs); if (!qs.length || !qs.every((q) => nxS().a[q.i])) return false; if (!TEACHER) { S.m3x = S.m3x || {}; S.m3x[k] = { at: Date.now() }; save('m3x'); } return true; };
   const m3wDays = (P) => { const G = {}; (P.mx || []).forEach((k) => { const X = M3X[k]; if (X) (G[X.d] = G[X.d] || []).push(X.L); }); return Object.keys(G).map((d) => ({ d: +d, Ls: G[d], k: `${d}${G[d].join('')}` })).filter((x) => m3wQs(x.d, x.Ls).length); };
   const m3wGot = (x) => { const W = S.m3w || {}; return W[x.k] || Object.entries(W).filter(([k]) => k.replace(/\D/g, '') === String(x.d) && x.Ls.every((l) => k.includes(l))).map(([, v]) => v)[0]; };
   function m3wQs(d, Ls) { const u = M3U().find((x) => +x.no === +d); if (!u) return []; const seen = new Set(); return stLessons(u).filter((L) => Ls.includes(L.m3) && L.c).flatMap((L) => NXSETS[L.c].qs.map((q) => ({ q, lt: L.m3, en: String(q.q), ko: String(q.ch[q.a]) }))).filter((x) => { const k = x.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
@@ -3064,7 +3069,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612231057" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612231124" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3075,7 +3080,7 @@
   function snuOpen(h, g, fresh) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    const at = (S.snu || {})[g.id];
+    const at = (S.snu || {})[g.rv ? g.id + '@' + h.id : g.id];
     // 12/22 «다 했는데 다시 들어가면 새로 시작하냐 → 결과 페이지랑 새로 풀기·내가 푼 거 다시 보기, 아래 숙제 목록으로»
     if (at && !fresh) {
       const L = (S.snuLog || {})[g.id], C = '①②③';
@@ -3093,7 +3098,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612231057" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612231124" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3293,7 +3298,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612231057', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612231124', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3403,7 +3408,7 @@
         if (left) { sy.style.left = 'auto'; sy.style.right = `${er.right - ir.left + 4}px`; } else { sy.classList.add('side'); sy.style.right = 'auto'; sy.style.left = `${ir.right - er.left + 4}px`; }
         { const h = sy.offsetHeight, cy = (ir.top + Math.min(ir.bottom, hr.top)) / 2, t = Math.max(hb + 6, low ? hr.top - 6 - h : Math.min(cy - h / 2, hr.top - 6 - h)); sy.style.bottom = 'auto'; sy.style.top = `${t - er.top}px`; }  // inside: 옆에 자리가 없으면 앉은 카드 안 윗부분 빈 곳에  // 펫 몸 옆 가운데 높이에 (카드 윗변 아래로는 안 내려가요)
         const r = sy.getBoundingClientRect(); return (r.left < 8 || r.right > innerWidth - 8 ? 1e6 : 0) + (r.top < hb + 4 ? 1e6 : 0) + cards.reduce((n, q) => n + ov(r, q), 0) + tx.reduce((n, q) => n + ov(r, q) * 4, 0); };
-      const L = petLines(), fill = (one) => { el.single = one; sy.innerHTML = one ? petSayHtml1(L[li % L.length]) : petSayHtml(); };
+      const L = petLines(), fill = (one) => { el.single = one; sy.innerHTML = one && L.length ? petSayHtml1(L[li % L.length]) : petSayHtml(); };
       let best = null; for (const [one, lf, ins, lo] of [[1, 1, 0, 0], [1, 0, 0, 0], [1, 1, 0, 1]]) { if (!el.t) fill(!!one); const sc = put(!!lf, !!ins, !!lo); if (!best || sc < best[0]) best = [sc, !!one, !!lf, !!ins, !!lo]; if (!sc) break; }  // 셋째: 왼쪽 넓게, 카드 윗변 바로 위에 낮게 (10/31 선생님 넓은 화면에서 말풍선이 옆 카드를 덮었어요) // 다 담아 왼쪽 → 오른쪽 → 한 줄씩 왼쪽 → 오른쪽
       if (!el.t) fill(best[1]); put(best[2], best[3], best[4]);
       const r = sy.getBoundingClientRect(); if (r.top < hb + 4) sy.style.top = `${parseFloat(sy.style.top) + hb + 4 - r.top}px`; sy.style.visibility = ''; };  // 자리 잡기 전엔 숨겨 둬요 (처음 자리에 떴다가 휙 옮겨 가서 버벅여 보였어요 10/28)  // 위 메뉴 줄 밑으로는 절대 안 들어가요
@@ -5106,7 +5111,7 @@
   //   유형은 04 의미·11 빈칸·12 무관·13 순서·14 삽입만 («이거 말고 없어»), 3월 전에 다 돌게 주마다 유형을 바꿔요. 책: 정윤 고2, 지원 고1(산 책), 윤건은 매3영 끝나고 고1
   //   미니모의고사는 정윤·지원 같은 고2 세트 («같게 해»). 날짜로 계산해서 숙제 줄을 띄워요 (서버 숙제 칸에 미리 쓰지 않아요)
   // 12/22 수업 날엔 그 주 유형 3문제를 선생님이랑 풀어요 (지원 일요일 → 다음 주 유형, 윤건 화·토). 수업에서 푼 만큼 숙제가 앞당겨져요
-  const RDD_CFG = { 정윤: { b: 'g2', from: '2026-12-22', mb: 'g2', mfrom: '2026-12-26' }, 지원: { b: 'g1', from: '2026-12-22', mb: 'g2', mfrom: '2026-12-23', cls: [0] }, 윤건: { b: 'g1', from: '2027-01-05', mb: 'g1', mfrom: '2026-12-24', cls: [2, 6] } };
+  const RDD_CFG = { 정윤: { b: 'g2', from: '2026-12-22', mb: 'g2', mfrom: '2026-12-26' }, 지원: { b: 'g1', from: '2026-12-22', mb: 'g2', mfrom: '2026-12-23', cls: [0] }, 윤건: { b: 'g1', c0: '2027-01-12', from: '2027-01-13', mb: 'g1', mfrom: '2027-01-14', cls: [2, 6] } };
   const RDM = (() => {
     let RD = ENG.rd || {}, RDA = RD.steps || {};
     const BKS = { g1: ENG.rd || {}, g2: ENG.rd2 || {} };
@@ -5474,6 +5479,7 @@
   // 주마다 유형을 바꿔 돌려요 (월요일에 다음 유형). 다 푼 유형은 건너뛰어요. 수업에서 푼 문항은 끝낸 걸로 쳐요
   function rddSeq(who) { const c = RDD_CFG[who]; if (!c) return []; rddSeq.c = rddSeq.c || {}; if (rddSeq.c[who]) return rddSeq.c[who];
     const left = RDD_K.map((k) => RDM.len(c.b, k)), ptr = RDD_K.map(() => 0), out = []; let t = 0, d = c.from, wk = null;
+    if (c.c0) { const m = Math.min(3, left[0]), C = []; for (let q = 0; q < m; q++) C.push({ key: RDD_K[0], i: ptr[0]++ }); left[0] -= m; if (m) out.push({ d: c.c0, key: RDD_K[0], list: C, cls: 1 }); }  // 첫날은 수업에서 먼저
     for (let g = 0; g < 900 && left.some((x) => x > 0); g++, d = addD(d, 1)) { const w = dowOf(d); if (w < 1 || w > 5) continue; const mon = addD(d, 1 - w); if (wk !== null && mon !== wk) t = (t + 1) % 5; wk = mon;
       let j = t; for (let z = 0; z < 5 && !left[j]; z++) j = (j + 1) % 5; if (!left[j]) break; t = j; const n = Math.min(RDD_PER, left[j]), L = []; for (let q = 0; q < n; q++) L.push({ key: RDD_K[j], i: ptr[j]++ }); left[j] -= n; const gi = L.findIndex((o) => { const it = RDM.itemB(c.b, o.key, o.i); return it && RDM.guideB(c.b, it.id); }); if (gi > 0) L.unshift(L.splice(gi, 1)[0]); out.push({ d, key: RDD_K[j], list: L });
       // 수업 날: 지원(일)은 이 주가 끝난 뒤라 다음 주 유형을 미리, 윤건(화·토)은 그 주 유형
@@ -10518,7 +10524,7 @@
   const clStep = (k, h, sub, body) => `<div class="cl-st"><div class="cl-st-h"><i>${k}</i><b>${h}</b>${sub ? `<span class="tiny">${sub}</span>` : ''}</div>${body}</div>`;
   const clDoH = (d, t) => (d === t ? '오늘 수업' : '수업에서 할 것');
   const clEmpty = (d, t) => `<p class="tiny" style="margin:0">선생님이 ${d === t ? '오늘' : '이날'} 나갈 단원을 넣으면 나와요</p>`;
-  const ygHas = (d, open) => open || Object.values(ygPlan(d)).some((v) => Array.isArray(v));  // 윤건 수업 카드를 쓰는 날 (범위가 있거나 수업 중)
+  const ygHas = (d, open) => open || rddCls(d).length > 0 || Object.values(ygPlan(d)).some((v) => Array.isArray(v));  // 윤건 수업 카드를 쓰는 날 (범위가 있거나 수업 중)
   const lsnRow = (h, can) => `<div class="li ${can ? 'btnlike' : 'is-lock'} ${hwDone(h) || cdOk('hw:' + h.id) ? 'is-done' : ''}" ${can ? `data-hwopen="${esc(h.id)}"` : 'aria-disabled="true"'}><div class="ico">${ic(hwDone(h) ? 'ok' : can ? 'pencil' : '1f512')}</div><div class="body"><div class="t">${LVJ ? lvStepTag(h) : ''}${esc(String(h.title || '').replace(/^[^\p{L}\p{N}]+\s/u, ''))}</div></div>${can ? '<span class="chev"></span>' : ''}</div>`;
   // ───────── 윤건 수업 시험 (11/3) ─────────
   // 범위는 S.jwt[날짜] = { units: [천일문 유닛], days: [워드마스터 Day], m3: [매3영 Day], n, wn, mn } · 선생님 말 듣고 바로 바꿔요
@@ -10648,6 +10654,7 @@
     return out;
   }
   // 11/17 «수업도 남은 거 위에 숙제나 오답처럼 띄워 달라는 거야» → 오늘 수업에서 아직 안 끝낸 줄 수를 수업 탭 숫자로
+  const rddCls = (d) => (U.who === '윤건' && RDD_CFG[U.who] ? rddSeq(U.who).filter((x) => x.cls && x.d === d).flatMap((x) => x.list.map((o) => { const it = RDM.itemB(RDD_CFG[U.who].b, o.key, o.i); if (!it) return null; const st = (S.eng.rd || {})[it.id]; return { it, key: o.key, ix: o.i, dn: !!(st && st.pick != null) || cdOk(`cl:md:${o.key}:${o.i}`) }; }).filter(Boolean)) : []);
   function ygLeftN() {
     if (!YG_CLS) return 0; const sl = nxSlot(); if (!sl || sl.date !== nxDay(nxNow())) return 0;
     const P = ygPlan(sl.date), fin = (s) => { if (!s) return true; const g = nxProg(s), L = nxLast(s.id); return !!(L && g.d >= g.n) || cdOk('nx:' + s.id); }, CS = ygCls(sl.date, P);
@@ -10655,7 +10662,7 @@
     if (!P.off.includes('ls') && (P.tu || P.gt)) n += fin(ygTest('ls:' + sl.date)) ? 0 : 1;
     if (!P.off.includes('lw') && P.days) n += fin(ygTest('lw:' + sl.date)) ? 0 : 1;
     n += m3wDays(P).filter((x) => !m3wGot(x) && !cdOk('cl:m3w:' + x.k)).length;
-    n += (P.mx || []).filter((k) => M3X[k] && !(S.m3x || {})[k] && !cdOk('cl:m3x:' + k)).length;
+    n += (P.mx || []).filter((k) => M3X[k] && !mxDn(k)).length + rddCls(sl.date).filter((x) => !x.dn).length;
     for (const u of (P.tx || []).map((id) => NXU[id]).filter(Boolean)) n += stLessons(u).filter((L) => L.rd && (!P.tp[u.id] || P.tp[u.id].includes(L.pi)) && !nxS().a[stLRead(u, L)] && !cdOk(`cl:rd:${u.id}:${L.k}`)).length;
     return n;
   }
@@ -10678,7 +10685,7 @@
     // 12/22 «항목을 5개로 · 하나에 5개를 다 넣는 게 아니라» → 매3영은 지문 하나가 한 줄 (m3.html 유형별 법칙 화면)
     const mwRow = (x) => { const r = m3wGot(x), dn = !!r || cdOk('cl:m3w:' + x.k); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:m3w:${x.k}"><div class="ico">${ic(dn ? 'ok' : 'books')}</div><div class="body"><div class="t">매3영 Day ${x.d} 단어 시험</div><div class="d">${x.Ls.join('·')} 지문 단어 ${m3wQs(x.d, x.Ls).length}개 · 목록 보고 → 시험</div></div>${r ? `<b class="num">${r.ok} / ${r.n}</b>` : '<span class="chev"></span>'}</div>`; }, mwD = m3wDays(P);
     const mxRows = (P.mx || []).filter((k) => M3X[k]).map((k, i, A) => { const mw = i && M3X[A[i - 1]].d === M3X[k].d ? null : mwD.find((x) => x.d === M3X[k].d); return (mw ? mwRow(mw) : '') + mxRow1(k); }).join('');
-    function mxRow1(k) { const X = M3X[k], dn = !!(S.m3x || {})[k] || cdOk('cl:m3x:' + k); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:m3x:${esc(k)}"><div class="ico">${ic(dn ? 'ok' : '1f4c5')}</div><div class="body"><div class="t">매3영 Day ${X.d} ${X.L} · ${X.nm}</div><div class="d">${dn ? '다 풀었어요' : X.sub}</div></div><span class="chev"></span></div>`; }
+    function mxRow1(k) { const X = M3X[k], dn = mxDn(k); return `<div class="li btnlike ${dn ? 'is-done' : ''}" data-task="cl:m3x:${esc(k)}"><div class="ico">${ic(dn ? 'ok' : 'eng')}</div><div class="body"><div class="t">매3영 Day ${X.d} ${X.L} · ${X.nm}</div><div class="d">${dn ? '다 풀었어요' : X.sub}</div></div><span class="chev"></span></div>`; }
     const step = (k, h, sub, body) => `<div class="cl-st"><div class="cl-st-h"><i>${k}</i><b>${h}</b>${sub ? `<span class="tiny">${sub}</span>` : ''}</div>${body}</div>`;
     const grRows = (P.gr || []).map((id) => NXU[id]).filter(Boolean).map((u) => { const L = stLessons(u).find((x) => x.nk === 'grammar'); if (!L) return '';
       const ts = Object.keys(u.tsec || {}).filter((p) => u.tsec[p] === L.k && NXSETS[`${u.id}:${p}`]).map((p) => NXSETS[`${u.id}:${p}`]), qs = [L.q, ...ts.map((x) => x.id)].filter(Boolean).flatMap((x) => NXSETS[x].qs), dn = qs.filter((q) => nxS().a[q.i]).length, done = (qs.length && dn >= qs.length && !!nxS().a[stLRead(u, L)]) || cdOk(`cl:gr:${u.id}:${L.k}`);
@@ -10687,6 +10694,7 @@
     const txRows = (P.tx || []).map((id) => NXU[id]).filter(Boolean).map((u) => { const L = stLessons(u).find((x) => x.nk === 'reading'); if (!L) return '';
       const qs = [L.c, L.q].filter(Boolean).flatMap((x) => NXSETS[x].qs), dn = qs.filter((q) => nxS().a[q.i]).length, done = (qs.length && dn >= qs.length && !!nxS().a[stLRead(u, L)]) || cdOk(`cl:gr:${u.id}:${L.k}`);
       return `<div class="li btnlike ${done ? 'is-done' : ''}" data-task="cl:gr:${esc(u.id)}:${L.k}"><div class="ico">${ic(done ? 'ok' : 'eng')}</div><div class="body"><div class="t">내신 ${esc(u.code || u.id)} 본문 · 읽기 + 문제 ${qs.length}개</div><div class="d">${esc(u.rtitle || u.title || '')}${dn && !done ? ` · ${dn}/${qs.length} 풀었어요` : ''}</div></div><span class="chev"></span></div>`; }).join('');
+    const rcRows = rddCls(sl.date).map(({ it, key, ix, dn }) => `<div class="li btnlike ${dn ? 'is-done' : ''}" data-rdcls="${key}" data-rdix="${ix}"><div class="ico">${ic(dn ? 'ok' : 'books')}</div><div class="body"><div class="t">마더텅 고1 독해 · ${RDD_NM[key]} ${String(it.no).padStart(2, '0')}번</div><div class="d">단계 풀이 · ${esc(it.src || '')}</div></div><span class="chev"></span></div>`).join('');
     const CS = ygCls(sl.date, P), canC = sl.open || ROLE_T;
     const crow = (x, icn) => { const g = nxProg(x), L0 = nxLast(x.id), man = !(L0 && g.d >= g.n) && cdOk('nx:' + x.id), L = man ? { ok: 0, n: 0, ms: 0 } : L0, fin = (L0 && g.d >= g.n) || man;
       return `<div class="li ${canC ? 'btnlike' : 'is-lock'} ${fin ? 'is-done' : ''}" ${canC ? `data-nx="${esc(x.id)}"` : 'aria-disabled="true"'}><div class="ico">${ic(fin ? 'ok' : canC ? icn : '1f512')}</div><div class="body"><div class="t">${esc(x.title)}</div><div class="d">${fin ? `${nxTime(L.ms) ? '걸린 시간 ' + nxTime(L.ms) : '다 했어요'}` : g.d ? `${g.d} / ${g.n} 했어요 · 이어서` : esc(x.sub)}</div></div>${fin ? (man ? '<span class="tag">수업에서 했어요</span>' : `<b class="num">${L.ok} / ${L.n}</b>`) : canC ? '<span class="chev"></span>' : ''}</div>`; };
@@ -10695,7 +10703,7 @@
     if (rdRows.length) CS.tx = [];
     const wsH = `<div class="eyebrow" style="margin:4px 0 6px">학교 학습지 · 수업 시간에 같이 풀어요</div>${CS.ws.map((x) => crow(x, 'memo').replace(' data-nx=', ' data-nxpaper="1" data-nx=')).join('')}<div style="height:10px"></div>`;
     const clsRows = CS.sq.length || CS.rqa.length || CS.gr.length || CS.tx.length || CS.rq.length || CS.ws.length || rdRows.length ? `${CS.sq.map((G) => `<div class="eyebrow" style="margin:4px 0 6px">${esc(G.h)}</div>${G.xs.map((x) => crow(x, /기출/.test(x.title) ? 'pencil' : 'memo').replace(' data-nx=', ' data-nxpaper="1" data-nx=')).join('')}<div style="height:10px"></div>`).join('')}${CS.rqa.length ? `<div class="eyebrow" style="margin:4px 0 6px">지난 수업에서 못 한 것 · 먼저 해요</div>${CS.rqa.map((x) => crow(x, 'eng')).join('')}<div style="height:10px"></div>` : ''}${CS.ws.length && !P.wsLast ? wsH : ''}${CS.gr.length ? `<div class="eyebrow" style="margin:4px 0 6px">문법 · 개념 복습하고 단계별로 다시 풀기</div>${CS.gr.map((x) => crow(x, 'pencil')).join('')}` : ''}${rdRows.length ? `<div class="eyebrow" style="margin:14px 0 6px">본문 · 문장 분석하고 필기</div>${rdRows.join('')}` : CS.tx.length ? `<div class="eyebrow" style="margin:14px 0 6px">본문 · 필기하고 외우기</div>${CS.tx.map((x) => crow(x, 'eng')).join('')}` : ''}${CS.rq.length ? `<div class="eyebrow" style="margin:14px 0 6px">본문 · 학교 시험 꼴 문제</div>${CS.rq.map((x) => crow(x, 'eng')).join('')}` : ''}${CS.ws.length && P.wsLast ? '<div style="height:14px"></div>' + wsH : ''}` : '';
-    const B = { h1: P.tu || P.gt || P.lt.length ? '수업 전 시험' : '단어 시험', tests: `<div class="list">${CS.lt.map((x) => crow(x, 'books')).join('')}${!P.off.includes('ls') && (P.tu || P.gt || nxS().lq['ls:' + sl.date]) ? row('ls', P.gt ? '문법 시험' : '천일문 시험') : ''}${P.off.includes('lw') ? '' : row('lw', '단어 시험')}</div>`, items: chRows || m3Rows || mxRows || clsRows || grRows || txRows ? `<div class="list">${chRows}${m3Rows}${mxRows}${clsRows || txRows + grRows}</div>` : '', sub2: '누르면 그 단원이 열려요' };
+    const B = { h1: P.tu || P.gt || P.lt.length ? '수업 전 시험' : '단어 시험', tests: `<div class="list">${CS.lt.map((x) => crow(x, 'books')).join('')}${!P.off.includes('ls') && (P.tu || P.gt || nxS().lq['ls:' + sl.date]) ? row('ls', P.gt ? '문법 시험' : '천일문 시험') : ''}${P.off.includes('lw') ? '' : row('lw', '단어 시험')}</div>`, items: chRows || m3Rows || mxRows || rcRows || clsRows || grRows || txRows ? `<div class="list">${chRows}${m3Rows}${mxRows}${rcRows}${clsRows || txRows + grRows}</div>` : '', sub2: '누르면 그 단원이 열려요' };
     if (bare) return B;
     return `<section class="card c6 jw-cl yg-cl"><div class="card-h"><h2>${ic('cal')} ${when} 수업</h2><span class="tag ${sl.open ? 'blue' : ''}">${sl.open ? '수업 중' : `${esc(timeKo(sl.time) || '')} 시작`}</span></div>
       ${B.tests === '<div class="list"></div>' ? '' : step(1, B.h1, '점수는 리포트로 가요', B.tests)}
@@ -10711,7 +10719,7 @@
     for (let k = 0; k < first; k++) cells.push('<i class="yc-pad"></i>');
     for (let dd = 1; dd <= nd; dd++) { const d = `${ym}-${String(dd).padStart(2, '0')}`, done = L.some((l) => l.date === d && lsnDone(l)), plan = up.some((x) => x.date === d); const st = done || (has(d) && d < t) ? 'done' : plan ? (d === t ? 'today' : 'plan') : ''; cells.push(`<button type="button" class="yc-d ${st} ${d === t ? 'is-t' : ''} ${d === sel ? 'sel' : ''}" data-cld="${d}"><b class="num">${dd}</b>${st ? `<small>${st === 'done' ? '수업' : st === 'today' ? '오늘 수업' : '예정'}</small>` : ''}</button>`); }
     const pm = addD(ym + '-01', -1).slice(0, 7), nm = addD(ym + '-28', 7).slice(0, 7);
-    const l = L.find((x) => x.date === sel && lsnDone(x)), ls = l ? lines(l.lesson) : [], un = l ? (l.units || []).map((no) => { const u = cuByNo(no); return u ? `천일문 Unit ${u.unit} ${u.title || ''}`.trim() : ''; }).filter(Boolean) : [];
+    const l = L.find((x) => x.date === sel && lsnDone(x)), ls = l ? (lines(l.lesson).length ? lines(l.lesson) : lsAuto(l).filter((x) => !nxS().done.some((z) => String(z.id).includes(sel) && String(z.title || '').replace(/^\d+\/\d+ /, '') === x))) : [], un = l ? (l.units || []).map((no) => { const u = cuByNo(no); return u ? `천일문 Unit ${u.unit} ${u.title || ''}`.trim() : ''; }).filter(Boolean) : [];
     const tests = nxS().done.filter((x) => x.kind === 'lesson' && x.id.slice(3) === sel).filter((x, i, A) => A.map((z) => z.id).lastIndexOf(x.id) === i);
     // 11/9 지난 수업은 수업 기록 한 곳에서만 (계획 표는 빼요) · 시험은 실제로 본 결과 줄, 범위는 그 시험에서 · 기록 속 같은 시험 줄은 결과가 있으면 빼요
     //      예정 수업은 왼쪽 수업 카드와 같은 함수에서 같은 줄 (수업 전 시험 + 수업에서 할 것)
@@ -10797,10 +10805,13 @@
   // 12/22 «단어 모달로 하면 안 돼, 새로운 페이지로 다른 것처럼. 매3영 하는 것처럼 리스트 먼저» → 창(시트)을 없애고 매3영 단어 틀(목록 → 시험 → 틀린 단어 다시 → 결과)로
   function wmOpen(d, hid) {
     const DS = (Array.isArray(d) ? d : String(d).split(',')).map(Number), W0 = WMW.filter((w) => DS.includes(+w.day));
+    wmOpenW(W0, 'wm:' + DS.join(','), `${WM_BOOK} Day ${DS.join('·')}`, () => { const H = hid && (S.hw || []).find((x) => x.id === hid); if (H && !H.done) { H.done = true; H.doneAt = Date.now(); save('hw'); } });
+  }
+  function wmOpenW(W0, key, nm, done) {
     const W = W0.map((w) => { const ko = [...new Set(WMW.filter((x) => +x.day === +w.day && x.ko !== w.ko).map((x) => x.ko))], ch = sshuffle([w.ko, ...sshuffle(ko, 'wmx:' + w.en).slice(0, 3)], 'wmy:' + w.en); return { lt: String(w.day), en: w.en, ko: w.ko, w, q: { q: w.en, ch, a: ch.indexOf(w.ko) } }; });
-    m3wOpen('wm:' + DS.join(','), { W, Ls: DS.map(String), nm: `${WM_BOOK} Day ${DS.join('·')}`, gr: (lt) => `Day ${lt}`, fin: (M0) => {
+    m3wOpen(key, { W, Ls: [...new Set(W0.map((w) => String(w.day)))], nm, gr: (lt) => `Day ${lt}`, fin: (M0) => {
       for (const x of M0) addWrong('word:' + x.en, { src: 'word', subj: 'eng', subjName: '영어', area: '단어', sub: `${x.en} · ${x.ko}`, word: x.w }); if (M0.length) save('wrong');
-      const H = hid && (S.hw || []).find((x) => x.id === hid); if (H && !H.done) { H.done = true; H.doneAt = Date.now(); save('hw'); } } });
+      done(); } });
   }
   // 잠긴 시험은 열릴 시간이 되면 저절로 열려요 (시험 탭을 보고 있을 때만 다시 그려요)
   let nxK = '';
@@ -10853,6 +10864,8 @@
     return (STL[u.id] = out);
   }
   const stLRead = (u, L) => (L.rd ? `${u.id}:rdfin${L.pi}` : `${u.id}:n${L.k}`);
+  // 12/23 단어·문제를 안 풀고 문장 구조만 봐도 「다 풀었어요 0/11」이 뜨던 것 → 안 푼 것이 있으면 그쪽으로 데려가요 (문장 구조 숙제·복습은 빼고)
+  const stLeftSet = (u, L) => (UI.m3rv || (UI.m3sHw && UI.m3sHw === UI.stOnly) ? null : [L.c, L.q].filter(Boolean).find((id) => NXSETS[id] && !NXSETS[id].qs.every((q) => nxS().a[q.i])) || null);
   const stLDone = (u, L) => !!nxS().a[stLRead(u, L)] && [L.c, L.q].filter(Boolean).every((id) => NXSETS[id].qs.every((q) => nxS().a[q.i]));
   const stLNext = (u, L) => (L.m3 ? (L.c && NXSETS[L.c].qs.some((q) => !nxS().a[q.i]) ? 'c' : L.q && NXSETS[L.q].qs.some((q) => !nxS().a[q.i]) ? 'q' : 'n') : !nxS().a[stLRead(u, L)] ? 'n' : L.c && NXSETS[L.c].qs.some((q) => !nxS().a[q.i]) ? 'c' : L.q && NXSETS[L.q].qs.some((q) => !nxS().a[q.i]) ? 'q' : 'n');
   // 단원 단계: 소주제 ①②③… (각각 개념 → 빈칸 → 문제) → 순서 맞추기 → 용어 → 기출. 매3영은 단어 → 문제들 → 지문·해석
@@ -11137,7 +11150,7 @@
     if (!YP_ON) return [];
     /* 11/15 선생님 «이런 거 정윤이 윤건이 둘 다 해 놔, 1회독 2회독 3회독 이런 라벨링 좋다»: 기말 계획 줄마다 몇 회독인지와 그 과목 그 회독이 끝나는 날 디데이 */
     const ypRd = (it) => (it.hd ? 2 : it.p === 'L' || it.p === 'Lh' ? 0 : 1), RDE = {}, rdEnd = (it) => { const k = it.subj + '#' + ypRd(it); if (!(k in RDE)) RDE[k] = YP.filter((x) => !x.id.startsWith('pp:') && x.subj === it.subj && ypRd(x) === ypRd(it)).reduce((m, x) => (x.day > m ? x.day : m), ''); return RDE[k]; };
-    return ypNow().map((it) => { const late = it.day < today(), dn = ypDone(it), g = nxProg(NXSETS[it.id]); const pl = it.id.startsWith('pp:mt') ? '기말 외우기' : it.id.startsWith('pp:') ? '매일 영어' : '기말 계획', rt = !dn && !it.id.startsWith('pp:') && rdEnd(it) ? [`${ypRd(it) + 1}회독 다 끝내는 날 ${ddTxt(rdEnd(it))}`, ''] : it.tg && !dn ? it.tg : null; return { k: it.id, tg: rt ? [rt] : [], icon: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: (it.id.startsWith('yp:') ? `${ypRd(it) + 1}회독 · ` : '') + it.title, d: dn ? `${pl} · 끝냈어요${ypTimeTxt(it)}${it.p === 'ch' ? '' : ` · ${g.ps ? `빈칸 ${g.ps[0]}/${g.ps[1]}개` : `${g.ok + g.fx}/${g.qn || g.n}`} 맞힘${g.fx && !g.ps ? ` · ${g.fx}개는 다시 풀어서 고침` : ''}`}` : `${late ? `<b>${md(it.day)} 몫 · 밀렸어요</b>` : `${pl} · 오늘 몫`} · ${g.d && !(NXSETS[it.id] || { qs: [] }).qs.every((q) => q.t === 'para') ? `${g.d}/${g.n} 풀었어요` : ypQn(it, g)}`.replace(/<[^>]+>/g, ''), done: dn, late }; });
+    return ypNow().map((it) => { const late = it.day < today(), dn = ypDone(it), g = nxProg(NXSETS[it.id]); const pl = it.id.startsWith('pp:mt') ? '기말 외우기' : it.id.startsWith('pp:') ? '매일 영어' : '기말 계획', rt = !dn && !it.id.startsWith('pp:') && rdEnd(it) ? [`${ypRd(it) + 1}회독 다 끝내는 날 ${ddTxt(rdEnd(it))}`, ''] : it.tg && !dn ? it.tg : null; return { k: it.id, tg: rt ? [rt] : [], icon: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: (it.id.startsWith('yp:') ? `${ypRd(it) + 1}회독 · ` : '') + it.title, d: dn ? `${pl} · 끝냈어요${ypTimeTxt(it)}${it.p === 'ch' ? '' : ` · ${g.ps ? `빈칸 ${g.ps[0]}/${g.ps[1]}개` : `${g.ok + g.fx}/${g.qn || g.n}`} 맞힘${g.fx && !g.ps ? ` · ${g.fx}개는 다시 풀어서 고침` : ''}`}` : `${late ? `<b>${md(it.day)} 몫</b> · ` : it.id.startsWith('pp:') ? '' : `${pl} · 오늘 몫 · `}${g.d && !(NXSETS[it.id] || { qs: [] }).qs.every((q) => q.t === 'para') ? `${g.d}/${g.n} 풀었어요` : ypQn(it, g)}`.replace(/<[^>]+>/g, ''), done: dn, late }; });
   }
   function ypLagRows(days, st0) {
     if (!YP_ON) return [];
@@ -11374,8 +11387,8 @@
     for (const q of qs) if (!NXQ[q.i]) NXQ[q.i] = { q, set: id };
     return (NXSETS[id] = { id, title: `${cuNm(no)} 헷갈리는 구문 판별`, sub: `${u.title} · ${qs.length}문제`, subj: 'eng', kind: 'core', qs });
   }
-  const coreSxN = (no) => { const u = coreU(no); return u ? u.sents.filter((s, i) => s.rep || (S.sxo || {})[`core-${no}:Unit ${u.no}:${i}`]).length : 0; };
-  const coreDone = (no) => { const u = coreU(no), s = coreSet(no); return !!u && coreSxN(no) >= u.sents.length && (!s || !!nxLast(s.id)); };
+  const coreSxN = (no) => { const u = coreU(no); return u ? u.sents.filter((s, i) => !s.rep && (S.sxo || {})[`core-${no}:Unit ${u.no}:${i}`]).length : 0; };
+  const coreDone = (no) => { const u = coreU(no), s = coreSet(no); return !!u && coreSxN(no) >= u.sents.filter((x) => !x.rep).length && (!s || !!nxLast(s.id)); };
   // 12/8 «가독성 · 내용은 그대로» → 책 설명 줄을 모양대로 나눠 보여 준다(글자는 안 바꿈)
   const coreK = (t) => esc(t).replace(/(^|[\s(<\[+])(S|V)(?=$|[\s)~>\]+,.])/g, (m, a, k) => `${a}<b class="core-k sx-${k}">${k}</b>`).replace(/&lt;(.+?)&gt;/g, '<span class="core-pat">&lt;$1&gt;</span>');
   const coreFRow = (x) => { const i = x.search(/ : |: /); if (i < 0 || i > 40) return `<div class="core-f"><b>${coreK(x)}</b></div>`; const j = x.indexOf(':', i); return `<div class="core-f"><b>${coreK(x.slice(0, j).trim())}</b><span>${coreK(x.slice(j + 1).trim())}</span></div>`; };
@@ -11395,7 +11408,7 @@
   }
   function coreRun() {
     const r = UI.run, no = r.unit, u = coreU(no); if (!u) return '<div class="qwrap"><p>준비 중이에요</p></div>';
-    const st = r.st || 'c', s = coreSet(no), L0 = s && nxLast(s.id), L = L0 && r.hwAt && (L0.at || 0) < r.hwAt ? null : L0, sxN = coreSxN(no), N = u.sents.length;
+    const st = r.st || 'c', s = coreSet(no), L0 = s && nxLast(s.id), L = L0 && r.hwAt && (L0.at || 0) < r.hwAt ? null : L0, sxN = coreSxN(no), N = u.sents.filter((x) => !x.rep).length;
     const seg = [['c', '① 개념'], ['sx', `② 구조분석 ${sxN >= N ? '✓' : `${sxN}/${N}`}`], ['q', `③ 판별${L ? ' ✓' : ''}`]];
     const head = `<div class="row between"><button class="btn sm" data-coreback type="button">‹ ${(UI.run && UI.run.cls) || (UI.hwRun && UI.hwRun.from === 'exam') ? '수업' : '숙제'}</button><span class="tiny">${u.bk} · Ch.${u.chN} ${esc(u.chT)}</span></div>
       <p class="eyebrow" style="margin:16px 0 4px">${ic('books')} ${u.bk}</p><h1 class="h1" style="margin:0 0 8px">Unit ${u.no} ${esc(u.title)}</h1>
@@ -11885,7 +11898,7 @@
       const words = sub === 'c' && W.length ? `<div class="m3w-tools"><span class="tiny">${UI.stHide ? '회색 칸을 누르면 뜻이 보여요' : '뜻을 가리고 떠올려 봐도 좋아요'}</span><button type="button" class="btn sm ${UI.stHide ? 'primary' : ''}" data-sthide aria-pressed="${!!UI.stHide}">${UI.stHide ? '뜻 다 보기' : '뜻 가리기'}</button></div><div class="m3w">${W.map((w) => `<div class="m3w-i"><b>${esc(w.en)}</b>${UI.stHide ? `<button type="button" class="st-k hid" data-stk>${esc(w.ko)}</button>` : `<span>${esc(w.ko)}</span>`}</div>`).join('')}</div>` : '';
       return `<section class="card st-sec m3-go"><div class="m3-hi">${gh(sub === 'c' ? 'focus' : 'peek', 'm3-gh')}<div><div class="st-kick">${esc(CL.t)} · ${esc(P.source || '')}</div><h2>${esc(say)}</h2><p class="sub">${sub === 'c' ? '다 외웠으면 뜻 고르기로 확인해요' : '다 풀면 문장 하나씩 구조를 봐요'}</p></div></div>${words}<button class="btn primary big block" data-nx="${esc(id)}" type="button">${g.d ? `이어서 하기 · ${g.d}/${g.n}` : sub === 'c' ? `다 외웠어요 · 뜻 고르기 ${g.n}개` : `문제 풀기 · ${g.n}문제`} ›</button></section>`; })() : '';
     const m3nx = CL && CL.m3 ? steps[sti + 1] : null;
-    const lnext = !CL || inner || (sub !== 'n' && !(CL.rd && sub === 'm')) ? '' : CL.rd ? `<div class="st-next">${nxS().a[stLRead(u, CL)] ? `<div class="row" style="gap:8px">${sub === 'm' ? '<button class="btn big" style="flex:1" data-stp="n" type="button">문장 보며 더 적기</button>' : '<button class="btn big" style="flex:1" data-stp="m" type="button">필기만 모아 보기</button>'}<button class="btn primary big" style="flex:1.4" data-stread type="button">${m3nx && m3nx.L ? `다음: ${esc(m3nx.L.m3)}` : '수업으로'} ›</button></div>` : `<div class="row" style="gap:8px"><button class="btn big" style="flex:1" data-stread type="button">${m3nx && m3nx.L ? `다음 ${esc(m3nx.L.m3)} 보기` : '수업으로'}</button><button class="btn primary big" style="flex:1.4" data-rdfin type="button">이 문단 필기 끝 ›</button></div>`}</div>` : CL.m3 ? `<div class="st-next"><button class="btn primary big block" data-stread type="button">${nxS().a[stLRead(u, CL)] ? '' : '다 봤어요 · '}${UI.stOnly === `${u.id}:${cur.k}` ? '숙제 끝내기' : `다음: ${esc(m3nx ? (m3nx.L ? `${m3nx.L.m3} 지문` : m3nx.name) : '끝')}`} ›</button></div>` : `<div class="st-next">${!nxS().a[stLRead(u, CL)] || CL.c || CL.q ? `<button class="btn primary big block" data-stread type="button">${nxS().a[stLRead(u, CL)] ? '' : '다 읽었어요 · '}다음: ${CL.c ? `빈칸 ${NXSETS[CL.c].qs.length}개` : CL.q ? `문제 ${NXSETS[CL.q].qs.length}개` : esc((nxt || {}).name || '')} ›</button>` : ''}</div>`;
+    const lnext = !CL || inner || (sub !== 'n' && !(CL.rd && sub === 'm')) ? '' : CL.rd ? `<div class="st-next">${nxS().a[stLRead(u, CL)] ? `<div class="row" style="gap:8px">${sub === 'm' ? '<button class="btn big" style="flex:1" data-stp="n" type="button">문장 보며 더 적기</button>' : '<button class="btn big" style="flex:1" data-stp="m" type="button">필기만 모아 보기</button>'}<button class="btn primary big" style="flex:1.4" data-stread type="button">${m3nx && m3nx.L ? `다음: ${esc(m3nx.L.m3)}` : '수업으로'} ›</button></div>` : `<div class="row" style="gap:8px"><button class="btn big" style="flex:1" data-stread type="button">${m3nx && m3nx.L ? `다음 ${esc(m3nx.L.m3)} 보기` : '수업으로'}</button><button class="btn primary big" style="flex:1.4" data-rdfin type="button">이 문단 필기 끝 ›</button></div>`}</div>` : CL.m3 ? `<div class="st-next"><button class="btn primary big block" data-stread type="button">${nxS().a[stLRead(u, CL)] ? '' : '다 봤어요 · '}${UI.stOnly === `${u.id}:${cur.k}` ? (stLeftSet(u, CL) ? `남은 ${stLeftSet(u, CL) === CL.c ? '단어' : '문제'} 풀러 가기` : '숙제 끝내기') : `다음: ${esc(m3nx ? (m3nx.L ? `${m3nx.L.m3} 지문` : m3nx.name) : '끝')}`} ›</button></div>` : `<div class="st-next">${!nxS().a[stLRead(u, CL)] || CL.c || CL.q ? `<button class="btn primary big block" data-stread type="button">${nxS().a[stLRead(u, CL)] ? '' : '다 읽었어요 · '}다음: ${CL.c ? `빈칸 ${NXSETS[CL.c].qs.length}개` : CL.q ? `문제 ${NXSETS[CL.q].qs.length}개` : esc((nxt || {}).name || '')} ›</button>` : ''}</div>`;
     const stOnly = (!!cur && UI.stOnly === `${u.id}:${cur.k}`) || (!!inner && UI.stOnly === `${u.id}:run`);  /* 11/4 «자기 해당 범위가 아니면 탭 옆에 해 놓지 말라고»: 문제를 풀 때도 그 단계만 */
     // 11/4 «숙제를 했는데 다 하면 B 지문으로 인도해, 숙제가 뭔지도 모르고 계속 하게 될 거라고» → 숙제로 연 지문은 끝나면 결과와 함께 마무리하고 숙제 목록으로
     // 11/4 «이건 다른 과목도 마찬가지»: 숙제로 연 단원은 과목 상관없이, 다 하면 결과 카드로 마무리 (다음 지문·단원으로 끌고 가지 않아요). 「다시 보기」로 내용을 다시 펼 수 있어요
@@ -11930,7 +11943,7 @@
       sheet(`<h2>${esc(L.m3)} 필기를 끝낼까요?</h2><p class="sub">필기 ${n}개를 남겼어요. 끝내도 다시 들어와서 더 적을 수 있어요</p><div class="row" style="gap:8px"><button class="btn big" style="flex:1" data-x type="button">더 할게요</button><button class="btn primary big" style="flex:1" id="rdfin-ok" type="button">끝냈어요</button></div>`, (el, close) => { $('#rdfin-ok', el).onclick = () => { nxS().a[stLRead(u, L)] = { ok: true, at: Date.now() }; save('nx'); close(); toast(`${L.m3} 필기 끝! 다음 숙제로 다시 떠올려요`); UI.stP = null; render(); window.scrollTo(0, 0); }; }); }));
     $$('[data-stread]').forEach((b) => (b.onclick = () => { const L = (stSteps(u).find((x) => x.k === UI.stT && x.L) || stSteps(u).find((x) => x.L && !stLDone(u, x.L)) || {}).L;
       if (L && L.rd) { const st = stSteps(u), nx = st[st.findIndex((x) => x.L === L) + 1]; if (nx && nx.L && nx.L.rd) return stKeep(() => { UI.stT = nx.k; UI.stP = null; render(); window.scrollTo(0, 0); }); return go('exam'); }
-      if (L && L.m3) { nxS().a[stLRead(u, L)] = nxS().a[stLRead(u, L)] || { ok: true, at: Date.now() }; save('nx'); if (UI.stOnly === `${u.id}:L${L.k}`) { UI.stDone = UI.stOnly; UI.stAgain = null; UI.stP = 'n'; render(); window.scrollTo(0, 0); return; } const st = stSteps(u), nx = st[st.findIndex((x) => x.L === L) + 1]; UI.stP = null; if (nx && nx.k === 'set') return stKeep(() => nxStart(nx.id, 'study', true)); return stKeep(() => { UI.stT = nx ? nx.k : UI.stT; render(); }); }
+      if (L && L.m3) { nxS().a[stLRead(u, L)] = nxS().a[stLRead(u, L)] || { ok: true, at: Date.now() }; save('nx'); if (UI.stOnly === `${u.id}:L${L.k}`) { const lf = stLeftSet(u, L); if (lf) { toast(lf === L.c ? '단어 문제가 남았어요. 이것까지 풀면 끝나요' : '문제가 남았어요. 이것까지 풀면 끝나요'); return stKeep(() => nxStart(lf, 'study', true)); } UI.stDone = UI.stOnly; UI.stAgain = null; UI.stP = 'n'; render(); window.scrollTo(0, 0); return; } const st = stSteps(u), nx = st[st.findIndex((x) => x.L === L) + 1]; UI.stP = null; if (nx && nx.k === 'set') return stKeep(() => nxStart(nx.id, 'study', true)); return stKeep(() => { UI.stT = nx ? nx.k : UI.stT; render(); }); }
       if (L) { nxS().a[stLRead(u, L)] = nxS().a[stLRead(u, L)] || { ok: true, at: Date.now() }; save('nx'); UI.stT = 'L' + L.k; UI.stP = null; const nx = L.c || L.q; if (nx) return stKeep(() => nxStart(nx, 'study', true)); return stKeep(() => render()); }
       nxS().a[stReadId(u)] = { ok: true, at: Date.now() }; save('nx'); const st = stSteps(u), nx = st[st.findIndex((x) => x.k === 'notes') + 1]; if (nx && nx.k === 'set') return stKeep(() => nxStart(nx.id, 'study', true)); stKeep(() => { UI.stT = nx ? nx.k : 'notes'; render(); }); }));
     $$('[data-ordre]').forEach((b) => (b.onclick = () => { (UI.stOrd = UI.stOrd || {})[b.dataset.ordre] = { got: [], miss: 0 }; const y = scrollY; render(); scrollTo(0, y); }));
@@ -12141,7 +12154,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612231057'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612231124'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -13187,7 +13200,7 @@
     const row = (x) => { const r = x.r; return `<div class="st-r">
       <div class="st-who">${sAv(r)}<div><b>${esc(r.name)}</b> <span class="tag">${esc(r.level || '')}</span>${r.edition === 'english' ? ' <span class="tag">말랑영어</span>' : ''}<small>${[`코드 ${esc(r.alias || '-')}`, x.lz.parent ? `리포트 ${esc(x.lz.parent)}` : '', loading(x) ? '불러오는 중' : '접속 ' + agoTxt(x.last)].filter(Boolean).join(' · ')}</small></div></div>
       <div class="st-c st-w"><small>${x.tutor ? '수업' : r.iv ? '준비' : '목표'}</small><b>${r.iv ? '수시 2차 면접 · 세종대 11/21' : sub(x)}</b></div>
-      <div class="st-c st-n"><small>오늘 숙제</small><b>${loading(x) ? '…' : (() => { const td = x.d && x.d.tdc; return td && td.d === today() ? (td.n ? `<span class="${td.k >= td.n ? 'blue' : ''}">${td.k}</span>/${td.n}개` : '쉬는 날') : x.last && atDay(x.last) === today() ? '앱 새로 열면 보여요' : '오늘 아직 안 열었어요'; })()}</b></div>
+      <div class="st-c st-n"><small>오늘 숙제</small><b>${loading(x) ? '…' : (() => { const td = x.d && x.d.tdc; return td && td.d === today() ? (td.n ? `<span class="${td.k >= td.n ? 'blue' : ''}">${td.k}</span>/${td.n}개` : '쉬는 날') : x.last && atDay(x.last) === today() ? '집계 전' : '아직 안 옴'; })()}</b></div>
       <div class="st-act">${hasRep(x) ? `<button class="btn sm primary" data-dl="${esc(r.name)}" type="button">리포트</button>` : '<button class="btn sm primary" type="button" tabindex="-1" aria-hidden="true" style="visibility:hidden">리포트</button>'}<button class="btn sm soft" data-dh="${esc(r.name)}" type="button">숙제</button><button class="btn sm" data-dgo="${esc(r.name)}|peek" type="button">화면 보기</button></div></div>`; };
     return `<h1 class="h1">학생</h1><p class="sub">코드는 학생이 처음 들어올 때 넣는 번호예요</p><section class="card st-l">${info.map(row).join('')}</section>`;
   }
@@ -13480,8 +13493,17 @@
   const lsCut = (x) => { let s = String(x || ''), p; do { p = s; s = s.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, (m) => (/[가-힣]/.test(m) ? '' : m)); } while (s !== p); s = s.replace(/\s*\([^()]*$/, (m) => (/[가-힣]/.test(m) ? '' : m)); return s.split(/:\s/)[0].replace(/\s*…\s*$/, '').replace(/\s{2,}/g, ' ').trim(); };
   const lsIc = (x) => (/단어|워드/.test(x) ? 'books' : /시험|테스트|test/i.test(x) ? 'score' : /에세이|쓰기|작문|라이팅/.test(x) ? 'write' : /지문|독해|매3영|기사|읽/.test(x) ? 'news' : /천일문|문장|unit|ch\./i.test(x) ? 'eng' : 'pencil');
   const LS_CK = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // 12/23 수업 기록에 글이 없으면 그날 실제로 한 것으로 채워요 (천일문 유닛 · 매3영 지문 · 단어 시험 · 그날 푼 시험)
+  function lsAuto(L) {
+    if (!L) return []; const w = lines(L.lesson); if (w.length) return w; const d = L.date, out = [], us = new Set((L.units || []).map(Number)), J = (S.jwt || {})[d] || {};
+    if (U.who === '윤건' && d >= '2026-12-22') { const g = ygClsDone(S, d), B = {}; g.u.forEach((k) => us.add(k)); for (const k of g.m) if (M3X[k]) (B[M3X[k].d] = B[M3X[k].d] || []).push(k); for (const k of Object.keys(B)) out.push(`매3영 Day ${k} ${M3X[B[k][0]].nm} ${B[k].map((x) => M3X[x].L).join('·')} 지문`); }
+    else (J.cu || []).map(Number).filter((k) => jwUDone(k)).forEach((k) => us.add(k));
+    const A = [...us].map(cuByNo).filter(Boolean).map((u) => `천일문 Unit ${u.unit} ${u.title || ''}`.trim());
+    for (const x of nxS().done.filter((x) => new RegExp(`^l[csw]:${d}(:|$)`).test(String(x.id))).filter((x, i, a) => a.map((z) => z.id).lastIndexOf(x.id) === i)) out.push(String(x.title || '').replace(/^\d+\/\d+ /, ''));
+    return [...A, ...out];
+  }
   function lsSum(L, tk, ym) {
-    const did = L ? lines(L.lesson) : [], hwT = L ? lines(L.hw) : [], dn = tk.filter((t) => t.done).length, left = tk.length - dn;
+    const did = lsAuto(L), hwT = L ? lines(L.hw) : [], dn = tk.filter((t) => t.done).length, left = tk.length - dn;
     const cnt = MONTHLY ? `${+ym.slice(5)}월 ${lsnMonthN(lsnSorted(), ym) + (+((LS0.monthSeed || {})[ym]) || 0)}회` : L && L.nth ? `${esc(L.nth)}회차` : '';
     const row = (x, k) => `<div class="ls-row"><span class="ico">${ic(k || lsIc(lsCut(x)))}</span><span class="ls-tx">${esc(lsCut(x))}</span></div>`;
     const a = L ? `<div class="ls-sec"><div class="ls-sec-h"><b>지난 수업</b><span class="tiny">${esc(md(L.date))} ${esc(wdName(L.date))}${L.book ? ' · ' + esc(L.book) : ''}</span>${cnt ? `<span class="tag">${cnt}</span>` : ''}</div>${did.length ? `<div class="ls-rows">${did.map((x) => row(x)).join('')}</div>` : ''}</div>` : '';
@@ -13928,12 +13950,21 @@
     main.insertAdjacentHTML('beforeend', `<div class="skel-ov" aria-hidden="true">${bars.join('')}</div>`);
   }
   // 폰·브라우저 뒤로가기: 문제 화면에 들어가거나 홈에서 다른 탭으로 가면 기록을 하나 쌓고, 뒤로가기는 한 칸씩 빠져나와요 (10/27 주아가 폰에서 뒤로가기가 안 됐어요)
-  const navAt = () => (UI.run ? 'run' : UI.tab);
+  const navAt = () => (UI.run || UI.lib || UI.stOnly || UI.clRun ? 'run' : UI.tab);
   // 11/8 «개념만 설명하고 숙제로 내자 하고 나왔는데도 줄이 안 남아. 뒤로 가기 하면 이 과 했는지 묻고, 했다면 줄 쳐 줘»
   function cuLeaveNo() { return null; /* 11/29 수업 항목 전부 clLeave 로 */ const R = UI.run; if (!R || R.kind !== 'unit' || R.back !== 'exam' || TEACHER) return null; const u = CH_UNITS[R.ref]; if (!u || cuMan(+u.unit)) return null; const st = (S.eng.ua || {})[uKey(u)] || {}, ids = qIds(u); return ids.length && ids.every((k) => st[k]) ? null : +u.unit; }
   function cuLeaveAsk(no) { if (!no) return; const u = cuByNo(no); setTimeout(() => sheet(`<h2>Unit ${no} 수업에서 했어요?</h2><p class="sub">${esc((u && u.title) || '')}<br>문제를 다 안 풀었어도 수업에서 나갔으면 「했어요」를 눌러요. 수업 목록에 줄이 그어져요</p><div class="pm-btns"><button class="btn big" id="cl-no" type="button">아직이요</button><button class="btn primary big" id="cl-yes" type="button">했어요</button></div>`, (el, close) => { $('#cl-no', el).onclick = close; $('#cl-yes', el).onclick = () => { S.cuMan = S.cuMan || {}; S.cuMan[no] = { at: Date.now() }; save('cuMan'); close(); render(); toast(`Unit ${no} 했어요`); }; }), 80); }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.qwrap [data-go="exam"]'); if (!b) return; const no = cuLeaveNo(); if (no) cuLeaveAsk(no); }, true);
-  window.addEventListener('popstate', () => { const cuNo = cuLeaveNo(); if (cuNo) cuLeaveAsk(cuNo); render.pop = 1; if (UI.run) UI.run = null; else if (UI.tab !== 'home' && !TEACHER) UI.tab = 'home'; render(); window.scrollTo(0, 0); });
+  // 12/23 «들어온 길로 돌아갈 수 없다던지»: 브라우저 뒤로 가기도 화면의 「‹」와 똑같이. 창이 떠 있으면 창만 닫고, 문제 화면이면 그 화면의 돌아가기를 눌러요
+  // 어제나 지난 날을 보다가 위쪽 「숙제」를 누르면 오늘로 돌아와요
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#tabs-top [data-go="hw"], #tabs-bottom [data-go="hw"]'); if (b && UI.tab === 'hw' && !UI.run && !UI.lib && (UI.dayOff || UI.hwDay)) { UI.dayOff = 0; UI.hwDay = null; } }, true);
+  const ovTop = () => { const L = [...document.querySelectorAll('body > .rdx-ov, body > .snu-ov, .sheet')].filter((x) => x.isConnected && x.getBoundingClientRect().height > 0); return L[L.length - 1] || null; };
+  const ovShut = (o) => { const x = o.querySelector('.snu-x, .sh-back, .sh-x'); if (x) x.click(); else { o.remove(); document.body.style.overflow = ''; } };
+  new MutationObserver((M) => { if (M.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && /(^| )(rdx-ov|snu-ov)( |$)/.test(n.className))) && !(history.state && history.state.ov)) try { history.pushState({ ov: 1 }, ''); } catch (e) {} }).observe(document.body, { childList: true });
+  window.addEventListener('popstate', () => { const o = ovTop(); if (o) { ovShut(o); if (o.classList.contains('sheet')) try { history.pushState({ mu: navAt() }, ''); } catch (e) {} return; }
+    render.pop = 1;
+    if (UI.run || UI.lib || UI.stOnly || UI.clRun) { const b = $$('main button').find((x) => /^‹ (숙제|수업|목록|오답|홈|공부)/.test(x.textContent.trim()) && x.getBoundingClientRect().height > 0); if (b) { b.click(); render.pop = 0; window.scrollTo(0, 0); return; } }
+    if (UI.run) UI.run = null; else if (UI.lib || UI.stOnly || UI.clRun) { go(UI.clRun ? 'exam' : 'hw'); return; } else if (UI.tab !== 'home' && !TEACHER) UI.tab = 'home'; render(); window.scrollTo(0, 0); });
   // 11/8 «뭔가 다 했으면 다 했어요 하고 목록으로» → 숙제·수업 칸으로 연 공부가 끝나는 순간 축하하고 열었던 목록으로 돌아가요
   function hwRunFin() {
     const R = UI.hwRun; if (!R || !UI.run) { if (R && !UI.run) UI.hwRun = null; return; }
@@ -14083,7 +14114,7 @@
     if (k.startsWith('nx:')) return !!(R && R.id === k.slice(3));
     if (k.startsWith('hw:')) return !!(R || (UI.hwRun && UI.hwRun.id === k.slice(3)));
     return !!R; }
-  function clDoneNow(it) { const k = it.k; if (cdOk(k)) return true; if (k.startsWith('cl:m3w:')) return !!(S.m3w || {})[k.slice(7)]; if (k.startsWith('cl:m3x:')) return !!(S.m3x || {})[k.slice(7)]; if (k.startsWith('cl:cr:')) return !!nxLast('core4:' + k.slice(6)); if (k.startsWith('cl:md:')) { const [, , key, ix] = k.split(':'), x = RDM.item(key, +ix), st = x && RDM.st(x.id); return !!(st && st.pick != null); }
+  function clDoneNow(it) { const k = it.k; if (cdOk(k)) return true; if (k.startsWith('cl:m3w:')) return !!(S.m3w || {})[k.slice(7)]; if (k.startsWith('cl:m3x:')) return mxDn(k.slice(7)); if (k.startsWith('cl:cr:')) return !!nxLast('core4:' + k.slice(6)); if (k.startsWith('cl:md:')) { const [, , key, ix] = k.split(':'), x = RDM.item(key, +ix), st = x && RDM.st(x.id); return !!(st && st.pick != null); }
     const row = UI.tab === 'exam' && !UI.run ? $(k.startsWith('nx:') ? `main [data-nx="${CSS.escape(k.slice(3))}"]` : k.startsWith('hw:') ? `main [data-hwopen="${CSS.escape(k.slice(3))}"]` : `main [data-task="${CSS.escape(k)}"]`) : null;
     if (row) return row.classList.contains('is-done');
     if (k.startsWith('cl:ch:')) return jwUDone(+k.slice(6));
@@ -14218,14 +14249,14 @@
     const L = YP.filter((x) => x.m3h && (x.day === it0.day || (x.day < today() && !ypDone(x) && it0.day <= today()))).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.id < b.id ? -1 : 1));
     const u = NXU[it0.unit] || {}, days = [...new Set(L.map((x) => (NXU[x.unit] || {}).no))].filter(Boolean), titles = [...new Set(L.map((x) => (NXU[x.unit] || {}).title))].filter(Boolean);
     const src = (x) => { const U0 = NXU[x.unit], lt = (String(x.title).match(/ ([A-G]) 지문/) || [])[1], ps = U0 && (U0.notes.passages || []).find((p) => p.letter === lt); return ps && ps.source ? String(ps.source) : ''; };
-    const nx = L.find((x) => !ypDone(x)) || L[0];
+    const nx = (!ypDone(it0) && it0) || L.find((x) => !ypDone(x)) || L[0];
     const ov = document.createElement('div'); ov.className = 'rdx rdx-ov';
     const close = () => { ov.remove(); document.body.style.overflow = ''; };
     ov.innerHTML = `<div class="rdx-w"><div class="rdx-c">
         <div class="rdm3c"><img src="assets/mae3/logo.png" alt="매3영"><div><span class="m3e">고1 · 학력평가 기출</span><b>Day ${days.join('·')}</b><span class="m3n">${esc(titles.join(' · '))}</span></div></div>
         <p class="rdx-eb">수업 뒤 남은 지문 숙제</p>
         <h1 class="rdx-h">오늘은 남은 지문 ${L.length}개를 풀어요</h1>
-        <div class="rdx-d">수업에서 <b>A~C 지문</b>을 같이 풀었어요. 남은 지문은 혼자 풀어요. 지문마다 <b>단어 → 문제 → 문장 구조</b> 순서예요.</div>
+        <div class="rdx-d">수업에서 못 푼 지문을 혼자 풀어요. 지문마다 <b>단어 → 문제 → 문장 구조</b> 순서예요.</div>
         <p class="rdx-m">다음 수업 전까지 · 지문 하나에 10분쯤</p>
         <button type="button" class="rdx-go" data-m3go="${esc(nx.id)}">${L.every(ypDone) ? '다 풀었어요 · 숙제 목록으로' : L.some(ypDone) ? '이어서 풀기' : '시작해 볼까요'}</button>
       </div><ol class="rdx-plan">${L.map((x) => { const dn = ypDone(x), now = x === nx && !dn, U0 = NXU[x.unit] || {}; return `<li class="${now ? 'now' : ''} ${dn ? 'did' : ''}"><button type="button" data-m3go="${esc(x.id)}"><span class="pn">${dn ? '✓' : (String(x.title).match(/ ([A-G]) 지문/) || [])[1] || ''}</span><div><span class="pd">Day ${U0.no} · ${esc(U0.title || '')}${dn ? ' · 다 풀었어요' : now ? ' · 지금 풀 지문' : ''}</span><b>${esc(src(x) || x.title)}</b></div></button></li>`; }).join('')}</ol></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
@@ -14241,7 +14272,7 @@
     if (k === 'wrong') { const q = todayWr(); if (WR_CAP && q.length) { let lk = 0; try { lk = wrLeftOthers(todayTasks().tasks); } catch (e) {} if (lk) { toast(`숙제 ${lk}개를 다 끝내면 풀어요`); return; } } if (q.length) { UI.tab = 'hw'; UI.run = { kind: 'retry', id: q[0], queue: q.slice(1), back: 'hw' }; render(); window.scrollTo(0, 0); } else go('wrong'); return; }
     if (k.startsWith('wq:')) return wqOpen(k.slice(3));
     if (k.startsWith('cl:m3w:')) return m3wOpen(k.slice(7));
-    if (k.startsWith('cl:m3x:')) return m3xOpen(k.slice(7));
+    if (k.startsWith('cl:m3x:')) { const x = mxL(k.slice(7)); if (!x) return m3xOpen(k.slice(7)); if (!x.L) return; UI.run = null; UI.stS = 'm3'; UI.stU = x.u.id; UI.stT = 'L' + x.L.k; UI.stP = null; UI.stV = 'unit'; UI.stDone = null; go('study'); UI.clRun = 1; UI.clSeq = [x.L.c, x.L.q].filter(Boolean); render(); window.scrollTo(0, 0); return; }
     if (k.startsWith('cl:mq:mm:')) { const m = jwMq(k.slice(6)); if (m) nxStart(m.s.id, 'exam'); return; }
     if (k.startsWith('cl:mq:')) { const [mid, kk] = [k.slice(6, k.lastIndexOf(':')), +k.slice(k.lastIndexOf(':') + 1)], mk = (NXD.mocks || []).find((m) => m.id === mid); if (mk && mqSet(mk, kk)) nxStart(`mq:${mid}:${kk}`, 'exam'); return; }
     if (k.startsWith('cl:hd:')) { if (hdSet(+k.slice(6))) nxStart('hd:' + k.slice(6), 'exam'); return; }
@@ -14253,7 +14284,7 @@
     if (k.startsWith('cl:ch:')) { const i = CH_UNITS.findIndex((x) => String(x.unit) === k.slice(6)); if (i < 0) return; UI.tab = 'exam'; UI.run = { kind: 'unit', ref: i, back: 'exam' }; render(); window.scrollTo(0, 0); return; }
     if (k.startsWith('pp:ch:')) { const i = CH_UNITS.findIndex((x) => String(x.unit) === k.slice(6)); if (i < 0) return; UI.tab = 'hw'; UI.run = { kind: 'unit', ref: i, back: 'hw' }; render(); window.scrollTo(0, 0); return; }
     if (k.startsWith('pp:memo:')) return memoReview(k.slice(8));
-    if (k.startsWith('pp:wm:')) { const it = YP.find((x) => x.id === k); if (it) wqGo({ title: it.title, sub: `${md(it.test)} 단어 시험 준비`, M: it.words.map((w) => ({ en: w.en, ko: w.ko, day: w.day })), key: 'wm:' + k.slice(6), store: 'nx' }); return; }
+    if (k.startsWith('pp:wm:')) { const it = YP.find((x) => x.id === k); if (it) wmOpenW(it.words, k.slice(3), String(it.title).replace(/^단어 외우기 · /, ''), () => { nxS().a[k.slice(3)] = { ok: true, at: Date.now() }; save('nx'); }); return; }
     if (k.startsWith('yp:') || k.startsWith('pp:')) { const ys = NXSETS[k]; if (ys && ys.nav) { const u = NXU[ys.unit]; UI.stS = u.subj; UI.stU = u.id; UI.stT = ys.nav; UI.stP = ys.rv ? 'n' : null; UI.stV = 'unit'; go('study'); UI.stOnly = u.id + ':' + ys.nav; UI.m3rv = ys.rv ? ys.qs[0].i : null; render(); const m = $('.st-main'); if (m) m.scrollIntoView({ block: 'start' }); return; } { const ys = NXSETS[k]; const uu = ys && NXU[ys.unit]; UI.stOnly = null; if (uu) { UI.stS = uu.subj; UI.stU = uu.id; } nxStart(k, uu ? 'study' : 'hw'); if (uu) { UI.stOnly = `${uu.id}:run`; render(); } return; }  /* 단원 없는 숙제(천일문 복습 같은 것)도 끝나면 숙제 목록으로 (11/4) */ }
     if (k.startsWith('study:')) { UI.stS = k.slice(6); UI.stU = null; return go('study'); }
     if (k === 'sci') { UI.tab = 'hw'; UI.run = { kind: 'sci' }; }
