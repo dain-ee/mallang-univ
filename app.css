@@ -7916,3 +7916,35 @@ main h1.h1:has(+ .dsw), main h1.h1:has(+ .grid.wn) { margin-bottom: 28px; }
 .aqp-c { position: absolute; top: 24px; right: 24px; font-size: 14px; font-weight: 500; color: #8b95a1; font-variant-numeric: tabular-nums; } .aqp-x { width: 100%; margin-top: 8px; min-height: 52px; font-size: 16px; font-weight: 600; color: #6b7684; }
 @media (min-width: 700px) { .aqp { padding: 36px 28px 16px; } .aqp-h { display: none; } }
 .nv-tabs { position: relative; } .nv-tabs.mv button.on { box-shadow: none; } .nv-ln { position: absolute; bottom: 0; height: 2px; background: var(--t1); pointer-events: none; }
+/* 12/23 «이건 색상이 좀 마음에 안 들어»: 하늘색 면 대신 흰 카드, 그림은 회색 동그라미에 */
+.nv-c, .nv-c.sci { background: var(--card); } .nv-c span { color: var(--t3); } .nv-c b { color: var(--t1); } .nv-c i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--fill2); font-size: 28px; line-height: 1; }
+/* 12/23 리포트 개편: 왼쪽 학생 · 오른쪽 큰 리포트 */
+.rq-g { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 16px; align-items: start; } .rq-g > * { margin: 0; }
+.rl { padding: 12px !important; display: grid; gap: 4px; } .rl-b { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 14px; border: 0; border-radius: 16px; background: none; font: inherit; text-align: left; color: var(--t1); cursor: pointer; transition: background-color .15s, transform .12s; } .rl-b:hover, .rl-b.on { background: var(--fill2); } .rl-b:active { transform: scale(.98); }
+.rl-b .sv-av { flex: none; } .rl-b > span:last-child { display: grid; gap: 2px; } .rl-b b { font-size: 17px; font-weight: 600; } .rl-b small { font-size: 14px; color: var(--t3); }
+.rq { padding: 28px !important; } .rq-h { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; } .rq-h small { font-size: 14px; font-weight: 500; color: var(--t3); } .rq-h h2 { margin: 4px 0 0; font-size: 24px; line-height: 1.4; font-weight: 700; color: var(--t1); word-break: keep-all; }
+.rq-a { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .rq-a .btn, .rq-a .inp { height: 48px; min-height: 48px; } .rq-a .btn.primary { min-width: 112px; } .rq-a .inp { width: auto; margin: 0; }
+.rq .rs-m { margin-top: 24px; } .rq-p.d-pv { position: static; max-width: none; width: auto; margin-top: 24px; padding: 32px 24px; border-radius: 20px; background: var(--fill2); } .rq-p .rp-img { width: 100%; max-width: 600px; margin: 0 auto; border: 0; border-radius: 16px; background: #fff; }
+.wt-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-bottom: -12px; } .wt-2 small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 12/23 연습 문항 목록 */
+.rl2 { padding: 28px !important; margin-bottom: 16px; } .rl2 header { margin: 0 0 12px; } .rl2 h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--t1); } .rl2 h2 em { font-style: normal; color: var(--blue); } .rl2 header p { margin: 4px 0 0; font-size: 15px; color: var(--t3); }
+.rl2 > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin: 0 -12px -12px; } .rl2-r { display: flex; align-items: center; gap: 16px; min-width: 0; min-height: 68px; padding: 10px 12px; border: 0; border-radius: 16px; background: none; font: inherit; text-align: left; color: var(--t1); cursor: pointer; transition: background-color .15s, transform .12s; } .rl2-r:hover { background: var(--fill2); } .rl2-r:active { transform: scale(.98); }
+.rl2-r i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill2); font-style: normal; font-size: 15px; font-weight: 700; color: var(--t2); font-variant-numeric: tabular-nums; } .rl2-r:hover i { background: var(--card); } .rl2-r span { flex: 1; min-width: 0; display: grid; gap: 2px; } .rl2-r b { font-size: 17px; font-weight: 600; } .rl2-r small { font-size: 14px; color: var(--t3); } .rl2-r em { flex: none; font-style: normal; font-size: 14px; font-weight: 600; } .rl2-r em.ok { color: var(--blue); } .rl2-r em.no { color: var(--red); }
+@media (max-width: 1000px) { .rq-g { grid-template-columns: minmax(0, 1fr); } .rl { display: flex; overflow-x: auto; } .rl-b { flex: none; width: auto; min-height: 60px; } }
+@media (max-width: 700px) { .rq { padding: 24px 20px !important; } .rq-a { width: 100%; } .rq-a .inp { flex: 1; } .rq-a .btn.primary { flex: 1 0 100%; } .rq-p.d-pv { padding: 12px; } .wt-2, .rl2 > div { grid-template-columns: minmax(0, 1fr); } }
+main h1.h1:has(+ .rq-g) { margin-bottom: 28px; } .rq-e { display: grid; justify-items: center; gap: 20px; padding: 72px 0; } .rq-e b { font-size: 18px; font-weight: 600; color: var(--t2); }
+
+/* 12/23 오답 묶음 → 문제 목록 */
+.wt-bk { align-self: flex-start; height: 44px; margin: -10px 0 0 -8px; padding: 0 8px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--t3); cursor: pointer; } .wt-bk:hover { background: var(--fill2); }
+.wt-ql { padding: 0 !important; margin: 20px 0 0; } .wt-ql > div { margin-bottom: 0; } .wt-ql .rl2-r b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; } .wt-ql .rl2-r small { font-size: 14px; }
+.wt-qh { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; } .wt-qh .btn { flex: none; height: 48px; min-height: 48px; padding: 0 20px; font-size: 16px; }
+/* 12/23 «살짝 그라데이션으로 파랑 연하게, 끝부분 모서리 쪽에» */
+.nv-c, .nv-c.sci { background: radial-gradient(120% 130% at 100% 100%, rgba(49,130,246,.2) 0%, rgba(49,130,246,.07) 34%, rgba(49,130,246,0) 62%), var(--card); } .nv-c i { background: rgba(255,255,255,.75); }
+/* 12/23 연습 문항: 네 칸 카드 */
+.rl3 > div { grid-template-columns: repeat(var(--c, 4), minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+.rl3-r { position: relative; display: grid; align-content: start; justify-items: start; min-height: 132px; padding: 20px; border: 0; border-radius: 20px; background: var(--fill2); font: inherit; text-align: left; color: var(--t1); cursor: pointer; transition: transform .15s ease; } .rl3-r:hover { transform: translateY(-2px); } .rl3-r:active { transform: scale(.97); }
+.rl3-r.gd { background: radial-gradient(130% 140% at 100% 100%, rgba(49,130,246,.24) 0%, rgba(49,130,246,.08) 38%, rgba(49,130,246,0) 68%), var(--fill2); }
+.rl3-r i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--t3); font-variant-numeric: tabular-nums; } .rl3-r b { margin-top: 20px; font-size: 18px; font-weight: 700; } .rl3-r small { margin-top: 2px; font-size: 15px; color: var(--t2); }
+.rl3-r em { position: absolute; top: 20px; right: 20px; font-style: normal; font-size: 14px; font-weight: 600; } .rl3-r em.ok { color: var(--blue); } .rl3-r em.no { color: var(--red); }
+@media (max-width: 1000px) { .rl3 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 700px) { .rl3 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .rl3-r { padding: 16px; min-height: 120px; } }
+@media (prefers-reduced-motion: reduce) { .rl3-r, .rl3-r:hover { transition: none; transform: none; } }

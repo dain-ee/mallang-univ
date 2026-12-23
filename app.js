@@ -3048,7 +3048,7 @@
   function m3xOpen(k) {
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612230957" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&v=202612231013" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3077,7 +3077,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612230957" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612231013" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3277,7 +3277,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612230957', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612231013', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3336,7 +3336,7 @@
   const PET_WINK = new Set(['melody', 'cinnamoroll', 'kuromi', 'bamdol', 'rilakkuma', 'korilakkuma']); // 찡긋 표정이 있는 펫
   function petDock() {
     // 11/4 선생님 «이거 왜 이렇게 공간을 차지하는 거지?»: 첫 카드가 반쪽 카드면(확인할 것이 없는 날 이번 주 수업) 사진이 화면 가운데 제목 옆에 앉아 제목에 닿고 카드를 밀어 내렸어요 → 같은 줄 맨 오른쪽 카드에 앉아요
-    const t = skin(), host = !UI.run && !$('#main .rdd-h') && (() => { const c = $('#main .card'); if (!c) return c; { const b = c.parentNode.firstElementChild; if (b && b !== c && (b.classList.contains('ts-band') || b.classList.contains('pet-anchor'))) { let an = b.classList.contains('pet-anchor') ? b : null; if (!an) { an = document.createElement('div'); an.className = 'c12 pet-anchor'; c.parentNode.insertBefore(an, b); } return an; } }  /* 11/11 «정윤이 테마에 캐릭터가 안 나와»: 첫 카드 위에 띠 배너(알림·정리·리포트)가 있으면 비킬 자리가 없다고 안 앉았어요 → 띠 배너 위에 앉아요 */ const y = c.getBoundingClientRect().top; return [...c.parentNode.children].filter((x) => x.classList.contains('card') && Math.abs(x.getBoundingClientRect().top - y) < 3).pop() || c; })();  // 유령은 걸치는 그림이 없어서 서 있는 그림으로 카드 위에 올라앉아요 (10/27 «다른 애들처럼 그 위에 붙어»)
+    const t = skin(), host = !UI.run && UI.tab !== 'treport' && !$('#main .rdd-h') && (() => { const c = $('#main .card'); if (!c) return c; { const b = c.parentNode.firstElementChild; if (b && b !== c && (b.classList.contains('ts-band') || b.classList.contains('pet-anchor'))) { let an = b.classList.contains('pet-anchor') ? b : null; if (!an) { an = document.createElement('div'); an.className = 'c12 pet-anchor'; c.parentNode.insertBefore(an, b); } return an; } }  /* 11/11 «정윤이 테마에 캐릭터가 안 나와»: 첫 카드 위에 띠 배너(알림·정리·리포트)가 있으면 비킬 자리가 없다고 안 앉았어요 → 띠 배너 위에 앉아요 */ const y = c.getBoundingClientRect().top; return [...c.parentNode.children].filter((x) => x.classList.contains('card') && Math.abs(x.getBoundingClientRect().top - y) < 3).pop() || c; })();  // 유령은 걸치는 그림이 없어서 서 있는 그림으로 카드 위에 올라앉아요 (10/27 «다른 애들처럼 그 위에 붙어»)
     const pdir = t === 'ghost' ? 'assets/ghost' : `assets/pets/${t}`, pmap = (n) => (MOOD_PET.has(t) && /^perch/.test(n) ? 'm_' + tMood() : t === 'ghost' ? { perch: 'idle', perch_yay: 'yay', perch_wink: 'yay' }[n] || n : n);
     $$('.pet-perch').forEach((x) => { if (!host || x.parentNode !== host || x.dataset.skin !== t || x.dataset.mo !== petLinesKey()) x.remove(); });
     if (!host || $('.pet-perch', host)) return;
@@ -12086,7 +12086,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612230957'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612231013'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12550,21 +12550,25 @@
     const books = [...new Set([...(lz.books || (lz.book ? [lz.book] : [])), ...D0.book])], cuOn = CH_UNITS.length && [...D0.book].some((b) => /천일문/.test(b));
     const chs = [...new Map(CH_UNITS.map((u) => [u.ch, u.chTitle])).entries()], lastU = past.find((l) => (l.units || []).length), who = lz.parent || '어머니';
     const rep = UI.drep && UI.drep.n === n ? UI.drep : null, subs = r.subjects || [], sj = D0.hwSubj || subs[0] || '영어';
-    return `<div class="d-two"><section class="card dform rw"><div class="card-h"><h2>${D0.id ? `${esc(md(D0.date))} 리포트 고치기` : tu ? '오늘 리포트' : '이번 주 리포트'}</h2><button class="more d-pvjump" data-pvjump type="button">미리 보기</button>${D0.id ? '<button class="more" data-dnew type="button">새로 쓰기</button>' : ''}</div>
-      <div class="d-meta"><label>날짜 <input class="inp sm" type="date" data-df="date" value="${esc(D0.date)}"></label>${tu ? `<label>회차 <input class="inp sm num" data-df="nth" inputmode="numeric" value="${esc(D0.nth)}" style="width:64px"></label>` : '<span class="tiny">이 날까지 7일 동안 한 것을 모아요</span>'}${lz.count === 'month' ? `<label>${+D0.date.slice(5, 7)}월 전체 <input class="inp sm num" data-df="mt" inputmode="numeric" value="${esc(D0.mt || '')}" style="width:64px"></label>` : ''}</div>
+    // 12/22 «다른 애들도 리포트가 너무 번잡스러워, 어차피 내가 적지 않으니까»: 갈 그림 하나 + 보내기. 고칠 일이 있을 때만 「직접 고치기」를 펼쳐요
+    // 12/23 «리포트에서 이건 싫다»: 단추 셋(저장하고 보내기·저장만·직접 고치기) → 「보내기」 하나. 누르면 저장도 같이 돼요. 고치기는 오른쪽 위 작은 글자
+    const bx = drBuild(n), none = !bx.lesson && !bx.hw && !rep;
+    // 12/23 «너무 비어 있잖아, 아예 개편해도 좋으니»: 왼쪽은 학생 목록, 오른쪽은 리포트 그림을 크게. 날짜·고치기·보내기는 그림 위 한 줄에
+    return `<section class="card rq dform rw"><header class="rq-h"><div><small>${D0.id ? '저장한 리포트' : tu ? '수업 리포트' : '주간 리포트'}${tu && D0.nth ? ` · ${esc(D0.nth)}회` : ''}</small><h2>${rep ? '이제 보내기만 하면 돼요' : none ? `${esc(n)} 리포트` : `${esc(who)}께 보낼 리포트`}</h2></div>
+      <div class="rq-a">${rep ? `${rep.canShare ? '<button class="btn primary" data-rp="share" type="button">카톡으로 보내기</button>' : ''}<button class="btn ${rep.canShare ? '' : 'primary'}" data-rp="copy" type="button">그림 복사</button><a class="btn" data-rp="save" href="${rep.url}" download="${esc(rep.file.name)}" style="text-decoration:none">그림 저장</a>` : `<input class="inp sm" type="date" data-df="date" aria-label="리포트 날짜" value="${esc(D0.date)}"><button type="button" class="btn" data-rse aria-expanded="${!!UI.rsM}">${UI.rsM ? '접기' : '고치기'}</button>${none ? '' : '<button class="btn primary" data-dsave="send" type="button">보내기</button>'}`}</div></header>
+      <div class="rs-m" ${UI.rsM ? '' : 'hidden'}><div>${tu ? `<div class="d-meta"><label>회차 <input class="inp sm num" data-df="nth" inputmode="numeric" value="${esc(D0.nth)}" style="width:64px"></label>${lz.count === 'month' ? `<label>${+D0.date.slice(5, 7)}월 전체 <input class="inp sm num" data-df="mt" inputmode="numeric" value="${esc(D0.mt || '')}" style="width:64px"></label>` : ''}</div>` : ''}
       ${books.length ? `<div class="d-sec"><h3>교재</h3><div class="tk-g">${books.map((b) => ck('book', b, D0.book.has(b))).join('')}</div></div>` : ''}
       ${cuOn && false ? `<div class="d-sec"><h3>천일문 <span class="tiny">${lastU ? `지난번 Unit ${esc(unitsText(lastU.units))}` : ''}</span></h3><select class="inp sm" data-dch>${chs.map(([no, t]) => `<option value="${no}" ${+no === +D0.ch ? 'selected' : ''}>Ch.${no} ${esc(t)}</option>`).join('')}</select>
         <div class="nb-g">${CH_UNITS.filter((u) => +u.ch === +D0.ch).map((u) => `<button class="nb ${D0.units.has(+u.unit) ? 'on' : ''}" data-ck="cu" data-v="${u.unit}" type="button" title="${esc(u.title || '')}">${u.unit}</button>`).join('')}</div>
         ${D0.units.size ? `<p class="tiny" style="margin:8px 0 0">${[...D0.units].sort((a, b) => a - b).map((no) => `${no} ${esc((cuByNo(no) || {}).title || '')}`).join(' · ')}</p>` : ''}</div>` : ''}
       ${(() => { const ja = null; if (!ja || !ja.nc) return '';  /* 12/13 자동이라 묻지 않아요 */ const a = D0.jwAll;
         return `<div class="d-sec"><h3>${esc(chName(ja.nc))} 다 나갔나요?</h3><div class="tk-g"><button class="tk ${a === true ? 'on' : ''}" data-jwall="1" type="button"><span>네, 다 나갔어요</span><i></i></button><button class="tk ${a === false ? 'on' : ''}" data-jwall="0" type="button"><span>아니요, 일부만</span><i></i></button></div><p class="tiny" style="margin:8px 0 0">${a === false ? (ja.part ? `수업 중 심화 시험 본 Unit ${ja.hdMax}까지 나간 걸로 적어요. 다음 수업은 이 챕터를 이어서 해요` : '수업 중 심화 시험 본 유닛이 없어서 이 챕터는 진도에서 빼요') : a === true ? '챕터 전체를 나간 걸로 적어요' : '안 고르면 챕터 전체를 나간 걸로 적어요. 일부만이면 수업 중 심화 시험 본 유닛까지예요'}</p></div>`; })()}
-      ${(() => { const LL = [...new Set([...(cuOn && D0.units.size ? cuLine([...D0.units].sort((x, y) => x - y)) : []), ...[...D0.L], ...autoL.filter((t) => !D0.Lx.has(t))])]; return `<div class="d-sec"><h3>${tu ? '오늘 한 것' : '이번 주 한 것'}</h3><p class="rw-hint">앱 기록에서 자동으로 채워요</p>${LL.length ? `<div class="rw-hl">${LL.map((t) => `<div class="rw-hr"><span class="rw-ht">${esc(t)}</span></div>`).join('')}</div>` : '<p class="rw-hint">이 날 앱에 남은 기록이 없어요</p>'}</div>`; })()}  <!-- 12/13 «너무 복잡한 거 지워 · 어차피 자동» -->
-      <div class="d-sec rw-hw"><h3>숙제</h3>${(() => { const R = drHwRows(n); return `<p class="rw-hint">앱 숙제에서 자동으로 채워요</p>${R.length ? `<div class="rw-hl">${R.map((h) => `<div class="rw-hr"><span class="rw-ht">${esc(h.t)}</span>${h.ok ? '<span class="rw-hd ok">했어요</span>' : h.d ? `<span class="rw-hd">${h.d}까지</span>` : ''}</div>`).join('')}</div>` : '<p class="rw-hint">이 수업 뒤로 낸 숙제가 아직 없어요</p>'}`; })()}</div>
       <div class="d-sec rw-sc"><h3>${tu ? '진도율 · 시험' : '시험 점수'}</h3><div class="rw-num">${tu ? `<label class="rw-f"><span class="rw-l">진도율</span><span class="rw-box"><input class="inp sm num" data-df="progress" inputmode="numeric" value="${esc(D0.progress || autoProg(n))}"><em>%</em></span>${!D0.progress && autoProg(n) ? '<small>천일문 유닛에서 자동</small>' : ''}</label>` : ''}<label class="rw-f"><span class="rw-l">점수</span><span class="rw-box"><input class="inp sm num" data-df="score" inputmode="numeric" value="${esc(useA ? as.score : D0.score)}"><em>/</em><input class="inp sm num" data-df="scoreTotal" inputmode="numeric" value="${esc(useA ? as.total : D0.scoreTotal)}"></span>${useA ? `<small title="${esc(as.title)}">${esc(as.title)}에서 자동</small>` : ''}</label>${tu ? `<label class="rw-f"><span class="rw-l">단어</span><span class="rw-box"><input class="inp sm num" data-df="vocabScore" inputmode="numeric" value="${esc(useV ? av.score : D0.vocabScore || '')}"><em>/</em><input class="inp sm num" data-df="vocabTotal" inputmode="numeric" value="${esc(useV ? av.total : D0.vocabTotal || '')}"></span><small${useV ? ` title="${esc(av.title)}"` : ''}>${useV ? `${esc(av.title)}에서 자동` : '안 봤으면 비워 둬요'}</small></label>` : ''}</div></div>
       <div class="d-sec rw-c"><h3>${esc(who)}께 한마디</h3><div class="tk-g">${[...new Set([...(tu ? P_C : P_CS), ...D0.C])].map((t) => ck('C', t, D0.C.has(t))).join('')}</div>${addBox('C', '직접 적고 더하기')}</div>
-      <div class="d-go"><button class="btn primary big" data-dsave="send" type="button">저장하고 ${esc(who)}께 보내기</button><button class="btn big" data-dsave="" type="button">저장만</button></div>
-      </section><aside class="card d-pv">${rep ? `<div class="card-h"><h2>${esc(who)}께 보내요</h2></div><img class="rp-img" src="${rep.url}" alt="리포트"><div class="d-go">${rep.canShare ? '<button class="btn primary" data-rp="share" type="button">카톡으로 보내기</button>' : ''}<button class="btn ${rep.canShare ? '' : 'primary'}" data-rp="copy" type="button">그림 복사</button><a class="btn" data-rp="save" href="${rep.url}" download="${esc(rep.file.name)}" style="text-decoration:none">그림 저장</a></div><p class="tiny">${rep.canShare ? `카톡에서 ${esc(who)}를 고르면 돼요` : `복사한 뒤 카톡 ${esc(who)} 방에 붙여 넣어요(⌘V)`}</p>` : `<div class="card-h"><h2>${esc(who)}께 갈 그림</h2><span class="tiny">고르는 대로 바뀌어요</span></div><img class="rp-img" id="d-pv" alt="리포트 미리보기" hidden><div class="d-pv-w" id="d-pv-w"><span>그림을 그리는 중이에요</span></div>`}</aside></div>`;
+      ${D0.id ? '<button class="btn block" data-dnew type="button">새로 쓰기</button>' : ''}</div></div>
+      <div class="rq-p d-pv">${none && !rep && !UI.rsM ? `<div class="rq-e"><b>${esc(wdShort(D0.date || today()))}에는 수업 기록이 없어요</b>${past[0] ? `<button class="btn primary" data-rlast type="button">${esc(wdShort(past[0].date))} 리포트 열기</button>` : ''}</div>` : rep ? `<img class="rp-img" src="${rep.url}" alt="리포트">` : `<img class="rp-img" id="d-pv" alt="리포트 미리보기" hidden><div class="d-pv-w" id="d-pv-w"><span>그림을 그리는 중이에요</span></div>`}</div></section>`;
   }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rse]'); if (!b) return; UI.rsM = !UI.rsM; b.textContent = UI.rsM ? '접기' : '고치기'; b.setAttribute('aria-expanded', UI.rsM); const m = document.querySelector('.rs-m'); if (m) m.hidden = !UI.rsM; });
   function dHwCard(n, x) {
     const D0 = drOf(n), d = x.d || {}, open = (d.hw || []).filter((h) => !hwDone(h, d.wrong || {})), subs = x.r.subjects || [], sj = D0.hwSubj || subs[0] || '영어';
     const past = [...new Set((d.hw || []).filter((h) => !subs.length || h.subj === sj).map((h) => h.title))].slice(-6).reverse(), pre = sj === '영어' ? P_H : P_HS;
@@ -12756,12 +12760,14 @@
     const info = dashInfo(), up = dashUp(info, 7);
     if (!UI.dStu || !info.some((x) => x.r.name === UI.dStu)) UI.dStu = (up[0] && up[0].x.r.name) || (info.find((x) => x.tutor) || info[0]).r.name;
     const n = UI.dStu, x = info.find((y) => y.r.name === n), todo = dashTodo(info).filter((y) => y.b === '보내기');
-    const sw = `<div class="dsw">${info.map((y) => `<button class="dsw-b ${y.r.name === n ? 'on' : ''}" data-dsw="${esc(y.r.name)}" type="button" style="--sc:${esc(sColor(y.r))}"><b><i class="sv-dot"></i>${esc(y.r.name)}</b><span>${y.tutor ? (y.nx ? `${esc(wdShort(y.nx.date))}${dday(y.nx.date) === 0 ? ' 오늘' : ''}` : '요일 미정') : y.lz.parent ? '주간 리포트' : '숙제만'}</span></button>`).join('')}</div>`;
-    const head = `<h1 class="h1">리포트</h1><p class="sub">학생을 고르면 바로 아래에서 골라 써요</p>`;
-    if (loading(x) && n !== U.who) return `${head}${sw}<div class="grid"><section class="card c12"><div class="empty"><b>${esc(n)} 기록을 불러오는 중이에요</b></div></section></div>`;
+    const sw = `<nav class="card rl" aria-label="학생">${info.map((y) => `<button class="rl-b ${y.r.name === n ? 'on' : ''}" data-dsw="${esc(y.r.name)}" type="button" aria-pressed="${y.r.name === n}">${sAv(y.r)}<span><b>${esc(y.r.name)}</b><small>${y.tutor ? (y.nx ? (dday(y.nx.date) === 0 ? '오늘 수업' : `${esc(wdShort(y.nx.date))} 수업`) : '요일 미정') : y.lz.parent ? '주간 리포트' : '숙제만'}</small></span></button>`).join('')}</nav>`;
+    const head = `<h1 class="h1">리포트</h1>`;
+    if (loading(x) && n !== U.who) return `${head}<div class="rq-g">${sw}<section class="card rq"><div class="empty"><b>${esc(n)} 기록을 불러오는 중이에요</b></div></section></div>`;
+    // 기록을 못 불러온 것을 「기록이 없어요」로 보여 주면 안 돼요
+    if (x.d === null && n !== U.who) return `${head}<div class="rq-g">${sw}<section class="card rq"><div class="rq-e"><b>${esc(n)} 기록을 못 불러왔어요</b><button class="btn primary" data-rrl type="button">다시 불러오기</button></div></section></div>`;
     const asks = [];
     const askC = askCard(asks, 'card d-ask');
-    return `${head}${askC}${sw}${hasRep(x) ? dReportCard(n, x) : `<div class="grid">${dHwCard(n, x)}</div>`}`;
+    return `${head}${askC}<div class="rq-g">${sw}${hasRep(x) ? dReportCard(n, x) : `<div class="grid">${dHwCard(n, x)}</div>`}</div>`;
   }
   function dashBind() {
     $$('[data-ask]').forEach((b) => (b.onclick = () => { const a = (dashView.asks || [])[+b.dataset.ask]; if (a) dAskDo(a, b.dataset.av, b); }));
@@ -12791,6 +12797,8 @@
       if (el.dataset.df === 'date') el.onchange = fn; else el.oninput = el.onchange = fn; });  /* 11/4 «그 날짜로 와도 한 게 안 나와 있네» */
     $$('[data-sj]').forEach((b) => (b.onclick = () => { D0.hwSubj = b.dataset.sj; render(); }));
     const ch = $('[data-dch]'); if (ch) ch.onchange = () => { touch(); D0.ch = +ch.value; render(); };
+    const rrl = $('[data-rrl]'); if (rrl) rrl.onclick = () => { rrl.disabled = true; rrl.textContent = '불러오는 중이에요'; roster.at = 0; rosterLoad(); };
+    const lb = $('[data-rlast]'); if (lb) lb.onclick = () => { const x0 = dashInfo().find((y) => y.r.name === n), l0 = x0 && lsnSorted(x0.c)[0]; if (!l0) return; drFrom(n, l0); UI.drep = null; render(); };
     const nw = $('[data-dnew]'); if (nw) nw.onclick = () => { delete DR[n]; UI.drep = null; render(); };
     $$('[data-dsave]').forEach((b) => (b.onclick = () => dSave(n, !!b.dataset.dsave, b)));
     const hb = $('[data-dhw]'); if (hb) hb.onclick = () => dHwSave(n, hb);
@@ -12966,7 +12974,7 @@
     if (UI.drep && UI.drep.url) URL.revokeObjectURL(UI.drep.url);
     UI.drep = { n, blob, file, url: URL.createObjectURL(blob), canShare: !!(navigator.canShare && navigator.canShare({ files: [file] })), sent: () => { dPut(n, 'cls', (D) => { const y = ((D.cls || {}).list || []).find((l) => l.id === L.id); if (y) y.sent = Date.now(); }).then(render).catch(() => toast('보낸 표시를 못 남겼어요')); } };
     UI.dStu = n; UI.tab = 'treport'; UI.repSeg = 'write'; render();
-    setTimeout(() => { const e = $('.d-pv'); if (e) e.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' }); }, 60);
+    setTimeout(() => window.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }), 60);
   }
   // 11/8 «핸드폰에서 미리 보기가 안 돼»: 폰에선 그림이 긴 칸 맨 아래라 안 보여요 → 위 「미리 보기」로 그림을 바로 띄워요
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pvjump]'); if (!b) return; const show = (src) => sheet(`<img src="${src}" alt="리포트 미리보기" style="display:block;width:100%;border-radius:12px"><button class="btn big block" style="margin-top:16px" data-close type="button">닫기</button>`, (el) => { $('[data-close]', el).onclick = closeSheet; });
