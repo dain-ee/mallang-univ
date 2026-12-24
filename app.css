@@ -8034,6 +8034,9 @@ main h1.h1:has(+ .rq-g) { margin-bottom: 28px; } .rq-e { display: grid; justify-
 /* 12/23 워드마스터 표지 · 주아 「내 힘으로 쓰기」 */
 .cucd.wm.su { background: #fbe3cf; color: #6b2a10; box-shadow: 0 1px 2px rgba(107,42,16,.08), 0 12px 32px rgba(229,120,50,.16); } .cucd.wm.hi { background: #0b0a09; color: #f6dc9a; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 32px rgba(0,0,0,.18); }
 .cucd.wm .m3e { opacity: 1; } .cucd.wm.su .m3e { color: #d9541e; } .cucd.wm.hi .m3e { color: #c99a48; } .cucd.wm.hi .m3n { color: #fff; } .cucd.wm > div { max-width: 58%; } .cucd.wm b { white-space: nowrap; }
+.cucd.wm.vo { background: #cfeafb; color: #0b4a73; box-shadow: 0 1px 2px rgba(11,74,115,.08), 0 12px 32px rgba(43,143,203,.14); } .cucd.wm.vo .m3e { color: #1f78b0; }
+.rdx .rdx-dt { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; } .rdx .rdx-dt em { font-style: normal; font-size: 14px; color: #6b7684; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rdx .rdm3c.cucd.wm b.md { font-size: 36px; }
 .wm-w { position: absolute; right: 0; top: 0; height: 100%; width: auto; z-index: 0; }
 .jp-next { margin-top: 16px; } .jf { margin-top: 16px; } .jf-h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; } .jf-h i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 700; color: #fff; background: var(--blue); } .jf-h i.ok { background: var(--green); } .jf-h h3 { margin: 2px 0 2px; font-size: 18px; } .jf-h p { margin: 0; font-size: 14px; color: var(--t2); }
 .jf-q { padding: 16px 0 4px; } .jf-ko { margin: 0 0 8px; font-size: 15px; line-height: 1.6; color: var(--t2); } .jf-en { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.6; color: var(--green); } .jf-f { display: flex; gap: 8px; } .jf-f .inp { flex: 1; min-width: 0; font-size: 17px; } .jf-f .btn { flex: none; }
