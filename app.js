@@ -2200,17 +2200,21 @@
     if (!r.paused) { if (r.watch) { r.acc += n - r.t0; r.seg.push([r.t0, n]); slogPut(r.t0, n, r.subj, 'w', r.ti); save('slog'); } else r.left = pLeft(); r.paused = true; }
     P.held = (P.held || []).filter((x) => x !== r); if (r.watch) P.held.push(r); P.run = null;
   }
+  // 화면에 있던 시간만 더해요: 시간표에 남은 칸 + 지금 재는 것 (b = 마지막 답을 낸 시각)
+  const ON_FROM = new Date('2026-12-24T00:00:00').getTime();
+  const onMs = (ti, b, all) => { if (!ti || !b) return 0; const G = [], put = (x, y) => { y = Math.min(y, b); if (x < y && (all || atDay(x) === atDay(b))) G.push([x, y]); }; for (const x of Object.values(S.slog || {})) if (x && !x.del && x.ti === ti) put(x.s, x.e); for (const q of [P.run, ...(P.held || [])]) if (q && q.watch && q.ti === ti) { for (const g of q.seg || []) put(g[0], g[1]); if (!q.paused) put(q.t0, b); } G.sort((x, y) => x[0] - y[0]); let m = 0, e = 0; for (const [x, y] of G) { if (y > e) m += y - Math.max(x, e); e = Math.max(e, y); } return m; };
+  const onFit = (s, ti, h) => { if (!s || !s[1] || s[1] < ON_FROM) return s; const m = (h && ((nxS().st['ms:' + h.id] || {}).ms || 0)) || onMs(ti, s[1], !!h); return m ? [s[1] - m, s[1]] : s; };
   function tmStart(tk, ti, subj, quiet) {
     const h = (P.held || []).find((x) => tkOf(x) === tk);
     if (P.run && tkOf(P.run) === tk) { if (P.run.paused) pPause(); return; }
-    if (P.run && P.run.auto && U.who !== '정윤') tmEndQuiet(P.run); else tmHold();  // 정윤은 11/8 요청대로 멈춰 두기
+    if (P.run && P.run.watch) tmEndQuiet(P.run); else tmHold();  // 12/24 «멈춤·끝 개념이 아니라 들어갔다가 나올 때까지 계속 재는 거야» 모든 학생
     if (h) { P.held = P.held.filter((x) => x !== h); h.t0 = Date.now(); h.paused = false; h.byMe = 0; P.run = h; }
     else P.run = { mode: 'focus', watch: 1, pick: 'sw', t0: Date.now(), acc: 0, seg: [], paused: false, subj: subj || tmSubj(ti), ti, tk, ...(tk.startsWith('my:') ? { hw: tk.slice(3) } : {}), dur: 0 };
     P.offer = null; pSave(); if (!quiet) { ding(1); if (navigator.vibrate) navigator.vibrate(20); } pLoop();
   }
   function tmGo(tk, ti, after) {
     const cur = P.run && !P.run.paused && tkOf(P.run) !== tk ? P.run : null, h = tmOf(tk), again = h && h !== P.run;  // 11/8 정윤 «멈추기 했는데 다른 과목 시작 누를 때 진행 중이니 멈추겠냐고 물어봐»
-    sheet(`<h2>${cur ? `${esc(cur.ti || cur.subj)} 하는 중이에요` : `${esc(ti)} ${again ? '이어 할까요?' : '시작할까요?'}`}</h2><p class="sub">${cur ? `멈추고 ${esc(ti)} ${again ? '이어 할까요' : '시작할까요'}?<br>지금 하던 건 멈춰 두었다가 나중에 「이어 하기」로 다시 잴 수 있어요` : again ? `멈춘 ${tmShow(h)}에서 이어서 재요` : '지금부터 시간을 재요. 다 하면 떠 있는 시간을 눌러 「끝」을 눌러요'}</p><div class="pm-btns"><button class="btn big" id="mg-no" type="button">아니요</button><button class="btn primary big" id="mg-go" type="button">${cur ? (again ? '멈추고 이어 하기' : '멈추고 시작') : again ? '이어 하기' : '시작'}</button></div>`, (el, close) => {
+    sheet(`<h2>${cur ? `${esc(cur.ti || cur.subj)} 하는 중이에요` : `${esc(ti)} ${again ? '이어 할까요?' : '시작할까요?'}`}</h2><p class="sub">${cur ? `지금까지 한 시간은 저장하고 ${esc(ti)} 시간을 재요` : again ? `멈춘 ${tmShow(h)}에서 이어서 재요` : '지금부터 시간을 재요. 앱에서 다른 걸 열면 저절로 끝나요'}</p><div class="pm-btns"><button class="btn big" id="mg-no" type="button">아니요</button><button class="btn primary big" id="mg-go" type="button">${cur ? (again ? '이어 하기' : '시작') : again ? '이어 하기' : '시작'}</button></div>`, (el, close) => {
       $('#mg-no', el).onclick = close;
       $('#mg-go', el).onclick = () => { tmStart(tk, ti); close(); render(); toast(`${ti} ${again ? '이어서' : '시작!'} 시간을 재고 있어요`); if (after) after(); };  // 바로 열어야 인강 새 창이 막히지 않아요
     });
@@ -2228,6 +2232,12 @@
   }
   // 목록 줄 오른쪽: 시작 단추, 재는 중이면 «진행 중 12:34» (11/2 «옆에 시작이 있고, 되면 여기에도 진행 중이라는 걸 알아야 해»)
   // 11/2 «화살표를 빼고 다 시작이라 하면»: 줄 끝은 화살표 대신 늘 「시작」. 앱 안 공부는 줄을 누른 것과 같아요
+  // 12/24 「시작」을 누르면 손으로 끄는 시계가 켜져서 나가도 계속 갔어요 → 앱 안에서 푸는 숙제는 줄을 누른 것과 똑같이 바로 열고, 시간은 저절로 재요. 앱 밖 공부(학원 숙제·인강)만 예전처럼 물어봐요
+  const tmOut = (k) => { if (/^(my|ink|mg):/.test(k)) return true; if (k.startsWith('hw:')) { const h = (S.hw || []).find((x) => x.id === k.slice(3)); return !h || !(h.nx || (h.go && h.go.kind !== 'url')); } return !k || k === 'pomo'; };
+  function tmRow(b) {
+    const k = b.dataset.tmgo, ti = b.dataset.tmti, li = b.closest('.li'), tab = UI.tab; if (tmOut(k) || !li) return tmGo(k, ti);
+    li.click(); setTimeout(() => { if (UI.run || UI.lib || UI.tab !== tab || document.querySelector('body > .rdx-ov, body > .snu-ov, #sheet-root .sheet, .sheet')) return; tmGo(k, ti); }, 900);  // 열리는 화면이 없는 줄이면 그때 물어봐요
+  }
   function myRowTm(k, done, ti) {
     if (TEACHER) return '<span class="chev"></span>';
     if (done) return '<span class="tag blue">끝</span>';
@@ -2235,7 +2245,7 @@
     const r = tmOf(k), my = k.startsWith('my:') ? myS().items.find((x) => x.id === k.slice(3)) : null;
     if (my && isPlan(my)) return `<span class="btn sm my-go">${ic('clock')}시작</span>`;
     if (!ti) ti = my ? my.book : k;
-    if (r) { const on = r === P.run && !r.paused; return `<span class="my-runs"><button type="button" class="my-run ${on ? '' : 'paused'}" data-tmopen="${esc(k)}"><i></i>${on ? '진행 중' : '멈춤'} <b class="num" ${r === P.run ? 'data-pmt' : ''}>${tmShow(r)}</b></button><button type="button" class="btn sm my-pz" data-tmpz="${esc(k)}" data-tmti="${esc(ti)}">${on ? '멈추기' : '이어 하기'}</button></span>`; }
+    if (r && !r.auto) { const on = r === P.run && !r.paused; return `<span class="my-runs"><button type="button" class="my-run ${on ? '' : 'paused'}" data-tmopen="${esc(k)}"><i></i>${on ? '진행 중' : '멈춤'} <b class="num" ${r === P.run ? 'data-pmt' : ''}>${tmShow(r)}</b></button><button type="button" class="btn sm my-pz" data-tmpz="${esc(k)}" data-tmti="${esc(ti)}">${on ? '멈추기' : '이어 하기'}</button></span>`; }
     return `<button class="btn sm my-go" type="button" data-tmgo="${esc(k)}" data-tmti="${esc(ti)}">${ic('clock')}시작</button>`;
   }
   // 끝낸 뒤: 「오늘 한 만큼」으로 내려가 틀린 번호 칸을 반짝 (11/5)
@@ -2980,7 +2990,7 @@
   const spanOf = (...V) => { const T = V.flatMap((v) => atsOf(v)); return T.length ? [Math.min(...T), Math.max(...T)] : null; };
   // 앱 밖 숙제·시각 기록이 없는 공부는 시간 재기(slog, 그 줄 이름)로 시작 시각을 찾아요
   // 12/24 «회색 박스 끝에 시간만»: 끝 표지의 회색 상자는 한 줄 말 + 끝난 시각
-  const endBox = (t, sp) => { const tm = sp && sp[1] ? doneTm(sp[0], sp[1]).replace(/^ · /, '') : ''; return `<div class="rdx-d rdx-dt"><span>${t}</span>${tm ? `<em>${tm}</em>` : ''}</div>`; };
+  const endBox = (t, sp, own) => { if (!own) sp = nowFit(sp); const tm = sp && sp[1] ? doneTm(sp[0], sp[1]).replace(/^ · /, '') : ''; return `<div class="rdx-d rdx-dt"><span>${t}</span>${tm ? `<em>${tm}</em>` : ''}</div>`; };
   const slogSpan = (ti, day) => { if (!ti) return null; const L = Object.values(S.slog || {}).filter((x) => x && !x.del && x.ti === ti && (!day || atDay(x.s) === day)); return L.length ? [Math.min(...L.map((x) => x.s)), Math.max(...L.map((x) => x.e))] : null; };
   // 12/23 «왜 다 시간 얼마나 걸렸는지 안 나와»: 숙제를 연 시각을 남겨서(끝내기 전 마지막으로 연 것) 답마다 시각이 없는 숙제도 걸린 시간이 나와요. 끝낸 숙제를 다시 열면 안 바꿔요
   const opKey = (k) => 'op:' + (k === 'wrong' ? 'wrong:' + today() : k);
@@ -3191,7 +3201,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612241107" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612241133" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3223,7 +3233,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612241107${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612241133${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3423,7 +3433,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612241107', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612241133', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3643,7 +3653,7 @@
     const sl = slogSpan(h.title, atDay(b)); if (sl && (!a || sl[0] < a)) a = sl[0];
     if (h.fr && h.fr < b && b - h.fr <= 240 * 60000 && (!a || h.fr < a)) a = h.fr;
     a = opMin(a, 'hw:' + h.id, b);
-    return [a && a < b ? a : 0, b];
+    return onFit([a && a < b ? a : 0, b], h.title, h);
   }
   function taskSpan(t, d = today()) {
     const k = String(t.k || ''), id = k.slice(k.indexOf(':') + 1);
@@ -3672,11 +3682,13 @@
       else if (k.startsWith('news:')) { const v = (S.nread || {})[id], at = (v && v.at) || (S.nr || {})[id]; if (at) s = [0, at]; }
     } catch (e) { s = null; }
     if (s && atDay(s[1]) === d && s[0] && atDay(s[0]) !== d) s = [s[1], s[1]];  // 지난 날 기록이 섞이면 걸린 시간은 빼요
-    const sl = slogSpan(t.t, d); if (sl) s = s && s[1] ? [Math.min(s[0] || sl[0], sl[0]), Math.max(s[1], sl[1])] : sl;
-    if (s && s[1]) s = [opMin(s[0], k === 'wrong' ? 'wrong:' + d : k, s[1]), s[1]];
+    const sl = slogSpan(t.t, d); if (sl) s = s && s[1] ? [Math.min(s[0] || sl[0], sl[0]), s[1] < ON_FROM ? Math.max(s[1], sl[1]) : s[1]] : sl;  // 다 풀고 다시 열어 본 시간은 끝난 시각을 안 바꿔요
+    if (s && s[1]) s = onFit([opMin(s[0], k === 'wrong' ? 'wrong:' + d : k, s[1]), s[1]], t.t);
     return s && s[1] ? s : null;
   }
   // 결과 카드: 지금 연 공부의 기록 → 없으면 저절로 재는 시간
+  // 지금 연 화면의 걸린 시간: 숙제면 그 숙제 몫, 방금 끝낸 것이면 지금 재는 시계
+  function nowFit(s) { if (!s || !s[1]) return null; const h = UI.hwRun && (S.hw || []).find((x) => x.id === UI.hwRun.id), q = P.run && P.run.auto ? P.run : null; return h ? onFit(s, h.title, h) : q && Date.now() - s[1] < 120000 ? onFit(s, q.ti) : s; }
   function runSpan() {
     const R = UI.run; if (!R) return null; const id = R.cid || R.id; let s = null;
     try {
@@ -3691,8 +3703,7 @@
       else if (R.kind === 'nx' && NXSETS[R.id]) { const x = NXSETS[R.id], A = nxStore(x, R); s = spanOf(x.qs.map((q) => A[q.i])); }
       const h = UI.hwRun && (S.hw || []).find((x) => x.id === UI.hwRun.id); if (!s && h && hwDone(h)) s = hwSpan(h);
     } catch (e) { s = null; }
-    const r = P.run && P.run.auto ? P.run : null; if (r && s && s[1] && Date.now() - s[1] < 120000) { const a0 = Math.min(...(r.seg || []).map((g) => g[0]), r.t0 || Infinity); if (a0 < Infinity) s = [Math.min(s[0] || a0, a0), s[1]]; }  // 방금 끝낸 것만 저절로 잰 시작 시각을 더해요 (다시 연 지난 결과는 기록만)
-    return s && s[1] ? s : null;
+    return nowFit(s);
   }
   function doneCard(ok, n, sub, btns, extra = '', sp0 = null) {
     if (redoKey() && !redoKey().startsWith('p:') && !TEACHER) btns = btns.replace(/(<\/button>)/, '$1<button class="btn big block" data-redo-run type="button">다시 풀기</button>');
@@ -5262,14 +5273,19 @@
     const secOf = (it, k) => (SEC[k] || 90) + (k === 'blank' && it.points === 3 ? 30 : 0);
     const mkSt = (n) => { S.eng.rdm = S.eng.rdm || {}; const k = (isG2() ? 'g2' : 'g1') + 'm' + n; return S.eng.rdm[k] || (S.eng.rdm[k] = {}); };
     const mkOpen = () => !!(view.mk && !mkSt(view.mk.n).fin);
-    const tmBar = (t0, sec, end) => `<div class="rdtm" data-t0="${t0 || Date.now()}" data-sec="${sec}" data-end="${end || 0}"><div class="rdtm-b"><i></i></div><span></span></div>`;
+    // 12/24 나가 있던 시간은 시계에서 빼요. 미니모의고사는 시작 시각을 그만큼 뒤로, 유형 문제는 쓴 시간(tm)을 답과 함께 남겨요
+    const TL = {}; const clk = (ck, t0) => { if (TEACHER || PEEK || ROLE_T) return t0; const n = Date.now();
+      if (ck === 'mk') { if (!view.mk) return t0; const st = mkSt(view.mk.n); if (!st.t0 || st.fin) return t0; const ls = st.ls || Math.max(st.t0, ...(RD['mini' + view.mk.n] || []).map((q) => rdSt(q.id).at || 0)); if (n - ls > 2500) st.t0 += n - ls; st.ls = n; return st.t0; }
+      if (TM[ck] == null) return t0; if (n - (TL[ck] || n) > 2500) TM[ck] += n - TL[ck]; TL[ck] = n; rdSt(ck).tm = n - TM[ck]; return TM[ck]; };
+    const tk = () => (view.page === 'cover' ? '' : view.mk ? 'rdm:' + view.mk.n : view.dd ? 'rdd:' + (view.dd.d || 'fx') : '');
+    const tmBar = (t0, sec, end, ck) => `<div class="rdtm" data-ck="${end ? '' : ck || ''}" data-t0="${t0 || Date.now()}" data-sec="${sec}" data-end="${end || 0}"><div class="rdtm-b"><i></i></div><span></span></div>`;
     function ddHead() {
       const it = RD[view.key][view.i || 0], pk = it.key || view.key, T = TYPES.find((t) => t.key === pk) || { nm: it.type || '' }, s = rdSt(it.id);
       if (view.mk) { const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n);
-        return `<div class="rdd-h"><button class="btn sm" data-rdhome type="button">‹ 숙제</button><div class="rdd-t"><b>20분 미니모의고사 ${M.n}회</b><span>${M.k + 1} / ${L.length} · ${esc(T.nm)}</span></div>${tmBar(st.t0, 20 * 60, st.fin)}</div><div class="rdmk-nav">${L.map((q, j) => `<button type="button" class="${j === M.k ? 'on' : ''} ${rdSt(q.id).pick != null ? 'did' : ''}" data-rdmk="${j}">${j + 1}</button>`).join('')}</div>`; }
+        return `<div class="rdd-h"><button class="btn sm" data-rdhome type="button">‹ 숙제</button><div class="rdd-t"><b>20분 미니모의고사 ${M.n}회</b><span>${M.k + 1} / ${L.length} · ${esc(T.nm)}</span></div>${tmBar(st.t0, 20 * 60, st.fin, 'mk')}</div><div class="rdmk-nav">${L.map((q, j) => `<button type="button" class="${j === M.k ? 'on' : ''} ${rdSt(q.id).pick != null ? 'did' : ''}" data-rdmk="${j}">${j + 1}</button>`).join('')}</div>`; }
       const D0 = view.dd, g = !D0.fx && !D0.re && D0.k === 0 && !!RDA[it.id];
-      if (!g && TM[it.id] == null && s.pick == null) TM[it.id] = Date.now();
-      ddHead.tm = g || D0.fx ? '' : tmBar(TM[it.id] || s.at, secOf(it, pk), rdOk(it, s) ? (s.fin || s.at || Date.now()) : 0);
+      if (!g && TM[it.id] == null && s.pick == null) { TL[it.id] = Date.now(); TM[it.id] = Date.now() - (s.tm || 0); }
+      ddHead.tm = g || D0.fx ? '' : tmBar(TM[it.id] || (s.tm && rdOk(it, s) ? (s.fin || s.at || Date.now()) - s.tm : s.at), secOf(it, pk), rdOk(it, s) ? (s.fin || s.at || Date.now()) : 0, it.id);
       return `<div class="rdtop"><button class="btn sm" data-rdhome type="button">‹ 숙제</button></div><div class="rdd-h"><div class="rdd-t"><h1 class="h1">${D0.fx ? '오답 다시 풀기' : D0.re ? '다시 풀기' : '오늘의 독해'} <em>${D0.k + 1} / ${D0.list.length}</em></h1><p class="sub">마더텅 ${isG2() ? '고2' : '고1'} · ${esc(T.nm)} · ${D0.fx ? '미니모의고사에서 틀린 문제예요. 맞힐 때까지 골라 봐요' : view.page === 'sx' ? '방금 푼 지문을 문장 하나씩 끊어 읽고 해석해요' : g ? '첫 문제는 가이드를 따라 한 단계씩 풀어요' : '타이머를 보며 혼자 풀어요. 시간이 지나도 계속 풀 수 있어요'}</p></div><div class="rdd-nums">${D0.list.map((o, j) => { const it2 = RD[o.key][o.i], s2 = rdS()[it2.id] || {}, ok = rdOk(it2, s2); return `<button type="button" class="${j === D0.k ? 'on' : ''} ${ok ? 'ok' : ''}" data-rddjump="${j}" aria-label="${j + 1}번 문제로">${j + 1}</button>`; }).join('')}</div></div>`;
     }
     // 12/22 «미니모의고사는 진짜 모의고사 시험지 디자인 똑같이»: 학력평가 문제지 꼴(2단 · 세로줄 · 번호 · [3점] · ①~⑤), 한 장에 12문제 다
@@ -5282,7 +5298,7 @@
           <div class="xp-ch ${ch.every((c) => String(c).length <= 14) ? 'row' : ''}">${ch.map((c, k) => `<button type="button" class="xp-c ${a.pick === k + 1 ? 'on' : ''} ${fin && q.answer === k + 1 ? 'ans' : ''}" data-rdmp="${j}:${k + 1}" ${fin ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(c || '')}</span></button>`).join('')}</div></div>`; };
       const done = L.filter((q) => rdSt(q.id).pick != null).length, sc = L.filter(ok).length;
       const wdB = (c) => (Object.keys(WDIC).length ? `<button class="${c}mk-wd ${UI.mkWd ? 'on' : ''}" data-mkwd type="button" aria-pressed="${!!UI.mkWd}">${UI.mkWd ? '단어 뜻 끄기' : '단어 뜻 켜기'}</button>` : '');
-      const tmr = `<div class="xp-tmr mkp-tmr"><span>20분 미니모의고사 ${M.n}회 · ${L.length}문항</span>${tmBar(st.t0, 20 * 60, st.fin)}<div class="xp-nums">${L.map((q, j) => `<button type="button" data-mkgo="${j}" class="${rdSt(q.id).pick != null ? 'a' : ''}">${no0(q, j)}</button>`).join('')}${wdB('')}</div></div>`;
+      const tmr = `<div class="xp-tmr mkp-tmr"><span>20분 미니모의고사 ${M.n}회 · ${L.length}문항</span>${tmBar(st.t0, 20 * 60, st.fin, 'mk')}<div class="xp-nums">${L.map((q, j) => `<button type="button" data-mkgo="${j}" class="${rdSt(q.id).pick != null ? 'a' : ''}">${no0(q, j)}</button>`).join('')}${wdB('')}</div></div>`;
       const head = `<div class="mkp-head"><p class="mkp-top">${isG2() ? '고2' : '고1'} · 전국연합 학력평가 기출 · 20분 미니모의고사</p><div class="mkp-row"><span class="mkp-ses">제 ${M.n} 회</span><b class="mkp-ttl">영어 영역</b><span class="mkp-odd">${fin ? `${sc} / ${L.length}` : '홀수형'}${XP_PEN}</span></div></div>`;
       const bar = fin ? `<div class="cta-bar ${mkBad(M.n).length ? 'two' : ''}">${mkBad(M.n).length ? `<button class="btn big" data-mkres type="button">오답 ${mkBad(M.n).length}문제 풀기</button>` : ''}<button class="btn primary big block" data-rdhome type="button">숙제 목록으로</button></div>` : `<div class="cta-bar"><span class="xp-saved">고르면 바로 저장돼요</span><button class="btn primary big block" data-rdmfin type="button">답안 제출 · ${done}/${L.length}</button></div>`;
       return `<div class="rdtop"><button class="btn sm" data-rdhome type="button">‹ 숙제</button>${fin ? wdB('btn sm soft ') : ''}</div>${fin ? `<section class="card xp-res"><b>${sc} / ${L.length}</b><span>맞힌 문제 · ${st.t0 ? Math.max(1, Math.round((st.fin - st.t0) / 60000)) + '분 걸렸어요' : ''} · 틀린 문제는 빨간 빗금, 정답은 테두리로 보여요</span></section>` : tmr}<div class="xp-paper mkp ${fin ? 'graded' : ''} ${UI.mkWd ? 'wd-on' : ''}">${head}<div class="xp-cols">${L.map(one).join('')}</div><div class="xp-foot"><span>${isG2() ? '고2' : '고1'} 영어 영역</span><span class="xp-pg"><b>1</b><small>1쪽 중</small></span></div></div><div style="height:96px"></div>${bar}`;
@@ -5300,7 +5316,7 @@
     const mkBad = (n) => (RD['mini' + n] || []).map((q, i) => ({ q, i })).filter(({ q }) => { const a = rdSt(q.id); return a.pick !== q.answer && !a.fin; });
     function mkDone() { const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n), ok = L.filter((q) => rdSt(q.id).pick === q.answer).length, bad = mkBad(M.n), took = st.fin && st.t0 ? Math.max(1, Math.round((st.fin - st.t0) / 60000)) : 0;
       return `<div class="rdx"><div class="rdx-w"><div class="rdx-c"><div class="rdm3c rdmtc"><div><span class="m3e">${isG2() ? '고2' : '고1'} · 20분 미니모의고사 ${M.n}회 끝</span><b>${ok} / ${L.length}</b><span class="m3n">마더텅 영어 독해</span></div></div>
-        <h1 class="rdx-h">${bad.length ? '다 풀었어요' : ok === L.length ? '한 번에 다 맞혔어요' : '오답까지 다 풀었어요'}</h1>${endBox(bad.length ? `틀린 문제가 <b>${bad.length}개</b> 있어요` : '남은 오답이 없어요', st.fin && [st.t0 || 0, st.fin])}
+        <h1 class="rdx-h">${bad.length ? '다 풀었어요' : ok === L.length ? '한 번에 다 맞혔어요' : '오답까지 다 풀었어요'}</h1>${endBox(bad.length ? `틀린 문제가 <b>${bad.length}개</b> 있어요` : '남은 오답이 없어요', st.fin && [st.t0 || 0, st.fin], 1)}
         ${bad.length ? `<button type="button" class="rdx-go" data-mkfix>오답 ${bad.length}문제 바로 풀기</button>` : '<button type="button" class="rdx-go" data-rdhome>숙제 목록으로</button>'}<div class="cuov-b"><button type="button" class="mwt-skip" data-mksee>채점한 시험지 보기</button>${bad.length ? '<button type="button" class="mwt-skip" data-rdhome>숙제 목록으로</button>' : ''}</div></div>
         <ol class="rdx-plan cuov-l">${L.map((q, j) => { const a = rdSt(q.id), o = a.pick === q.answer, T = TYPES.find((t) => t.key === q.key) || { nm: q.type || '' }; return `<li><button type="button" data-mksee="${j}"><span class="pn ${o || a.fin ? 'ok' : 'no'}">${q.no || j + 1}</span><div><span class="pd">${o ? '맞았어요' : a.fin ? '다시 풀어서 맞았어요' : a.pick == null ? '안 풀었어요' : '틀렸어요'}</span><b>${esc(T.nm)}</b></div></button></li>`; }).join('')}</ol></div><button type="button" class="snu-x" data-mksee aria-label="닫기">✕</button></div>`; }
     function mkResView() {
@@ -5614,7 +5630,7 @@
       useBk, len: (b, k) => ((BKS[b] || {})[k] || []).length, itemB: (b, k, i) => ((BKS[b] || {})[k] || [])[i], guideB: (b, id) => !!((BKS[b] || {}).steps || {})[id],
       minis: (b) => Object.keys(BKS[b] || {}).filter((k) => /^mini\d+$/.test(k)).length, mkDone: (b, n) => !!(((S.eng.rdm || {})[b + 'm' + n]) || {}).fin,
       dd: (b, d, list) => { reT = re1 = null; useBk(b); const k = Math.max(0, list.findIndex((o) => { const it = (RD[o.key] || [])[o.i]; return it && !rdOk(it, rdS()[it.id] || {}); })); const all = rddAll(list); view = all ? { page: 'prob', key: list[0].key, i: list[0].i, dd: { d, list, k: 0, was: 1 } } : { page: 'ddin', key: list[k].key, i: list[k].i, dd: { d, list, k, was: 0 } }; },
-      mk: (b, n) => { reT = re1 = null; useBk(b); const st = mkSt(n); view = { page: st.fin || st.t0 ? 'prob' : 'mkin', key: 'mini' + n, i: 0, mk: { n, k: 0 } }; }, cur: () => view, item: (key, i) => (RD[key] || [])[i], st: (id) => (S.eng.rd || {})[id], rules: () => TYPES.filter((t) => t.rule && RD[t.key]), view: render2, click, has, n: () => Object.keys(RD).filter((k) => k !== 'steps').reduce((x, k) => x + RD[k].length, 0) };
+      mk: (b, n) => { reT = re1 = null; useBk(b); const st = mkSt(n); view = { page: st.fin || st.t0 ? 'prob' : 'mkin', key: 'mini' + n, i: 0, mk: { n, k: 0 } }; }, clk, tk, cur: () => view, item: (key, i) => (RD[key] || [])[i], st: (id) => (S.eng.rd || {})[id], rules: () => TYPES.filter((t) => t.rule && RD[t.key]), view: render2, click, has, n: () => Object.keys(RD).filter((k) => k !== 'steps').reduce((x, k) => x + RD[k].length, 0) };
   })();
   const RDD_K = ['meaning', 'blank', 'irrelevant', 'order', 'insert'], RDD_NM = { meaning: '의미 추론', blank: '빈칸', irrelevant: '무관한 문장', order: '순서', insert: '삽입' }, RDD_PER = 3;
   // 주마다 유형을 바꿔 돌려요 (월요일에 다음 유형). 다 푼 유형은 건너뛰어요. 수업에서 푼 문항은 끝낸 걸로 쳐요
@@ -8353,8 +8369,8 @@
   // 학생이 고치거나 지운 칸은 다시 안 덮어써요 (11/3)
   const slogPut = (s0, e0, subj, k, ti) => { if (e0 - s0 < 60000) return; S.slog = S.slog || {}; const o = S.slog[k + s0]; if (o && (o.ed || o.del)) return; S.slog[k + s0] = { s: s0, e: e0, subj, k, at: Date.now(), ...(ti ? { ti } : {}) }; };
   // 11/21 «다 했는데 자꾸 끝을 안 내고 멈춘 숙제 2개 더에 포함시켜, 한 번도 겹쳐서 숙제한 적 없어» → 저절로 켠 시간은 화면을 나가면 조용히 끝내요 (멈춤으로 쌓지 않아요)
-  function tmEndQuiet(r) {
-    if (!r) return; const n = Date.now(), seg = r.paused ? r.seg : [...r.seg, [r.t0, n]], m = Math.round(pWatchSec(r) / 60);
+  function tmEndQuiet(r, end) {  // end: 앱이 꺼진 시각
+    if (!r) return; const n = end && end > r.t0 ? end : Date.now(), seg = r.paused ? r.seg : [...r.seg, [r.t0, n]], m = Math.round((pWatchSec(r) - (r.paused ? 0 : (Date.now() - n) / 1000)) / 60);
     if (r === P.run) { P.run = null; P.offer = null; } P.held = (P.held || []).filter((x) => x !== r);
     if (m >= 1) { for (const [a, b] of seg) slogPut(a, b, r.subj, 'w', r.ti); const po = pomo(), d = today(), x = po.days[d] = po.days[d] || { n: 0, min: 0, subj: {} }; x.min = (x.min || 0) + m; save('pomo', 'slog'); }
     pSave(); pLoop();
@@ -12520,7 +12536,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612241107'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612241133'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -14340,6 +14356,7 @@
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#tabs-top [data-go="hw"], #tabs-bottom [data-go="hw"]'); if (b && UI.tab === 'hw' && !UI.run && !UI.lib && (UI.dayOff || UI.hwDay)) { UI.dayOff = 0; UI.hwDay = null; } }, true);
   const ovTop = () => { const L = [...document.querySelectorAll('body > .rdx-ov, body > .snu-ov, .sheet')].filter((x) => x.isConnected && x.getBoundingClientRect().height > 0); return L[L.length - 1] || null; };
   const ovShut = (o) => { const x = o.querySelector('.snu-x, .sh-back, .sh-x'); if (x) x.click(); else { o.remove(); document.body.style.overflow = ''; } };
+  new MutationObserver((M) => { if (M.some((m) => [...m.addedNodes, ...m.removedNodes].some((n) => n.nodeType === 1 && /(^| )(snu-ov|rdx-ov)( |$)/.test(n.className)))) setTimeout(autoTm, 0); }).observe(document.body, { childList: true });
   new MutationObserver((M) => { if (M.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && /(^| )(rdx-ov|snu-ov)( |$)/.test(n.className))) && !(history.state && history.state.ov)) try { history.pushState({ ov: 1 }, ''); } catch (e) {} }).observe(document.body, { childList: true });
   window.addEventListener('popstate', () => { const o = ovTop(); if (o) { ovShut(o); if (o.classList.contains('sheet')) try { history.pushState({ mu: navAt() }, ''); } catch (e) {} return; }
     render.pop = 1;
@@ -14349,14 +14366,15 @@
   function hwRunFin() {
     const R = UI.hwRun; if (!R || !UI.run) { if (R && !UI.run) UI.hwRun = null; return; }
     const h = (S.hw || []).find((x) => x.id === R.id); if (!h || R.was || R.cheered || !hwDone(h)) return;
-    R.cheered = 1; setTimeout(() => { boom(innerWidth / 2, innerHeight * 0.4, 4); fanfare(); toast(UI.run && /^j[wr]$/.test(UI.run.kind) ? '다 했어요! 🎉' : '다 했어요! 🎉 밑의 「다 했어요」를 누르면 목록으로 가요'); }, 600);  // 11/8 «다 했다는 건 내가 누를게, 끝나자마자 나가 버리면 어떡해» → 저절로 나가지 않아요
+    R.cheered = 1; { const m = onMs(h.title, hwDoneAt(h) || Date.now(), 1); if (m && !(nxS().st['ms:' + h.id] || {}).ms) { nxS().st['ms:' + h.id] = { ms: m, at: Date.now() }; save('nx'); } }  // 걸린 시간은 끝낸 순간 한 번만 남겨요
+    setTimeout(() => { boom(innerWidth / 2, innerHeight * 0.4, 4); fanfare(); toast(UI.run && /^j[wr]$/.test(UI.run.kind) ? '다 했어요! 🎉' : '다 했어요! 🎉 밑의 「다 했어요」를 누르면 목록으로 가요'); }, 600);  // 11/8 «다 했다는 건 내가 누를게, 끝나자마자 나가 버리면 어떡해» → 저절로 나가지 않아요
   }
   // 끝난 숙제는 화면 밑에 「다 했어요 · 목록으로」 단추가 붙어요 (누를 때만 나가요)
   const hwFinBar = () => { const R = UI.hwRun; if (!R || !UI.run || UI.run.kind === 'lv' || (UI.run.kind === 'gram' && UI.run.con)) return '';  /* 11/17 개념 보기는 자기 단추 하나만 (두 개 겹쳐 보였어요) */ const h = (S.hw || []).find((x) => x.id === R.id); if (h && UI.run.kind === 'gram' && !UI.run.con && hwDone(h)) return UI.run.sheet && !UI.run.res ? `<div class="hw-finbar"><button class="btn primary big block" data-jgres type="button">${ic('ok')} 다 풀었어요 · 결과 보기</button></div>` : '';  /* 그래머는 결과 카드를 거쳐 목록으로 */ return h && hwDone(h) ? `<div class="hw-finbar"${/^j[wr]$/.test(UI.run.kind) ? ' hidden style="display:none"' : ''}><button class="btn primary big block" data-hwfin type="button">${ic('ok')} 다 했어요 · ${R.from === 'exam' ? '수업' : '숙제'} 목록으로</button></div>` : ''; };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-hwfin]'); if (!b) return; const R = UI.hwRun || {}, h = (S.hw || []).find((x) => x.id === R.id); if (h && !h.done) { h.done = true; h.doneAt = Date.now(); save('hw'); } const fr = R.from || 'hw', card = $('main .done-card'); UI.hwRun = null; if (h && !card) return endCover(h.title, `저장됐어요. ${fr === 'exam' ? '수업' : '숙제'} 목록에 줄이 그어져요.`, fr, () => go(fr)); go(fr); });
   // 11/8 정윤 «앱에서 할 수 있는 건(신문·오답·단어·빈칸) 시작 안 눌러도 숙제 하러 들어가면 알아서 시작되고 나오면 멈췄으면»
   //   손으로 켠 타이머가 돌고 있으면 건드리지 않아요. 저절로 켠 것(auto)만 나오면 멈춰 둬요 (「이어 하기」로 다시 이어져요)
-  const TM_SKIP = new Set(['wallet', 'pomo', 'print', 'book', 'qa', 'qna']);
+  const TM_SKIP = new Set(['wallet', 'pomo']);  // 12/24 «모든 건 시간을 재는 거야, 소식도 그렇고 그냥 다»: 지갑·타이머 화면만 빼요
   // 11/15 정윤 «다 눌러도 한국사 하나로»: 기말 예습·2회독은 덩어리 id 가 cid(올림포스 실전은 mid)에 있는데 열쇠가 id·unit·ref 만 봐서
   //   국어·영어·한국사가 다 'auto:fin:' 하나로 묶여 처음 연 한국사 이름으로 이어 쟀어요. 덩어리마다 열쇠·이름·과목을 따로 붙여요
   function autoTmMeta(R) {
@@ -14371,19 +14389,32 @@
     else if (R.kind === 'r3m') subj = '영어';
     return { id: id == null ? '' : String(id), ti, subj };
   }
+  // 12/24 매3영·서울대 준비·챕터 소개·워크북처럼 화면을 통째로 덮는 숙제도 똑같이 들어간 때부터 나올 때까지 재요
+  function ovWork(q) {
+    const ov = document.querySelector(q); if (!ov) return null; if (ov._tm) return ov._tm;
+    const f = ov.querySelector('iframe'), src = f ? f.getAttribute('src') : '', m3 = (src.match(/^m3\.html\?k=([^&]+)/) || [])[1], ch = ov.classList.contains('chov-ov'), wb = ov.classList.contains('wbk');
+    const ti = m3 ? `매3영 Day ${decodeURIComponent(m3).replace(/([A-Z])$/, ' $1')}` : /^snu/.test(src) ? '서울대 LESEC 준비' : ch ? '천일문 챕터 소개' : wb ? '워크북' : ((ov.querySelector('.m3n, h1') || {}).textContent || '공부').trim().slice(0, 30);
+    return (ov._tm = { tk: 'ov:' + (src.split('&')[0] || ti), ti, subj: m3 || ch ? '영어' : /^snu/.test(src) ? '과학' : wb ? '수학' : undefined });
+  }
+  // 숙제 줄을 눌러 연 것은 표지·문제·끝 화면이 모두 그 줄 이름 하나로 재요
+  document.addEventListener('click', (e) => { const li = e.target.closest && e.target.closest('main .li'); if (!li) return; const b = li.querySelector('[data-tmgo]'), h = li.closest('[data-hwopen]') || li.querySelector('[data-hwopen]'); if (b) UI.opn = b.dataset.tmgo; else if (h) UI.opn = 'hw:' + h.dataset.hwopen; }, true);  // 표지가 뜨기 전에 어느 숙제인지 먼저 적어 둬요
+  function opnWork() { const k = UI.opn; if (!k) return null; if (UI.opnT && UI.opnT.k === k) return UI.opnT; let ti = ''; if (k.startsWith('hw:')) ti = ((S.hw || []).find((x) => x.id === k.slice(3)) || {}).title || ''; else try { ti = (todayTasks().tasks.find((t) => t.k === k || t.task === k) || {}).t || ''; } catch (e) {} return (UI.opnT = ti ? { k, tk: k, ti } : { k, tk: '' }); }
   function autoTm() {
     if (TEACHER || PEEK || ROLE_T) return;
-    const R = UI.run, inApp = (R && !R.rv && !R.seen && !UI.seeNow && !TM_SKIP.has(R.kind) && !(R.kind === 'gram' && jgAll(R))) || (UI.tab === 'study' && UI.stU && UI.stV === 'unit' && !UI.rv3);
+    const R = UI.run, rk = !R && UI.tab === 'hw' && UI.lib === 'rd' ? RDM.tk() : '', ow0 = ovWork('body > .snu-ov'), in1 = !!ow0 || !!rk || (R && !TM_SKIP.has(R.kind)) || (UI.tab === 'study' && UI.stU && UI.stV === 'unit'), ow = ow0 || (in1 ? null : ovWork('body > .rdx-ov')), inApp = in1 || !!ow, op = inApp && opnWork();
     if (document.hidden) return;
-    if (!autoTm.swept) { autoTm.swept = 1; const h0 = (P.held || []).length; if (U.who !== '정윤') { for (const x of (P.held || []).filter((y) => y.auto && pWatchSec(y) >= 60 && !/^auto:[a-z0-9]+:$/.test(tkOf(y)))) tmEndQuiet(x); P.held = (P.held || []).filter((x) => !x.auto); } P.held = (P.held || []).filter((x) => !(x.auto && (pWatchSec(x) < 60 || /^auto:[a-z0-9]+:$/.test(tkOf(x)))));  /* 11/15 예전 묶인 열쇠(auto:fin: 등)는 칸이 이미 slog 에 있어 치워요 */ if (P.held.length !== h0) pSave(); }  // 켜졌다 바로 멈춘 자투리(1분 안 됨)는 치워요
+    if (!autoTm.swept) { autoTm.swept = 1;  // 숙제 화면에서 앱을 껐으면 끈 때까지만, 예전에 멈춰 둔 것은 시간표에 남기고 치워요
+      const r0 = P.run; if (r0 && r0.auto && !(inApp && !r0.paused)) { const a = P.awayAt; P.awayAt = null; tmEndQuiet(r0, a); }
+      for (const x of [P.run, ...(P.held || [])].filter((y) => y && y.watch && !y.auto && tkOf(y) && !tmOut(tkOf(y)))) tmEndQuiet(x, x === P.run && !x.paused ? P.awayAt : 0);  // 「시작」으로 켜 두고 못 끈 옛 시계
+      for (const x of (P.held || []).filter((y) => y.auto)) { if (/^auto:[a-z0-9]+:$/.test(tkOf(x))) P.held = P.held.filter((y) => y !== x); else tmEndQuiet(x); } pSave(); }
     const cur = P.run && !P.run.paused ? P.run : null;
-    if (!inApp) { if (U.who === '정윤') { if (cur && cur.auto && autoTm.mine === tkOf(cur)) { autoTm.mine = null; tmHold(); pSave(); } } else if (P.run && P.run.auto) { autoTm.mine = null; tmEndQuiet(P.run); } return; }
+    if (!inApp) { clearTimeout(autoTm.o); autoTm.o = setTimeout(() => { if (!UI.run && !UI.lib && !document.querySelector('body > .snu-ov, body > .rdx-ov')) UI.opn = null; }, 1500); if (P.run && P.run.auto) { autoTm.mine = null; tmEndQuiet(P.run); } return; }
     const hw = UI.hwRun && (S.hw || []).find((x) => x.id === UI.hwRun.id);
-    const am = autoTmMeta(R), tk = hw ? 'hw:' + hw.id : 'auto:' + (R ? `${R.kind}:${am.id}` : `st:${UI.stU}`);
-    if (cur && (!cur.auto || tkOf(cur) === tk)) { if (cur.auto) autoTm.mine = tk; return; }
+    const am = autoTmMeta(R), tk = op && op.tk ? op.tk : ow ? ow.tk : rk || (hw ? 'hw:' + hw.id : 'auto:' + (R ? `${R.kind}:${am.id}` : `st:${UI.stU}`));
+    if (cur && tkOf(cur) === tk) { cur.auto = 1; autoTm.mine = tk; return; }
     if (P.run && P.run.paused && P.run.byMe && tkOf(P.run) === tk) return;  // 11/18 정윤 «멈추기 하면 시간 안 멈춰» → 직접 멈춘 건 화면이 다시 그려져도 저절로 켜지 않아요 (이어 하기로만)
-    const ti = hw ? hw.title : am.ti ? am.ti : R && R.kind === 'news' ? '소식 읽기' : R && R.kind === 'nx' && NXSETS[R.id] ? NXSETS[R.id].title : R && R.kind === 'unit' ? '천일문' : R && R.kind === 'retry' ? '오답 다시 풀기' : R && R.kind === 'words' ? '단어' : (($('main .h1') || {}).textContent || '공부').trim().slice(0, 30);
-    tmStart(tk, ti, hw ? undefined : am.subj, true); if (P.run && tkOf(P.run) === tk) { P.run.auto = 1; autoTm.mine = tk; pSave(); }
+    const ti = op && op.tk ? op.ti : ow ? ow.ti : rk ? ((todayTasks().tasks.find((t) => t.k === rk) || {}).t || (rk[2] === 'm' ? '20분 미니모의고사' : '마더텅 독해')) : hw ? hw.title : am.ti ? am.ti : R && R.kind === 'news' ? '소식 읽기' : R && R.kind === 'nx' && NXSETS[R.id] ? NXSETS[R.id].title : R && R.kind === 'unit' ? '천일문' : R && R.kind === 'retry' ? '오답 다시 풀기' : R && R.kind === 'words' ? '단어' : (($('main .h1') || {}).textContent || '공부').trim().slice(0, 30);
+    tmStart(tk, ti, ow && ow.subj ? ow.subj : rk ? '영어' : hw ? undefined : am.subj, true); if (P.run && tkOf(P.run) === tk) { P.run.auto = 1; autoTm.mine = tk; pSave(); }
   }
   // 11/8 «오늘 만약 정윤이가 다 하면 정말정말정말 잘했다고 팡팡 같은 걸 주면 좋을 것 같아»: 오늘 할 일을 하나도 안 빼고 다 끝낸 순간 한 번, 큰 축하 (하루 한 번, 모든 학생)
   function allDoneCheck() {
@@ -14528,7 +14559,9 @@
     if (add.length) { S.hw = [...add, ...S.hw]; save('hw'); }
   }
   // 12/22 마더텅 타이머: 시간이 지나도 계속 풀 수 있어요 (스스로 재는 용도)
-  setInterval(() => { for (const el of document.querySelectorAll('.rdtm')) { const t0 = +el.dataset.t0, sec = +el.dataset.sec, end = +el.dataset.end, now = end || Date.now(), used = Math.max(0, (now - t0) / 1000), left = sec - used, f = (x) => `${Math.floor(Math.abs(x) / 60)}:${String(Math.floor(Math.abs(x) % 60)).padStart(2, '0')}`;
+  let clkOn = 0; const clkSave = () => { if (clkOn) { clkOn = 0; save('eng'); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) clkSave(); }); addEventListener('pagehide', clkSave);
+  setInterval(() => { if (document.hidden) return; const CK = document.querySelector('.rdtm[data-ck]:not([data-ck=""])'); if (CK) clkOn = 1; else clkSave();
+    for (const el of document.querySelectorAll('.rdtm')) { if (el.dataset.ck) el.dataset.t0 = RDM.clk(el.dataset.ck, +el.dataset.t0); const t0 = +el.dataset.t0, sec = +el.dataset.sec, end = +el.dataset.end, now = end || Date.now(), used = Math.max(0, (now - t0) / 1000), left = sec - used, f = (x) => `${Math.floor(Math.abs(x) / 60)}:${String(Math.floor(Math.abs(x) % 60)).padStart(2, '0')}`;
     el.classList.toggle('over', left < 0); el.classList.toggle('fin', !!end); const i = el.querySelector('i'); if (i) i.style.width = `${Math.max(0, Math.min(100, (left / sec) * 100))}%`; const sp = el.querySelector('span'); if (sp) sp.textContent = end ? `${f(used)} 걸렸어요` : left >= 0 ? `남은 시간 ${f(left)}` : `시간이 지났어요 · +${f(left)} · 계속 풀어도 돼요`; } }, 500);
   function render() {
     if (PAR) return parRender();
@@ -14643,6 +14676,7 @@
     document.body.appendChild(ov); document.body.style.overflow = 'hidden'; return true;
   }
   function startTask(k) {
+    UI.opn = k;
     { const yi = YP.find((x) => x.id === k), done = yi ? ypDone(yi) : k === 'wrong' ? !todayWr().length : false; if (!done) opMark(k); }
     if (k.startsWith('pp:') && m3hSeen !== k && (YP.find((x) => x.id === k) || {}).m3h && m3hOpen(k)) return;
     if (m3hSeen === k) m3hSeen = '';
@@ -14730,7 +14764,7 @@
       b.onclick = (e) => { e.stopPropagation(); if (b.dataset.seg) UI.scoreSeg = b.dataset.seg; if (fromCls && b.dataset.go === 'hw' && b.closest('main')) { UI.hwRun = null; return go('exam'); } go(b.dataset.go); }; });
     $$('[data-goalset]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); goalSheet(); }));
     $$('[data-task]').forEach((b) => (b.onclick = () => startTask(b.dataset.task)));
-    $$('[data-tmgo]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (b.dataset.tmgo === 'wrong' && b.closest('.wr-lock')) { startTask('wrong'); return; } tmGo(b.dataset.tmgo, b.dataset.tmti); }));  // 시작은 시간만 재요. 인강 사이트·공부 화면은 줄을 눌러 열어요 (11/2)
+    $$('[data-tmgo]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (b.dataset.tmgo === 'wrong' && b.closest('.wr-lock')) { startTask('wrong'); return; } tmRow(b); }));  // 시작은 시간만 재요. 인강 사이트·공부 화면은 줄을 눌러 열어요 (11/2)
     $$('[data-tmpz]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.tmpz, r = tmOf(k); if (!r) return; if (r === P.run) { pPause(); toast(r.paused ? '멈췄어요 · 「이어 하기」로 다시 재요' : '이어서 재요'); } else tmGo(k, b.dataset.tmti); }));
     $$('[data-tmopen]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); tmSheet(b.dataset.tmopen); }));
     $$('[data-clch]').forEach((b) => (b.onclick = () => { UI.clCh = +b.dataset.clch; render(); }));
@@ -14787,7 +14821,7 @@
     const wa = $('#wr-all'); if (wa) wa.onclick = () => { const ids = openWrong().filter((w) => UI.wrongSubj === 'all' || w.subj === UI.wrongSubj).map((w) => w.id); if (ids.length) { UI.run = { kind: 'retry', id: ids[0], queue: ids.slice(1) }; render(); window.scrollTo(0, 0); } };
     const ha = $('#hw-add'); if (ha) ha.onclick = hwAddSheet;
     const po = $('#plan-open'); if (po) po.onclick = planSheet;
-    $$('[data-hwopen]').forEach((b) => (b.onclick = () => { const h = (S.hw || []).find((x) => x.id === b.dataset.hwopen); if (h && !hwDone(h)) opMark('hw:' + h.id); if (h && h.go && h.go.kind === 'url') { if (!hwDone(h) && /^https:\/\//.test(h.go.url || '')) window.open(h.go.url, '_blank', 'noopener'); return hwSheet(h.id); }  /* 12/23 «그냥 바로 열게만 해주면 될 듯»: 누르면 바로 열리고, 돌아오면 「다 했어요」 창이 기다려요 */  /* 11/15 «퀴즈는 어차피 연결이 안 되니까 했다 안 했다를 체크할 수 있도록»: 링크 숙제는 창에서 「열기」와 「다 했어요」 */
+    $$('[data-hwopen]').forEach((b) => (b.onclick = () => { const h = (S.hw || []).find((x) => x.id === b.dataset.hwopen); UI.opn = 'hw:' + b.dataset.hwopen; if (h && !hwDone(h)) opMark('hw:' + h.id); if (h && h.go && h.go.kind === 'url') { if (!hwDone(h) && /^https:\/\//.test(h.go.url || '')) window.open(h.go.url, '_blank', 'noopener'); return hwSheet(h.id); }  /* 12/23 «그냥 바로 열게만 해주면 될 듯»: 누르면 바로 열리고, 돌아오면 「다 했어요」 창이 기다려요 */  /* 11/15 «퀴즈는 어차피 연결이 안 되니까 했다 안 했다를 체크할 수 있도록»: 링크 숙제는 창에서 「열기」와 「다 했어요」 */
       if (h && ((h.go && hwGoStart(h)) || !TEACHER && ( (mmOf(h) && mmHwStart(h)) || (cuOf(h.title) && cuHwStart(h))))) return; hwSheet(b.dataset.hwopen); }));
     $$('[data-hwdone]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const x = S.hw.find((h) => h.id === b.dataset.hwdone); x.done = !x.done; x.doneAt = Date.now(); save('hw'); render(); if (x.done) toast('잘했어요'); }));
     $$('[data-hwdel]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); S.hw = S.hw.filter((h) => h.id !== b.dataset.hwdel); save('hw'); render(); }));
