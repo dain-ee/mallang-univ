@@ -8193,7 +8193,7 @@ button.bk-bl, span.bk-bl { display: inline-block; width: auto; white-space: nowr
 .xc header { display: inline-flex; align-items: stretch; height: 34px; margin-bottom: 16px; background: #5cc8ea; padding: 3px 26px 3px 3px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%); font: 800 17px/28px Pretendard, sans-serif; } .xc header b { padding: 0 9px; background: #fff; color: #191f28; } .xc header span { padding-left: 9px; color: #fff; }
 .xe header { display: inline-flex; align-items: stretch; height: 32px; margin-bottom: 14px; padding: 3px 22px 3px 3px; background: #6f9fd8; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); font: 800 16px/26px Pretendard, sans-serif; } .xe.e header { background: #8f86c9; } .xe.s header { background: #8dbb4a; } .xe header b { padding: 0 9px; background: #fff; color: #191f28; } .xe header span { padding-left: 9px; color: #fff; }
 .bkq.che.xc, .bkq.che.xe { display: block; } .xc .bk-t.n { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; } .xc .bk-t.n > i { font-style: normal; } .bk-xb { margin: 16px 0 4px; padding: 14px 18px; border-radius: 10px; background: #f4f4f5; font-family: var(--sf); }
-.xp header { display: grid; justify-items: center; width: 62px; margin-bottom: 14px; font: 800 14px/20px Pretendard, sans-serif; color: #3f62ae; } .xp header b { width: 62px; height: 34px; border-radius: 0 0 31px 31px; background: #8fbdd6; color: #fff; font-size: 23px; font-weight: 900; line-height: 30px; text-align: center; }
+.phx header { display: grid; justify-items: center; width: 62px; margin-bottom: 14px; font: 800 14px/20px Pretendard, sans-serif; color: #3f62ae; } .phx header b { width: 62px; height: 34px; border-radius: 0 0 31px 31px; background: #8fbdd6; color: #fff; font-size: 23px; font-weight: 900; line-height: 30px; text-align: center; }
 .bkq .bk-xt { margin: 18px 0 8px; } .bk-xr p { white-space: nowrap; } .bk-xr { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; } .bk-xr img { max-width: 100%; mix-blend-mode: multiply; } .bk-xr p + p { margin-top: 6px; } .bk-xr .bk-bl { min-width: 76px; }
 .wb-ex .bk-tb { font-size: 14px; } .wb-ex li:has(.bk-tb) { list-style: none; margin-left: -20px; } .wb-ex figure, .bk-rv figure { margin: 10px 0; } .wb-ex figure img, .bk-rv figure img { max-width: 100%; }
 
@@ -8339,3 +8339,7 @@ body:has(#main .xq) .coin-toast, body.jfull .coin-toast { top: auto; bottom: cal
 /* 12/24 «이전 문제 왜 이래 이건 안 되지» 글자만 떠 있던 것 → 회색 단추, 답하면 오른쪽에 다음 문제가 나란히 */
 .xq-nv { display: flex; gap: 8px; margin-top: 20px; } .xq-nv .rdx-go { flex: 1; width: auto; min-width: 0; margin: 0 !important; }
 .xq-bk { flex: 0 0 34%; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: #f2f4f6; font: inherit; font-size: 16px; font-weight: 600; color: #4e5968; cursor: pointer; transition: background .15s, transform .15s; } .xq-bk:hover { background: #e5e8eb; } .xq-bk:active { transform: scale(.97); }
+/* 12/24 세로 아이패드: 창이 넓어져도 책 그림은 커지지 않고 오른쪽에 그대로 */
+@media (max-width: 960px) { .sheet.ms .ms-cv.wbx .bk-art { left: auto; right: 0; width: min(100%, 430px); overflow: visible; } }
+/* 12/24 아이패드에서 시계가 번호 단추를 안 가리게 */
+@media (min-width: 641px) and (max-width: 1420px) { .wbk .wb-hd { padding-right: 104px; } }
