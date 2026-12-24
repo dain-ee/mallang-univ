@@ -8138,3 +8138,10 @@ button.mwt-i.t { cursor: pointer; } .mwt-i.t b { padding-right: 34px; overflow-w
 /* 12/24 끝낸 것을 다시 열었을 때의 결과 카드: 유령·폭죽 없이 점수만 차분하게 */
 .done-card.quiet .done-ic { display: none; }
 .done-card.quiet { padding-top: 28px; }
+
+/* 12/24 미니모의고사 단어 뜻 켜기 */
+.btn.mk-wd.on { background: #191f28; color: #fff; }
+.mkp.wd-on .mkp-pass, .mkp.wd-on .xp-stem { cursor: help; }
+.xp-tmr .xp-nums button.mk-wd { width: auto; min-width: 0; padding: 0 12px; margin-left: auto; white-space: nowrap; }
+.xp-tmr .xp-nums button.mk-wd.on { background: #fff; color: #111; }
+.cta-bar.two { display: flex; gap: 8px; } .cta-bar.two > .btn { flex: 1 1 0; min-width: 0; background: #fff; box-shadow: 0 2px 12px rgba(0,27,55,.1); } .cta-bar.two > .btn.primary { flex: 1.4 1 0; background: var(--blue, #3182f6); }
