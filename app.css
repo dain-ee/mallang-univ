@@ -8335,3 +8335,7 @@ body:has(#main .xq) .coin-toast, body.jfull .coin-toast { top: auto; bottom: cal
 .rdm3c .gh-w, .xq .rdm3c .gh-w, .ms-cv .gh-w, .sheet.ms .ms-cv .gh-w { --gh: 190px; --gr: 36px; height: var(--gh) !important; width: var(--gh) !important; top: 50% !important; right: calc(var(--gr) - var(--gh) * .3) !important; margin-top: calc(var(--gh) * -.43 + 3px) !important; }
 .rdm3c .gh-w.gh-hello, .xq .rdm3c .gh-w.gh-hello, .ms-cv .gh-w.gh-hello, .sheet.ms .ms-cv .gh-w.gh-hello { margin-top: calc(var(--gh) * -.495 + 3px) !important; }
 @media (max-width: 640px) { .rdm3c .gh-w, .xq .rdm3c .gh-w, .ms-cv .gh-w, .sheet.ms .ms-cv .gh-w { --gh: 160px; --gr: 22px; } }
+
+/* 12/24 «이전 문제 왜 이래 이건 안 되지» 글자만 떠 있던 것 → 회색 단추, 답하면 오른쪽에 다음 문제가 나란히 */
+.xq-nv { display: flex; gap: 8px; margin-top: 20px; } .xq-nv .rdx-go { flex: 1; width: auto; min-width: 0; margin: 0 !important; }
+.xq-bk { flex: 0 0 34%; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: #f2f4f6; font: inherit; font-size: 16px; font-weight: 600; color: #4e5968; cursor: pointer; transition: background .15s, transform .15s; } .xq-bk:hover { background: #e5e8eb; } .xq-bk:active { transform: scale(.97); }
