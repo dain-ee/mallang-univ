@@ -3224,7 +3224,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612241807" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612242008" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3256,7 +3256,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612241807${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612242008${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3468,7 +3468,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612241807', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612242008', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5324,18 +5324,20 @@
       return `<div class="rdtop"><button class="btn sm" data-rdhome type="button">‹ 숙제</button></div><div class="rdd-h"><div class="rdd-t"><h1 class="h1">${D0.fx ? '오답 다시 풀기' : D0.re ? '다시 풀기' : '오늘의 독해'} <em>${D0.k + 1} / ${D0.list.length}</em></h1><p class="sub">마더텅 ${isG2() ? '고2' : '고1'} · ${esc(T.nm)} · ${D0.fx ? '미니모의고사에서 틀린 문제예요. 맞힐 때까지 골라 봐요' : view.page === 'sx' ? '방금 푼 지문을 문장 하나씩 끊어 읽고 해석해요' : g ? '첫 문제는 가이드를 따라 한 단계씩 풀어요' : '타이머를 보며 혼자 풀어요. 시간이 지나도 계속 풀 수 있어요'}</p></div><div class="rdd-nums">${D0.list.map((o, j) => { const it2 = RD[o.key][o.i], s2 = rdS()[it2.id] || {}, ok = rdOk(it2, s2); return `<button type="button" class="${j === D0.k ? 'on' : ''} ${ok ? 'ok' : ''}" data-rddjump="${j}" aria-label="${j + 1}번 문제로">${j + 1}</button>`; }).join('')}</div></div>`;
     }
     // 12/22 «미니모의고사는 진짜 모의고사 시험지 디자인 똑같이»: 학력평가 문제지 꼴(2단 · 세로줄 · 번호 · [3점] · ①~⑤), 한 장에 12문제 다
+    // 12/24 미니모의고사 1회 9·10번은 화면에 요약문과 (D) 문단이 빠져 있어서 못 풀었어요. 비워 둔 채 제출했으면 이 두 문제만 처음 답을 고를 수 있어요
+    const MK_LATE = { 'mt27g1-mini1-09': 1, 'mt27g1-mini1-10': 1 }, mkLate = (q) => !!MK_LATE[q.id] && rdSt(q.id).pick == null && !rdSt(q.id).fin;
     function mkPaper() {
-      const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n), fin = !!st.fin, nm = { meaning: '', blank: '', irrelevant: '', order: '', insert: '' };
+      const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n), fin0 = !!st.fin, nm = { meaning: '', blank: '', irrelevant: '', order: '', insert: '' };
       const no0 = (q, j) => q.no || j + 1, ok = (q) => rdSt(q.id).pick === q.answer;
-      const one = (q, j) => { const a = rdSt(q.id), pk = q.key || 'blank', mk = fin ? (ok(q) ? 'o' : 'x') : '';
+      const one = (q, j) => { const a = rdSt(q.id), late = fin0 && mkLate(q), fin = fin0 && !late, pk = q.key || 'blank', mk = fin ? (ok(q) ? 'o' : 'x') : '';
         const ch = (q.choices || []).length ? q.choices : [1, 2, 3, 4, 5].map(() => '');
-        return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="mkq${j}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${no0(q, j)}.</b> ${esc(q.q || '')}${q.points === 3 ? ' <b>[3점]</b>' : ''}</p>${q.fig ? `<img class="xp-img" src="${esc(q.fig)}" alt="" style="max-width:100%">` : ''}<div class="mkp-pass" data-ink="mk:${esc(q.id)}">${passageHtml(q, { step: -1 }, pk)}</div>${(q.notes || []).length ? `<p class="mkp-note">${q.notes.map(esc).join(' ')}</p>` : ''}
+        return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="mkq${j}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${no0(q, j)}.</b> ${esc(q.q || '')}${q.points === 3 ? ' <b>[3점]</b>' : ''}</p>${late ? '<p class="mkp-late">빠졌던 내용을 넣었어요. 이제 답을 골라 봐요</p>' : ''}${q.fig ? `<img class="xp-img" src="${esc(q.fig)}" alt="" style="max-width:100%">` : ''}<div class="mkp-pass" data-ink="mk:${esc(q.id)}">${passageHtml(q, { step: -1 }, pk)}</div>${(q.notes || []).length ? `<p class="mkp-note">${q.notes.map(esc).join(' ')}</p>` : ''}
           <div class="xp-ch ${ch.every((c) => String(c).length <= 14) ? 'row' : ''}">${ch.map((c, k) => `<button type="button" class="xp-c ${a.pick === k + 1 ? 'on' : ''} ${fin && q.answer === k + 1 ? 'ans' : ''}" data-rdmp="${j}:${k + 1}" ${fin ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(c || '')}</span></button>`).join('')}</div></div>`; };
-      const done = L.filter((q) => rdSt(q.id).pick != null).length, sc = L.filter(ok).length;
+      const fin = fin0, done = L.filter((q) => rdSt(q.id).pick != null).length, sc = L.filter(ok).length;
       const wdB = (c) => (Object.keys(WDIC).length ? `<button class="${c}mk-wd ${UI.mkWd ? 'on' : ''}" data-mkwd type="button" aria-pressed="${!!UI.mkWd}">${UI.mkWd ? '단어 뜻 끄기' : '단어 뜻 켜기'}</button>` : '');
       const tmr = `<div class="xp-tmr mkp-tmr"><span>20분 미니모의고사 ${M.n}회 · ${L.length}문항</span>${tmBar(st.t0, 20 * 60, st.fin, 'mk')}<div class="xp-nums">${L.map((q, j) => `<button type="button" data-mkgo="${j}" class="${rdSt(q.id).pick != null ? 'a' : ''}">${no0(q, j)}</button>`).join('')}${wdB('')}</div></div>`;
       const head = `<div class="mkp-head"><p class="mkp-top">${isG2() ? '고2' : '고1'} · 전국연합 학력평가 기출 · 20분 미니모의고사</p><div class="mkp-row"><span class="mkp-ses">제 ${M.n} 회</span><b class="mkp-ttl">영어 영역</b><span class="mkp-odd">${fin ? `${sc} / ${L.length}` : '홀수형'}${XP_PEN}</span></div></div>`;
-      const bar = fin ? `<div class="cta-bar ${mkBad(M.n).length ? 'two' : ''}">${mkBad(M.n).length ? `<button class="btn big" data-mkres type="button">오답 ${mkBad(M.n).length}문제 풀기</button>` : ''}<button class="btn primary big block" data-rdhome type="button">숙제 목록으로</button></div>` : `<div class="cta-bar"><span class="xp-saved">고르면 바로 저장돼요</span><button class="btn primary big block" data-rdmfin type="button">답안 제출 · ${done}/${L.length}</button></div>`;
+      const lateJ = fin ? L.map((q, j) => j).filter((j) => mkLate(L[j])) : [], bar = lateJ.length ? `<div class="cta-bar"><button class="btn primary big block" data-mkgo="${lateJ[0]}" type="button">${lateJ.map((j) => no0(L[j], j) + '번').join(' · ')} 마저 풀기</button></div>` : fin ? `<div class="cta-bar ${mkBad(M.n).length ? 'two' : ''}">${mkBad(M.n).length ? `<button class="btn big" data-mkres type="button">오답 ${mkBad(M.n).length}문제 풀기</button>` : ''}<button class="btn primary big block" data-rdhome type="button">숙제 목록으로</button></div>` : `<div class="cta-bar"><span class="xp-saved">고르면 바로 저장돼요</span><button class="btn primary big block" data-rdmfin type="button">답안 제출 · ${done}/${L.length}</button></div>`;
       return `<div class="rdtop"><button class="btn sm" data-rdhome type="button">‹ 숙제</button>${fin ? wdB('btn sm soft ') : ''}</div>${fin ? `<section class="card xp-res"><b>${sc} / ${L.length}</b><span>맞힌 문제 · ${st.t0 ? Math.max(1, Math.round((st.fin - st.t0) / 60000)) + '분 걸렸어요' : ''} · 틀린 문제는 빨간 빗금, 정답은 테두리로 보여요</span></section>` : tmr}<div class="xp-paper mkp ${fin ? 'graded' : ''} ${UI.mkWd ? 'wd-on' : ''}">${head}<div class="xp-cols">${L.map(one).join('')}</div><div class="xp-foot"><span>${isG2() ? '고2' : '고1'} 영어 영역</span><span class="xp-pg"><b>1</b><small>1쪽 중</small></span></div></div><div style="height:96px"></div>${bar}`;
     }
     // 12/22 «처음에 마더텅 미니모의고사 1회 하고 필적 확인란 그 처음 이 난 좋은 거 같다»: 시험지 표지 · 필적 확인란을 따라 쓰면 시작, 그때부터 20분
@@ -5348,11 +5350,11 @@
         <ul class="mkc-note"><li>문제지에 바로 답을 골라요. 고른 답은 바로 저장돼요.</li><li>가이드는 없어요. 처음부터 끝까지 혼자 풀어요.</li><li>20분이 지나도 계속 풀 수 있어요. 시간은 스스로 재는 용도예요.</li><li>다 풀면 「답안 제출」을 눌러요. 그때 채점돼요.</li></ul>
         <button type="button" class="btn primary big block" data-mkstart disabled>필적 확인란을 쓰면 시작할 수 있어요</button></div>`; }
     document.addEventListener('input', (e) => { const i = e.target.closest && e.target.closest('[data-mkph]'); if (!i) return; const ok = i.value.replace(/\s/g, '') === MK_PHR.replace(/\s/g, ''), b = document.querySelector('[data-mkstart]'); i.classList.toggle('ok', ok); if (b) { b.disabled = !ok; b.textContent = ok ? '시험 시작 · 20분' : '필적 확인란을 쓰면 시작할 수 있어요'; } });
-    const mkBad = (n) => (RD['mini' + n] || []).map((q, i) => ({ q, i })).filter(({ q }) => { const a = rdSt(q.id); return a.pick !== q.answer && !a.fin; });
-    function mkDone() { const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n), ok = L.filter((q) => rdSt(q.id).pick === q.answer).length, bad = mkBad(M.n), took = st.fin && st.t0 ? Math.max(1, Math.round((st.fin - st.t0) / 60000)) : 0;
+    const mkBad = (n) => (RD['mini' + n] || []).map((q, i) => ({ q, i })).filter(({ q }) => { const a = rdSt(q.id); return a.pick !== q.answer && !a.fin && !(mkSt(n).fin && mkLate(q)); });
+    function mkDone() { const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n), ok = L.filter((q) => rdSt(q.id).pick === q.answer).length, bad = mkBad(M.n), late = L.map((q, j) => ({ q, j })).filter(({ q }) => mkLate(q)), took = st.fin && st.t0 ? Math.max(1, Math.round((st.fin - st.t0) / 60000)) : 0;
       return `<div class="rdx"><div class="rdx-w"><div class="rdx-c"><div class="rdm3c rdmtc"><div><span class="m3e">${isG2() ? '고2' : '고1'} · 20분 미니모의고사 ${M.n}회 끝</span><b>${ok} / ${L.length}</b><span class="m3n">마더텅 영어 독해</span></div></div>
         <h1 class="rdx-h">${bad.length ? '다 풀었어요' : ok === L.length ? '한 번에 다 맞혔어요' : '오답까지 다 풀었어요'}</h1>${endBox(bad.length ? `틀린 문제가 <b>${bad.length}개</b> 있어요` : '남은 오답이 없어요', st.fin && [st.t0 || 0, st.fin], 1)}
-        ${bad.length ? `<button type="button" class="rdx-go" data-mkfix>오답 ${bad.length}문제 바로 풀기</button>` : '<button type="button" class="rdx-go" data-rdhome>숙제 목록으로</button>'}<div class="cuov-b"><button type="button" class="mwt-skip" data-mksee>채점한 시험지 보기</button>${bad.length ? '<button type="button" class="mwt-skip" data-rdhome>숙제 목록으로</button>' : ''}</div></div>
+        ${late.length ? `<button type="button" class="rdx-go" data-mksee="${late[0].j}">${late.map(({ q, j }) => (q.no || j + 1) + '번').join(' · ')} 마저 풀기</button>` : bad.length ? `<button type="button" class="rdx-go" data-mkfix>오답 ${bad.length}문제 바로 풀기</button>` : '<button type="button" class="rdx-go" data-rdhome>숙제 목록으로</button>'}<div class="cuov-b"><button type="button" class="mwt-skip" data-mksee>채점한 시험지 보기</button>${bad.length ? '<button type="button" class="mwt-skip" data-rdhome>숙제 목록으로</button>' : ''}</div></div>
         <ol class="rdx-plan cuov-l">${L.map((q, j) => { const a = rdSt(q.id), o = a.pick === q.answer, T = TYPES.find((t) => t.key === q.key) || { nm: q.type || '' }; return `<li><button type="button" data-mksee="${j}"><span class="pn ${o || a.fin ? 'ok' : 'no'}">${q.no || j + 1}</span><div><span class="pd">${o ? '맞았어요' : a.fin ? '다시 풀어서 맞았어요' : a.pick == null ? '안 풀었어요' : '틀렸어요'}</span><b>${esc(T.nm)}</b></div></button></li>`; }).join('')}</ol></div><button type="button" class="snu-x" data-mksee aria-label="닫기">✕</button></div>`; }
     function mkResView() {
       const M = view.mk, L = RD['mini' + M.n] || [], st = mkSt(M.n), ok = L.filter((q) => rdSt(q.id).pick === q.answer).length, took = st.fin && st.t0 ? Math.max(1, Math.round((st.fin - st.t0) / 60000)) : null;
@@ -5396,7 +5398,13 @@
      ${[1, 2, 3, 4].map((r) => `<button type="button" disabled><span class="no">${r}회</span><span class="dt"><b>${r}회</b><i>20분</i></span><span class="tx">20분 미니모의고사</span><span class="st">준비 중</span></button>`).join('')}</div></div>`;
     }
     function sentSplit(p){return p.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[p];}
+    // 12/24 윤건이 «모의고사 9번에 a랑 b가 없어요 · 10번에도 D문단이 없어요»: 요약문 상자 · (A)~(D) 네 문단 · 밑줄 친 낱말까지 책 그대로 그려요
+    const ulAE=t=>esc(t).replace(/\(([a-e])\) ([A-Za-z]+)/g,'($1) <span class="ul">$2</span>');
     function passageHtml(it,s,key){
+     if(it.key) key=it.key;
+     if(it.group) return `<div class="rdpsg">${it.parts?Object.keys(it.parts).map(k=>`<div class="rdpart4"><b>(${k})</b><p>${ulAE(it.parts[k])}</p></div>`).join(''):String(it.passage||'').split(/\n+/).map(p=>`<p class="rdpg">${ulAE(p)}</p>`).join('')}</div>`;
+     if(it.summary) return `<div class="rdpsg rdsumb">${esc(it.passage)}</div><div class="rdsuma" aria-hidden="true">↓</div><div class="rdpsg rdsumb">${esc(it.summary).replace(/\(([AB])\) _____/g,'<span class="rdsumk">($1)</span>')}</div>`;
+     if((it.underlines||[]).length){ let h=esc(it.passage); it.underlines.forEach((u,k)=>{const c='①②③④⑤'[k],i=h.indexOf(c),w=esc(u),j=i<0?-1:h.indexOf(w,i); if(j>=0&&j-i<4) h=h.slice(0,j)+`<span class="ul">${w}</span>`+h.slice(j+w.length);}); return `<div class="rdpsg">${h}</div>`; }
      if(key==='blank') return `<div class="rdpsg">${esc(it.passage).replace(/_____/,'<span class="blank">&nbsp;</span>')}</div>`;
      if(key==='meaning'){const u=it.underline;return `<div class="rdpsg">${esc(it.passage).replace(esc(u),`<span class="ul">${esc(u)}</span>`)}</div>`;}
      if(key==='irrelevant'){
@@ -5420,7 +5428,7 @@
      const sug=opts&&opts.sug, open=opts&&opts.open;
      const L=it.choices||[...C].map(c=>c);
      if(!mkOpen()&&!view.cls) return rdPenCh(it,s,open,L);
-     const body=`<div class="choices ch5">${L.map((c,k)=>{const mo=mkOpen(),done=s.pick!=null&&!mo;const cls=done?(k+1===it.answer?'right':k+1===s.pick?'wrong':''):((mo&&s.pick===k+1)||sug===k+1?'sug':'');const gone=view.key==='order'&&s.step>=1&&String(c).startsWith('(A)')&&!String(it.choices[it.answer-1]).startsWith('(A)');return `<button class="choice ${cls}" style="${gone?'text-decoration:line-through;opacity:.4':''}" type="button" data-rdpick="${k+1}" ${done||!open||gone?'disabled':''}><span class="n">${k+1}</span><span>${esc(it.choices?c:'')}${it.choices?'':((it.key||view.key)==='irrelevant'?'번 문장':'번 자리')}</span></button>`;}).join('')}</div>`;
+     const body=`<div class="choices ch5">${L.map((c,k)=>{const mo=mkOpen(),done=s.pick!=null&&!mo;const cls=done?(k+1===it.answer?'right':k+1===s.pick?'wrong':''):((mo&&s.pick===k+1)||sug===k+1?'sug':'');const gone=view.key==='order'&&s.step>=1&&String(c).startsWith('(A)')&&!String(it.choices[it.answer-1]).startsWith('(A)');return `<button class="choice ${cls}" style="${gone?'text-decoration:line-through;opacity:.4':''}" type="button" data-rdpick="${k+1}" ${done||!open||gone?'disabled':''}><span class="n">${k+1}</span><span>${esc(it.choices?c:'')}${it.choices?'':(({irrelevant:'번 문장',insert:'번 자리'})[it.key||view.key]||'번')}</span></button>`;}).join('')}</div>`;
      return open?body:`<div class="locked5">${body}<div class="cover5">앞 단계를 다 하면 보기가 열려요</div></div>`;
     }
     // 12/22 «찍 그 색연필»: 매3영(m3.html 12/21)과 같은 채점 · 맞으면 번호에 빨간 동그라미, 틀리면 빗금 + 땡 다시 골라 봐요, 다시 맞히면 세모
@@ -5433,7 +5441,7 @@
       const W = rdWs(it, s), ok = rdOk(it, s), noPick = !!s.lost && !(s.pick > 0), tried = W.length > 0, just = rdJust === it.id; rdJust0 = rdJust; rdJust = null;
       const res = ok ? `<span class="rres ${just ? 'pop' : ''}">${noPick ? '처음에 틀렸어요 · 고른 번호는 기록이 지워졌어요' : tried ? '다시 해서 맞았어요' : '맞았어요'}</span>` : W.length ? `<span class="rres no ${just ? 'pop' : ''}">땡! 다시 골라 봐요</span>` : '';
       const body = `<div class="ops rdops ${!ok && W.length && just ? 'buzz' : ''}">${L.map((c, k) => { const n = k + 1, isOk = ok && n === it.answer, isX = W.includes(n), cl = isOk ? 'right' : isX ? 'wrong' : '';
-        return `<button type="button" class="${cl} ${just && (isOk || (isX && n === W[W.length - 1])) ? 'just' : ''}" data-rdpick="${n}" ${ok || isX || !open ? 'disabled' : ''}><i class="on">${n}${isOk ? (noPick ? '' : RPEN[tried ? 'tri' : 'circ']) : isX ? RPEN.x : ''}</i><span>${esc(it.choices ? c : '')}${it.choices ? '' : ((it.key || view.key) === 'irrelevant' ? '번 문장' : '번 자리')}</span></button>`; }).join('')}${res}</div>`;
+        return `<button type="button" class="${cl} ${just && (isOk || (isX && n === W[W.length - 1])) ? 'just' : ''}" data-rdpick="${n}" ${ok || isX || !open ? 'disabled' : ''}><i class="on">${n}${isOk ? (noPick ? '' : RPEN[tried ? 'tri' : 'circ']) : isX ? RPEN.x : ''}</i><span>${esc(it.choices ? c : '')}${it.choices ? '' : (({ irrelevant: '번 문장', insert: '번 자리' })[it.key || view.key] || '번')}</span></button>`; }).join('')}${res}</div>`;
       return open ? body : `<div class="locked5">${body}<div class="cover5">앞 단계를 다 하면 보기가 열려요</div></div>`;
     }
     // 12/22 «여기에 채점이 되어야» · 문제 번호에도 매3영처럼 동그라미·빗금·세모
@@ -5635,7 +5643,7 @@
       if (d.rddfin != null && view.dd) { rddBack(); view = { ...view, page: 'ddfin' }; render(); scrollTo(0, 0); return; }
       if (d.rddn != null && view.dd) { const D0 = view.dd, o = D0.list[D0.k + 1]; if (o) { rdAnim = 1; view = { page: 'prob', key: o.key, i: o.i, dd: { ...D0, k: D0.k + 1 } }; render(); scrollTo(0, 0); } return; }
       if (d.mkstart != null && view.mk) { const st = mkSt(view.mk.n); if (!st.t0) { st.t0 = Date.now(); save('eng'); } view = { ...view, page: 'prob' }; render(); scrollTo(0, 0); return; }
-      if (d.rdmp != null && view.mk) { const [j, k] = d.rdmp.split(':').map(Number), q = (RD['mini' + view.mk.n] || [])[j]; if (q && !mkSt(view.mk.n).fin) { const a = rdSt(q.id); a.pick = a.pick === k ? null : k; a.at = Date.now(); save('eng'); const box = t.closest('.xp-ch'); if (box) box.querySelectorAll('.xp-c').forEach((b, i) => b.classList.toggle('on', a.pick === i + 1)); const nb = document.querySelector(`[data-mkgo="${j}"]`); if (nb) nb.classList.toggle('a', a.pick != null); const L = RD['mini' + view.mk.n] || [], dn = L.filter((x) => rdSt(x.id).pick != null).length, fb = document.querySelector('[data-rdmfin]'); if (fb) fb.textContent = `답안 제출 · ${dn}/${L.length}`; } return; }  // 12/22 «클릭하면 과한 애니메이션»: 시험지는 다시 그리지 않고 고른 칸만 바꿔요
+      if (d.rdmp != null && view.mk) { const [j, k] = d.rdmp.split(':').map(Number), q = (RD['mini' + view.mk.n] || [])[j]; if (q && mkSt(view.mk.n).fin && mkLate(q)) { const a = rdSt(q.id); a.pick = k; a.at = Date.now(); if (k !== q.answer) addWrong('rd:' + q.id, { src: 'rd', subj: 'eng', subjName: '영어', area: (isG2() ? '고2 ' : '고1 ') + '미니모의고사', sub: q.src || '' }); save('eng'); const y = scrollY; render(); scrollTo(0, y); return; } if (q && !mkSt(view.mk.n).fin) { const a = rdSt(q.id); a.pick = a.pick === k ? null : k; a.at = Date.now(); save('eng'); const box = t.closest('.xp-ch'); if (box) box.querySelectorAll('.xp-c').forEach((b, i) => b.classList.toggle('on', a.pick === i + 1)); const nb = document.querySelector(`[data-mkgo="${j}"]`); if (nb) nb.classList.toggle('a', a.pick != null); const L = RD['mini' + view.mk.n] || [], dn = L.filter((x) => rdSt(x.id).pick != null).length, fb = document.querySelector('[data-rdmfin]'); if (fb) fb.textContent = `답안 제출 · ${dn}/${L.length}`; } return; }  // 12/22 «클릭하면 과한 애니메이션»: 시험지는 다시 그리지 않고 고른 칸만 바꿔요
       if (d.mkgo != null) { const el = document.getElementById('mkq' + d.mkgo); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       if (d.rdmk != null && view.mk) { view = { page: 'prob', key: 'mini' + view.mk.n, i: +d.rdmk, mk: { ...view.mk, k: +d.rdmk } }; render(); scrollTo(0, 0); return; }
       if (d.rdmfin != null && view.mk) { const L = RD['mini' + view.mk.n] || [], st = mkSt(view.mk.n), left = L.filter((q) => rdSt(q.id).pick == null).length; if (!st.fin && left && !mkPaper.ask) { mkPaper.ask = 1; toast(`안 푼 문제가 ${left}개 있어요. 한 번 더 누르면 제출해요`); setTimeout(() => { mkPaper.ask = 0; }, 4000); return; } if (!st.fin) { st.fin = Date.now(); for (const q of L) { const a = rdSt(q.id); if (a.pick != null && a.pick !== q.answer) addWrong('rd:' + q.id, { src: 'rd', subj: 'eng', subjName: '영어', area: (isG2() ? '고2 ' : '고1 ') + '미니모의고사', sub: q.src || '' }); } save('eng'); } view = { page: 'mkdone', mk: view.mk }; render(); scrollTo(0, 0); return; }
@@ -12674,7 +12682,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612241807'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612242008'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

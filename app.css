@@ -8343,3 +8343,12 @@ body:has(#main .xq) .coin-toast, body.jfull .coin-toast { top: auto; bottom: cal
 @media (max-width: 960px) { .sheet.ms .ms-cv.wbx .bk-art { left: auto; right: 0; width: min(100%, 430px); overflow: visible; } }
 /* 12/24 아이패드에서 시계가 번호 단추를 안 가리게 */
 @media (min-width: 641px) and (max-width: 1420px) { .wbk .wb-hd { padding-right: 104px; } }
+
+/* 12/24 미니모의고사: 요약문 상자 · 장문 네 문단 · 밑줄 */
+.rdsumb { border: 1.5px solid #333; padding: 10px 12px; }
+.rdsuma { text-align: center; font-size: 16px; line-height: 1; margin: 8px 0; }
+.rdsumk { display: inline-block; min-width: 92px; padding: 0 8px; text-align: center; border-bottom: 1.5px solid currentColor; line-height: 1.35; }
+.rdpart4 { margin: 0 0 14px; } .rdpart4 > b { display: block; text-align: center; margin: 0 0 4px; } .rdpart4 > p, .rdpg { margin: 0; text-indent: 1em; }
+.mkp-late { margin: 4px 0 6px; font-size: 13px; font-weight: 700; color: #1b64da; }
+.mkp .rdpsg .ul { font-weight: 400; text-decoration-thickness: 1px; }
+.mkp .xp-q { scroll-margin-top: 186px; } .mkp.graded .xp-q { scroll-margin-top: 132px; }
