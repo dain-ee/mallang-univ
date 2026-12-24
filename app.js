@@ -3080,6 +3080,7 @@
     if (g.kind === 'gram') { const u = jgU(g.unit), qs = jgQs(u, g.step, g.secs); return !!qs.length && qs.every((q) => jgRec(u, q)); }
     if (g.kind === 'jw') { const w = jwU(g.id); return !!w && w.kind === 'pick' && jpSents(w).every((x) => x.opt || jpDone(w, x)) && (String(w.date || '') < '2026-12-23' || !jfHas(w) || jfN(w) >= 3); }  // opt: 우리가 덧붙인 문장은 안 써도 끝
     if (g.kind === 'chov') return !!(S.chov || {})[g.ch];
+    if (g.kind === 'jr') { const u = jrU(g.unit); return !!u && (g.ms || [g.m]).every((m) => { if (m === 'quiz') return (u.questions || []).every((q) => jGet('jr', jrK(u, 'q', q.id))); const [x, y] = jrTally(u, m); return y > 0 && x >= y; }); }  // 12/24 주아 리딩 수업
     if (g.kind === 'snu') return !!(S.snu || {})[g.rv ? g.id + '@' + h.id : g.id];  // 12/22 복습 숙제는 그 숙제 따로 끝  // 12/22 서울대 LESEC 준비 레슨: 「끝냈어요」를 누르면 끝
     if (g.kind === 'lv') return !!((S.lv || {})['d:' + lvKeyG(g)] || {}).done;  // 11/10 주아 DYB 단어: 그날 몫(게임 끝 · 금요일은 다시 시험까지 다 맞힘)
     if (g.kind === 'url' || g.kind === 'rep' || g.kind === 'wmd' || g.kind === 'gcon') return false;
@@ -3188,7 +3189,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612240945" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612241052" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3220,7 +3221,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612240945${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612241052${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3274,7 +3275,7 @@
     document.body.appendChild(ov); document.body.style.overflow = 'hidden'; show(-1);
     return true;
   }
-  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'm3w') { m3wOpen(g.k); return true; } if (g && g.kind === 'm3s') { UI.run = null; UI.stS = 'm3'; UI.stU = g.u; UI.stT = 'L' + g.L; UI.stP = 'n'; UI.stV = 'unit'; UI.stDone = null; go('study'); UI.stOnly = g.u + ':L' + g.L; UI.m3sHw = UI.stOnly; UI.m3rv = null; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'chov') return chovOpen(h, g); if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; if (h.src) rvFresh(h, `core-${g.unit}:`); UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c', ...(h.src ? { hwAt: h.at || 1 } : {}) }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmOpen(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } if (!UI.run) UI.hwRun = old; return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
+  function hwGoStart(h) { const g = h.go; if (g && g.kind === 'm3w') { m3wOpen(g.k); return true; } if (g && g.kind === 'm3s') { UI.run = null; UI.stS = 'm3'; UI.stU = g.u; UI.stT = 'L' + g.L; UI.stP = 'n'; UI.stV = 'unit'; UI.stDone = null; go('study'); UI.stOnly = g.u + ':L' + g.L; UI.m3sHw = UI.stOnly; UI.m3rv = null; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'snu') { snuOpen(h, g); return true; } if (g && g.kind === 'chov') return chovOpen(h, g); if (g && g.kind === 'core') { if (!coreU(g.unit)) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; if (h.src) rvFresh(h, `core-${g.unit}:`); UI.run = { kind: 'core', unit: g.unit, st: g.st || 'c', ...(h.src ? { hwAt: h.at || 1 } : {}) }; render(); window.scrollTo(0, 0); return true; } if (g && g.kind === 'url') { window.open(g.url, '_blank', 'noopener'); return true; } if (g && g.kind === 'rep') { juaRepOpen(g.id); return true; } if (g && g.kind === 'gcon') { const u = jgU(g.unit); if (!u || !(u.lessons || {})[2]) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { kind: 'gram', unit: g.unit, step: 2, con: 1 }; render(); window.scrollTo(0, 0); return true; }  /* 11/12 «수업인데 왜 모달로 띄워, 이미 틀이 있잖아»: 그래머 페이지 틀 그대로, 설명만 */ if (g && g.kind === 'wmd') { wmOpen(g.days, h.id); return true; } if (g && g.kind === 'lv') { const was = hwDone(h), from = UI.tab === 'exam' ? 'exam' : 'hw', old = UI.hwRun; UI.hwRun = { id: h.id, from, was }; if (!lvOpen(g)) { UI.hwRun = old; return false; } if (!UI.run) UI.hwRun = old; return true; }  /* 11/12 그리기 전에 넣어야 뒤로 가기가 수업으로 가요 */  /* 11/10 주아 DYB 단어 외우기 */  /* 11/8 지원 단어 외우기 숙제: 그 Day 단어장 */  /* 11/8 선생님 리포트 열기 */ if (!g || !(g.kind === 'gram' ? jgU(g.unit) : g.kind === 'jw' ? jwU(g.id) : g.kind === 'jr' ? jrU(g.unit) : jlU(g.unit))) return false; UI.hwRun = { id: h.id, from: UI.tab === 'exam' ? 'exam' : 'hw', was: hwDone(h) }; UI.tab = 'hw'; UI.lib = null; UI.run = { ...g, only: g.kind === 'jl' ? (g.m === 'dict' ? 0 : 1) : g.only }; render(); window.scrollTo(0, 0); return true; }
   function hwSheet(id) {
     const h = (S.hw || []).find((x) => x.id === id); if (!h) return;
     const key = Object.keys(SUBJ_NAMES).find((k) => SUBJ_NAMES[k] === h.subj || (h.subj === '한국사' && k === 'hist'));
@@ -3420,7 +3421,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612240945', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612241052', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5833,7 +5834,7 @@
     [/문장 구조와 해석/, [['문장 누르기', '지문에서 한 문장씩 눌러요'], ['단어 뜻 보기', '모르는 단어에 커서를 올려요'], ['직접 해석해 보기', '떠올린 다음 「해석 보기」로 확인해요']], '모르는 문장은 천천히 봐도 돼요.'],
     [/^천일문.*복습/, [['개념 다시 읽기', '수업에서 배운 것을 떠올려요'], ['문제 다시 풀기', '하나씩 풀고 바로 채점해요'], ['오답 바로 풀기', '틀린 문제만 한 번 더 풀어요']], '수업에서 배운 유닛을 다시 봐요.'],
     [/^천일문.*Unit/, [['개념 읽기', '짧게 읽고 시작해요'], ['문장 구조 보기', '예문을 끊어서 읽어요'], ['문제 풀기', '하나씩 풀고 바로 채점해요'], ['오답 바로 풀기', '틀린 문제만 한 번 더 풀어요']], '오늘 배울 유닛이에요.'],
-    [/워드마스터|단어/, [['단어 외우기', '뜻을 가리고 떠올려 봐요'], ['단어 시험', '맞는 뜻을 골라요'], ['틀린 단어 다시', '맞힐 때까지 다시 나와요']], '외운 다음에 시험을 봐요.'],
+    [/^(?!.*(리딩|리스닝)).*(워드마스터|단어)/, [['단어 외우기', '뜻을 가리고 떠올려 봐요'], ['단어 시험', '맞는 뜻을 골라요'], ['틀린 단어 다시', '맞힐 때까지 다시 나와요']], '외운 다음에 시험을 봐요.'],
   ];
   let covGo = null;
   // ───────── 지문 필기 (12/23 «그 애들 영어독해에도 해야지» · «필기는 조은거같아») ─────────
@@ -9598,9 +9599,34 @@
   }
   const jrChunks = (x, hide) => `<div class="j-chunks ${hide ? 'hide-ko' : ''}">${x.chunks.map(([en, ko], i) => `<span class="j-ch" data-jch><b>${esc(en)}</b><small>${esc(ko)}</small></span>${i < x.chunks.length - 1 ? '<i class="j-sl">/</i>' : ''}`).join('')}</div>`;
   function jrQueue(u, r) { r.q = jrSents(u, r.pg).filter((x) => !jrOk(u, r.m, x.id)).map((x) => x.id); r.phase = 'ask'; r.qm = r.m; r.qpg = r.pg; }
+  const jrW = (u, m) => (m === 'words' ? u.words.map((x) => ({ x, k: jrK(u, 'w', x.id) })) : m === 'chunk' ? u.sentences.map((x) => ({ x, k: jrK(u, 'rs', x.id), pk: jrK(u, 'read', x.page) })) : (u.questions || []).map((x) => ({ x, k: jrK(u, 'q', x.id) })));
+  const jrRec = (y) => jGet('jr', y.k) || (y.pk && jGet('jr', y.pk)) || null;
+  function jrTwo(u, r, m) {
+    const W = jrW(u, m), un = W.findIndex((y) => !jrRec(y)), j = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)), c = W[j], x = c.x, a = jrRec(c), last = j === W.length - 1;
+    const top = jxHead(`Unit ${esc(u.unit)} · ${esc(u.title)}`, `${W.filter(jrRec).length} / ${W.length}`, `${esc(u.book)} · ${esc(u.pages)}`, `<div class="jx-tl">${jxSeg(JR_M, m, 'data-jrm')}</div>`), pv = j ? jxPrev(`data-jrj="${j - 1}"`) : '';
+    const hd = m === 'words' && !!UI.jrHide, foot = (t) => jxFoot(pv, m === 'quiz' ? (a ? (last ? jxNext('data-jrend', '끝 ›') : jxNext(`data-jrj="${j + 1}"`, '다음 문제 ›')) : '') : jxNext(`data-jrok="${j}"`, t));
+    let left = '', bd = '', re = '';
+    if (m === 'words') {
+      left = `<div class="mwt-l">${W.map((y, i) => `<button type="button" class="mwt-i t ${i === j ? 'on' : ''} ${jrRec(y) ? 'ok' : ''}" data-jrj="${i}"><b>${esc(y.x.en)}</b><span class="${hd && !jrRec(y) ? 'hid' : ''}">${esc(y.x.ko)}</span>${jrRec(y) ? '<i>알아요</i>' : ''}</button>`).join('')}</div>`;
+      re = `<button class="btn sm" data-jrhidew="${hd ? 0 : 1}" type="button">${hd ? '뜻 다 보기' : '뜻 가리기'}</button>`;
+      bd = `<div class="mwt-big rdsx-in"><b>${esc(x.en)}</b>${hd && !a ? '<p class="hid" data-jrev>뜻 보기</p>' : `<p>${esc(x.ko)}</p>`}${x.ex ? `<p class="jx-tip">${esc(x.ex)}</p>` : ''}<button type="button" class="jx-play" data-jsay="${esc(x.en)}">소리 듣기</button></div>${foot(last ? '알아요 · 끝 ›' : '알아요 · 다음 단어 ›')}`;
+    } else if (m === 'chunk') {
+      left = jrPages(u).map((p) => `<div class="mwt-g">${p}쪽 <span>${jrSents(u, p).length}문장</span></div>` + W.map((y, i) => (y.x.page === p ? jxRow(`data-jrj="${i}"`, i + 1, esc(y.x.en), '', i === j, !!jrRec(y)) : '')).join('')).join('');
+      bd = `<div class="jx-ln2"><p class="jx-tip">덩어리를 앞에서부터 우리말로 떠올리고, 눌러서 확인해요</p>${jrChunks(x, !r.ko)}</div><div class="rdsx-in">${r.ko ? `<div class="explain">${esc(x.ko)}${x.tip ? `<div class="tiny" style="margin-top:6px">${esc(x.tip)}</div>` : ''}</div>` : '<button class="btn soft" data-jrkoall type="button">해석 보기</button>'}</div>${foot(last ? '읽었어요 · 끝 ›' : '읽었어요 · 다음 문장 ›')}`;
+    } else {
+      let sec = null;
+      left = W.map((y, i) => { const h = y.x.sec !== sec ? `<div class="mwt-g">${esc(y.x.sec)}</div>` : '', b = jrRec(y); sec = y.x.sec; return h + jxRow(`data-jrj="${i}"`, i + 1, esc(y.x.prompt), '', i === j, !!(b && b.ok)).replace('class="pn "', `class="pn ${b && !b.ok ? 'no' : ''}"`); }).join('');
+      const see = UI.jrSee && UI.jrSee[x.id];
+      const ops = x.choices ? `<div class="mwt-ch">${x.choices.map((o, k) => { const right = x.answers.some((z) => jgNorm(z) === jgNorm(o)); return `<button type="button" class="${!a ? '' : right ? 'ok' : jgNorm(a.v) === jgNorm(o) ? 'no' : 'dim'}" data-jrq="${esc(x.id)}" data-o="${k}" ${a ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(o)}</span></button>`; }).join('')}</div>`
+        : a ? '' : see ? `<div class="explain"><b>정답</b> ${esc(x.model || x.answers[0])}</div><p class="jx-tip">내 답과 뜻이 같았나요?</p><div class="row" style="gap:8px"><button class="btn soft" data-jrqs="${esc(x.id)}" data-ok="1" type="button">맞혔어요</button><button class="btn" data-jrqs="${esc(x.id)}" data-ok="0" type="button">아직이에요</button></div>` : `<p class="jx-tip">답을 말해 보거나 책에 써 본 다음 확인해요</p><button class="btn soft" data-jrsee="${esc(x.id)}" type="button">정답 확인</button>`;
+      bd = `<div class="jx-ln2"><p class="j-big">${esc(x.prompt)}</p></div><div class="rdsx-in">${ops}${a ? `<div class="mwt-v ${a.ok ? 'ok' : 'no'}">${a.ok ? '맞았어요' : `아쉬워요. 정답은 「${esc(x.model || x.answers[0])}」예요`}</div>${x.why ? `<div class="explain">${esc(x.why)}</div>` : ''}` : ''}</div>${foot()}`;
+    }
+    return `<div class="qwrap jx">${top}${jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">${esc(JR_M[m])} ${j + 1} / ${W.length}</span>${re}</div>${jxBar(W.length, (i) => (i === j ? 'on' : jrRec(W[i]) ? 'did' : ''))}${bd}`)}</div>`;
+  }
   function jrRun() {
     const r = UI.run, u = jrU(r.unit); if (!u) return jEmpty('리딩 자료를 넣는 중이에요');
     const m = JR_M[r.m] ? r.m : 'chunk'; r.m = m; r.pg = r.pg || 'all';
+    if (m === 'words' || m === 'chunk' || m === 'quiz') return jrTwo(u, r, m);  // 12/24 «주아꺼도 애들처럼»: 리딩도 리스닝·매3영과 같은 틀
     let h = jHead('📘 ' + u.book, `Unit ${u.unit} · ${u.title}`, [u.subject, u.pages].filter(Boolean).join(' · '), Object.entries(JR_M).map(([k, nm]) => { const [a, b] = jrTally(u, k); return [k, nm, b ? `${a}/${b}` : '']; }), m, 'data-jrm');
     if (m === 'chunk' || m === 'pick' || m === 'self') h += `<div class="row wrap j-chips"><span class="tiny">쪽</span>${['all', ...jrPages(u)].map((p) => `<button class="chip sm ${String(r.pg) === String(p) ? 'on' : ''}" data-jrpg="${p}" type="button">${p === 'all' ? '전체' : p + '쪽'}</button>`).join('')}</div>`;
     if (m === 'words') {
@@ -9652,6 +9678,13 @@
   }
   function bindJr() {
     const r = UI.run, u = jrU(r.unit); if (!u) return;
+    const at = (o) => { UI.run = { ...r, ko: 0, ...o }; jKeep(); };
+    $$('[data-jrj]').forEach((b) => (b.onclick = () => at({ j: +b.dataset.jrj })));
+    $$('[data-jrkoall]').forEach((b) => (b.onclick = () => at({ ko: 1 })));
+    $$('[data-jrend]').forEach((b) => (b.onclick = () => { const f = $('main [data-hwfin]') || $('main .snu-x'); if (f) f.click(); }));
+    $$('[data-jrok]').forEach((b) => (b.onclick = () => { const W = jrW(u, r.m), i = +b.dataset.jrok, y = W[i]; if (!jGet('jr', y.k)) { jSet('jr', y.k, { ok: 1 }); jFx(true, b); }
+      if (r.m === 'chunk' && !jGet('jr', y.pk) && W.filter((z) => z.x.page === y.x.page).every((z) => jGet('jr', z.k))) jSet('jr', y.pk, { ok: 1 });
+      if (i < W.length - 1) return at({ j: i + 1 }); const un = W.findIndex((z) => !jrRec(z)); at({ j: un < 0 ? i : un }); if (un < 0) setTimeout(() => { const f = $('main [data-hwfin]'); if (f) f.click(); }, 700); }));
     $$('[data-jrm]').forEach((b) => (b.onclick = () => { UI.run = { kind: 'jr', unit: r.unit, m: b.dataset.jrm, pg: r.pg }; render(); window.scrollTo(0, 0); }));
     $$('[data-jrpg]').forEach((b) => (b.onclick = () => { UI.run = { ...r, pg: b.dataset.jrpg, q: null }; jKeep(); }));
     $$('[data-jrhidew]').forEach((b) => (b.onclick = () => { UI.jrHide = b.dataset.jrhidew === '1'; jKeep(); }));
@@ -9694,7 +9727,7 @@
   function jwShuf(n, seed) { const o = jSeed([...Array(n).keys()], seed); if (o.length > 1 && o.every((v, k) => v === k)) o.push(o.shift()); return o; }
   // ✏️ 보기 골라 쓰기 (10/31 «아예 작문을 못 하니 1~3문장, 안을 주고»): 빈칸마다 보기(뜻 같이)를 고르거나 직접 써서 문장을 완성 → 「내 대본」에 모여요
   const JP_M = { pick: '문장 고르기', say: '내 대본' };
-  const jpM = (w) => ({ ...(w.story ? { read: '책 읽기', pick: w.pickNm || '문장 고르기', say: w.sayNm || '내 대본' } : JP_M), ...(jfHas(w) ? { free: '내 힘으로 쓰기' } : {}) });  // 책이 있으면 읽기부터 (10/31 Highlights 북리포트)
+  const jpM = (w) => ({ ...(w.story ? { read: '책 읽기', pick: w.pickNm || '문장 고르기', say: w.sayNm || '내 대본' } : { pick: w.pickNm || JP_M.pick, say: w.sayNm || JP_M.say }), ...(jfHas(w) ? { free: '내 힘으로 쓰기' } : {}) });  // 책이 있으면 읽기부터 (10/31 Highlights 북리포트)
   const jpSents = (w) => w.parts.flatMap((p, pi) => p.sents.map((x, si) => ({ ...x, k: `${w.id}:p${pi}.${si}`, pi })));
   const jpVals = (w, x) => (jGet('jw', x.k) || {}).v || [];
   const jpN = (x) => (x.f.match(/\{\d\}/g) || []).length;
@@ -9732,7 +9765,7 @@
     const L = jpSents(w), miss = L.filter((x) => !x.opt && !jpDone(w, x)), mk = Object.keys(M), nxM = mk[mk.indexOf(m) + 1];
     const fh = (S.hw || []).find((x) => x.go && x.go.kind === 'jw' && x.go.id === w.id && x.due >= today()) || (S.hw || []).find((x) => x.go && x.go.kind === 'jw' && x.go.id === w.id);
     // 11/8 «다 했다는 버튼»: 마지막 칸의 큰 단추. 빈 문장이 있으면 그 문장으로 데려가요
-    const fin = fh && !hwDone(fh) ? jxNext(`data-jpfin="${esc(fh.id)}"`, UI.jpFinAsk === fh.id ? '빈 문장 두고 끝낼까요? 한 번 더' : '다 했어요') : jxNext('data-go="hw"', '숙제 목록으로');
+    const fin = fh && !hwDone(fh) ? jxNext(`data-jpfin="${esc(fh.id)}"`, UI.jpFinAsk === fh.id ? '빈 문장 두고 끝낼까요? 한 번 더' : '다 했어요') : UI.hwRun ? jxNext('data-hwfin', `${UI.hwRun.from === 'exam' ? '수업' : '숙제'} 목록으로`) : jxNext('data-go="hw"', '숙제 목록으로');
     const toM = (k) => jxNext(`data-jwm="${k}"`, `다음 · ${esc(M[k])} ›`), seg = jxSeg(M, m, 'data-jwm');
     const wl = (W) => `<div class="mwt-l">${W.map(([e, k]) => `<button type="button" class="mwt-i" data-jpsayt="${esc(e)}"><b>${esc(e)}</b><span>${esc(k)}</span></button>`).join('')}</div>`;
     let em = '', sub = '', body = '';
@@ -9766,7 +9799,7 @@
     $$('[data-jfi]').forEach((b) => (b.onclick = () => mv({ fi: +b.dataset.jfi })));
     const L = jpSents(w), byK = (k) => L.find((x) => x.k === k);
     $$('[data-jwm]').forEach((b) => (b.onclick = () => { UI.run = { kind: 'jw', id: w.id, m: b.dataset.jwm }; render(); window.scrollTo(0, 0); }));
-    const put = (x, gi, val, b) => { const A = (x.ans || [])[gi]; if (A && val.trim().toLowerCase().replace(/[.!?]$/, '') !== A.toLowerCase()) { jFx(false, b); toast(((x.why || [])[gi] || '다시 골라 봐요') + ' 🤔'); return; } const v = [...jpVals(w, x)]; v[gi] = val; const was = jpDone(w, x); jSet('jw', x.k, { v }); if (!was && jpDone(w, x)) jFx(true, b); /* 11/8 «자꾸 먼저 말해서 주아가 읽을 기회를 빼앗아» → 저절로 읽지 않아요 */ jKeep(); };
+    const put = (x, gi, val, b) => { const A = (x.ans || [])[gi]; if (A && val.trim().toLowerCase().replace(/[.!?]$/, '') !== A.toLowerCase()) { jFx(false, b); toast(((x.why || [])[gi] || '다시 골라 봐요') + ' 🤔'); return; } if (A && val.trim() !== A) { if (val.trim().replace(/[.!?]$/, '') !== A) toast(`대문자로 고쳐 뒀어요: ${A}`); val = A; } const v = [...jpVals(w, x)]; v[gi] = val; const was = jpDone(w, x); jSet('jw', x.k, { v }); if (!was && jpDone(w, x)) jFx(true, b); /* 11/8 «자꾸 먼저 말해서 주아가 읽을 기회를 빼앗아» → 저절로 읽지 않아요 */ jKeep(); };
     $$('button[data-jpk]').forEach((b) => (b.onclick = () => put(byK(b.dataset.jpk), +b.dataset.gi, b.dataset.v, b)));  // 11/15 주아 «마지막 두 줄 직접 쓰기를 눌러도 안 돼»: 문장 칸(div)에도 data-jpk 가 있어서 그 클릭이 화면을 다시 그려 쓰기 칸을 지웠어요
     $$('[data-jpmine]').forEach((b) => (b.onclick = () => { const x = byK(b.dataset.jpmine), gi = +b.dataset.gi, cur = jpVals(w, x)[gi] || '';
       b.outerHTML = `<form class="jp-mine" data-jpf="${esc(x.k)}" data-gi="${gi}"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어로 써요" value="${esc((x.opts[gi] || []).some(([e]) => e === cur) ? '' : cur || ((jGet('jw', x.k + ':d') || {})[gi] || ''))}"><button class="btn primary" type="submit">넣기</button></form>`;
@@ -12481,7 +12514,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612240945'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612241052'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -14310,10 +14343,10 @@
   function hwRunFin() {
     const R = UI.hwRun; if (!R || !UI.run) { if (R && !UI.run) UI.hwRun = null; return; }
     const h = (S.hw || []).find((x) => x.id === R.id); if (!h || R.was || R.cheered || !hwDone(h)) return;
-    R.cheered = 1; setTimeout(() => { boom(innerWidth / 2, innerHeight * 0.4, 4); fanfare(); toast('다 했어요! 🎉 밑의 「다 했어요」를 누르면 목록으로 가요'); }, 600);  // 11/8 «다 했다는 건 내가 누를게, 끝나자마자 나가 버리면 어떡해» → 저절로 나가지 않아요
+    R.cheered = 1; setTimeout(() => { boom(innerWidth / 2, innerHeight * 0.4, 4); fanfare(); toast(UI.run && /^j[wr]$/.test(UI.run.kind) ? '다 했어요! 🎉' : '다 했어요! 🎉 밑의 「다 했어요」를 누르면 목록으로 가요'); }, 600);  // 11/8 «다 했다는 건 내가 누를게, 끝나자마자 나가 버리면 어떡해» → 저절로 나가지 않아요
   }
   // 끝난 숙제는 화면 밑에 「다 했어요 · 목록으로」 단추가 붙어요 (누를 때만 나가요)
-  const hwFinBar = () => { const R = UI.hwRun; if (!R || !UI.run || UI.run.kind === 'lv' || (UI.run.kind === 'gram' && UI.run.con)) return '';  /* 11/17 개념 보기는 자기 단추 하나만 (두 개 겹쳐 보였어요) */ const h = (S.hw || []).find((x) => x.id === R.id); if (h && UI.run.kind === 'gram' && !UI.run.con && hwDone(h)) return UI.run.sheet && !UI.run.res ? `<div class="hw-finbar"><button class="btn primary big block" data-jgres type="button">${ic('ok')} 다 풀었어요 · 결과 보기</button></div>` : '';  /* 그래머는 결과 카드를 거쳐 목록으로 */ return h && hwDone(h) ? `<div class="hw-finbar"><button class="btn primary big block" data-hwfin type="button">${ic('ok')} 다 했어요 · ${R.from === 'exam' ? '수업' : '숙제'} 목록으로</button></div>` : ''; };
+  const hwFinBar = () => { const R = UI.hwRun; if (!R || !UI.run || UI.run.kind === 'lv' || (UI.run.kind === 'gram' && UI.run.con)) return '';  /* 11/17 개념 보기는 자기 단추 하나만 (두 개 겹쳐 보였어요) */ const h = (S.hw || []).find((x) => x.id === R.id); if (h && UI.run.kind === 'gram' && !UI.run.con && hwDone(h)) return UI.run.sheet && !UI.run.res ? `<div class="hw-finbar"><button class="btn primary big block" data-jgres type="button">${ic('ok')} 다 풀었어요 · 결과 보기</button></div>` : '';  /* 그래머는 결과 카드를 거쳐 목록으로 */ return h && hwDone(h) ? `<div class="hw-finbar"${/^j[wr]$/.test(UI.run.kind) ? ' hidden style="display:none"' : ''}><button class="btn primary big block" data-hwfin type="button">${ic('ok')} 다 했어요 · ${R.from === 'exam' ? '수업' : '숙제'} 목록으로</button></div>` : ''; };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-hwfin]'); if (!b) return; const R = UI.hwRun || {}, h = (S.hw || []).find((x) => x.id === R.id); if (h && !h.done) { h.done = true; h.doneAt = Date.now(); save('hw'); } const fr = R.from || 'hw', card = $('main .done-card'); UI.hwRun = null; if (h && !card) return endCover(h.title, `저장됐어요. ${fr === 'exam' ? '수업' : '숙제'} 목록에 줄이 그어져요.`, fr, () => go(fr)); go(fr); });
   // 11/8 정윤 «앱에서 할 수 있는 건(신문·오답·단어·빈칸) 시작 안 눌러도 숙제 하러 들어가면 알아서 시작되고 나오면 멈췄으면»
   //   손으로 켠 타이머가 돌고 있으면 건드리지 않아요. 저절로 켠 것(auto)만 나오면 멈춰 둬요 (「이어 하기」로 다시 이어져요)
