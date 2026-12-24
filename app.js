@@ -3188,7 +3188,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612240926" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612240945" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3220,7 +3220,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612240926${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612240945${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3420,7 +3420,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612240926', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612240945', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5376,14 +5376,14 @@
     const rdWs = (it, s) => { const W = (s.ws || []).slice(); if (s.pick != null && s.pick !== it.answer && !W.includes(s.pick)) W.unshift(s.pick); return W; };
     const rdOk = (it, s) => s.pick === it.answer || !!s.fin;
     function rdPenCh(it, s, open, L) {
-      const W = rdWs(it, s), ok = rdOk(it, s), tried = W.length > 0, just = rdJust === it.id; rdJust0 = rdJust; rdJust = null;
-      const res = ok ? `<span class="rres ${just ? 'pop' : ''}">${tried ? '다시 해서 맞았어요' : '맞았어요'}</span>` : W.length ? `<span class="rres no ${just ? 'pop' : ''}">땡! 다시 골라 봐요</span>` : '';
+      const W = rdWs(it, s), ok = rdOk(it, s), noPick = !!s.lost && !(s.pick > 0), tried = W.length > 0, just = rdJust === it.id; rdJust0 = rdJust; rdJust = null;
+      const res = ok ? `<span class="rres ${just ? 'pop' : ''}">${noPick ? '처음에 틀렸어요 · 고른 번호는 기록이 지워졌어요' : tried ? '다시 해서 맞았어요' : '맞았어요'}</span>` : W.length ? `<span class="rres no ${just ? 'pop' : ''}">땡! 다시 골라 봐요</span>` : '';
       const body = `<div class="ops rdops ${!ok && W.length && just ? 'buzz' : ''}">${L.map((c, k) => { const n = k + 1, isOk = ok && n === it.answer, isX = W.includes(n), cl = isOk ? 'right' : isX ? 'wrong' : '';
-        return `<button type="button" class="${cl} ${just && (isOk || (isX && n === W[W.length - 1])) ? 'just' : ''}" data-rdpick="${n}" ${ok || isX || !open ? 'disabled' : ''}><i class="on">${n}${isOk ? RPEN[tried ? 'tri' : 'circ'] : isX ? RPEN.x : ''}</i><span>${esc(it.choices ? c : '')}${it.choices ? '' : ((it.key || view.key) === 'irrelevant' ? '번 문장' : '번 자리')}</span></button>`; }).join('')}${res}</div>`;
+        return `<button type="button" class="${cl} ${just && (isOk || (isX && n === W[W.length - 1])) ? 'just' : ''}" data-rdpick="${n}" ${ok || isX || !open ? 'disabled' : ''}><i class="on">${n}${isOk ? (noPick ? '' : RPEN[tried ? 'tri' : 'circ']) : isX ? RPEN.x : ''}</i><span>${esc(it.choices ? c : '')}${it.choices ? '' : ((it.key || view.key) === 'irrelevant' ? '번 문장' : '번 자리')}</span></button>`; }).join('')}${res}</div>`;
       return open ? body : `<div class="locked5">${body}<div class="cover5">앞 단계를 다 하면 보기가 열려요</div></div>`;
     }
     // 12/22 «여기에 채점이 되어야» · 문제 번호에도 매3영처럼 동그라미·빗금·세모
-    function rdQn(it, s) { const n = String(it.no).padStart(2, '0'); if (mkOpen() || view.cls) return n; const W = rdWs(it, s), ok = rdOk(it, s); const m = ok ? RPEN[W.length ? 'tri' : 'circ'] : W.length ? RPEN.x : ''; return m ? `<span class="rdqg ${rdJust0 === it.id ? 'just' : ''}">${n}${m}</span>` : n; }
+    function rdQn(it, s) { const n = String(it.no).padStart(2, '0'); if (mkOpen() || view.cls) return n; const W = rdWs(it, s), ok = rdOk(it, s); const m = s.lost && !(s.pick > 0) ? RPEN.x : ok ? RPEN[W.length ? 'tri' : 'circ'] : W.length ? RPEN.x : ''; return m ? `<span class="rdqg ${rdJust0 === it.id ? 'just' : ''}">${n}${m}</span>` : n; }
     function verdictHtml(ok){return `<div class="verdict ${ok?'ok':'no'}" style="margin-top:10px"><span>${ok?'정답이에요':'아쉬워요, 단계에서 어디가 어긋났는지 봐요'}</span></div>`;}
     function stepCard(i,cur,title,hint,body){const lock=i>cur;return `<div class="rdst ${lock?'rdlock':''}"><h4>${i+1}단계 · ${title}</h4>${lock?'':`<p class="rdhint">${hint}</p>${body}`}</div>`;}
     let rdFl = 0;
@@ -12481,7 +12481,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612240926'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612240945'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
