@@ -3226,7 +3226,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612251048" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612252219" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3258,7 +3258,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612251048${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612252219${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3470,7 +3470,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612251048', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612252219', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5681,7 +5681,16 @@
     }
     const has = () => Object.keys(RD).some((k) => k !== 'steps' && (RD[k] || []).length);
     return { reg: () => PLAN.forEach((_, d) => { if (dayReady(d)) rdSet(d); }), ready: (d) => d < PLAN.length && dayReady(d), dayQs: (d) => dayItems(d).map((o) => ({ id: 'rd:' + o.it.id, no: o.it.no, nm: tyOf(PLAN[d].find(([no]) => tyOf(no).key === o.key)[0]).nm })), ruleIds: () => TYPES.filter((t) => t.rule && RD[t.key]).flatMap((t) => RD[t.key].map((x) => x.id)), clsKeys: () => ['meaning', 'blank', 'irrelevant', 'order', 'insert'].filter((k) => RD[k]), clsPlan: () => { const W = { meaning: 6, blank: 26, irrelevant: 8, order: 11, insert: 13 }, L = []; Object.keys(W).forEach((k, o) => { const a = RD[k] || [], m = Math.min(W[k], a.length); for (let i = 0; i < m; i++) L.push({ key: k, ix: Math.floor(((i + 0.5) * a.length) / m), f: (i + 0.5) / m, o }); }); return L.sort((x, y) => x.f - y.f || x.o - y.o); }, hwQs: () => { const cs = new Set(RDM.clsPlan().map((o) => RD[o.key][o.ix].id)); return TYPES.filter((t) => t.key && RD[t.key]).flatMap((t) => RD[t.key].filter((x) => !cs.has(x.id)).map((x) => ({ id: 'rd:' + x.id, no: x.no, nm: t.nm }))); }, hwTotal: () => TYPES.filter((t) => !t.rule).reduce((x, t) => x + Math.max(t.n, ...PLAN.flat().filter(([no]) => no === t.no).map(([, , z]) => z)), 0) + TYPES.filter((t) => t.rule && RD[t.key]).reduce((x, t) => x + RD[t.key].length, 0) - RDM.clsPlan().length, open: (key, i, cls) => { if (cls) { reT = re1 = null; useBk((RDD_CFG[U.who] || {}).b || 'g1'); } const it = (RD[key] || [])[+i || 0], s0 = it && rdS()[it.id]; view = { page: cls && !(s0 && (s0.pick != null || rdOk(it, s0))) ? 'clsin' : 'prob', key, i: +i || 0, cls: cls ? 1 : 0 }; },
-      useBk, lateNo: (b, n) => ((BKS[b] || {})['mini' + n] || []).map((q, i) => mkLate(q) ? (i + 1) + '번' : '').filter(Boolean).join(' · '), lateDay: (b, n) => { const a = ((BKS[b] || {})['mini' + n] || []).filter((q) => MK_LATE[q.id] && rdSt(q.id).pick != null).map((q) => rdSt(q.id).at || 0); return a.length ? atDay(Math.max(...a)) : ''; }, len: (b, k) => ((BKS[b] || {})[k] || []).length, itemB: (b, k, i) => ((BKS[b] || {})[k] || [])[i], guideB: (b, id) => !!((BKS[b] || {}).steps || {})[id],
+      // 12/25 윤건 «오답 고치기를 누르면 공백 화면만 나와요»: 오답 노트에서 마더텅·미니모의고사 문항 하나를 그대로 다시 풀어요 (고1·고2 책 다 찾아요)
+      wrQ: (id) => { for (const b of ['g1', 'g2']) for (const k of Object.keys(BKS[b] || {})) { if (k === 'steps' || !Array.isArray(BKS[b][k])) continue; const it = BKS[b][k].find((x) => x.id === id); if (!it) continue;
+          const mini = /^mini/.test(k), key = it.key || (mini ? 'blank' : k), was = RD; let p; try { useBk(b); p = passageHtml(it, { step: -1 }, key); } finally { RD = was; RDA = RD.steps || {}; }
+          if ((it.notes || []).length) p += `<div class="rdnotes">${it.notes.map(esc).join('<br>')}</div>`;
+          const e = it.exp, row = (h, t) => (t ? `<div class="rdx-r"><span>${h}</span><div>${t}</div></div>` : ''), L = it.choices || [];
+          const exp = e ? `<section class="rdexp"><h3>해설</h3>${row('주제', esc(e.topic || ''))}${e.key ? row('근거 문장', `<p class="en">${esc(e.key)}</p><p class="kr">${esc(e.keyKo || '')}</p>`) : ''}${row(`정답 ${it.answer}번`, esc(e.why || ''))}${row('헷갈리는 보기', esc(e.trap || ''))}${e.ko ? `<details class="rdexp-ko"><summary>지문 전체 해석 보기</summary><p>${esc(e.ko)}</p></details>` : ''}</section>` : '';
+          return { mini, exp, q: { i: 'rd:' + it.id, t: 'mc', q: it.q, p, html: 1, img: it.fig ? [it.fig] : [], ch: [0, 1, 2, 3, 4].map((n) => String(L[n] || '').trim() || (key === 'insert' ? `( ${C[n]} ) 자리` : key === 'irrelevant' ? `문장 ${C[n]}` : `${n + 1}번`)), a: it.answer - 1, exp: '', cat: mini ? '미니모의고사' : (TYPES.find((t) => t.key === key) || {}).nm || '', src: it.src || '' } }; }
+        return null; },
+      wrFix: (id) => { const z = RDM.wrQ(id), a = ((S.eng || {}).rd || {})[id]; if (z && z.mini && a && a.pick != null && !a.fin) { a.fin = Date.now(); save('eng'); } },  // 미니모의고사 결과에도 「다시 풀어서 맞았어요」로
+      lateNo: (b, n) => ((BKS[b] || {})['mini' + n] || []).map((q, i) => mkLate(q) ? (i + 1) + '번' : '').filter(Boolean).join(' · '), lateDay: (b, n) => { const a = ((BKS[b] || {})['mini' + n] || []).filter((q) => MK_LATE[q.id] && rdSt(q.id).pick != null).map((q) => rdSt(q.id).at || 0); return a.length ? atDay(Math.max(...a)) : ''; }, len: (b, k) => ((BKS[b] || {})[k] || []).length, itemB: (b, k, i) => ((BKS[b] || {})[k] || [])[i], guideB: (b, id) => !!((BKS[b] || {}).steps || {})[id],
       minis: (b) => Object.keys(BKS[b] || {}).filter((k) => /^mini\d+$/.test(k)).length, mkDone: (b, n) => !!(((S.eng.rdm || {})[b + 'm' + n]) || {}).fin,
       dd: (b, d, list) => { reT = re1 = null; useBk(b); const k = Math.max(0, list.findIndex((o) => { const it = (RD[o.key] || [])[o.i]; return it && !rdOk(it, rdS()[it.id] || {}); })); const all = rddAll(list); view = all ? { page: 'prob', key: list[0].key, i: list[0].i, dd: { d, list, k: 0, was: 1 } } : { page: 'ddin', key: list[k].key, i: list[k].i, dd: { d, list, k, was: 0 } }; },
       mk: (b, n) => { reT = re1 = null; useBk(b); const st = mkSt(n); view = { page: st.fin || st.t0 ? 'prob' : 'mkin', key: 'mini' + n, i: 0, mk: { n, k: 0 } }; }, clk, tk, cur: () => view, item: (key, i) => (RD[key] || [])[i], st: (id) => (S.eng.rd || {})[id], rules: () => TYPES.filter((t) => t.rule && RD[t.key]), view: render2, click, has, n: () => Object.keys(RD).filter((k) => k !== 'steps').reduce((x, k) => x + RD[k].length, 0) };
@@ -6334,13 +6343,16 @@
     return '';
   }
   // 목록에 보일 문제 문장: 「다음 중 어법상…」 같은 지시문은 빼고 영어 문장만
+  // 12/25 천일문 핵심 문제는 그 단원을 열 때 불러와요. 오답 노트에서 바로 열 때도 먼저 불러와야 문제가 나와요 (안 그러면 「교재가 바뀌어」로 빠졌어요)
+  const wrNx = (i) => { const m = !NXQ[i] && String(i || '').match(/^core4:(\d+):/); if (m) { try { coreSet(+m[1]); } catch (e) {} } return NXQ[i]; };
   function wrStem(w) {
     const tx = (h) => String(h == null ? '' : h).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/_{2,}/g, '____').replace(/\s+/g, ' ').trim();
     let q = null;
     try {
       if (w.src === 'word') return (w.word || {}).en || '';
-      if (w.src === 'nx') q = (NXQ[w.qi] || {}).q;
+      if (w.src === 'nx') q = (wrNx(w.qi) || {}).q;
       else if (w.src === 'g3') q = G3.find((x) => x.id === w.g3) || MM.find((x) => x.id === w.g3);
+      else if (w.src === 'rd') { const z = RDM.wrQ(String(w.id || w.wid || '').replace(/^rd:/, '')); q = z && { passage: z.q.p }; }
       else if (w.src === 'eng') { const u = CH_UNITS.find((x) => x.ch === w.ref.ch && x.unit === w.ref.unit); q = u && u.questions[w.ref.i]; }
       else if (w.src === 'drill') { const d = allDrills().find((x) => x.id === w.set); q = d && d.qs[w.i]; }
       else if (w.src === 'sci') q = qById(w.qid);
@@ -6364,7 +6376,8 @@
     else if (w.src === 'word') { const ww = w.word; const opts = UI.run.opts || (UI.run.opts = sshuffle([ww.ko, ...sshuffle(WORDS.filter((x) => x.ko !== ww.ko), 'wr:' + ww.en).slice(0, 3).map((x) => x.ko)], 'wr:' + ww.en + ':o')); body = `<div class="card" style="text-align:center;padding:40px"><div style="font-size:32px;font-weight:800">${esc(ww.en)}</div></div><div class="choices">${opts.map((o, k) => `<button class="choice ${a ? (o === ww.ko ? 'right' : k === a.pick ? 'wrong' : '') : ''}" data-pick="${k}" type="button" ${a ? 'disabled' : ''}><span class="n">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>${a ? verdict(a.ok) : ''}`; UI.run.q = { answer: opts.indexOf(ww.ko) }; }
     else if (w.src === 'g3') { const it = G3.find((x) => x.id === w.g3) || MM.find((x) => x.id === w.g3); if (!it) return wrSkip(id); body = `<div class="card"><div class="q-no">${esc(it.src || '')} <span class="tag">${esc(it.type || '')}</span></div><div class="q-text" style="margin-top:8px">${esc(it.q)}</div>${it.given ? `<div class="q-box" style="font-size:15.5px;line-height:1.75;border:1.5px solid var(--t2)">${esc(it.given)}</div>` : ''}<div class="q-box" style="font-size:15.5px;line-height:1.85;font-weight:400">${mmPas(it)}</div>${it.notes ? `<p class="tiny" style="margin:8px 0 0;white-space:pre-wrap">${esc(Array.isArray(it.notes) ? it.notes.join('\n') : it.notes)}</p>` : ''}</div>${choicesHtml(it, a ? a.pick : null)}${a ? verdict(a.ok) + (it.exp ? `<div class="explain">${esc(it.exp)}</div>` : '') : ''}`; UI.run.q = it; }
     else if (w.src === 'drill') { const d = allDrills().find((x) => x.id === w.set), q = d && d.qs[w.i]; if (!q) return wrSkip(id); body = `<div class="card"><div class="q-no">${esc(d.title || '')} ${w.i + 1}번</div><div style="margin-top:8px">${qBody(q)}</div></div>${choicesHtml(q, a ? a.pick : null)}${a ? verdict(a.ok) + (q.exp ? `<div class="explain">${esc(q.exp)}</div>` : '') : ''}`; UI.run.q = q; }
-    else if (w.src === 'nx') { const z = NXQ[w.qi]; if (!z) return wrSkip(id); const v = nxView(z.q, a ? { ok: a.ok, v: a.pick, sc: a.sc } : null); wide = !!v.psg; body = v.psg ? `<div class="nx-split">${v.psg}<div class="nx-side">${v.side}</div></div>` : v.side; UI.run.q = z.q; }
+    else if (w.src === 'nx') { const z = wrNx(w.qi); if (!z) return wrSkip(id); const v = nxView(z.q, a ? { ok: a.ok, v: a.pick, sc: a.sc } : null); wide = !!v.psg; body = v.psg ? `<div class="nx-split">${v.psg}<div class="nx-side">${v.side}</div></div>` : v.side; UI.run.q = z.q; }
+    else if (w.src === 'rd') { const z = RDM.wrQ(id.replace(/^rd:/, '')); if (!z) return wrSkip(id); const v = nxView(z.q, a ? { ok: a.ok, v: a.pick } : null); wide = true; body = `<div class="nx-split">${v.psg}<div class="nx-side">${v.side}${a ? z.exp : ''}</div></div>`; UI.run.q = z.q; }
     else if (w.src === 'r2') { const x = r2Of((w.r2 || [])[0]), q = x && x.x.qs[w.r2[1]]; if (!q) return wrSkip(id); if (UI.run.pk !== id) { UI.run.pk = id; UI.run.put = []; } body = `<div class="r2-qh"><div class="q-no">${esc(x.c.title)} · ${esc(q.kind || '')}</div></div>${r2QHtml(q, a ? { ok: a.ok, ...(a.pick || {}) } : null, UI.run)}${a ? `<div style="margin-top:12px">${r2After(q, a)}</div>` : ''}`; UI.run.q = q; }
     else if (w.src === 'r2s') { const x = r2sOf((w.r2s || [])[0]), q = x && x.x.qs[w.r2s[1]]; if (!q) return wrSkip(id); if (UI.run.pk !== id) { UI.run.pk = id; UI.run.es = null; } body = `<div class="r2-qh"><div class="q-no">${esc(x.x.title)} · ${esc(q.kind || '')}</div></div>${r2sQHtml(q, a ? { ok: a.ok, ...(a.pick || {}) } : null, UI.run)}${a ? `<div style="margin-top:12px">${r2sAfter(q, a)}</div>` : ''}`; UI.run.q = q; }
     else if (w.src === 'r3') { const z = r3Q(w.r3); if (!z) return wrSkip(id); if (UI.run.pk !== id) { UI.run.pk = id; UI.run.put = []; UI.run.sp = []; } body = `<div class="r2-qh"><div class="q-no">${esc(z.title)} · ${esc(z.kind)}</div></div>${r3QHtml(z.q, a ? { ok: a.ok, ...(a.pick || {}) } : null, UI.run)}${a ? `<div style="margin-top:12px">${r3After(z.q, a)}</div>` : ''}`; UI.run.q = z.q; }
@@ -6387,7 +6400,8 @@
         else body = qcard;
       } else if (q.passage && q.passage.length) { wide = true; body = `<div class="split"><div class="psg" aria-label="지문"><div class="psg-h">[${esc(String(q.set || '').replace('-', '~'))}] 지문 <span class="tiny">위아래로 넘겨 읽어요</span></div>${q.passage.map((src) => `<img src="${esc(src)}" alt="지문" loading="lazy">`).join('')}</div><div class="qside">${body}</div></div>`; }
     }
-    return `<div class="qwrap" style="max-width:${wide ? 1240 : 760}px;margin:0 auto">${head}${body}${a ? `<div class="cta-bar"><button class="btn primary big block" id="next" type="button">${queue.length ? '다음 오답' : UI.run.back === 'hw' ? '숙제 목록으로' : '오답 노트로'}</button></div>` : ''}</div>`;
+    const none = !body; if (none) body = '<div class="card" style="text-align:center;padding:48px 24px"><h2>이 문제는 여기서 열 수 없어요</h2><p class="sub" style="margin:8px 0 0">선생님께 말하기로 알려 주세요. 다음 문제로 넘어가도 돼요</p></div>';
+    return `<div class="qwrap" style="max-width:${wide ? 1240 : 760}px;margin:0 auto">${head}${body}${a || none ? `<div class="cta-bar"><button class="btn primary big block" id="next" type="button">${queue.length ? '다음 오답' : UI.run.back === 'hw' ? '숙제 목록으로' : '오답 노트로'}</button></div>` : ''}</div>`;
   }
   // 모의고사 글자 해설 (틀린 문제 10/27): 지문 흐름 · 문단/문장 분석 · 정답 근거 · 선지 하나씩
   function mockX(ms, q) {
@@ -6423,6 +6437,7 @@
     const done = (ok, pick, sc) => { const w = S.wrong[r.id] || w0; r.ans = { ok, pick, ...(sc ? { sc } : {}) }; w.tries = (w.tries || 0) + 1; if (ok) clearWrong(r.id); else { w.times = (w.times || 1) + 1; w.at = Date.now(); w.rt = Date.now(); save('wrong'); } render(); };
     $$('[data-pick]').forEach((b) => (b.onclick = () => { const k = +b.dataset.pick; done(k === r.q.answer, k); }));
     if (w.src === 'nx' && r.q && !r.ans) nxBindQ(r.q, (ok, v, sc) => { if (sc) nxParaKeep(r.q.i, sc); done(ok, v, sc); });
+    if (w.src === 'rd' && r.q && !r.ans) nxBindQ(r.q, (ok, v) => { if (ok) RDM.wrFix(r.id.replace(/^rd:/, '')); done(ok, v); });
     if (w.src === 'r2' && r.q && !r.ans) r2QBind(r.q, r, (ok, ex) => { if (ok && w.r2) { const A = r2A(w.r2[0]), o = A['x' + w.r2[1]] || {}; A['x' + w.r2[1]] = { ok: 1, at: Date.now(), n: (o.n || 0) + 1 }; save('r2'); } done(ok, ex); });  // 오답 노트에서 다시 맞혀도 그 지문의 「틀린 문제 다시」가 끝나요
     if (w.src === 'r2s' && r.q && !r.ans) r2sQBind(r.q, r, (ok, ex) => { if (ok && w.r2s) { const A = r2sA(w.r2s[0]), o = A['x' + w.r2s[1]] || {}; A['x' + w.r2s[1]] = { ok: 1, at: Date.now(), n: (o.n || 0) + 1 }; save('r2s'); } done(ok, ex); });
     if (w.src === 'r3' && r.q && !r.ans) r3QBind(r.q, r, (ok, ex) => done(ok, ex));
@@ -12697,7 +12712,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612251048'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612252219'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
