@@ -1143,7 +1143,7 @@
     const tasks = [...wqTasks()];
     if (RDD_CFG[U.who] && RDM.len(RDD_CFG[U.who].b, 'blank')) { const t = today(), bl = RDD_CFG[U.who].b === 'g2' ? '고2' : '고1';
       for (const x of rddSeq(U.who).filter((o) => !o.cls && (o.d === t || (o.d < t && (!rddDone(U.who, o) || rddDay(U.who, o) === t))))) { const dn = rddDone(U.who, x), late = x.d < t; tasks.push({ k: 'rdd:' + x.d, icon: 'eng', t: `마더텅 ${bl} 독해 · ${RDD_NM[x.key]} ${x.list.length}문제`, d: [late ? `${md(x.d)} 몫` : '', dn ? (late ? '오늘 따라잡았어요' : '다 풀었어요') : ''].filter(Boolean).join(' · '), late, done: dn }); }
-      for (const m of rdmTo(U.who, t)) { const f = rdmFin(m), dn = !!f, late = m.d < t, lf = dn && RDM.lateNo ? RDM.lateNo(RDD_CFG[U.who].mb, m.n) : ''; if (late && dn && atDay(f) !== t) continue; tasks.push({ k: 'rdm:' + m.n, icon: 'score', t: `20분 미니모의고사 ${m.n}회 · 12문제`, d: [late ? `${md(m.d)} 몫` : '', lf ? `${lf}을 마저 풀 수 있어요` : dn ? '다 풀었어요 · 결과 보기' : ''].filter(Boolean).join(' · '), late, done: dn }); } }
+      for (const m of rdmTo(U.who, t)) { const f = rdmFin(m), dn = !!f, late = m.d < t, lf = dn && RDM.lateNo ? RDM.lateNo(RDD_CFG[U.who].mb, m.n) : '', ld = dn && RDM.lateDay ? RDM.lateDay(RDD_CFG[U.who].mb, m.n) : ''; if (late && dn && atDay(f) !== t && !lf && ld !== t) continue; const re = lf && atDay(f) !== t;  /* 12/25 빠졌던 문제가 남았으면 날이 바뀌어도 풀 때까지 보이게 */ tasks.push({ k: 'rdm:' + m.n, icon: 'score', t: `20분 미니모의고사 ${m.n}회 · 12문제`, d: [late ? `${md(m.d)} 몫` : '', lf ? `${lf}을 마저 풀 수 있어요` : dn ? '다 풀었어요 · 결과 보기' : ''].filter(Boolean).join(' · '), late: late && !re, done: dn && !re }); } }
     if (TUTOR) { if (YG_RS && (R2S.length || BN.length)) tasks.push(...r2sTasks(), ...bnTasks());  // 11/29 윤건 역사·과학 회독 덩어리
       for (const t of tutorTasks()) tasks.push(t); for (const t of ypTasks()) tasks.push(t); for (const h of HWL().filter((x) => !hwDone(x) && !((x.grp || x.src) && x.due > today()))) tasks.push({ k: 'hw', hw: h.id, ...hwIc(h), d: h.due && h.due < today() ? `${md(h.due)} 몫 · 못 했어요` : `${h.subj && h.subj !== '영어' ? h.subj + ' · ' : ''}${h.due ? md(h.due) + '까지' : '선생님 숙제'}`, late: !!(h.due && h.due < today()), done: false }); for (const h of HWL().filter(hwDoneToday)) tasks.push({ k: 'hw', hw: h.id, ...hwIc(h), d: h.due < today() ? `${md(h.due)} 몫 · 오늘 따라잡았어요` : '선생님 숙제 · 끝냈어요', late: h.due < today(), done: true }); if (WR_CAP) tasks.push(...wrTask(tasks)); tmAdd(tasks); return { tasks, off: false }; }
     const off = !anyTask(new Date()) && !S.sci.days[today()] && !S.eng.days[today()];
@@ -3226,7 +3226,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612250005" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612251028" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3258,7 +3258,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612250005${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612251028${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3470,7 +3470,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612250005', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612251028', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5681,7 +5681,7 @@
     }
     const has = () => Object.keys(RD).some((k) => k !== 'steps' && (RD[k] || []).length);
     return { reg: () => PLAN.forEach((_, d) => { if (dayReady(d)) rdSet(d); }), ready: (d) => d < PLAN.length && dayReady(d), dayQs: (d) => dayItems(d).map((o) => ({ id: 'rd:' + o.it.id, no: o.it.no, nm: tyOf(PLAN[d].find(([no]) => tyOf(no).key === o.key)[0]).nm })), ruleIds: () => TYPES.filter((t) => t.rule && RD[t.key]).flatMap((t) => RD[t.key].map((x) => x.id)), clsKeys: () => ['meaning', 'blank', 'irrelevant', 'order', 'insert'].filter((k) => RD[k]), clsPlan: () => { const W = { meaning: 6, blank: 26, irrelevant: 8, order: 11, insert: 13 }, L = []; Object.keys(W).forEach((k, o) => { const a = RD[k] || [], m = Math.min(W[k], a.length); for (let i = 0; i < m; i++) L.push({ key: k, ix: Math.floor(((i + 0.5) * a.length) / m), f: (i + 0.5) / m, o }); }); return L.sort((x, y) => x.f - y.f || x.o - y.o); }, hwQs: () => { const cs = new Set(RDM.clsPlan().map((o) => RD[o.key][o.ix].id)); return TYPES.filter((t) => t.key && RD[t.key]).flatMap((t) => RD[t.key].filter((x) => !cs.has(x.id)).map((x) => ({ id: 'rd:' + x.id, no: x.no, nm: t.nm }))); }, hwTotal: () => TYPES.filter((t) => !t.rule).reduce((x, t) => x + Math.max(t.n, ...PLAN.flat().filter(([no]) => no === t.no).map(([, , z]) => z)), 0) + TYPES.filter((t) => t.rule && RD[t.key]).reduce((x, t) => x + RD[t.key].length, 0) - RDM.clsPlan().length, open: (key, i, cls) => { if (cls) { reT = re1 = null; useBk((RDD_CFG[U.who] || {}).b || 'g1'); } const it = (RD[key] || [])[+i || 0], s0 = it && rdS()[it.id]; view = { page: cls && !(s0 && (s0.pick != null || rdOk(it, s0))) ? 'clsin' : 'prob', key, i: +i || 0, cls: cls ? 1 : 0 }; },
-      useBk, lateNo: (b, n) => ((BKS[b] || {})['mini' + n] || []).map((q, i) => mkLate(q) ? (i + 1) + '번' : '').filter(Boolean).join(' · '), len: (b, k) => ((BKS[b] || {})[k] || []).length, itemB: (b, k, i) => ((BKS[b] || {})[k] || [])[i], guideB: (b, id) => !!((BKS[b] || {}).steps || {})[id],
+      useBk, lateNo: (b, n) => ((BKS[b] || {})['mini' + n] || []).map((q, i) => mkLate(q) ? (i + 1) + '번' : '').filter(Boolean).join(' · '), lateDay: (b, n) => { const a = ((BKS[b] || {})['mini' + n] || []).filter((q) => MK_LATE[q.id] && rdSt(q.id).pick != null).map((q) => rdSt(q.id).at || 0); return a.length ? atDay(Math.max(...a)) : ''; }, len: (b, k) => ((BKS[b] || {})[k] || []).length, itemB: (b, k, i) => ((BKS[b] || {})[k] || [])[i], guideB: (b, id) => !!((BKS[b] || {}).steps || {})[id],
       minis: (b) => Object.keys(BKS[b] || {}).filter((k) => /^mini\d+$/.test(k)).length, mkDone: (b, n) => !!(((S.eng.rdm || {})[b + 'm' + n]) || {}).fin,
       dd: (b, d, list) => { reT = re1 = null; useBk(b); const k = Math.max(0, list.findIndex((o) => { const it = (RD[o.key] || [])[o.i]; return it && !rdOk(it, rdS()[it.id] || {}); })); const all = rddAll(list); view = all ? { page: 'prob', key: list[0].key, i: list[0].i, dd: { d, list, k: 0, was: 1 } } : { page: 'ddin', key: list[k].key, i: list[k].i, dd: { d, list, k, was: 0 } }; },
       mk: (b, n) => { reT = re1 = null; useBk(b); const st = mkSt(n); view = { page: st.fin || st.t0 ? 'prob' : 'mkin', key: 'mini' + n, i: 0, mk: { n, k: 0 } }; }, clk, tk, cur: () => view, item: (key, i) => (RD[key] || [])[i], st: (id) => (S.eng.rd || {})[id], rules: () => TYPES.filter((t) => t.rule && RD[t.key]), view: render2, click, has, n: () => Object.keys(RD).filter((k) => k !== 'steps').reduce((x, k) => x + RD[k].length, 0) };
@@ -12697,7 +12697,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612250005'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612251028'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
