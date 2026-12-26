@@ -5233,8 +5233,10 @@ textarea.inp.bn-ta { min-height: 360px; font-size: 16px; line-height: 1.8; resiz
 /* 11/17 모의고사 시험지 (경화여고 정기시험 꼴) */
 .xp-wrap { max-width: 980px; margin: 0 auto; }
 /* 12/15 명조에서 ’ “ 가 한글 폭으로 넓게 나와 따옴표만 영문 글꼴로 */
+/* 12/26 윤건이 윈도우 노트북: 애플명조가 없어 옛 바탕(점 글자)으로 나와 낱말 사이가 붙어 보였어요 → 나눔명조를 앱에 넣어 모든 기기에서 매끈하게 */
+@font-face { font-family: 'XpM'; src: url("fonts/XpM.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: 'XpQ'; src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Georgia'); unicode-range: U+2018-201F, U+2032-2033; }
-.xp-paper { background: #fff; color: #111; border: 1px solid #222; padding: 26px 26px 14px; margin: 4px 0 20px; font-family: 'XpQ', 'AppleMyungjo', 'Batang', 'Noto Serif KR', serif; font-size: 14px; line-height: 1.55; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
+.xp-paper { background: #fff; color: #111; border: 1px solid #222; padding: 26px 26px 14px; margin: 4px 0 20px; font-family: 'XpQ', 'AppleMyungjo', 'XpM', 'Batang', 'Noto Serif KR', serif; font-size: 14px; line-height: 1.55; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
 .xp-head { width: 66%; border: 1.5px solid #111; margin: 0 0 18px; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
 .xp-title { position: relative; font-weight: 900; font-size: 24px; letter-spacing: .22em; text-align: center; padding: 16px 8px 18px; border-bottom: 1.5px solid #111; }
 .xp-ht { width: 100%; border-collapse: collapse; text-align: center; font-size: 15px; }
@@ -5762,13 +5764,13 @@ a.dy-home .pm-h-t { color: var(--t1, #191f28); }
 .nxp-pill.my { background: #ffe9e9; color: #d6303e; }
 .nxp-cat { margin-left: auto; font-size: 12px; color: #8b95a1; }
 .nxp-h { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.6; letter-spacing: -0.01em; color: #191f28; }
-.nxp-en { padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .05); font-family: 'Georgia', 'AppleMyungjo', serif; font-weight: 500; font-size: .97em; }
+.nxp-en { padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .05); font-family: 'Georgia', 'AppleMyungjo', 'XpM', serif; font-weight: 500; font-size: .97em; }
 .nxp-ev, .nxp-why { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #fff; }
 .nxp-why { background: #fff4dc; }
 .nxp-lab { display: block; margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #8b95a1; letter-spacing: .02em; }
 .nxp-why .nxp-lab { color: #b56d00; }
 .nxp-ev p, .nxp-why p { margin: 0; font-size: 15px; line-height: 1.7; color: #333d4b; }
-.nxp-ev p { font-family: 'Georgia', 'AppleMyungjo', serif; }
+.nxp-ev p { font-family: 'Georgia', 'AppleMyungjo', 'XpM', serif; }
 .nxp-ev mark { color: inherit; background: linear-gradient(transparent 52%, #ffe066 52%) no-repeat; background-size: 100% 100%; padding: 0 2px; font-weight: 700; animation: nxpMark .7s .35s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 350ms); }
 @keyframes nxpMark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 .nxp-more { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 14px; line-height: 1.7; color: #4e5968; }
@@ -5793,7 +5795,7 @@ a.dy-home .pm-h-t { color: var(--t1, #191f28); }
 .nxp-wrs { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 1.4em; }
 .nxp-wr { display: flex; align-items: baseline; gap: 8px; }
 .nxp-wr span { flex: none; font-weight: 700; color: #555; }
-.nxp-wr input { flex: 1; min-width: 0; padding: 6px 2px; border: 0; border-bottom: 1.5px solid #111; border-radius: 0; background: transparent; font: 16px/1.5 'Georgia', 'AppleMyungjo', serif; color: #111; outline: none; transition: border-color .15s, background .15s; }
+.nxp-wr input { flex: 1; min-width: 0; padding: 6px 2px; border: 0; border-bottom: 1.5px solid #111; border-radius: 0; background: transparent; font: 16px/1.5 'Georgia', 'AppleMyungjo', 'XpM', serif; color: #111; outline: none; transition: border-color .15s, background .15s; }
 .nxp-wr input:focus { border-bottom-color: #3182f6; background: #f3f8ff; }
 .nxp-para { margin: 8px 0 0 1.4em; }
 .nxp-ln { position: relative; padding: 6px 28px 6px 0; border-bottom: 1px dashed #ddd; }
@@ -7362,7 +7364,7 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .mkp-ttl { font-size: 30px; font-weight: 800; letter-spacing: .12em; text-align: center; }
 .mkp-odd { justify-self: end; border: 1.5px solid #111; padding: 4px 12px; font-size: 14px; font-weight: 700; }
 .mkp .xp-q { break-inside: avoid; margin: 0 0 22px; }
-.mkp-pass { margin: 6px 0 8px; } .mkp-pass * { font-family: inherit !important; }
+.mkp-pass { margin: 6px 0 8px; word-spacing: .08em; } .mkp-pass .rdpsg { letter-spacing: 0; } .mkp-pass * { font-family: inherit !important; }
 .mkp-note { margin: 2px 0 6px; font-size: 12px; color: #333; }
 .mkp-tmr .rdtm { width: 180px; } .mkp-tmr .rdtm span { color: #fff; } .mkp-tmr .rdtm-b { background: rgba(255,255,255,.2); } .mkp-tmr .rdtm-b i { background: #fff; }
 .rdd-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
@@ -7452,7 +7454,7 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .mkc .mkp-top { text-align: center; }
 .mkc-t { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 18px 0 20px; padding-bottom: 18px; border-bottom: 2px solid #231f20; }
 .mkc-s { font-size: 15px; font-weight: 700; color: #231f20; }
-.mkc-t b { font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 32px; font-weight: 800; letter-spacing: .08em; color: #111; }
+.mkc-t b { font-family: 'Noto Serif KR', 'Nanum Myeongjo', 'XpM', serif; font-size: 32px; font-weight: 800; letter-spacing: .08em; color: #111; }
 .mkc-e { justify-self: end; padding: 4px 12px; border: 1.5px solid #231f20; font-size: 14px; font-weight: 700; color: #231f20; }
 .mkc-id { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14px; }
 .mkc-id th, .mkc-id td { border: 1px solid #231f20; padding: 10px 12px; text-align: center; }
@@ -7460,7 +7462,7 @@ mark.cf-ans { padding: 1px 2px; margin: 0 -1px; color: inherit; background: line
 .mkc-id td { color: #191f28; font-weight: 600; }
 .mkc-hw { border: 1px solid #231f20; margin: 0 0 20px; }
 .mkc-hh { padding: 8px 12px; border-bottom: 1px solid #231f20; background: #f2f4f6; font-size: 14px; font-weight: 700; color: #231f20; text-align: center; }
-.mkc-ph { margin: 16px 0 8px; text-align: center; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 20px; color: #4e5968; letter-spacing: .04em; }
+.mkc-ph { margin: 16px 0 8px; text-align: center; font-family: 'Noto Serif KR', 'Nanum Myeongjo', 'XpM', serif; font-size: 20px; color: #4e5968; letter-spacing: .04em; }
 .mkc-in { display: block; width: calc(100% - 32px); margin: 0 16px 16px; padding: 12px 14px; border: 0; border-bottom: 1.5px solid #b0b8c1; background: none; font: inherit; font-size: 18px; text-align: center; color: #191f28; outline: none; transition: border-color .15s; }
 .mkc-in:focus { border-bottom-color: #3182f6; }
 .mkc-in.ok { border-bottom-color: #3182f6; color: #1b64da; }
