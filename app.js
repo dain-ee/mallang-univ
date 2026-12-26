@@ -3232,7 +3232,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261513" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261542" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3264,7 +3264,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261513${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261542${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3476,7 +3476,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612261513', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612261542', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5843,8 +5843,8 @@
     let d = Math.min(end - (low - 16), r.top - top - 16); if (d > 8) window.scrollBy({ top: d, behavior: RM() ? 'auto' : 'smooth' }); }
   function toQ() { const el = $('main .progress-dots') || $('main .qwrap'); if (!el) return window.scrollTo(0, 0); const top = ($('.top') || {}).offsetHeight || 0; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - top - 8), behavior: 'auto' }); }
   // 12/23 «워드마스터는 이 스타일로 · 천일문이랑 매3영도 자기 교재처럼 했잖아»: 책 사진 대신 교재 색 + W 줄무늬 (수능 2000 = 살구색, 하이스트 = 검정·금색)
-  const JB = { gs: 'Grammar Stage Plus 2', ll: 'Listening Live 2', bm: 'Benchmark Reading 5.3', rd: 'Real Deep 1 Beginner' };
-  const wmKind = (t) => (U.who === '주아' && !/학원 숙제/.test(t) && /그래머|Grammar Stage/.test(t) ? 'gs' : U.who === '주아' && !/학원 숙제/.test(t) && /리스닝|Listening Live/.test(t) ? 'll' : U.who === '주아' && !/학원 숙제/.test(t) && /Real Deep/.test(t) ? 'rd' : U.who === '주아' && !/학원 숙제/.test(t) && /리딩|Benchmark/.test(t) ? 'bm' : /하이스트/.test(t) ? 'hi' : /워드마스터/.test(t) ? 'su' : /DYB 단어|Let.s Voca/i.test(t) ? 'vo' : '');
+  const JB = { gs: 'Grammar Stage Plus 2', ll: 'Listening Live 2', bm: 'Benchmark Reading 5.3', rd: 'Real Deep 1 Beginner', mf: 'The Magic Finger' };
+  const wmKind = (t) => (U.who === '주아' && !/학원 숙제/.test(t) && /그래머|Grammar Stage/.test(t) ? 'gs' : U.who === '주아' && !/학원 숙제/.test(t) && /리스닝|Listening Live/.test(t) ? 'll' : U.who === '주아' && !/학원 숙제/.test(t) && /Real Deep/.test(t) ? 'rd' : U.who === '주아' && /Magic Finger/.test(t) ? 'mf' : U.who === '주아' && !/학원 숙제/.test(t) && /리딩|Benchmark/.test(t) ? 'bm' : /하이스트/.test(t) ? 'hi' : /워드마스터/.test(t) ? 'su' : /DYB 단어|Let.s Voca/i.test(t) ? 'vo' : '');
   // 12/24 «단어 시험도 그 책에 맞춰서 처음 끝 화면을, 애들 다»: 시험 제목에는 책 이름이 없어서 범위 글(sub)까지 보고 책을 골라요
   const covBk = (t, sub) => { const x = `${t} ${sub || ''}`, wk = wmKind(x), day = (x.match(/Day [\d·~,]+/) || [])[0] || '', un = (x.match(/Unit [\d·~,]+/) || [])[0] || (x.match(/Ch\.\d+/g) || []).join(' · '); return { wk, ch: !wk && /천일문/.test(x), core: !wk && /천일문 핵심/.test(x), day, un, nm: JB[wk] ? JB[wk] : wk === 'hi' ? '워드마스터 하이스트' : wk === 'su' ? '워드마스터 수능 2000' : wk === 'vo' ? "DYB Let's Voca 2" : /천일문 핵심/.test(x) ? '천일문 핵심' : '천일문' }; };
   const voW = `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true">${[46, 34, 22, 10].map((w, i) => `<path d="M62 -10 L116 118 L176 -24" fill="none" stroke="${['#5bb8ea', '#cfeafb', '#fff', '#2b8fcb'][i]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
@@ -5855,6 +5855,7 @@
     bm: `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><circle cx="164" cy="34" r="17" fill="#ffd21f"/><path d="M40 150c22-40 62-52 96-34 24 12 44 6 64-12v46z" fill="#f0ad52"/><path d="M84 150c26-26 62-26 116-6v6z" fill="#dc8d35"/><g stroke="#0b4650" stroke-width="5" stroke-linecap="round" fill="none"><path d="M122 114c2-18 0-34-6-48"/><path d="M116 66c-10-10-22-10-30-2M116 66c-4-14-14-20-26-18M116 66c4-14 14-20 26-16M116 66c12-8 24-4 30 6"/></g></svg>`,
   };
   JBW.rd = `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#79bd55" stroke-width="3.4" stroke-linejoin="round"><path d="M70 8H118A67 67 0 0 1 118 142H70Z"/><path d="M77 15H118A60 60 0 0 1 118 135H77Z"/><path d="M84 22H118A53 53 0 0 1 118 128H84Z"/><path d="M91 29H118A46 46 0 0 1 118 121H91Z"/><path d="M98 36H118A39 39 0 0 1 118 114H98Z"/><path d="M105 43H118A32 32 0 0 1 118 107H105Z"/></g></svg>`;
+  JBW.mf = `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><path d="M132.0 54.0L132.0 8.0M143.3 50.6L152.8 30.8M147.6 61.5L177.3 37.8M157.3 68.2L174.9 64.2M151.5 78.5L192.4 87.8M152.3 90.2L171.1 105.2M140.7 92.0L161.5 135.3M132.0 100.0L132.0 140.0M123.3 92.0L111.2 117.2M111.7 90.2L86.7 110.2M112.5 78.5L89.1 83.8M106.7 68.2L71.6 60.2M116.4 61.5L92.9 42.8M120.7 50.6L102.5 12.7" stroke="#f6c21c" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="132" cy="74" r="13" fill="#ffe27a"/><circle cx="184" cy="24" r="4" fill="#f6c21c"/><circle cx="78" cy="30" r="3.500" fill="#f6c21c"/><circle cx="186" cy="118" r="3.500" fill="#f6c21c"/></svg>`;
   const ghW = (p = 'hello') => `<img class="gh-w gh-${p}" src="assets/ghost/${p}.webp" alt="">`;
   const wmW = (k) => { if (JBW[k]) return JBW[k]; if (k === 'vo') return voW; const bg = k === 'hi' ? '#0b0a09' : '#fbe3cf', G = k === 'hi' ? [['0', '#a97a2c'], ['.38', '#c99a48'], ['.55', '#f6dc9a'], ['.72', '#d9a85c'], ['.8', '#e8637b'], ['1', '#f07f90']] : [['0', '#e5322d'], ['.34', '#e94e2a'], ['.5', '#f5a01d'], ['.68', '#c79a1c'], ['.8', '#3f9d6b'], ['1', '#17a883']], P = 'M34 40 L78 128 L112 62 L146 128 L222 -24';
     return `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><defs><linearGradient id="wmG${k}" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="205" y2="0">${G.map(([o, f]) => `<stop offset="${o}" stop-color="${f}"/>`).join('')}</linearGradient></defs>${[46, 38, 30, 22, 14, 6].map((w, i) => `<path d="${P}" fill="none" stroke="${i % 2 ? bg : `url(#wmG${k})`}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`; };
@@ -6128,7 +6129,7 @@
     const li = b.closest('.li') || b, tE = $('.t', li); if (!tE && !h) return; const nm = h ? h.title : tE.cloneNode(true); if (!h) $$('.tag', nm).forEach((x) => x.remove()); const t = String(h ? nm : nm.textContent).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/\s+/g, ' ').trim(), sub = (($('.d', li) || {}).textContent || '').trim(); if (!t || /다 끝내면 풀어요/.test(sub)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const cu0 = (x) => /^(천일문|매3영)/.test(x) || !!wmKind(x);
-    const st = STEPS.find(([re]) => re.test(t)), P = st && !/^\d+\/\d+ .*시험/.test(t) && !(nxk && (NXSETS[nxk] || {}).kind === 'words') ? st[1] : [], cu = /^천일문/.test(t), m3 = /^매3영/.test(t), T9 = nxk && /시험/.test(t) ? covBk(t, (NXSETS[nxk] || {}).sub || sub) : null, V9 = T9 ? null : /^DYB 단어/.test(t) ? t.match(/^DYB 단어 (Day [\d·~,]+)\s*·?\s*(.*)$/) : JB[wmKind(t)] ? (() => { const x = t.match(/(Unit [\d·~,]+)\s*·?\s*(.*)$/); return x && [t, x[1], x[2].replace(/\s*\((?:책 )?([^)]*?)(?: 한 판)?\)\s*$/, ' · $1'), JB[wmKind(t)]]; })() : !cu0(t) ? (() => { const x = t.match(/^(.{2,22}?) · (\d+(?:문제|개).*)$/) || t.match(/^(글쓰기) · (.+)$/); return x && [t, x[1], x[2], (h && h.subj) || (CL ? '오늘 수업' : '오늘 숙제')]; })() : null, tq = T9 && (T9.wk || T9.ch), wk = tq ? T9.wk : wmKind(t), wmm = wk && t.match(/(워드마스터 (?:하이스트|수능 2000))\s*(Day [\d·~,]+)?\s*·?\s*(.*)$/), mm = t.match(/^(천일문(?: 핵심| 완성)? Unit \d+|매3영 Day \d+(?: [A-G])?|워드마스터 (?:하이스트|수능 2000)?|.*?워드마스터 수능 2000)\s*(.*)$/), ckb = cu && t.match(/^천일문 (핵심|완성) /), big = wmm && wmm[2] ? wmm[2] : mm ? mm[1].replace(/^(천일문|매3영) (?:(?:핵심|완성) )?/, '').replace(/^단어 외우기 · /, '').trim() : t, rest = wmm && wmm[2] ? wmm[3] : mm ? mm[2].replace(/ 복습$/, '') : '';
+    const st = STEPS.find(([re]) => re.test(t)), P = st && !/^\d+\/\d+ .*시험/.test(t) && !(nxk && (NXSETS[nxk] || {}).kind === 'words') ? st[1] : [], cu = /^천일문/.test(t), m3 = /^매3영/.test(t), T9 = nxk && /시험/.test(t) ? covBk(t, (NXSETS[nxk] || {}).sub || sub) : null, V9 = T9 ? null : /^DYB 단어/.test(t) ? t.match(/^DYB 단어 (Day [\d·~,]+)\s*·?\s*(.*)$/) : JB[wmKind(t)] ? (() => { const x = t.match(/((?:Unit|Chapter) [\d·~,]+)\s*·?\s*(.*)$/); return x && [t, x[1], x[2].replace(/\s*\((?:책 )?([^)]*?)(?: 한 판)?\)\s*$/, ' · $1'), JB[wmKind(t)]]; })() : !cu0(t) ? (() => { const x = t.match(/^(.{2,22}?) · (\d+(?:문제|개).*)$/) || t.match(/^(글쓰기) · (.+)$/); return x && [t, x[1], x[2], (h && h.subj) || (CL ? '오늘 수업' : '오늘 숙제')]; })() : null, tq = T9 && (T9.wk || T9.ch), wk = tq ? T9.wk : wmKind(t), wmm = wk && t.match(/(워드마스터 (?:하이스트|수능 2000))\s*(Day [\d·~,]+)?\s*·?\s*(.*)$/), mm = t.match(/^(천일문(?: 핵심| 완성)? Unit \d+|매3영 Day \d+(?: [A-G])?|워드마스터 (?:하이스트|수능 2000)?|.*?워드마스터 수능 2000)\s*(.*)$/), ckb = cu && t.match(/^천일문 (핵심|완성) /), big = wmm && wmm[2] ? wmm[2] : mm ? mm[1].replace(/^(천일문|매3영) (?:(?:핵심|완성) )?/, '').replace(/^단어 외우기 · /, '').trim() : t, rest = wmm && wmm[2] ? wmm[3] : mm ? mm[2].replace(/ 복습$/, '') : '';
     const ov = document.createElement('div'); ov.className = 'rdx rdx-ov cvst'; const off = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('popstate', off); };
     ov.innerHTML = `<div class="rdx-w ${P.length ? '' : 'one'}"><div class="rdx-c"><div class="rdm3c ${m3 ? '' : cu || (tq && T9.ch) ? `cucd ch${ckb || (tq && T9.core) ? ' core' : ''}` : wk ? `cucd wm ${wk}` : 'cucd gen ml'}">${m3 ? '<img src="assets/mae3/logo.png" alt="매3영">' : cu || (tq && T9.ch) ? CHOV_RINGS : wk ? wmW(wk) : ghW('idle')}<div><span class="m3e">${tq ? (T9.ch ? '<i>*</i> ' : '') + esc(T9.nm) : V9 ? esc(V9[3] || "DYB Let's Voca 2") : cu ? `<i>*</i> 천일문${ckb ? ' ' + ckb[1] : ''}` : wmm && wmm[2] ? wmm[1] : m3 ? '고1 · 학력평가 기출' : esc((h && h.subj) || (/단어|워드마스터/.test(t) ? '영어 단어' : CL ? '오늘 수업' : '오늘 숙제'))}</span><b class="${(tq ? (T9.wk ? T9.day : T9.un) || '시험' : V9 ? V9[1] : big).length > 9 ? 'sm' : wk && (tq || V9) ? 'md' : ''}">${esc(tq ? (T9.wk ? T9.day : T9.un) || '시험' : V9 ? V9[1] : big)}</b>${tq || V9 ? `<span class="m3n">${esc(tq ? t.replace(/^\d+\/\d+\s*/, '').replace(/ · \d+문제$/, '') : V9[2])}</span>` : rest ? `<span class="m3n">${esc(rest)}</span>` : ''}</div></div>
       <div class="rdx-hr"><h1 class="rdx-h">${nxk ? '시험을 시작해요' : /복습$/.test(t) ? '배운 것을 다시 봐요' : /문장 구조와 해석/.test(t) ? '문장을 하나씩 읽어 봐요' : /^리스닝/.test(t) ? '잘 듣고 풀어요' : /^그래머.*Test/.test(t) ? '시험지를 풀어요' : /^글쓰기/.test(t) ? '글을 써 봐요': /단어|워드마스터/.test(t) ? '오늘 단어를 외워요' : /^(꼭 읽기|오늘의 기사)/.test(t) ? '오늘 소식을 읽어요' : /^오늘 틀린 문제/.test(t) ? '틀린 문제를 다시 풀어요' : CL ? (cu ? '이 유닛을 배워요' : '수업을 시작해요') : '오늘 숙제를 시작해요'}</h1>${tq ? `<p class="rdx-m">${esc((t.match(/^(\d+)\/(\d+)/) || []).slice(1).join('월 ') + '일')}${/(\d+문제)$/.test(t) ? ' · ' + t.match(/(\d+문제)$/)[1] : ''}</p>` : sub ? `<p class="rdx-m">${esc(sub.replace(/^\d+개 외우고 떠올리기 · /, ''))}</p>` : ''}</div>
@@ -9202,7 +9203,7 @@
   const JUA = D.jua || {};
   const jNum = (v) => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
   const JL = (JUA.listening || []).slice().sort((a, b) => a.unit - b.unit);
-  const JR = (JUA.reading || []).filter((u) => (u.sentences || []).length).sort((a, b) => a.unit - b.unit);  // 책 사진으로 만든 유닛만 (u2·u11)
+  const JR = (JUA.reading || []).filter((u) => (u.sentences || []).length || (u.pre || []).length).sort((a, b) => a.unit - b.unit);  // 책 사진으로 만든 유닛만 (u2·u11)
   const JW = (JUA.writing || []).slice().sort((a, b) => jNum(a.id) - jNum(b.id));
   const jGet = (k, id) => { const r = (S[k] || {})[id]; return r && !r.off ? r : null; };
   const jSet = (k, id, v) => { (S[k] = S[k] || {})[id] = { ...(v || {}), at: Date.now() }; save(k); };
@@ -9705,6 +9706,34 @@
   // ── 📘 Benchmark Reading 5.3: 해석을 잘하는 게 목표 · 단어 → 끊어 읽기 → 해석 고르기 → 해석 해 보기 → 교과서 문제
   const JR_M = { words: '단어', chunk: '끊어 읽기', pick: '해석 고르기', self: '해석 해 보기', quiz: '교과서 문제' };
   const JR_S = { words: '단어', chunk: '끊어 읽기', pick: '고르기', self: '해석', quiz: '문제' };
+  // 12/26 «앞쪽에 슈퍼 파워 6개 그런 것도, immortal 단어 부분도 하나씩»: 책 앞쪽을 카드 한 장씩. 이 자료(pre)가 있는 유닛에만 「읽기 전」 단계가 생겨요
+  const jrM = (u) => (u.bk === 'mf' ? { pre: '질문' } : u.pre ? { pre: '읽기 전', ...JR_M } : JR_M), jrS = (u) => (u.bk === 'mf' ? { pre: '질문' } : u.pre ? { pre: '읽기 전', ...JR_S } : JR_S);
+  const spI = (n, c) => `<img class="${c || ''}" src="assets/sp/${n}.webp" alt="" draggable="false">`;
+  const JR_SC = {
+    hero: () => spI('cloud', 'c1') + spI('cloud', 'c2') + spI('woman_superhero', 'm bob'), love: () => spI('books', 'm') + spI('red_heart', 'ht'),
+    pA: () => spI('cloud', 'c1') + spI('cloud', 'c2') + spI('cloud', 'c3') + `<span class="fly">${spI('woman_superhero')}${spI('cloud', 'un')}</span>`,
+    pB: () => `<span class="lift">${spI('woman_lifting_weights', 'm')}${spI('automobile', 'car')}</span>`,
+    pC: () => spI('chair', 'l') + spI('teddy_bear', 'rr') + '<span class="gz">' + spI('woman_superhero', 'sh') + spI('woman_superhero', 'fd') + '</span>',
+    pD: () => spI('fire', 'f1') + spI('fire', 'f2') + spI('woman_superhero', 'm'),
+    pE: () => spI('bicycle', 'o1') + spI('backpack', 'o2') + spI('hot_beverage', 'o3') + spI('rock', 'o4') + spI('woman_mage', 'm'),
+    pF: () => '<i class="ln a"></i><i class="ln b"></i><i class="ln c"></i>' + spI('dashing_away', 'ds') + spI('woman_running', 'm run'),
+    im: () => spI('fire', 'f1 s') + spI('fire', 'f2 s') + spI('phoenix_bird', 'm bob'), ity: () => spI('hourglass', 'l') + spI('infinity', 'rr big'),
+    imp: () => `<span class="lift no">${spI('person_lifting_weights', 'm')}${spI('globe', 'glb')}</span>`, inc: () => spI('memo', 'm') + spI('cross_mark', 'xx'), ill: () => spI('automobile', 'm') + spI('prohibited', 'pr') + spI('police_car_light', 'pl'),
+  };
+  const jrScn = (k) => (JR_SC[k] ? `<div class="jpre-s ${k}" aria-hidden="true">${JR_SC[k]()}</div>` : '');
+  function jrPre(u, r, W, i, x, a) {
+    const go = (at, t) => `<button type="button" class="rdx-go" ${at}>${t}</button>`, soft = (at, t) => `<button type="button" class="xq-sf" ${at}>${t}</button>`, last = i === W.length - 1, pv = i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전</button>` : '';
+    const nx = (t) => xqNv(pv, go(`data-jrok="${i}"`, last ? '끝내기' : t || '다음')), say = (t) => `<button type="button" class="jpre-say" data-jsay="${esc(t)}">발음 듣기</button>`, ask = x.t === 'ask' || x.t === 'pick';
+    const ko = r.ko ? `<div class="xq-p nx-box"><b class="xq-lb">해석</b>${esc(x.ko)}</div>` : soft('data-jrkoall', '해석 보기');
+    let h = `<p class="xq-sec">${esc(x.sec)}</p>${jrScn(x.sc)}`;
+    if (ask) h += `<h2 class="xq-q xq-en"><span>${esc(x.en)}</span></h2>`;
+    if (x.t === 'ask') return h + ko + nx('말해 봤어요');
+    if (x.t === 'pick') { const v = a && a.v, o = x.ops.find((y) => y[0] === v); return h + `<div class="jpre-g">${x.ops.map(([k, en, k2]) => `<button type="button" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}" data-jrpk="${k}">${jrScn('p' + k)}<b>${esc(en)}</b><span>${esc(k2)}</span></button>`).join('')}</div>${o ? `<div class="xq-p nx-box jpre-bc"><b class="xq-lb">이유도 말해 보기</b><span class="xq-en">I chose ${esc(o[1].toLowerCase())} because …</span></div>` : ''}${ko}${o ? nx() : xqNv(pv, '')}`; }
+    if (x.t === 'word') h += `<div class="jpre-w"><b>${x.no ? `<i>${esc(x.no)}</i>` : ''}<span class="xq-en">${esc(x.en)}</span></b>${say(x.en)}</div><p class="jpre-k">${esc(x.ko)}</p><p class="jpre-d ${/[가-힣]/.test(x.d) ? '' : 'xq-en'}">${esc(x.d)}</p>${x.ex ? `<div class="jpre-x">${x.ex.map(([e, k]) => `<div><span class="xq-en">${esc(e)}</span><small>${esc(k)}</small></div>`).join('')}</div>` : ''}`;
+    else if (x.t === 'cut') h += `<div class="jpre-w"><b><span class="xq-en">${esc(x.en)}</span></b>${say(x.en)}</div><p class="jpre-k">${esc(x.ko)}</p><div class="jpre-c"><div class="p"><b>${esc(x.a)}</b><span>${esc(x.ak)}</span></div><em>+</em><div><b>${esc(x.b)}</b><span>${esc(x.bk)}</span></div></div><p class="jpre-d ${/[가-힣]/.test(x.d) ? '' : 'xq-en'}">${esc(x.d)}</p>`;
+    else if (x.t === 'pair') h += `<div class="jpre-w"><b><span class="xq-en">${esc(x.en)}</span></b>${say(x.en)}</div><p class="jpre-k">${esc(x.ko)}</p><div class="jpre-p">${x.L.map(([nm, L]) => `<section><h3>${esc(nm)}</h3>${L.map(([e, k]) => `<button type="button" data-jsay="${esc(e)}"><b>${esc(e)}</b><span>${esc(k)}</span></button>`).join('')}</section>`).join('')}</div>`;
+    return h + nx();
+  }
   const jrU = (no) => JR.find((u) => +u.unit === +no);
   const jrNo = (u) => u.no || u.unit;
   const jrK = (u, kind, id) => `r${u.unit}:${kind}:${id}`;
@@ -9712,6 +9741,7 @@
   const jrSents = (u, pg) => u.sentences.filter((x) => !pg || pg === 'all' || x.page === +pg);
   const jrOk = (u, kind, id) => (jGet('jr', jrK(u, kind, id)) || {}).ok;
   function jrTally(u, m) {
+    if (m === 'pre') return [(u.pre || []).filter((x) => jGet('jr', jrK(u, 'pre', x.id))).length, (u.pre || []).length];
     if (m === 'words') return [(u.words || []).filter((w) => jGet('jr', jrK(u, 'w', w.id))).length, (u.words || []).length];
     if (m === 'chunk') return [jrPages(u).filter((p) => jGet('jr', jrK(u, 'read', p))).length, jrPages(u).length];
     if (m === 'pick' || m === 'self') return [u.sentences.filter((x) => jrOk(u, m, x.id)).length, u.sentences.length];
@@ -9719,11 +9749,11 @@
   }
   const jrChunks = (x, hide) => `<div class="j-chunks ${hide ? 'hide-ko' : ''}">${x.chunks.map(([en, ko], i) => `<span class="j-ch" data-jch><b>${esc(en)}</b><small>${esc(ko)}</small></span>${i < x.chunks.length - 1 ? '<i class="j-sl">/</i>' : ''}`).join('')}</div>`;
   function jrQueue(u, r) { r.q = jrSents(u, r.pg).filter((x) => !jrOk(u, r.m, x.id)).map((x) => x.id); r.phase = 'ask'; r.qm = r.m; r.qpg = r.pg; }
-  const jrW = (u, m) => (m === 'words' ? u.words.map((x) => ({ x, k: jrK(u, 'w', x.id) })) : m === 'chunk' ? u.sentences.map((x) => ({ x, k: jrK(u, 'rs', x.id), pk: jrK(u, 'read', x.page) })) : (u.questions || []).map((x) => ({ x, k: jrK(u, 'q', x.id) })));
+  const jrW = (u, m) => (m === 'pre' ? (u.pre || []).map((x) => ({ x, k: jrK(u, 'pre', x.id) })) : m === 'words' ? u.words.map((x) => ({ x, k: jrK(u, 'w', x.id) })) : m === 'chunk' ? u.sentences.map((x) => ({ x, k: jrK(u, 'rs', x.id), pk: jrK(u, 'read', x.page) })) : (u.questions || []).map((x) => ({ x, k: jrK(u, 'q', x.id) })));
   const jrRec = (y) => jGet('jr', y.k) || (y.pk && jGet('jr', y.pk)) || null;
   function jrTwo(u, r, m) {
     const W = jrW(u, m), un = W.findIndex((y) => !jrRec(y)), j = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)), c = W[j], x = c.x, a = jrRec(c), last = j === W.length - 1;
-    const top = jxHead(`Unit ${esc(jrNo(u))} · ${esc(u.title)}`, `${W.filter(jrRec).length} / ${W.length}`, `${esc(u.book)} · ${esc(u.pages)}`, `<div class="jx-tl">${jxSeg(JR_M, m, 'data-jrm')}</div>`), pv = j ? jxPrev(`data-jrj="${j - 1}"`) : '';
+    const top = jxHead(`Unit ${esc(jrNo(u))} · ${esc(u.title)}`, `${W.filter(jrRec).length} / ${W.length}`, `${esc(u.book)} · ${esc(u.pages)}`, `<div class="jx-tl">${jxSeg(jrM(u), m, 'data-jrm')}</div>`), pv = j ? jxPrev(`data-jrj="${j - 1}"`) : '';
     const hd = m === 'words' && !!UI.jrHide, foot = (t) => jxFoot(pv, m === 'quiz' ? (a ? (last ? jxNext('data-jrend', '끝 ›') : jxNext(`data-jrj="${j + 1}"`, '다음 문제 ›')) : '') : jxNext(`data-jrok="${j}"`, t));
     let left = '', bd = '', re = '';
     if (m === 'words') {
@@ -9755,15 +9785,16 @@
   }
   function jrXq(u, r, m) {
     jrNw = [];
-    const Z = m === 'chunk' || m === 'quiz', W = Z ? jrW(u, m) : jrSents(u, r.pg).map((x) => ({ x, k: jrK(u, m, x.id) }));
+    const Z = m === 'chunk' || m === 'quiz' || m === 'pre', W = Z ? jrW(u, m) : jrSents(u, r.pg).map((x) => ({ x, k: jrK(u, m, x.id) }));
     let i, x, a = null, ph = r.phase, jst = r.jt && Date.now() - r.jt < 800, R = '', L = '', mk = '';
     if (Z) { const un = W.findIndex((y) => !jrRec(y)); i = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)); x = W[i].x; a = jrRec(W[i]); }
     else { if (!r.q || r.qm !== m || r.qpg !== r.pg) { jrQueue(u, r); ph = r.phase; } const id = ph === 'ask' ? r.q[0] : r.last; i = W.findIndex((y) => y.x.id === id); x = i < 0 ? null : W[i].x; }
-    const bk = u.bk || 'bm', card = `<div class="rdm3c cucd wm ${bk}">${wmW(bk)}<div><span class="m3e">${JB[bk]}</span><b>${(i < 0 ? W.length : i + 1)} / ${W.length}</b><span class="m3n">Unit ${esc(jrNo(u))} · ${esc(u.title)}</span></div></div>`;
+    const bk = u.bk || 'bm', card = `<div class="rdm3c cucd wm ${bk}">${wmW(bk)}<div><span class="m3e">${JB[bk]}</span><b>${(i < 0 ? W.length : i + 1)} / ${W.length}</b><span class="m3n">${u.bk === 'mf' ? '' : `Unit ${esc(jrNo(u))} · `}${esc(u.title)}</span></div></div>`;
     const nums = `<div class="xq-n">${W.map((y, k) => { const c = Z ? jrRec(y) : jGet('jr', y.k); return `<button type="button" ${Z ? `data-jrj="${k}"` : `data-jrgo="${esc(y.x.id)}"`} class="${k === i ? 'now' : !c ? '' : c.ok ? 'ok' : 'no'}" aria-label="${k + 1}번">${k + 1}</button>`; }).join('')}</div>`;
-    const top = `<div class="xq-tab">${jxSeg(JR_M, m, 'data-jrm')}</div>`, pg = !Z && jrPages(u).length > 1 ? `<div class="xq-pg">${jxSeg({ all: '전체', ...Object.fromEntries(jrPages(u).map((p) => [p, p + '쪽'])) }, r.pg, 'data-jrpg')}</div>` : '';
+    const top = `<div class="xq-tab">${jxSeg(jrM(u), m, 'data-jrm')}</div>`, pg = !Z && jrPages(u).length > 1 ? `<div class="xq-pg">${jxSeg({ all: '전체', ...Object.fromEntries(jrPages(u).map((p) => [p, p + '쪽'])) }, r.pg, 'data-jrpg')}</div>` : '';
     const go = (at, t) => `<button type="button" class="rdx-go" ${at}>${t}</button>`, soft = (at, t) => `<button type="button" class="xq-sf" ${at}>${t}</button>`, ko = (y) => `<div class="xq-p nx-box"><b class="xq-lb">해석</b>${esc(y.ko)}</div>`;
     if (!x) { const n = W.filter((y) => (jGet('jr', y.k) || {}).ok).length; R = `<div class="xq-big"><b>${n >= W.length ? '다 했어요' : `${n} / ${W.length}`}</b></div>${n >= W.length ? go('data-jrend', '끝내기') + '<button type="button" class="mwt-skip xq-pv" data-jragain>처음부터 한 번 더</button>' : go('data-jrnext', '남은 문장 다시')}`; }
+    else if (m === 'pre') R = jrPre(u, r, W, i, x, a);
     else if (m === 'chunk') R = `<h2 class="xq-q xq-en">${xqNo(i + 1)}${jrCut(x, r.ko)}</h2>${r.ko ? ko(x) : soft('data-jrkoall', '해석 보기')}${xqNv(i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전 문장</button>` : '', go(`data-jrok="${i}"`, i === W.length - 1 ? '다 읽었어요' : '다음 문장'))}`;
     else if (m === 'quiz') {
       const see = UI.jrSee && UI.jrSee[x.id], P = x.choices ? x.choices.findIndex((o) => a && jgNorm(a.v) === jgNorm(o)) : -1; mk = a ? (a.ok ? 'o' : 'x') : ''; jrNw = a ? [] : x.nw || [];
@@ -9782,7 +9813,7 @@
   }
   function jrRun() {
     const r = UI.run, u = jrU(r.unit); if (!u) return jEmpty('리딩 자료를 넣는 중이에요');
-    const m = JR_M[r.m] ? r.m : 'chunk'; r.m = m; r.pg = r.pg || 'all';
+    const m = jrM(u)[r.m] ? r.m : u.bk === 'mf' ? 'pre' : 'chunk'; r.m = m; r.pg = r.pg || 'all';
     if (m !== 'words') return jrXq(u, r, m);
     if (m === 'words') return jrTwo(u, r, m);  // 12/24 «주아꺼도 애들처럼»: 리딩도 리스닝·매3영과 같은 틀
     let h = jHead('📘 ' + u.book, `Unit ${jrNo(u)} · ${u.title}`, [u.subject, u.pages].filter(Boolean).join(' · '), Object.entries(JR_M).map(([k, nm]) => { const [a, b] = jrTally(u, k); return [k, nm, b ? `${a}/${b}` : '']; }), m, 'data-jrm');
@@ -9838,6 +9869,7 @@
     const r = UI.run, u = jrU(r.unit); if (!u) return;
     const at = (o) => { UI.run = { ...r, ko: 0, ...o }; jKeep(); };
     $$('[data-jrj]').forEach((b) => (b.onclick = () => at({ j: +b.dataset.jrj })));
+    $$('[data-jrpk]').forEach((b) => (b.onclick = () => { const c = u.pre.find((y) => y.t === 'pick'); jSet('jr', jrK(u, 'pre', c.id), { ok: 1, v: b.dataset.jrpk }); jKeep(); }));
     $$('[data-jrau]').forEach((b) => (b.onclick = () => jrPlay(u)));
     $$('[data-jrkoall]').forEach((b) => (b.onclick = () => at({ ko: 1 })));
     $$('[data-jrend]').forEach((b) => (b.onclick = () => { const f = $('main [data-hwfin]') || $('main .snu-x'); if (f) f.click(); }));
@@ -10069,7 +10101,7 @@
     const st = (tally, names, x) => Object.keys(names).map((k) => { const [n, all] = tally(x, k); return { k, nm: names[k], n, all }; }).filter((s) => s.all);
     let h = '';
     if (!JOLD && JL.length) { const rows = JL.map((u) => [u, st(jlTally, JL_S, u)]); h += card(JL[0].book || 'Listening Live 2', rows.map(([u, s]) => jTile('data-jlo', u.unit, u.unit, u.title, `${u.pages} · 트랙 ${u.tracks.length}개`, s)), rows.filter(([, s]) => s.every((x) => x.n >= x.all)).length, JL.length, '유닛'); }
-    for (const bk of [...new Set(JR.filter((u) => !JOLD || u.bk).map((u) => u.book))].reverse()) { const JB1 = JR.filter((u) => u.book === bk), rows = JB1.map((u) => [u, st(jrTally, JR_S, u)]); h += card(bk || 'Benchmark Reading 5.3', rows.map(([u, s]) => jTile('data-jro', u.unit, jrNo(u), u.title, [u.subject, u.pages].filter(Boolean).join(' · '), s)), rows.filter(([, s]) => s.every((x) => x.n >= x.all)).length, JB1.length, '유닛'); }
+    for (const bk of [...new Set(JR.filter((u) => !JOLD || u.bk).map((u) => u.book))].reverse()) { const JB1 = JR.filter((u) => u.book === bk), rows = JB1.map((u) => [u, st(jrTally, jrS(u), u)]); h += card(bk || 'Benchmark Reading 5.3', rows.map(([u, s]) => jTile('data-jro', u.unit, jrNo(u), u.title, [u.subject, u.pages].filter(Boolean).join(' · '), s)), rows.filter(([, s]) => s.every((x) => x.n >= x.all)).length, JB1.length, JB1[0].bk === 'mf' ? '챕터' : '유닛'); }
     if (!JOLD && JW.length) { const rows = JW.map((w) => [w, st(jwTally, w.kind === 'pick' ? (w.story ? { read: '읽기', pick: '문장', say: '읽기 3번' } : { pick: '문장', say: '대본 읽기' }) : JW_S, w)]); h += card('Writing', rows.map(([w, s]) => jTile('data-jwo', w.id, jNum(w.id), w.title, `${w.kind === 'pick' ? `${jpSents(w).length}문장 · 보기 골라 쓰기` : `${w.goal}단어 이상`}${w.date ? ' · ' + md(w.date) : ''}`, s)), rows.filter(([, s]) => s.every((x) => x.n >= x.all)).length, JW.length, '주제'); }
     return h;
   }
@@ -12741,7 +12773,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261513'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261542'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
