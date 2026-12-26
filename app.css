@@ -8372,3 +8372,6 @@ body:has(#main .xq) .coin-toast, body.jfull .coin-toast { top: auto; bottom: cal
 .cl-book .cl-tw, .cl-ov2 .cl-tw { margin: 8px 0 18px; }
 .cl-t th { word-break: keep-all; }
 @media (min-width: 561px) { .cl-t.cl-h3 { table-layout: fixed; } .cl-t.cl-h3 th:nth-child(1) { width: 18.5%; } .cl-t.cl-h3 th:nth-child(2) { width: 42.5%; } }
+/* xq 휴대폰·세로 화면(12/26): 번호 열 개가 오른쪽에서 잘리지 않게, 시계·닫기 자리는 글이 지나가지 않게 */
+@media (max-width: 960px) { .xq::after { content: ''; position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: 72px; background: #fff; pointer-events: none; } }
+@media (max-width: 480px) { .xq-n { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px 2px; } .xq-n button { width: 30px; height: 30px; } }
