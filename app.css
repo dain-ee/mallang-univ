@@ -29,6 +29,13 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
 body { min-height: 100vh; background: var(--bg); color: var(--t1); font-family: "Yet", "Pretendard", -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; font-size: 15px; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+/* 12/26 «커서가 작동할 수 없는 구간에 있다»: 그냥 글은 화살표, 누르는 곳은 손가락, 끌어서 줄 긋는 지문과 쓰는 칸만 글자 커서 */
+body { cursor: default; }
+.mq-psg, .mq-box, .nx-ptext, .nx-box, .mkp-pass, .rdsx-psg, .rdpsg { cursor: text; }
+.ink-m :is(.mq-psg, .mq-box, .nx-ptext, .nx-box, .mkp-pass, .rdsx-psg, .rdpsg) { cursor: inherit; }
+.tv-hrs .tv-dh { cursor: default !important; }
+input:disabled, textarea:disabled, input[readonly], textarea[readonly] { cursor: default; }
+
 button { font: inherit; color: inherit; cursor: pointer; }
 input, textarea, select { font: inherit; color: var(--t1); }
 img.ic { width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
@@ -7023,7 +7030,7 @@ li.cl-bl::after { left: 60px; }
 .cl-tap { position: absolute; left: calc(50% + 18px); top: 50%; z-index: 1; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: #4e5968 !important; font-size: 12px; font-style: normal; font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 2px 10px rgba(0, 27, 55, .1); transition: opacity .3s, transform .3s cubic-bezier(.2, 0, 0, 1); }
 .cl-tap::before { content: '👆 '; }
 .cl-bl:hover .cl-tap { color: #3182f6 !important; }
-.cl-bl.on { cursor: auto; user-select: auto; }
+.cl-bl.on { cursor: default; user-select: auto; }
 .cl-bl.on::after { opacity: 0; transform: scale(1.15); }
 .cl-bl.on .cl-tap { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
 @media (prefers-reduced-motion: reduce) { .cl-bl::after { animation: none; } }
@@ -8360,3 +8367,8 @@ body:has(#main .xq) .coin-toast, body.jfull .coin-toast { top: auto; bottom: cal
 .mm-ar { display: block; text-align: center; margin: 8px 0; line-height: 1; }
 .mm-sum { display: block; border: 1px solid var(--t2); border-radius: 12px; padding: 12px 16px; }
 .mm-bl { display: inline-block; min-width: 88px; text-align: center; font-weight: 500; line-height: 1.35; border-bottom: 1.5px solid currentColor; }
+
+/* 12/26 교재 설명 표: 머리줄까지 표로 · 표끼리 칸 너비 맞춤 */
+.cl-book .cl-tw, .cl-ov2 .cl-tw { margin: 8px 0 18px; }
+.cl-t th { word-break: keep-all; }
+@media (min-width: 561px) { .cl-t.cl-h3 { table-layout: fixed; } .cl-t.cl-h3 th:nth-child(1) { width: 18.5%; } .cl-t.cl-h3 th:nth-child(2) { width: 42.5%; } }
