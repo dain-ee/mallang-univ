@@ -3232,7 +3232,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261542" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261551" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3264,7 +3264,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261542${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261551${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3476,7 +3476,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612261542', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612261551', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5855,7 +5855,7 @@
     bm: `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><circle cx="164" cy="34" r="17" fill="#ffd21f"/><path d="M40 150c22-40 62-52 96-34 24 12 44 6 64-12v46z" fill="#f0ad52"/><path d="M84 150c26-26 62-26 116-6v6z" fill="#dc8d35"/><g stroke="#0b4650" stroke-width="5" stroke-linecap="round" fill="none"><path d="M122 114c2-18 0-34-6-48"/><path d="M116 66c-10-10-22-10-30-2M116 66c-4-14-14-20-26-18M116 66c4-14 14-20 26-16M116 66c12-8 24-4 30 6"/></g></svg>`,
   };
   JBW.rd = `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#79bd55" stroke-width="3.4" stroke-linejoin="round"><path d="M70 8H118A67 67 0 0 1 118 142H70Z"/><path d="M77 15H118A60 60 0 0 1 118 135H77Z"/><path d="M84 22H118A53 53 0 0 1 118 128H84Z"/><path d="M91 29H118A46 46 0 0 1 118 121H91Z"/><path d="M98 36H118A39 39 0 0 1 118 114H98Z"/><path d="M105 43H118A32 32 0 0 1 118 107H105Z"/></g></svg>`;
-  JBW.mf = `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><path d="M132.0 54.0L132.0 8.0M143.3 50.6L152.8 30.8M147.6 61.5L177.3 37.8M157.3 68.2L174.9 64.2M151.5 78.5L192.4 87.8M152.3 90.2L171.1 105.2M140.7 92.0L161.5 135.3M132.0 100.0L132.0 140.0M123.3 92.0L111.2 117.2M111.7 90.2L86.7 110.2M112.5 78.5L89.1 83.8M106.7 68.2L71.6 60.2M116.4 61.5L92.9 42.8M120.7 50.6L102.5 12.7" stroke="#f6c21c" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="132" cy="74" r="13" fill="#ffe27a"/><circle cx="184" cy="24" r="4" fill="#f6c21c"/><circle cx="78" cy="30" r="3.500" fill="#f6c21c"/><circle cx="186" cy="118" r="3.500" fill="#f6c21c"/></svg>`;
+  JBW.mf = `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#1d1b1a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M124.0 9.4L128.7 42.3L150.5 23.7L136.6 46.0L186.4 33.1L140.5 52.3L168.6 58.7L139.2 59.1L167.0 81.3L133.0 64.3L143.9 103.7L124.0 66.2L111.9 84.4L115.0 64.3L75.1 85.1L108.8 59.1L73.6 59.3L107.5 52.3L70.5 36.1L111.4 46.0L98.6 24.9L119.3 42.3Z" fill="#f8c72c" stroke-width="1.6"/><path d="M124 34l5 12 13-5-6 12 12 6-13 3 2 13-11-8-10 9 1-13-13-2 11-7-7-12 13 5Z" fill="#f19a1f" stroke="none"/><path d="M103 160C104 136 107 122 110 112L141 114C143 128 145 142 146 160Z" fill="#c4505c"/><path d="M113 113C108 104 107 95 112 89C114 87 117 87 118 89L119 60C119 53 129 53 129 60L130 85C134 82 138 84 138 88C142 87 144 91 143 95C143 103 141 109 138 114Z" fill="#f3cdb2"/><path d="M130 85V95M138 88V97M112 98C116 95 121 96 124 100" fill="none"/><path d="M121 59C122 57 126 57 127 59" fill="none" stroke-width="1.5"/></g><g fill="#1d1b1a"><circle cx="64" cy="26" r="1.800"/><circle cx="178" cy="98" r="1.800"/><circle cx="76" cy="96" r="1.600"/><circle cx="186" cy="24" r="1.600"/></g><g fill="#f8c72c"><path d="M60 84l9-4-3 8Z"/><path d="M186 80l8 3-7 4Z"/></g></svg>`;
   const ghW = (p = 'hello') => `<img class="gh-w gh-${p}" src="assets/ghost/${p}.webp" alt="">`;
   const wmW = (k) => { if (JBW[k]) return JBW[k]; if (k === 'vo') return voW; const bg = k === 'hi' ? '#0b0a09' : '#fbe3cf', G = k === 'hi' ? [['0', '#a97a2c'], ['.38', '#c99a48'], ['.55', '#f6dc9a'], ['.72', '#d9a85c'], ['.8', '#e8637b'], ['1', '#f07f90']] : [['0', '#e5322d'], ['.34', '#e94e2a'], ['.5', '#f5a01d'], ['.68', '#c79a1c'], ['.8', '#3f9d6b'], ['1', '#17a883']], P = 'M34 40 L78 128 L112 62 L146 128 L222 -24';
     return `<svg class="wm-w" viewBox="0 0 200 150" aria-hidden="true"><defs><linearGradient id="wmG${k}" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="205" y2="0">${G.map(([o, f]) => `<stop offset="${o}" stop-color="${f}"/>`).join('')}</linearGradient></defs>${[46, 38, 30, 22, 14, 6].map((w, i) => `<path d="${P}" fill="none" stroke="${i % 2 ? bg : `url(#wmG${k})`}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`; };
@@ -9707,7 +9707,7 @@
   const JR_M = { words: '단어', chunk: '끊어 읽기', pick: '해석 고르기', self: '해석 해 보기', quiz: '교과서 문제' };
   const JR_S = { words: '단어', chunk: '끊어 읽기', pick: '고르기', self: '해석', quiz: '문제' };
   // 12/26 «앞쪽에 슈퍼 파워 6개 그런 것도, immortal 단어 부분도 하나씩»: 책 앞쪽을 카드 한 장씩. 이 자료(pre)가 있는 유닛에만 「읽기 전」 단계가 생겨요
-  const jrM = (u) => (u.bk === 'mf' ? { pre: '질문' } : u.pre ? { pre: '읽기 전', ...JR_M } : JR_M), jrS = (u) => (u.bk === 'mf' ? { pre: '질문' } : u.pre ? { pre: '읽기 전', ...JR_S } : JR_S);
+  const jrM = (u) => (u.bk === 'mf' ? { pre: '질문·워크시트' } : u.pre ? { pre: '읽기 전', ...JR_M } : JR_M), jrS = (u) => (u.bk === 'mf' ? { pre: '질문·워크시트' } : u.pre ? { pre: '읽기 전', ...JR_S } : JR_S);
   const spI = (n, c) => `<img class="${c || ''}" src="assets/sp/${n}.webp" alt="" draggable="false">`;
   const JR_SC = {
     hero: () => spI('cloud', 'c1') + spI('cloud', 'c2') + spI('woman_superhero', 'm bob'), love: () => spI('books', 'm') + spI('red_heart', 'ht'),
@@ -9733,6 +9733,14 @@
     else if (x.t === 'cut') h += `<div class="jpre-w"><b><span class="xq-en">${esc(x.en)}</span></b>${say(x.en)}</div><p class="jpre-k">${esc(x.ko)}</p><div class="jpre-c"><div class="p"><b>${esc(x.a)}</b><span>${esc(x.ak)}</span></div><em>+</em><div><b>${esc(x.b)}</b><span>${esc(x.bk)}</span></div></div><p class="jpre-d ${/[가-힣]/.test(x.d) ? '' : 'xq-en'}">${esc(x.d)}</p>`;
     else if (x.t === 'pair') h += `<div class="jpre-w"><b><span class="xq-en">${esc(x.en)}</span></b>${say(x.en)}</div><p class="jpre-k">${esc(x.ko)}</p><div class="jpre-p">${x.L.map(([nm, L]) => `<section><h3>${esc(nm)}</h3>${L.map(([e, k]) => `<button type="button" data-jsay="${esc(e)}"><b>${esc(e)}</b><span>${esc(k)}</span></button>`).join('')}</section>`).join('')}</div>`;
     return h + nx();
+  }
+  // 12/26 매직핑거: 한 문장씩 넘기지 않고, 챕터마다 질문 전부 + 출판사 워크시트를 한 화면에
+  function jrMf(u, r) {
+    const W = jrW(u, 'pre'), dn = W.every(jrRec), sh = jrU(u.sheetOf) || {}, n = +jrNo(u), go = (at, t) => `<button type="button" class="rdx-go" ${at}>${t}</button>`;
+    const card = `<div class="rdm3c cucd wm mf">${wmW('mf')}<div><span class="m3e">${JB.mf}</span><b>${esc(u.title)}</b><span class="m3n">질문 ${W.length}개 · 워크시트</span></div></div>`;
+    const nums = `<div class="xq-n">${JR.filter((y) => y.bk === 'mf').map((y) => { const [a, b] = jrTally(y, 'pre'); return `<button type="button" data-jrmu="${y.unit}" class="${y.unit === u.unit ? 'now' : a >= b ? 'ok' : ''}" aria-label="Chapter ${jrNo(y)}">${jrNo(y)}</button>`; }).join('')}</div>`;
+    const R = `<h3 class="jmf-h">읽고 답해 보기</h3><ol class="jmf-q">${W.map(({ x }, i) => `<li><i>${i + 1}</i><div><span class="xq-en">${esc(x.en)}</span>${r.ko ? `<small>${esc(x.ko)}</small>` : ''}</div></li>`).join('')}</ol>${r.ko ? '' : '<button type="button" class="xq-sf" data-jrkoall>해석 보기</button>'}${sh.sheet ? `<h3 class="jmf-h">워크시트 <span>Chapter ${sh.no}·${sh.no + 1}</span></h3><img class="jmf-s" src="${sh.sheet}" width="${sh.sheetWH[0]}" height="${sh.sheetWH[1]}" alt="Chapter ${sh.no}, ${sh.no + 1} 워크시트">` : ''}${go(dn ? 'data-jrend' : 'data-jrmfok', dn ? '끝내기' : '다 했어요')}`;
+    return xqBox({ card, nums, l: '', r: R, x: JX_X, cls: 'jr jmf', jst: false });
   }
   const jrU = (no) => JR.find((u) => +u.unit === +no);
   const jrNo = (u) => u.no || u.unit;
@@ -9784,7 +9792,7 @@
     a.play().catch(() => toast('소리를 못 불러왔어요'));
   }
   function jrXq(u, r, m) {
-    jrNw = [];
+    jrNw = []; if (u.bk === 'mf') return jrMf(u, r);
     const Z = m === 'chunk' || m === 'quiz' || m === 'pre', W = Z ? jrW(u, m) : jrSents(u, r.pg).map((x) => ({ x, k: jrK(u, m, x.id) }));
     let i, x, a = null, ph = r.phase, jst = r.jt && Date.now() - r.jt < 800, R = '', L = '', mk = '';
     if (Z) { const un = W.findIndex((y) => !jrRec(y)); i = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)); x = W[i].x; a = jrRec(W[i]); }
@@ -9871,6 +9879,8 @@
     $$('[data-jrj]').forEach((b) => (b.onclick = () => at({ j: +b.dataset.jrj })));
     $$('[data-jrpk]').forEach((b) => (b.onclick = () => { const c = u.pre.find((y) => y.t === 'pick'); jSet('jr', jrK(u, 'pre', c.id), { ok: 1, v: b.dataset.jrpk }); jKeep(); }));
     $$('[data-jrau]').forEach((b) => (b.onclick = () => jrPlay(u)));
+    $$('[data-jrmu]').forEach((b) => (b.onclick = () => { UI.run.ko = 0; UI.run.unit = +b.dataset.jrmu; render(); scrollTo(0, 0); }));
+    $$('[data-jrmfok]').forEach((b) => (b.onclick = () => { jrW(jrU(UI.run.unit), 'pre').forEach((y) => { if (!jGet('jr', y.k)) jSet('jr', y.k, { ok: 1 }); }); jFx(true, b); render(); }));
     $$('[data-jrkoall]').forEach((b) => (b.onclick = () => at({ ko: 1 })));
     $$('[data-jrend]').forEach((b) => (b.onclick = () => { const f = $('main [data-hwfin]') || $('main .snu-x'); if (f) f.click(); }));
     $$('[data-jrok]').forEach((b) => (b.onclick = () => { const W = jrW(u, r.m), i = +b.dataset.jrok, y = W[i]; if (!jGet('jr', y.k)) { jSet('jr', y.k, { ok: 1 }); jFx(true, b); }
@@ -12773,7 +12783,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261542'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261551'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
