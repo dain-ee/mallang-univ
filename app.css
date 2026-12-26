@@ -32,7 +32,7 @@ body { min-height: 100vh; background: var(--bg); color: var(--t1); font-family: 
 /* 12/26 «커서가 작동할 수 없는 구간에 있다»: 그냥 글은 화살표, 누르는 곳은 손가락, 끌어서 줄 긋는 지문과 쓰는 칸만 글자 커서 */
 body { cursor: default; }
 .mq-psg, .mq-box, .nx-ptext, .nx-box, .mkp-pass, .rdsx-psg, .rdpsg { cursor: text; }
-.ink-m :is(.mq-psg, .mq-box, .nx-ptext, .nx-box, .mkp-pass, .rdsx-psg, .rdpsg) { cursor: inherit; }
+:is(.ink-m, .wd-on) :is(.mq-psg, .mq-box, .nx-ptext, .nx-box, .mkp-pass, .rdsx-psg, .rdpsg) { cursor: inherit; }
 .tv-hrs .tv-dh { cursor: default !important; }
 input:disabled, textarea:disabled, input[readonly], textarea[readonly] { cursor: default; }
 
