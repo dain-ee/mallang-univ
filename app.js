@@ -3232,7 +3232,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261508" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261513" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3264,7 +3264,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261508${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261513${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3476,7 +3476,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612261508', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612261513', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5934,7 +5934,7 @@
   const STEPS = [
     [/^그래머.*Review Test/, [['시험지 풀기', '학원 시험지와 같은 꼴이에요'], ['바로 채점하기', '한 문제 쓸 때마다 바로 채점해요']]],
     [/^리딩.*단어/, [['단어 하나씩 보기', '소리를 듣고 뜻을 떠올려요'], ['「알아요」 누르기', '아는 단어는 왼쪽에 표시돼요']]],
-    [/^리딩.*끊어/, [['덩어리로 읽기', '앞에서부터 차례로 떠올려요'], ['해석 확인하기', '덩어리를 누르면 뜻이 나와요']]],
+    [/^리딩.*끊어/, [['덩어리로 읽기', '모르는 단어에 커서를 올리면 뜻이 나와요'], ['해석 확인하기', '덩어리를 누르면 뜻이 나와요']]],
     [/^리딩.*해석/, [['속으로 해석하기', '우리말로 먼저 떠올려요'], ['해석 확인하기', '모범 해석과 견주어 봐요']]],
     [/^리딩.*문제/, [['문제 풀기', '책에 있는 문제를 하나씩 풀어요'], ['정답 확인하기', '바로 맞춰 봐요']]],
     [/^리스닝/, [['단어 보기', '대화에 나올 단어예요'], ['듣고 문제 풀기', '들으면서 답을 골라요']]],
@@ -9745,7 +9745,7 @@
   }
   // 12/24 «이것도 안 이쁘다 · 힌트를 열어도 이상하고 · 주아도 같이»: 문제 화면 공통 틀. 끊어 읽기는 문장 위에 바로 빗금을 긋고, 덩어리를 눌러야 뜻이 나와요
   const jrCut = (x, open) => `<span class="xq-cut ${open ? '' : 'hide-ko'}">${x.chunks.map(([en, ko]) => `<span class="xq-ck" data-jch><b>${esc(en)}</b><small>${esc(ko)}</small></span>`).join('<i>/</i>')}</span>`;
-  let jrAu = null;
+  let jrAu = null, jrNw = [];
   function jrPlay(u) {
     if (jrAu && jrAu.u === u.unit) { if (jrAu.paused) jrAu.play().catch(() => toast('소리를 못 불러왔어요')); else jrAu.pause(); return; }
     if (jrAu) jrAu.pause(); const a = jrAu = new Audio(u.audio); a.u = u.unit;
@@ -9754,6 +9754,7 @@
     a.play().catch(() => toast('소리를 못 불러왔어요'));
   }
   function jrXq(u, r, m) {
+    jrNw = [];
     const Z = m === 'chunk' || m === 'quiz', W = Z ? jrW(u, m) : jrSents(u, r.pg).map((x) => ({ x, k: jrK(u, m, x.id) }));
     let i, x, a = null, ph = r.phase, jst = r.jt && Date.now() - r.jt < 800, R = '', L = '', mk = '';
     if (Z) { const un = W.findIndex((y) => !jrRec(y)); i = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)); x = W[i].x; a = jrRec(W[i]); }
@@ -9765,7 +9766,7 @@
     if (!x) { const n = W.filter((y) => (jGet('jr', y.k) || {}).ok).length; R = `<div class="xq-big"><b>${n >= W.length ? '다 했어요' : `${n} / ${W.length}`}</b></div>${n >= W.length ? go('data-jrend', '끝내기') + '<button type="button" class="mwt-skip xq-pv" data-jragain>처음부터 한 번 더</button>' : go('data-jrnext', '남은 문장 다시')}`; }
     else if (m === 'chunk') R = `<h2 class="xq-q xq-en">${xqNo(i + 1)}${jrCut(x, r.ko)}</h2>${r.ko ? ko(x) : soft('data-jrkoall', '해석 보기')}${xqNv(i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전 문장</button>` : '', go(`data-jrok="${i}"`, i === W.length - 1 ? '다 읽었어요' : '다음 문장'))}`;
     else if (m === 'quiz') {
-      const see = UI.jrSee && UI.jrSee[x.id], P = x.choices ? x.choices.findIndex((o) => a && jgNorm(a.v) === jgNorm(o)) : -1; mk = a ? (a.ok ? 'o' : 'x') : '';
+      const see = UI.jrSee && UI.jrSee[x.id], P = x.choices ? x.choices.findIndex((o) => a && jgNorm(a.v) === jgNorm(o)) : -1; mk = a ? (a.ok ? 'o' : 'x') : ''; jrNw = a ? [] : x.nw || [];
       R = `<p class="xq-sec">${esc(x.sec || '')}</p><h2 class="xq-q xq-en">${xqNo(i + 1, mk)}<span>${esc(x.prompt)}</span></h2>${x.choices ? xqOps(x.choices.map(esc), (k) => `data-jrq="${esc(x.id)}" data-o="${k}"`, a ? (k) => x.answers.some((z) => jgNorm(z) === jgNorm(x.choices[k])) : null, P) : see || a ? `<div class="xq-p nx-box"><b class="xq-lb">정답</b>${esc(x.model || x.answers[0])}</div>` : ''}${a || x.choices ? '' : see ? `<div class="xq-two">${go(`data-jrqs="${esc(x.id)}" data-ok="1"`, '맞았어요')}${soft(`data-jrqs="${esc(x.id)}" data-ok="0"`, '틀렸어요')}</div>` : go(`data-jrsee="${esc(x.id)}"`, '답을 말해 보고 확인하기')}${xqNv(i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전 문제</button>` : '', a ? go(i === W.length - 1 ? 'data-jrend' : `data-jrj="${i + 1}"`, i === W.length - 1 ? '끝내기' : '다음 문제') : '')}`;
       if (a && x.why) L = `<div class="xq-e explain"><div class="xq-et">${esc(x.why)}</div></div>`;
     } else {
@@ -11838,16 +11839,21 @@
   const wdTip = (() => { let el = null, cur = ''; const hide = () => { if (el) el.classList.remove('on'); cur = ''; };
     const at = (x, y) => { let n, o; if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); if (c) { n = c.offsetNode; o = c.offset; } } else if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(x, y); if (c) { n = c.startContainer; o = c.startOffset; } }
       if (!n || n.nodeType !== 3 || !n.parentElement || n.parentElement.closest('.sx-l,.sx-cut,.sx-p,.rdsx-st')) return null; const t = n.data, W = /[A-Za-z]/, C = /[A-Za-z'’-]/; if (!W.test(t[o] || '') && W.test(t[o - 1] || '')) o--; if (!W.test(t[o] || '')) return null;
-      let a = o, b = o; while (a > 0 && C.test(t[a - 1])) a--; while (b < t.length && C.test(t[b])) b++; const r = document.createRange(); r.setStart(n, a); r.setEnd(n, b); const q = [...r.getClientRects()].find((c) => x >= c.left - 2 && x <= c.right + 2 && y >= c.top - 4 && y <= c.bottom + 4); return q ? { w: t.slice(a, b), q } : null; };
-    const show = (x, y, box) => { const h = at(x, y); if (!h) return hide(); const id = h.w + Math.round(h.q.left) + ',' + Math.round(h.q.top); if (id === cur) return; 
-      const sn = SX2 && SX2.sents[box.matches('.rdsx-line') ? Math.max(0, (UI.rdsxI || {})[SX2.id] || 0) : +((document.elementFromPoint(x, y) || box).closest('[data-rdsxi]') || { dataset: {} }).dataset.rdsxi], st = (sn || {}).star || {}, lw = h.w.toLowerCase(), j = (st.words || []).findIndex((p) => String(p).toLowerCase().split(/[^a-z'-]+/).includes(lw));
-      const g = wdGet(h.w), ph = j >= 0 && (st.wk || [])[j] ? [st.words[j], st.wk[j]] : null; if (!g && !ph) return hide(); cur = id;
+      let a = o, b = o; while (a > 0 && C.test(t[a - 1])) a--; while (b < t.length && C.test(t[b])) b++; const r = document.createRange(); r.setStart(n, a); r.setEnd(n, b); const q = [...r.getClientRects()].find((c) => x >= c.left - 2 && x <= c.right + 2 && y >= c.top - 4 && y <= c.bottom + 4); return q ? { w: t.slice(a, b), q, t, a } : null; };
+    // 12/26 «주아도 리딩할 때 윤건이처럼 호버만 해도»: 주아 리딩은 그 유닛에 넣어 둔 뜻(gl 낱말 · gp 묶음말)을 써요. 뜻을 묻는 문제의 그 단어는 풀기 전엔 안 보여요
+    const JB = '.xq.jr :is(.xq-en, .mwt-ch, .xq-p, .xq-e)';
+    const jrG = (h) => { const u = UI.run && UI.run.kind === 'jr' && jrU(UI.run.unit), lw = h.w.toLowerCase().replace(/’/g, "'"); if (!u || !u.gl || jrNw.includes(lw)) return []; const T = h.t.toLowerCase(), H = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null);
+      const p = Object.keys(u.gp || {}).filter((k) => { for (let i = T.indexOf(k); i >= 0; i = T.indexOf(k, i + 1)) if (i <= h.a && i + k.length >= h.a + h.w.length && !/[a-z]/.test((T[i - 1] || '') + (T[i + k.length] || ''))) return true; return false; }).sort((a, b) => b.length - a.length)[0];
+      return [H(u.gl, lw) || wdGet(h.w), p ? [p, u.gp[p]] : null]; };
+    const show = (x, y, box) => { const h = at(x, y); if (!h) return hide(); const id = h.w + Math.round(h.q.left) + ',' + Math.round(h.q.top); if (id === cur) return; const J = box.matches(JB) ? jrG(h) : null;
+      const sn = !J && SX2 && SX2.sents[box.matches('.rdsx-line') ? Math.max(0, (UI.rdsxI || {})[SX2.id] || 0) : +((document.elementFromPoint(x, y) || box).closest('[data-rdsxi]') || { dataset: {} }).dataset.rdsxi], st = (sn || {}).star || {}, lw = h.w.toLowerCase(), j = (st.words || []).findIndex((p) => String(p).toLowerCase().split(/[^a-z'-]+/).includes(lw));
+      const g = J ? J[0] : wdGet(h.w), ph = J ? J[1] : j >= 0 && (st.wk || [])[j] ? [st.words[j], st.wk[j]] : null; if (!g && !ph) return hide(); cur = id;
       if (!el) { el = document.createElement('div'); el.className = 'wd-tip'; el.setAttribute('role', 'tooltip'); document.body.appendChild(el); }
       const one = ph && ph[0].toLowerCase() === lw; el.innerHTML = `${g && !one ? `<b>${esc(g[0] || h.w)}</b><span>${esc(g[1])}</span>` : ''}${ph ? `<b class="p">${esc(ph[0])}</b><span>${esc(ph[1])}</span>` : ''}`;
       const W = el.offsetWidth, Hh = el.offsetHeight, up = h.q.top - Hh - 8 > 64; el.style.left = Math.max(8, Math.min(innerWidth - W - 8, h.q.left + h.q.width / 2 - W / 2)) + 'px'; el.style.top = (up ? h.q.top - Hh - 8 : h.q.bottom + 8) + 'px'; el.classList.add('on'); };
-    const box = (e) => e.target && e.target.closest && e.target.closest('.rdsx-line, .rdsx-psg, .mkp.wd-on .mkp-pass, .mkp.wd-on .xp-stem, .mkp.wd-on .xp-ch');
+    const box = (e) => e.target && e.target.closest && e.target.closest(JB + ', .rdsx-line, .rdsx-psg, .mkp.wd-on .mkp-pass, .mkp.wd-on .xp-stem, .mkp.wd-on .xp-ch');
     document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = box(e); if (b) show(e.clientX, e.clientY, b); else if (cur) hide(); }, { passive: true });
-    document.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') return; const b = box(e); if (b && (b.matches('.rdsx-line') || (e.pointerType === 'touch' && b.matches('.mkp-pass, .xp-stem')))) { cur = ''; show(e.clientX, e.clientY, b); } else hide(); }, { passive: true });
+    document.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') return; const b = box(e); if (b && (b.matches('.rdsx-line') || (e.pointerType === 'touch' && b.matches('.mkp-pass, .xp-stem')) || b.matches('.xq.jr :is(.xq-en, .xq-p, .xq-e)'))) { cur = ''; show(e.clientX, e.clientY, b); } else hide(); }, { passive: true });
     document.addEventListener('scroll', () => cur && hide(), { capture: true, passive: true }); document.addEventListener('click', (e) => { if (cur && !box(e)) hide(); }, true); document.addEventListener('keydown', () => cur && hide(), true); return { hide }; })();
   function sx2(C) {
     SX2 = C; const SN = C.sents, k = Math.max(0, Math.min(SN.length - 1, (UI.rdsxI || {})[C.id] || 0)), sn = SN[k] || {}, st = sn.star, tk = `mt:${C.id}:${k}`, seen = (S.rdsxSeen || {})[C.id] || [], koOn = !!(UI.rdsxKo || {})[tk];
@@ -12735,7 +12741,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261508'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261513'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
