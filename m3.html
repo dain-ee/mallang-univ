@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612261414">
+<link rel="stylesheet" href="app.css?v=202612261450">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 body{cursor:default}.psg{cursor:text}.ink-m .psg{cursor:inherit}input:disabled,textarea:disabled{cursor:default}
@@ -336,7 +336,7 @@ button:not(:disabled):active{transform:scale(.96)}
 .qno{position:relative;display:inline-grid;place-items:center;min-width:40px;height:40px;font:800 24px/1 Pretendard,sans-serif;color:#191f28;font-variant-numeric:tabular-nums}
 .psc .qno .grade{position:absolute;left:50%;top:50%;width:68px;height:60px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
 .psc .qno .grade .pen{position:absolute;left:0;top:0;width:68px!important;height:60px!important;transform:rotate(-8deg)!important}
-.psc .qno .grade.no .pen{width:56px!important;left:6px}
+.psc .qno .grade.no .pen{width:56px!important;left:15px}
 .vwb .pen path,.slb .pen path{stroke:#4e5968!important;opacity:.85}
 .vwb,.vwb.off,.vwb.right,.vwb.wrong{padding:0!important}
 .vwb{box-shadow:0 0 0 3px #e8f3ff}
@@ -745,9 +745,9 @@ cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); if(RVL&&EMB){ st[EK]=RVL; pg[EK]=T[c
  const root=()=>document.getElementById('view');
  const key=()=>'m3:'+window.m3now().key;
  const blocks=()=>[...root().querySelectorAll(BL)].filter(b=>!b.closest('button, .mk-note, .mk-bar, #intro')&&!b.querySelector(BL));
- const texts=b=>{ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.mk-note, sup.mk-n, button')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); const a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
+ const texts=b=>{ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.mk-note, sup.mk-n, button:not(.vwb):not(.slb)')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); const a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- function wrap(b,m){ const T=texts(b); let pos=0, done=false; const a=m.o, z=m.o+m.t.length;
+ function wrap(b,m){ const T=texts(b); let pos=0, done=false; const full=T.map(n=>n.nodeValue).join(''); let a=m.o; if(full.substr(a,m.t.length)!==m.t){ let best=-1; for(let i=full.indexOf(m.t);i>=0;i=full.indexOf(m.t,i+1)) if(best<0||Math.abs(i-m.o)<Math.abs(best-m.o)) best=i; if(best>=0) a=best; } const z=a+m.t.length;
    for(const n of T){ const L=n.nodeValue.length, s0=pos, e0=pos+L; pos=e0; if(e0<=a||s0>=z) continue;
      const r=document.createRange(); r.setStart(n,Math.max(0,a-s0)); r.setEnd(n,Math.min(L,z-s0)); const mk=document.createElement('mark'); mk.className=`mk mk-${m.c}${m.u?' mk-u':''}`; mk.dataset.mk=m.id; try{ r.surroundContents(mk); done=true; }catch(e){} }
    return done; }
@@ -931,5 +931,5 @@ cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); if(RVL&&EMB){ st[EK]=RVL; pg[EK]=T[c
 </style>
 <style>/* 12/22 틀린 사선은 남기고 세모 나머지 두 변만 그어요 */
 .pen path.keep{stroke-dashoffset:0!important;animation:none!important}
-.psc .grade.tri .pen{width:72px!important;left:12px}.psc .qno .grade.tri .pen{width:56px!important;left:6px}
+.psc .grade.tri .pen{width:72px!important;left:12px}.psc .qno .grade.tri .pen{width:56px!important;left:6px}@keyframes triSh{from{margin-left:9px}}.psc .qno .grade.tri.just .pen{animation:triSh .35s cubic-bezier(.4,0,.2,1)}
 </style>

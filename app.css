@@ -5284,8 +5284,8 @@ textarea.inp.bn-ta { min-height: 360px; font-size: 16px; line-height: 1.8; resiz
 .graded .xp-c.ans i { border-color: #e5484d; box-shadow: 0 0 0 1px #e5484d; color: #e5484d; background: none; }
 .graded .xp-c.on.ans i { background: #111; color: #fff; box-shadow: 0 0 0 2px #e5484d; }
 .xp-score { position: absolute; left: calc(100% + 6%); right: auto; top: 18px; white-space: nowrap; font-family: 'Bradley Hand', 'Noteworthy', 'Chalkboard SE', cursive; font-size: 40px; font-weight: 700; color: #e0353d; -webkit-text-stroke: 1.1px #e0353d; transform: rotate(-9deg); letter-spacing: 0; filter: url(#xpPencil); }
-.xp-mk { position: absolute; left: -.55em; top: -.42em; width: 2.15em; height: 2em; overflow: visible; pointer-events: none; filter: url(#xpPencil); }
-.xp-mk.x { left: -.25em; top: -.6em; width: 1.9em; height: 2.3em; }
+.xp-mk { position: absolute; left: 50%; top: 50%; margin: -1em 0 0 -1.075em; width: 2.15em; height: 2em; overflow: visible; pointer-events: none; filter: url(#xpPencil); }
+.xp-mk.x { margin: -1.15em 0 0 -.95em; width: 1.9em; height: 2.3em; }
 .xp-mk.x path { stroke-width: 6.5; }
 .xp-mk path { fill: none; stroke: #e0353d; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; opacity: .88; }
 .xp-saved { position: absolute; left: 50%; top: -26px; transform: translateX(-50%); font: 600 12px 'Apple SD Gothic Neo', sans-serif; color: var(--sub, #6b7684); background: rgba(255,255,255,.92); padding: 3px 10px; border-radius: 10px; white-space: nowrap; }
@@ -8216,7 +8216,7 @@ body:has(#main .xq) .main { padding: clamp(72px, 12vh, 120px) 24px 100px; max-wi
 .xq-n .ok { background: #e8f3ff; color: #1b64da; } .xq-n .no { background: #ffeeee; color: #d9434e; } .xq-n .now { background: #3182f6; color: #fff; }
 .xq.in .xq-r > * { animation: xqIn .28s cubic-bezier(.2, 0, 0, 1) both; } .xq.in .xq-r > :nth-child(2) { animation-delay: .04s; } .xq.in .xq-r > :nth-child(3) { animation-delay: .08s; } @keyframes xqIn { from { opacity: 0; transform: translateY(8px); } }
 .xq-q { display: flex; gap: 26px; margin: 0 0 16px; padding-left: 10px; font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: -.02em; color: #191f28; word-break: keep-all; } .xq-q > span { min-width: 0; }
-.xq-no { position: relative; flex: none; min-width: 20px; text-align: center; font-style: normal; font-size: 24px; font-weight: 800; line-height: 30px; color: #191f28; font-variant-numeric: tabular-nums; }
+.xq-no { position: relative; flex: none; align-self: flex-start; min-width: 20px; text-align: center; font-style: normal; font-size: 24px; font-weight: 800; line-height: 30px; color: #191f28; font-variant-numeric: tabular-nums; }
 .xq-o { display: flex; gap: 26px; padding-left: 10px; } .xq-o > div { flex: 1; min-width: 0; }
 .xq-p.nx-box { margin: 0 0 16px; padding: 20px 24px; border: 0; border-radius: 16px; background: #f9fafb; font-size: 17px; line-height: 1.8; color: #333d4b; }
 .xq .q-img { display: block; max-width: 100%; margin: 0 0 16px; }
@@ -8254,7 +8254,7 @@ body:has(#main .xq) .main { padding: clamp(72px, 12vh, 120px) 24px 100px; max-wi
 .xq-two { display: flex; gap: 8px; margin-top: 20px; } .xq-two > * { flex: 1; margin: 0 !important; height: 56px; } .xq-nt { margin: 12px 0 0; text-align: center; font-size: 13px; color: #8b95a1; }
 .xq-o { margin-bottom: 16px; } .xq textarea.inp { width: 100%; }
 .xp-n { position: relative; overflow: visible !important; } .xp-n .xp { left: 50%; top: 50%; width: 42px; height: 40px; margin: -20px 0 0 -21px; transform: rotate(-8deg); }
-.q-no.xp-q { position: relative; } .xp-q > .xp { left: -14px; top: 50%; width: 76px; height: 52px; margin-top: -26px; transform: rotate(-4deg); }
+.xp-d { position: relative; display: inline-block; font-style: normal; } .xp-d .xp { left: 50%; top: 50%; width: 38px; height: 36px; margin: -18px 0 0 -19px; transform: rotate(-8deg); } .xp-d.xp-dl .xp { width: 56px; height: 52px; margin: -26px 0 0 -28px; }
 @media (max-width: 960px) { .xq-tab { overflow-x: auto; } .xq-pg { order: 1; margin: 0; } .xq-en { font-size: 20px; } .xq-en .xq-no { line-height: 31px; } }
 @media (prefers-reduced-motion: reduce) { .gh-w { animation: none !important; } }
 

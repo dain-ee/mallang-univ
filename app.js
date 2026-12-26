@@ -3232,7 +3232,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261414" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612261450" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3264,7 +3264,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261414${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612261450${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3476,7 +3476,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612261414', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612261450', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -4901,7 +4901,7 @@
       const ch = q.type === 'mc' ? `<div class="xp-ch ${L(q.choices).every((c) => String(c).length <= 14) ? 'row' : ''}">${L(q.choices).map((c, k) => { const m = String(c).match(/^([①②③④⑤])\s*(.*)$/) || [0, '①②③④⑤'[k], c];
           const me = done ? (a && a.p === k) : pk[i] === k; return `<button type="button" class="xp-c ${me ? 'on' : ''} ${done && k === q.answer ? 'ans' : ''}" data-xpp="${i}:${k}" ${done ? 'disabled' : ''}><i>${('①②③④⑤'.indexOf(m[1]) + 1) || k + 1}</i><span>${r2U(m[2])}</span></button>`; }).join('')}</div>`
         : X.omr ? `<p class="xp-es-go">답은 OMR 답안지 「서답형」 칸에 써요</p>` : `<div class="xp-es"><p class="xp-es-h">서답형</p><textarea class="xp-ta" data-xpe="${i}" rows="5" ${done ? 'disabled' : ''} placeholder="조건을 지켜서 써요">${esc(es[i] || '')}</textarea></div>`;
-      return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="xp-q${i}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${i + 1}.</b> ${r2U(ln[0])}</p>${ln.slice(1).map((t) => `<p class="xp-line">${r2U(t)}</p>`).join('')}${shared ? '' : L(q.text).length ? `<div class="xp-text">${L(q.text).map((t) => `<p>${r2U(t)}</p>`).join('')}</div>` : ''}${L(q.img).map((src) => `<img class="q-img xp-img" style="margin:6px 0 8px" src="${esc(src)}" alt="문제 그림" loading="lazy">`).join('')}${tbl(q)}${box(q)}${ch}
+      return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="xp-q${i}"><p class="xp-stem"><b class="xp-n"><i class="xp-d">${i + 1}${mk ? xpMk(mk === 'o') : ''}</i>.</b> ${r2U(ln[0])}</p>${ln.slice(1).map((t) => `<p class="xp-line">${r2U(t)}</p>`).join('')}${shared ? '' : L(q.text).length ? `<div class="xp-text">${L(q.text).map((t) => `<p>${r2U(t)}</p>`).join('')}</div>` : ''}${L(q.img).map((src) => `<img class="q-img xp-img" style="margin:6px 0 8px" src="${esc(src)}" alt="문제 그림" loading="lazy">`).join('')}${tbl(q)}${box(q)}${ch}
         ${done && q.type === 'mc' && !(a && a.ok) && q.exp ? `<details class="xp-exp"><summary>해설 보기 · 정답 ${'①②③④⑤'[q.answer]}</summary><p>${r2U(q.exp)}</p>${q.trap ? `<p class="tiny">함정: ${r2U(q.trap)}</p>` : ''}</details>` : ''}</div>`; };
     const wq = (i) => { const q = qs[i]; return 90 + String(q.q || '').length + L(q.box).join('').length + L(q.choices).join('').length + L(q.table).flat().join('').length * 1.4 + L(q.table).length * 30 + (q.type === 'mc' ? 0 : 260); };
     const wg = (g) => g.reduce((t, i) => t + wq(i), g.length > 1 ? L(qs[g[0]].text).join('').length : L(qs[g[0]].text).join('').length);
@@ -5340,7 +5340,7 @@
       const no0 = (q, j) => q.no || j + 1, ok = (q) => rdSt(q.id).pick === q.answer;
       const one = (q, j) => { const a = rdSt(q.id), late = fin0 && mkLate(q), fin = fin0 && !late, pk = q.key || 'blank', mk = fin ? (ok(q) ? 'o' : 'x') : '';
         const ch = (q.choices || []).length ? q.choices : [1, 2, 3, 4, 5].map(() => '');
-        return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="mkq${j}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${no0(q, j)}.</b> ${esc(q.q || '')}${q.points === 3 ? ' <b>[3점]</b>' : ''}</p>${late ? '<p class="mkp-late">빠졌던 내용을 넣었어요. 이제 답을 골라 봐요</p>' : ''}${q.fig ? `<img class="xp-img" src="${esc(q.fig)}" alt="" style="max-width:100%">` : ''}<div class="mkp-pass" data-ink="mk:${esc(q.id)}">${passageHtml(q, { step: -1 }, pk)}</div>${(q.notes || []).length ? `<p class="mkp-note">${q.notes.map(esc).join(' ')}</p>` : ''}
+        return `<div class="xp-q ${mk ? 'mk-' + mk : ''}" id="mkq${j}"><p class="xp-stem"><b class="xp-n"><i class="xp-d">${no0(q, j)}${mk ? xpMk(mk === 'o') : ''}</i>.</b> ${esc(q.q || '')}${q.points === 3 ? ' <b>[3점]</b>' : ''}</p>${late ? '<p class="mkp-late">빠졌던 내용을 넣었어요. 이제 답을 골라 봐요</p>' : ''}${q.fig ? `<img class="xp-img" src="${esc(q.fig)}" alt="" style="max-width:100%">` : ''}<div class="mkp-pass" data-ink="mk:${esc(q.id)}">${passageHtml(q, { step: -1 }, pk)}</div>${(q.notes || []).length ? `<p class="mkp-note">${q.notes.map(esc).join(' ')}</p>` : ''}
           <div class="xp-ch ${ch.every((c) => String(c).length <= 14) ? 'row' : ''}">${ch.map((c, k) => `<button type="button" class="xp-c ${a.pick === k + 1 ? 'on' : ''} ${fin && q.answer === k + 1 ? 'ans' : ''}" data-rdmp="${j}:${k + 1}" ${fin ? 'disabled' : ''}><i>${k + 1}</i><span>${esc(c || '')}</span></button>`).join('')}</div></div>`; };
       const fin = fin0, done = L.filter((q) => rdSt(q.id).pick != null).length, sc = L.filter(ok).length;
       const wdB = (c) => (Object.keys(WDIC).length ? `<button class="${c}mk-wd ${UI.mkWd ? 'on' : ''}" data-mkwd type="button" aria-pressed="${!!UI.mkWd}">${UI.mkWd ? '단어 뜻 끄기' : '단어 뜻 켜기'}</button>` : '');
@@ -6082,7 +6082,7 @@
   const HAND = inkKit({
     sel: 'main [data-ink], .wbk [data-ink]', root: () => document.body, get: window.__hand.get, put: window.__hand.put, ro: window.__hand.ro,
     of: (el) => { const id = el.dataset.ink; if (el.classList.contains('wbq')) return { id, W: 560, cap: 1.3, pad: 430, lo: 130, bar: () => document.querySelector('.wbk .wb-tool') }; if (el.classList.contains('mkp-pass')) return { id, W: 514, cap: 1.5, pad: 0, many: 1, bar: () => { const t = document.querySelector('main .mkp-tmr'); if (t) { let h = t.querySelector('.ink-h'); if (!h) { h = document.createElement('div'); h.className = 'ink-h'; t.insertBefore(h, t.children[1] || null); } return h; } let k = document.querySelector('main .ink-stick'); const p = document.querySelector('main .mkp'); if (!k && p) { k = document.createElement('div'); k.className = 'ink-stick'; p.before(k); } return k; } };
-      if (el.classList.contains('rdsheet')) { let t = el.querySelector(':scope > .ink-top'); const src = el.querySelector(':scope > .rdsrc'); if (!t) { t = document.createElement('div'); t.className = 'ink-top'; const x = document.createElement('div'); x.className = 'ink-hd'; el.prepend(x); x.append(src, t); } return { id, head: el.querySelector(':scope > .ink-hd'), W: 560, roll: el, bar: () => t }; }
+      if (el.classList.contains('rdsheet')) { let t = el.querySelector(':scope > .ink-hd > .ink-top'); const src = el.querySelector(':scope > .rdsrc') || ''; if (!t) { t = document.createElement('div'); t.className = 'ink-top'; const x = document.createElement('div'); x.className = 'ink-hd'; el.prepend(x); x.append(src, t); } return { id, head: el.querySelector(':scope > .ink-hd'), W: 560, roll: el, bar: () => t }; }
       if (el.classList.contains('xq-ik')) return { id, W: 600, pad: 56, bar: (x) => x.closest('.xq').querySelector('.xq-ib') };
       return { id, head: el.querySelector(':scope > .q-no'), W: U.who === '정윤' ? 400 : 600, pad: 56, bar: (x) => x.querySelector(':scope > .q-no') }; },
   });
@@ -10658,7 +10658,7 @@
     const one = (k, shared) => { const q = qs[k], rec = store[q.i], mk = rec ? (rec.ok ? 'o' : 'x') : '', [h, stem] = nxpHead(q);
       const sec = h && h !== lastH ? `<p class="nxp-sec">${nxRich(h)}</p>` : ''; lastH = h || lastH;
       const st = q.t === 'blank' ? '' : q.t === 'short' && h ? `<span class="nxp-given">${nxRich(stem.replace(/^\s*\d+\.\s*/, ''))}</span>` : nxRich(stem);
-      return `${sec}<div class="xp-q nxp-q nxp-${q.t} ${rec ? 'done' : ''} ${mk ? 'mk-' + mk : ''}" data-nxq="${esc(q.i)}" data-n="${k + 1}"><p class="xp-stem"><b class="xp-n">${mk ? xpMk(mk === 'o') : ''}${k + 1}.</b> ${st}</p>${[].concat(q.img || []).map((src) => `<img class="q-img xp-img" style="margin:6px 0 8px" src="${esc(src)}" alt="문제 그림" loading="lazy">`).join('')}${q.t === 'mc' && !shared && q.p ? (nxpLong(q) ? psg(q) : `<div class="xp-text nxp-text sm">${q.html ? q.p : nxRich(q.p)}</div>`) : ''}${q.t === 'mc' ? choices(q, rec) : write(q, rec)}${rec ? (q.t === 'mc' ? nxpExp(q, rec.v != null ? +rec.v : null, rec.ok, ei++) : nxpExpW(q, rec, ei++)) : ''}</div>`; };
+      return `${sec}<div class="xp-q nxp-q nxp-${q.t} ${rec ? 'done' : ''} ${mk ? 'mk-' + mk : ''}" data-nxq="${esc(q.i)}" data-n="${k + 1}"><p class="xp-stem"><b class="xp-n"><i class="xp-d">${k + 1}${mk ? xpMk(mk === 'o') : ''}</i>.</b> ${st}</p>${[].concat(q.img || []).map((src) => `<img class="q-img xp-img" style="margin:6px 0 8px" src="${esc(src)}" alt="문제 그림" loading="lazy">`).join('')}${q.t === 'mc' && !shared && q.p ? (nxpLong(q) ? psg(q) : `<div class="xp-text nxp-text sm">${q.html ? q.p : nxRich(q.p)}</div>`) : ''}${q.t === 'mc' ? choices(q, rec) : write(q, rec)}${rec ? (q.t === 'mc' ? nxpExp(q, rec.v != null ? +rec.v : null, rec.ok, ei++) : nxpExpW(q, rec, ei++)) : ''}</div>`; };
     const body = pg.map((g) => g.length > 1 ? `<div class="xp-set nxp-set"><p class="xp-stem"><b>[${g[0] + 1}~${g[g.length - 1] + 1}]</b> 다음 글을 읽고 물음에 답하시오.</p>${psg(qs[g[0]])}</div>${g.map((k) => one(k, 1)).join('')}` : one(g[0], 0)).join('');
     const tabs = PG.length > 1 ? `<div class="nxp-tabs" role="tablist">${PG.map((x, n) => { const d = doneP(x), o = x.flat().filter((k) => (store[qs[k].i] || {}).ok).length; return `<button type="button" role="tab" aria-selected="${n === p}" class="${n === p ? 'on' : ''} ${d ? 'dn' : ''}" data-nxpg="${n}"><b>${n + 1}장</b><small>${d ? `${o}/${x.flat().length}` : `${x.flat()[0] + 1}${x.flat().length > 1 ? `~${x.flat()[x.flat().length - 1] + 1}` : ''}번`}</small></button>`; }).join('')}</div>` : '';
     const head = `<div class="nxp-head"><div class="nxp-hl"><span class="nxp-kick">${/^l[smw]:/.test(s.id) || s.kind === 'lesson' ? '시험지' : '학습지'}</span><b>${esc(s.title)}</b><small>${esc(sub)}</small></div><div class="nxp-hr">${graded ? `<span class="xp-score nxp-score">${okN}/${ks.length}</span>` : ''}<span class="xp-pg"><b>${p + 1}</b><small>${PG.length}장 중</small></span></div>${XP_PEN}</div>`;
@@ -12722,7 +12722,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261414'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612261450'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -15163,12 +15163,22 @@
   // 화면에 「정답이에요」가 새로 뜨면 터뜨려요. 연속으로 맞히면 점점 크게
   const CHEER2 = ['좋아요!', '정확해요!', '센스 있어요!', '바로 그거예요!', '완벽해요!'];
   // 12/24 «시험만이 아니라 거의 동일하게»: 새 틀이 아닌 화면(천일문 정윤 2단 · 과학 · 오답 · 단어 표 옆 시험 …)도 고른 번호엔 연필, 문제 번호엔 빨간 색연필
+  // 12/26 «동그라미가 번호에 안 쳐지고 이상한 데 쳐져»: 줄이 아니라 번호 글자를 찾아 감싸요. 번호가 없는 줄이면 고른 답 번호에 쳐요
+  function penNo(q) {
+    const big = [...$$('main .rdqn')].pop(); // 큰 문제 번호(01)가 있으면 출처 줄의 「학평 34번」 말고 거기에
+    if (big && !big.querySelector('svg')) { const t = [...big.childNodes].find((x) => x.nodeType === 3 && /^\s*\d+/.test(x.data)); if (t) { const i = document.createElement('i'); i.className = 'xp-d xp-dl'; i.textContent = t.data.trim(); t.replaceWith(i); return i; } }
+    const w = document.createTreeWalker(q, NodeFilter.SHOW_TEXT), T = []; let n; while ((n = w.nextNode())) if (!n.parentElement.closest('.tag, button, svg, .ink-bar')) T.push(n);
+    for (const re of [/\d+(?=\s*번(?![가-힣]))/g, /문제 (\d+)/g, /\d+(?=\s*\/\s*\d)/g]) for (const t of T) { const M = [...t.data.matchAll(re)].filter((m) => !/(학평|모평|수능|시행)\s*$/.test(t.data.slice(0, m.index))).pop(); if (!M) continue;
+      const d = M[1] || M[0], at = M.index + M[0].lastIndexOf(d), box = document.createElement('span'), i = document.createElement('i'); i.className = 'xp-d'; i.textContent = d; box.append(t.data.slice(0, at), i, t.data.slice(at + d.length)); t.replaceWith(box); return i; }
+    return null;
+  }
   function penAll() {
     for (const box of $$('main .choices, main .mwt-ch')) { if (box.closest('.xq, .rdops')) continue; const no = box.querySelector('.wrong, .no'), ok = box.querySelector('.right, .ok, .nx-good'); if (!ok && !no) continue;
       const n = (no || ok).querySelector('.n, i'); if (n && !n.querySelector('svg')) { n.classList.add('xp-n'); n.insertAdjacentHTML('beforeend', xqPen('pick')); if (penAll.t && Date.now() - penAll.t < 900) n.classList.add('jst'); } }
     for (const n of $$('main .ac-n.o, main .ac-n.x')) if (!n.querySelector('svg')) { n.classList.add('xp-n'); if (penAll.t && Date.now() - penAll.t < 900 && penAll.id && (n.closest('.ac-i') || {}).id === penAll.id) n.classList.add('jst'); n.insertAdjacentHTML('beforeend', xqPen(n.classList.contains('o') ? 'o' : 'x')); }  // 학원 시험지 번호도 같은 색연필
-    const v = $('main .verdict'); if (!v || v.closest('.xq')) return; const q = [...$$('main .q-no')].filter((x) => x.compareDocumentPosition(v) & 4).pop(); if (!q || q.querySelector('svg.xp')) return;
-    q.classList.add('xp-q'); if (penAll.t && Date.now() - penAll.t < 900) q.classList.add('jst'); q.insertAdjacentHTML('beforeend', xqPen(v.classList.contains('ok') ? 'o' : 'x'));
+    const v = $('main .verdict'); if (!v || v.closest('.xq')) return; const q = [...$$('main .q-no')].filter((x) => x.compareDocumentPosition(v) & 4).pop(); if (!q || q.dataset.pen || q.querySelector('svg.xp') || $('main .rdqn svg')) return; q.dataset.pen = 1;
+    const jst = penAll.t && Date.now() - penAll.t < 900, k = v.classList.contains('ok') ? 'o' : 'x', d = penNo(q); if (d) { if (jst) d.classList.add('jst'); d.insertAdjacentHTML('beforeend', xqPen(k)); return; }
+    const pn = [...$$('main .xp-n svg.xp.pc')].pop(); if (pn) { const h = pn.parentElement; pn.remove(); h.insertAdjacentHTML('beforeend', xqPen(k)); }
   }
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('main .choice, main .mwt-ch button, main #ord-ok, main #free-ok, main #nx-go')) penAll.t = Date.now(); const w = e.target.closest && e.target.closest('main .ac-i'); if (w) { penAll.t = Date.now(); penAll.id = w.id; } }, true);
   document.addEventListener('keydown', (e) => { const w = e.key === 'Enter' && e.target.closest && e.target.closest('main .ac-i'); if (w) { penAll.t = Date.now(); penAll.id = w.id; } }, true);
