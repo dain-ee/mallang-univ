@@ -3241,7 +3241,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271515" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271527" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3273,7 +3273,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271515${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271527${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3485,7 +3485,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271515', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612271527', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6062,6 +6062,35 @@
     }
     const near = (s, x, y, r) => { const P = s.p; if (P.length === 1) return Math.hypot(P[0][0] - x, P[0][1] - y) < r; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], dx = P[i][0] - ax, dy = P[i][1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0; if (Math.hypot(ax + t * dx - x, ay + t * dy - y) < r) return true; } return false; };
     const snap = (id) => { const U = undo[id] || (undo[id] = []); U.push(enc(get(id))); if (U.length > 60) U.shift(); redo[id] = []; };
+    // 12/27 「그리고 꾹 누르면 반듯하게」 (굿노트처럼): 직선·동그라미·타원·세모·네모. 어느 것과도 안 비슷하면 그대로 둬요
+    function shapeOf(P0) {
+      const D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), pr = P0.reduce((x, q) => x + q[2], 0) / P0.length, n0 = P0.length, a0 = P0[0], b0 = P0[n0 - 1]; if (n0 < 2) return null;
+      const X = P0.map((q) => q[0]), Y = P0.map((q) => q[1]), D = Math.hypot(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y)); if (D < 20) return null;
+      const segD = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], L = x * x + y * y, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / L)) : 0; return Math.hypot(a[0] + t * x - p[0], a[1] + t * y - p[1]); };
+      const ch = D2(a0, b0); if (ch > D * 0.8 && Math.max(...P0.map((q) => segD(q, a0, b0))) < Math.max(5, ch * 0.13)) return { line: 1, pr, p: lineOf(a0, b0, pr) };
+      // 닫힌 획: 시작과 끝이 가장 가까운 자리에서 이어요 (끝이 삐져나가거나 조금 덜 닫혀도 돼요)
+      let i0 = 0, j0 = n0 - 1, g = ch; for (let i = 0; i < n0 * 0.25; i++) for (let j = Math.ceil(n0 * 0.75); j < n0; j++) { const d = D2(P0[i], P0[j]); if (d < g) { g = d; i0 = i; j0 = j; } } if (g > D * 0.24) return null;
+      const C = P0.slice(i0, j0 + 1).concat([P0[i0]]), S = [0]; for (let i = 1; i < C.length; i++) S.push(S[i - 1] + D2(C[i], C[i - 1])); const Lp = S[S.length - 1], m = 72, Q = []; for (let k = 0, i = 1; k < m; k++) { const t = (Lp * k) / m; while (i < C.length - 1 && S[i] < t) i++; const u = (t - S[i - 1]) / (S[i] - S[i - 1] || 1); Q.push([C[i - 1][0] + (C[i][0] - C[i - 1][0]) * u, C[i - 1][1] + (C[i][1] - C[i - 1][1]) * u]); }
+      const area = (A) => Math.abs(A.reduce((s, p, i) => { const q = A[(i + 1) % A.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const Z = [...Q].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (A) => { const h = []; for (const p of A) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }, HU = [...half(Z), ...half([...Z].reverse())], AH = area(HU); if (HU.length < 3 || AH < D * D * 0.06 || area(Q) < AH * 0.7) return null;
+      const err = (V) => Q.reduce((s, p) => s + Math.min(...V.map((a, i) => segD(p, a, V[(i + 1) % V.length]))) ** 2, 0) / m, cand = [];
+      let R = null; for (let i = 0; i < HU.length; i++) { const a = HU[i], b = HU[(i + 1) % HU.length], th = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(th), s = Math.sin(th), U = HU.map((p) => p[0] * c + p[1] * s), W = HU.map((p) => p[1] * c - p[0] * s), u0 = Math.min(...U), u1 = Math.max(...U), w0 = Math.min(...W), w1 = Math.max(...W), A = (u1 - u0) * (w1 - w0); if (!R || A < R.A) R = { A, th, u0, u1, w0, w1 }; }
+      const wrap = (t) => { t %= Math.PI / 2; if (t > Math.PI / 4) t -= Math.PI / 2; if (t < -Math.PI / 4) t += Math.PI / 2; return t; }, rot = (u, w, c, s) => [u * c - w * s, u * s + w * c];
+      { // 네모: 거의 똑바르면 똑바로, 가로세로가 비슷하면 정사각형
+        const cx = (R.u0 + R.u1) / 2, cy = (R.w0 + R.w1) / 2, O = rot(cx, cy, Math.cos(R.th), Math.sin(R.th)); let w = (R.u1 - R.u0) / 2, h = (R.w1 - R.w0) / 2, t = wrap(R.th); if (Math.abs(Math.cos(R.th - t)) < 0.5) [w, h] = [h, w]; if (Math.abs(t) < 0.17) { t = 0; const x = HU.map((p) => p[0]), y = HU.map((p) => p[1]); w = (Math.max(...x) - Math.min(...x)) / 2; h = (Math.max(...y) - Math.min(...y)) / 2; O[0] = Math.min(...x) + w; O[1] = Math.min(...y) + h; } w *= 0.97; h *= 0.97; if (Math.abs(w - h) < Math.max(w, h) * 0.12) w = h = (w + h) / 2;
+        const c = Math.cos(t), s = Math.sin(t), V = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => { const r = rot(x, y, c, s); return [O[0] + r[0], O[1] + r[1]]; }); cand.push({ e: err(V), V }); }
+      { // 동그라미·타원: 무게중심과 퍼진 방향으로
+        const O = [Q.reduce((s, p) => s + p[0], 0) / m, Q.reduce((s, p) => s + p[1], 0) / m]; let xx = 0, yy = 0, xy = 0; for (const p of Q) { const x = p[0] - O[0], y = p[1] - O[1]; xx += x * x; yy += y * y; xy += x * y; } let t = Math.atan2(2 * xy, xx - yy) / 2; const fit = (t) => { const c = Math.cos(t), s = Math.sin(t), U = Q.map((p) => (p[0] - O[0]) * c + (p[1] - O[1]) * s), W = Q.map((p) => (p[1] - O[1]) * c - (p[0] - O[0]) * s), u0 = Math.min(...U), u1 = Math.max(...U), w0 = Math.min(...W), w1 = Math.max(...W), k = rot((u0 + u1) / 2, (w0 + w1) / 2, c, s); return { a: (u1 - u0) / 2, b: (w1 - w0) / 2, t, x: O[0] + k[0], y: O[1] + k[1] }; };
+        let E = fit(t); if (Math.min(E.a, E.b) > Math.max(E.a, E.b) * 0.84) { const f = fit(0), r = (f.a + f.b) / 2; E = { ...f, a: r, b: r }; } else if (Math.abs(wrap(t)) < 0.2) E = fit(0);
+        const c = Math.cos(E.t), s = Math.sin(E.t), k = 64, V = Array.from({ length: k }, (_, i) => { const z = (i / k) * Math.PI * 2 - Math.PI / 2, r = rot(E.a * Math.cos(z), E.b * Math.sin(z), c, s); return [E.x + r[0], E.y + r[1]]; }); cand.push({ e: err(V), V, round: 1 }); }
+      { // 세모와 비뚠 네모: 안에 들어가는 가장 큰 것
+        const st = Math.max(1, Math.ceil(HU.length / 22)), K = HU.filter((_, i) => i % st === 0), n = K.length; let T = null, F4 = null; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) { const A = Math.abs(cr(K[i], K[j], K[k])) / 2; if (!T || A > T.A) T = { A, V: [K[i], K[j], K[k]] }; for (let l = k + 1; l < n; l++) { const B = A + Math.abs(cr(K[i], K[k], K[l])) / 2; if (!F4 || B > F4.A) F4 = { A: B, V: [K[i], K[j], K[k], K[l]] }; } }
+        for (const [o, w] of [[T, 1], [T && T.A > AH * 0.8 ? null : F4, 1.6]]) { if (!o) continue; const V = o.V.map((p) => [...p]); for (let i = 0; i < V.length; i++) { const a = V[i], b = V[(i + 1) % V.length], y = Math.abs(b[1] - a[1]), x = Math.abs(b[0] - a[0]); if (y < x * 0.13) a[1] = b[1] = (a[1] + b[1]) / 2; } cand.push({ e: err(V) * w * w, V }); } }
+      cand.sort((a, b) => a.e - b.e); const Bt = cand[0]; if (Math.sqrt(Bt.e) > D * 0.06) return null;
+      const V = Bt.V, p = [[...V[0], pr]]; for (let i = 1; i < V.length; i++) { p.push([...V[i], pr]); if (!Bt.round) p.push([...V[i], pr]); } p.push([...V[0], pr]);
+      return { p, pr, k: Bt.round ? 'round' : V.length, c: [V.reduce((s, q) => s + q[0], 0) / V.length, V.reduce((s, q) => s + q[1], 0) / V.length] };
+    }
+    const lineOf = (a, b, pr) => { let [x, y] = b; const dx = Math.abs(x - a[0]), dy = Math.abs(y - a[1]); if (dy < dx * 0.05) y = a[1]; else if (dx < dy * 0.05) x = a[0]; return [[a[0], a[1], pr], [x, y, pr]]; };
     function bind(M) {
       const w = M.w, id0 = M.id; let id = null, sx = 0, sy = 0, btn = null, er = false, cut = false, moved = false, raw = null, hold = 0, hx = 0, hy = 0, R = null, raf = 0, tip = [], box = null, EL = null;
       const writes = (e) => on && (e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0));
@@ -6077,7 +6106,7 @@
         const X = Q.map((q) => q[0]), Y = Q.map((q) => q[1]), m = 8; box = [Math.min(...X) - m, Math.min(...Y) - m, Math.max(...X) + m, Math.max(...Y) + m];
       }
       const ring = (q) => { const r = WID.er[set.w.er] * M.s, z = EL.style; z.width = z.height = r * 2 + 'px'; z.opacity = q ? 1 : 0; if (q) z.transform = `translate(${q[0] * M.s - r}px,${q[1] * M.s - r}px)`; };
-      const arm = (e) => { hx = e.clientX; hy = e.clientY; clearTimeout(hold); hold = setTimeout(() => { if (!live || live.line || (btn && !moved)) return; const P = live.p, a = P[0], b = raw; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 24) return; const pr = P.reduce((x, q) => x + q[2], 0) / P.length; wipe(); live.line = pr; live.p = [[a[0], a[1], pr], [b[0], b[1], pr]]; tip = []; later(); }, 550); };
+      const arm = (e) => { hx = e.clientX; hy = e.clientY; clearTimeout(hold); hold = setTimeout(() => { if (!live || live.line || (btn && !moved)) return; const l = live.p[live.p.length - 1], z = shapeOf(Math.hypot(raw[0] - l[0], raw[1] - l[1]) > 0.3 ? [...live.p, [raw[0], raw[1], l[2]]] : live.p); if (!z) return; wipe(); live.line = z.pr; live.p = z.p; if (!z.line) live.sh = { p: z.p, c: z.c, d: Math.hypot(raw[0] - z.c[0], raw[1] - z.c[1]) || 1, x: raw[0], y: raw[1], go: false }; tip = []; later(); }, 500); };
       const erase = (A) => {
         const r = WID.er[set.w.er], L = []; let hit = false;
         for (const s of get(id0)) { const Q = r + (s.t === 'hl' ? s.w / 3 : 0); if (!A.some((q) => near(s, q[0], q[1], Q))) { L.push(s); continue; } hit = true; const D = [s.p[0]]; for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5) || 1; for (let k = 1; k <= n; k++) D.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, a[2] + ((b[2] - a[2]) * k) / n]); } let c = []; const out = () => { if (c.length > 1) L.push({ t: s.t, c: s.c, w: s.w, p: thin(c) }); c = []; }; for (const q of D) { if (A.some((z) => Math.hypot(z[0] - q[0], z[1] - q[1]) < Q)) out(); else c.push(q); } out(); }
@@ -6096,7 +6125,7 @@
         if (e.pointerId !== id) return; if (Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
         const E = e.getCoalescedEvents ? e.getCoalescedEvents() : [], A = (E.length ? E : [e]).map(at), z = A[A.length - 1];
         if (er) { if (btn && !moved) return; ring(z); const B = []; let a = raw; for (const b of A) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4) || 1; for (let k = 1; k <= n; k++) B.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); a = b; } raw = z; erase(B); return; }
-        if (!live) return; raw = z; if (Math.hypot(e.clientX - hx, e.clientY - hy) > 3) arm(e); if (live.line) { live.p[1] = [z[0], z[1], live.line]; later(); return; }
+        if (!live) return; raw = z; if (Math.hypot(e.clientX - hx, e.clientY - hy) > 3) arm(e); if (live.sh) { const h = live.sh; if (!h.go && Math.hypot(z[0] - h.x, z[1] - h.y) < 7) return; if (!h.go) { h.go = true; h.d = Math.hypot(z[0] - h.c[0], z[1] - h.c[1]) || 1; } const f = Math.max(0.2, Math.min(6, Math.hypot(z[0] - h.c[0], z[1] - h.c[1]) / h.d)); live.p = h.p.map((q) => [h.c[0] + (q[0] - h.c[0]) * f, h.c[1] + (q[1] - h.c[1]) * f, q[2]]); later(); return; } if (live.line) { live.p = lineOf(live.p[0], z, live.line); later(); return; }
         for (const q of A) { const l = live.p[live.p.length - 1], n = [+(l[0] + (q[0] - l[0]) * 0.62).toFixed(2), +(l[1] + (q[1] - l[1]) * 0.62).toFixed(2), +(l[2] + (q[2] - l[2]) * 0.35).toFixed(2)]; if (Math.hypot(n[0] - l[0], n[1] - l[1]) > 0.5) live.p.push(n); }
         const pr = live.p[live.p.length - 1][2], G = e.getPredictedEvents ? e.getPredictedEvents().slice(0, 2).map(at) : []; tip = [z, ...G].map((q) => [q[0], q[1], pr]); if (!btn || moved) later();
       });
@@ -6105,7 +6134,7 @@
         if (!er && s && !tap && (e.type === 'pointerup' || s.p.length > 3)) {
           const l = s.p[s.p.length - 1]; if (!s.line && Math.hypot(raw[0] - l[0], raw[1] - l[1]) > 0.3) s.p.push([raw[0], raw[1], l[2]]);
           if (s.t === 'hl' && !s.line) { const X = s.p.map((q) => q[0]), Y = s.p.map((q) => q[1]); if (Math.max(...Y) - Math.min(...Y) < 9 && Math.max(...X) - Math.min(...X) > 40) { const y = Y.reduce((a, b) => a + b, 0) / Y.length; s.p = [[s.p[0][0], y, 0.5], [raw[0], y, 0.5]]; } }
-          const inb = s.p.filter((q) => q[0] > -M.x0 && q[0] < M.W + M.x1 && q[1] > -M.y0 && q[1] < M.H + M.y1); if (inb.length) s.p = inb; snap(id0); const o = { t: s.t, c: s.c, w: s.w, p: thin(s.p) }, L = [...get(id0), o]; put(id0, L); M.raw = H.get(id0) || ''; stroke(lay(M, o.t).getContext('2d'), o); btns();
+          const inb = s.p.filter((q) => q[0] > -M.x0 && q[0] < M.W + M.x1 && q[1] > -M.y0 && q[1] < M.H + M.y1); if (inb.length) s.p = inb; snap(id0); const o = { t: s.t, c: s.c, w: s.w, p: s.sh ? s.p : thin(s.p) }, L = [...get(id0), o]; put(id0, L); M.raw = H.get(id0) || ''; stroke(lay(M, o.t).getContext('2d'), o); btns();
         }
         if (!tap) { const kill = (c) => { c.stopPropagation(); c.preventDefault(); }; w.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => w.removeEventListener('click', kill, { capture: true }), 60); } else if (e.target === w && e.type === 'pointerup') b0.click();
         setTimeout(scan, 0);
@@ -6119,7 +6148,8 @@
 
   // 필기는 지문마다 칸 하나(hd:<지문>)라, 쓴 지문 것만 서버로 가요
   let handT = 0; const handS = new Set(), handF = () => { clearTimeout(handT); handT = 0; if (handS.size) { const k = [...handS]; handS.clear(); save(...k); } };
-  window.__hand = { get: (id) => S['hd:' + id] || '', put: (id, v) => { if (PEEK || ROLE_T) return; S['hd:' + id] = v; handS.add('hd:' + id); clearTimeout(handT); handT = setTimeout(handF, 900); }, ro: () => !!(PEEK || ROLE_T) };
+  const handT0 = {};  // 12/27 선생님·미리 보기: 써 볼 수 있게 이 탭에만 두고 학생 기록엔 안 남겨요 (어머니 화면은 보기만)
+  window.__hand = { get: (id) => (handT0[id] != null ? handT0[id] : S['hd:' + id] || ''), put: (id, v) => { if (PAR) return; if (PEEK || ROLE_T) { handT0[id] = v; return; } S['hd:' + id] = v; handS.add('hd:' + id); clearTimeout(handT); handT = setTimeout(handF, 900); }, ro: () => !!PAR };
   addEventListener('pagehide', handF, true); document.addEventListener('visibilitychange', () => { if (document.hidden) handF(); }, true);
   const HAND = inkKit({
     sel: 'main [data-ink], .wbk [data-ink]', root: () => document.body, get: window.__hand.get, put: window.__hand.put, ro: window.__hand.ro,
@@ -12836,7 +12866,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271515'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271527'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
