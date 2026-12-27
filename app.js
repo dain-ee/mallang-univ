@@ -669,7 +669,7 @@
     if (!prev.length) return;
     if (!Object.keys(d.wans || {}).length && !d.wdone && wPrev.some((v) => v.words === d.words) && WORDS.length) { d.words = Math.min(wSkipNext(Math.max(...wPrev.map((v) => +v.words || 0))), Math.ceil(WORDS.length / 10) - 1); S.eng.wordDay = Math.max(S.eng.wordDay || 0, d.words); ch = true; }
     // 12/27 자정 넘어 끝내면 다음 날 칸이 끝낸 유닛을 그대로 물고 「지난번에 이어서」로 떴어요 → 손대지 않은 칸이면 다음 유닛으로
-    if (!DAY_OFF() && !uDone(d) && !Object.keys(d.uans2 || {}).length && !Object.keys(d.uans || {}).length && prev.some((v) => v.unit === d.unit && uDone(v)) && (S.eng.unit || 0) > d.unit) { d.unit = S.eng.unit; ch = true; }
+    if (!DAY_OFF() && !uDone(d) && !Object.keys(d.uans2 || {}).length && !Object.keys(d.uans || {}).length && (S.eng.unit || 0) > (d.unit || 0) /* 서버 기록을 받기 전에 만든 칸(Unit 1)도 진도에 맞춰요 */) { d.unit = S.eng.unit; ch = true; }
     // 천일문 유닛은 안 끝냈으면 다음 날에도 같은 유닛이 그대로 (건너뛰지 않아요). 10/29 정윤 «어제 하던 게 다음 유닛으로 넘어가서 불편»
     const g3a = (i) => G3[i] && (S.eng.g3ans || {})[G3[i].id];
     if (!d.g3done && !g3a(d.g3) && prev.some((v) => v.g3 === d.g3) && G3.length) { d.g3 = Math.min(top('g3') + 1, G3.length - 1); S.eng.g3 = Math.max(S.eng.g3 || 0, d.g3); ch = true; }
@@ -1526,15 +1526,12 @@
   const mgN = (c) => c.lec.filter((l) => mgDone(c, l)).length;
   // 지금 하는 구간: 아직 남은 강의가 있는 첫 구간 (지난 구간이 남았으면 다음 구간 날짜로 다시 나눠요)
   const mgSeg = (c) => { const t = today(); return c.seg.find((s, i) => (s.b >= t || i === c.seg.length - 1) && c.lec.some((l) => l.no <= s.n && (!mgDone(c, l) || mgDay(c, l) === t))) || null; };
-  // 오늘 몫: 남은 시간을 남은 날에 똑같이 나눠요. 밀려도 하루에 몰리지 않아요
+  // 오늘 몫: 그날 듣기로 한 강의(mgDue). 못 들으면 다음 날 밀린 숙제로 가요
   function mgToday(c) {
-    const t = today(), s = c.end && c.end < t ? null : mgSeg(c), did = c.lec.filter((l) => mgDay(c, l) === t), W = Object.keys(c.wk || {}).sort(), wE = '2026-12-25';
+    const t = today(), did = c.lec.filter((l) => mgDay(c, l) === t), W = Object.keys(c.wk || {}).sort(), wE = '2026-12-25';
     if (t <= wE && W.length) { const ns = W.filter((d) => d <= t).flatMap((d) => c.wk[d].filter((n) => d === t || !mgDone(c, mgL(c, n)))); return c.lec.filter((l) => did.includes(l) || ns.includes(l.no)); }
-    if (!s || s.a > t || !mgOk(c, t)) return did;
-    const L = c.lec.filter((l) => l.no <= s.n && (!mgDone(c, l) || mgDay(c, l) === t)); let n = 0; for (let d = t; d <= s.b; d = addD(d, 1)) if (mgOk(c, d)) n++;
-    const w = (l) => (mgDay(c, l) === t ? l.m : mgLeft(c, l)), goal = Math.min(120, L.reduce((a, l) => a + w(l), 0) / Math.max(1, n)), out = [...did]; let sum = did.reduce((a, l) => a + w(l), 0);
-    for (const l of L) { if (out.includes(l)) continue; if (out.length && Math.abs(sum + w(l) - goal) >= Math.abs(sum - goal)) break; out.push(l); sum += w(l); }
-    return out;
+    // 12/27 정윤 «이거는 원래 없었다는데»: 26일부터는 밀린 것을 앞으로 당겨 다시 나눠서, 그날 안 보인 강의가 다음 날 「밀림」이 됐어요 → 오늘 목록·달력·밀림이 모두 날짜표(mgDue) 하나만 봐요
+    return c.lec.filter((l) => did.includes(l) || (mgDue(c, l) === t && !mgDone(c, l)));
   }
   // 12/27 «왜 정윤이 거 오늘 밀린 거 다 안 왔어»: 일요일·그 과목 쉬는 요일에도 계획한 날이 지난 강의는 전부 밀린 숙제에 나와요
   const mgLag = (c) => c.lec.filter((l) => { const d = mgDue(c, l); return !!d && d < today() && !mgDone(c, l); }).sort((a, b) => mgDue(c, a).localeCompare(mgDue(c, b)));
@@ -1542,19 +1539,14 @@
   const mgBk = (c) => c.name.replace(' ' + c.subj, '');
   const mgTt = (c, h) => `<div class="mg-tt mg-${c.cl}">${mgIc(c)}<div><span class="mg-sj">${esc(c.subj)}</span><${h || 'h2'}>${esc(mgBk(c))}</${h || 'h2'}><span class="mg-tc">${esc(c.teacher)} 선생님</span></div></div>`;
   // 그날 들을 강의: 이번 주는 정해 둔 것, 그 뒤는 아직 안 들은 것을 구간 날짜에 맞춰 나눈 것
-  const mgPlan = (() => { let key = '', P = {}; return (d) => {
-    const t = today(), k = t + MG.length + '_' + JSON.stringify(S.mega || 0).length + JSON.stringify(S.mgd || 0).length; if (k !== key) { key = k; P = {};
-      for (const c of MG) { const wE = '2026-12-25', used = new Set(); for (const [x, ns] of Object.entries(c.wk || {})) for (const no of ns) { const l = mgL(c, no); if (l && x > t && !mgDone(c, l)) (P[x] = P[x] || []).push({ c, l }); if (l && (x >= t || t <= wE)) used.add(l); }
-        for (const s of c.seg) { const a = [addD(t, 1), addD(wE, 1), s.a].sort().pop(); if (a > s.b) continue; const L = c.lec.filter((l) => l.no <= s.n && !used.has(l) && !mgDone(c, l)), D0 = []; for (let x = a; x <= s.b; x = addD(x, 1)) if (mgOk(c, x)) D0.push(x); if (!D0.length) continue;
-          const all = L.reduce((q, l) => q + l.m, 0); let sum = 0; for (const l of L) { used.add(l); const x = D0[Math.min(D0.length - 1, Math.floor(((sum + l.m / 2) / Math.max(1, all)) * D0.length))]; sum += l.m; (P[x] = P[x] || []).push({ c, l }); } } } }
-    return P[d] || []; }; })();
+  const mgPlan = (d) => (d > today() ? MG.flatMap((c) => c.lec.filter((l) => mgDue(c, l) === d && !mgDone(c, l)).map((l) => ({ c, l }))) : []);
   const mgOn = (d) => MG.flatMap((c) => c.lec.filter((l) => mgDay(c, l) === d).map((l) => ({ c, l })));
   const mgItem = ({ c, l }, dn) => ({ i: c.ic, t: `${c.subj} 인강 · ${mgNm(l)}`, d: `${mgBk(c)} · ${c.teacher} · ${l.m}분${dn ? ' · 들었어요' : l.p ? ` · 교재 ${mgRg(c, l)}` : ''}`, go: `mg:${c.id}:${l.no}` });
   // 리포트에 인강도: 메가스터디에서 읽은 기록으로 날마다 몇 강 들었는지
   function mgWeek(w0) {
     if (!MG.length) return ''; const D7 = Array.from({ length: 7 }, (_, i) => addD(w0, i)), by = D7.map(mgOn), n = by.flat().length, m = by.flat().reduce((q, x) => q + x.l.m, 0); if (addD(w0, 6) < '2026-12-21') return '';
     // 12/21 «이건 뭘 표현하고 싶은지도 모르겠어» → 날마다 「들은 강의 / 계획」 칸: 회색 칸 = 그날 들을 계획, 색 칸 = 들은 강의(과목 색). 분 대신 강의 수로 세요
-    const plan = D7.map((d) => MG.reduce((q, c) => q + ((c.wk || {})[d] || []).length, 0)), mx = Math.max(1, ...D7.map((d, i) => Math.max(plan[i], by[i].length)));
+    const plan = D7.map((d) => MG.reduce((q, c) => q + (d <= '2026-12-26' ? ((c.wk || {})[d] || []).length : c.lec.filter((l) => mgDue(c, l) === d).length), 0)), mx = Math.max(1, ...D7.map((d, i) => Math.max(plan[i], by[i].length)));
     const pTot = plan.reduce((q, x) => q + x, 0), subj = MG.map((c) => ({ c, k: by.flat().filter((x) => x.c === c).length })).filter((x) => x.k);
     const cell = (L, i) => { const p = plan[i], k = L.length, past = D7[i] < today(), st = !p && !k ? '' : k >= p ? 'ok' : past ? 'lag' : '';
       const slots = Array.from({ length: Math.max(p, k) }, (_, j) => L[j] ? `<i class="mg-${L[j].c.cl}" title="${esc(mgNm(L[j].l))}"></i>` : '<i class="pl"></i>').join('');
@@ -1568,7 +1560,7 @@
   // 12/23 «밀린 거 온 것 같은데 밀림 카드가 안 붙어 있네, 다른 애들도 같은 로직이어야 해»: 강의마다 원래 듣기로 한 날(계획표 wk, 그 뒤는 구간을 요일에 고르게)
   const mgDue = (() => { let k0 = '', M = {}; return (c, l) => { const k = today() + JSON.stringify(S.mega || 0).length + '_' + JSON.stringify(S.mgd || 0).length; if (k !== k0) { k0 = k; M = {}; }
     if (!M[c.id]) { const m = (M[c.id] = {}); for (const d of Object.keys(c.wk || {}).sort()) for (const no of c.wk[d]) if (!m[no]) m[no] = d;
-      for (const s of c.seg || []) { const a = s.a > '2026-12-26' ? s.a : '2026-12-26', X = []; for (let x = a; x <= s.b; x = addD(x, 1)) if (mgOk(c, x)) X.push(x); if (!X.length) continue;
+      for (const s of c.seg || []) { const a0 = (c.wk || {})['2026-12-26'] ? '2026-12-27' : '2026-12-26', a = s.a > a0 ? s.a : a0 /* 계획표에 26일이 있으면 그 다음 날부터 나눠요 */, X = []; for (let x = a; x <= s.b; x = addD(x, 1)) if (mgOk(c, x)) X.push(x); if (!X.length) continue;
         const L = c.lec.filter((y) => y.no <= s.n && !m[y.no] && !(mgDone(c, y) && (mgDay(c, y) || '') < a)), all = L.reduce((q, y) => q + y.m, 0); let sum = 0; for (const y of L) { m[y.no] = X[Math.min(X.length - 1, Math.floor(((sum + y.m / 2) / Math.max(1, all)) * X.length))]; sum += y.m; } } }
     return M[c.id][l.no] || null; }; })();
   // ───────── 시발점 워크북 (12/23 «강의마다 어디까지 풀어야 되는지 알려졌으면»): 강의를 들으면 그 강의까지 배운 번호만 열려요. 문제는 c.wb, 푼 것은 S.mgd['wb:<강좌>:<묶음>'] ─────────
@@ -1577,11 +1569,11 @@
   const wbDay = (c, w) => { const f = wbR(c, w).fin; return f ? atDay(f) : null; };
   const wbAll = () => MG.flatMap((c) => (c.wb || []).map((w) => ({ c, w })));
   // 오늘 풀 워크북: 배운 것 중 아직 안 푼 앞의 두 묶음까지만 (한꺼번에 쏟지 않아요) + 오늘 끝낸 것
-  const wbLate = (c, w) => { if (dowOf(today()) !== 0 || wbR(c, w).fin || w.after == null) return false; const d = mgDay(c, mgL(c, w.after)); return !!d && d < today(); };  // 12/27 일요일은 밀린 것 하는 날: 강의는 들었는데 안 푼 워크북
+  const wbLate = (c, w) => { if (mgOk(c, today()) || wbR(c, w).fin || w.after == null) return false; const d = mgDay(c, mgL(c, w.after)); return !!d && d < today(); };  // 12/27 그 과목 쉬는 요일(일요일 포함)에도: 강의는 들었는데 안 푼 워크북
   const wbToday = () => { const A = wbAll().filter(({ c, w }) => wbOpenOk(c, w) && (mgOk(c, today()) || wbR(c, w).st || wbLate(c, w))), dn = A.filter(({ c, w }) => wbDay(c, w) === today()); return MG.flatMap((c) => { const d = dn.filter((x) => x.c === c); return [...d, ...A.filter((x) => x.c === c && !wbR(c, x.w).fin).slice(0, Math.max(0, (c.wbn || 2) - d.length))]; }); };
   // 앞으로 풀 날: 강의 듣는 날에 맞춰 하루 두 묶음까지. 마지막 묶음까지 다 들어가요 (12/23 «결국 워크북을 다 풀긴 풀어야 한다»)
   const wbPlan = (() => { let key = '', P = {}; return () => { const t = today(), k = t + JSON.stringify(S.mega || 0).length + '_' + JSON.stringify(S.mgd || 0); if (k === key) return P; key = k; P = {};
-    for (const c of MG) { if (!(c.wb || []).length) continue; const got = new Set(c.lec.filter((l) => mgDone(c, l)).map((l) => l.no)), T = new Set(wbToday().map((x) => x.w.id)); let L = c.wb.filter((w) => !wbR(c, w).fin && !T.has(w.id)); mgToday(c).forEach((l) => got.add(l.no));
+    for (const c of MG) { if (!(c.wb || []).length) continue; const got = new Set(c.lec.filter((l) => mgDone(c, l)).map((l) => l.no)), T = new Set(wbToday().map((x) => x.w.id)); let L = c.wb.filter((w) => !wbR(c, w).fin && !T.has(w.id)); [...mgLag(c), ...mgToday(c)].forEach((l) => got.add(l.no));
       for (let d = addD(t, 1), i = 0; L.length && i < 200; d = addD(d, 1), i++) { mgPlan(d).forEach((x) => x.c === c && got.add(x.l.no)); if (!mgOk(c, d)) continue; const X = L.filter((w) => w.after == null || got.has(w.after)).slice(0, c.wbn || 2); X.forEach((w) => { P[c.id + ':' + w.id] = d; }); L = L.filter((w) => !X.includes(w)); } } return P; }; })();
   const wbSum = (c) => { const n = c.wb.reduce((q, w) => q + w.qs.length, 0), k = c.wb.reduce((q, w) => q + Object.keys(wbR(c, w).a || {}).length, 0), P = wbPlan(), e = c.wb.map((w) => P[c.id + ':' + w.id] || '').sort().pop(); return `${c.wbm ? esc(wbBk(c)) : esc(c.subj) + ' 워크북'} ${n}문제 중 ${k}문제 풀었어요${e ? ` · 이대로 풀면 ${md(e)}에 다 끝나요` : ''}`; };
   const wbOk = (c, w) => { const a = wbR(c, w).a || {}; return w.qs.filter((q) => (a[q.n] || {}).ok).length; };
@@ -3249,7 +3241,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271307" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271323" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3281,7 +3273,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271307${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271323${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3493,7 +3485,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271307', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612271323', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -12814,7 +12806,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271307'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271323'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -14827,12 +14819,12 @@
   }, true);
   // 12/22 «그래그래 그렇게 해»: 오늘 Unit(또는 다음 수업 Unit)이 새 챕터 첫 Unit이면 그 챕터 소개 숙제를 저절로 넣어요
   function chovAuto() {
-    if (ROLE_T || !CH_UNITS.length || !Array.isArray(S.hw)) return; const t = today();
+    if (ROLE_T || !pulled || !CH_UNITS.length || !Array.isArray(S.hw)) return; const t = today();  /* 12/27 서버 기록을 받기 전엔 Unit 1 차례로 보여서 Chapter 1 소개가 잘못 들어갔어요 → 받은 뒤에만 */
     if (U.who === '윤건') return;  // 12/22 «무슨 chapter 1을 왜 해 … 아직 내지 마»: 윤건은 저절로 넣지 않고 선생님이 정해 줄 때만
     const first = (u) => !!u && CH_UNITS.find((x) => String(x.ch) === String(u.ch)) === u;
     const add = [], has = (ch) => (S.chov || {})[ch] || S.hw.some((h) => h.go && h.go.kind === 'chov' && String(h.go.ch) === String(ch)) || add.some((h) => String(h.go.ch) === String(ch));
     const put = (u, due) => { if (!first(u) || has(u.ch)) return; add.push({ at: Date.now(), id: 'hchov' + String(u.ch).padStart(2, '0'), due, done: false, subj: '영어', title: `천일문 Chapter ${u.ch} 시작 · ${u.chTitle || ''}`.trim(), memo: '새 챕터 소개 읽기 · 문제 없이 읽기만 · 5분', go: { kind: 'chov', ch: u.ch } }); };
-    if (!TUTOR && S.eng && onDay('unit')) { const d = (S.eng.days || {})[t], i = d && d.unit != null ? d.unit : S.eng.unit; if (i != null && (i > 0 || (d && d.unit != null)) && !(d && (d.udone2 || d.udone))) put(CH_UNITS[i], t); }  // 12/22 매일 천일문을 안 하는 학생(지원: 기본 다 끝냄)한테 Chapter 1 이 잘못 들어가지 않게
+    if (!TUTOR && S.eng && onDay('unit')) { const d = engToday(), i = d && d.unit != null ? d.unit : S.eng.unit; if (i != null && (i > 0 || (d && d.unit != null)) && !(d && (d.udone2 || d.udone))) put(CH_UNITS[i], t); }  // 12/22 매일 천일문을 안 하는 학생(지원: 기본 다 끝냄)한테 Chapter 1 이 잘못 들어가지 않게
     const J = S.jwt || {}, ks = Object.keys(J).filter((k) => k <= t && (J[k].units || []).length).sort(), wd = (S.cls || {}).wd || [];
     if (ks.length && wd.length) { const m = Math.max(...J[ks[ks.length - 1]].units.map(Number)); let nd = addD(t, 1); for (let k = 0; k < 8 && !wd.includes(new Date(nd + 'T12:00:00').getDay()); k++) nd = addD(nd, 1);
       for (let n = m + 1; n <= m + 4; n++) { const u = cuByNo(n); if (first(u)) { const due = addD(nd, -1); put(u, due < t ? t : due); break; } } }
