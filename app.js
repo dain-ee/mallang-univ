@@ -635,7 +635,7 @@
     const t = today(); S.eng = S.eng || { unit: 0, wordDay: 0, days: {} }; S.eng.days = S.eng.days || {};
     if (!S.eng.days[t] && !anyEng() && !force) return { off: true, unit: S.eng.unit || 0, words: S.eng.wordDay || 0, g3: S.eng.g3 || 0, uans: {}, wans: {} };
     // 12/22 «저번에 Day 4 라 하지 않았어?» → 단어를 다시 시작한 날(wSet.from)부터는 wSet.k + 그 뒤로 끝낸 날 수 (wordDay 는 기기 사본과 큰 쪽으로 합쳐져서 못 내려요)
-    const wS = S.eng.wSet, wNow = wS && t >= wS.from ? Object.keys(S.eng.days).filter((k) => k >= wS.from && k < t).reduce((k) => wSkipNext(k), wS.k) : null;  // 다시 시작한 뒤로는 하루에 한 묶음씩 (못 한 날은 건너뛰어요 · 10/25 결정과 같아요)
+    const wS = S.eng.wSet, wNow = wS && t >= wS.from ? wPack(t) : null;  // 다시 시작한 뒤로는 하루에 한 묶음씩 (못 한 날은 건너뛰어요 · 10/25 결정과 같아요)
     if (!S.eng.days[t]) { S.eng.days[t] = { unit: S.eng.unit || 0, words: wNow != null ? wNow : S.eng.wordDay || 0, g3: S.eng.g3 || 0, uans: {}, wans: {}, ...(DAY_OFF() ? { pk: 1 } : {}) }; save('eng'); }
     { const d0 = S.eng.days[t]; if (wNow != null && d0.words !== wNow && ((!Object.keys(d0.wans || {}).length && !d0.wdone) || (t === wS.from && wS.at && d0.wdone && d0.wdone < wS.at))) { if (d0.wdone) d0.was = { words: d0.words, wans: d0.wans, wdone: d0.wdone }; d0.words = wNow; d0.wans = {}; delete d0.wdone; save('eng'); } }  /* 12/22 «그렇게 해» → 다시 시작하라고 정하기 전에 끝낸 그날 몫은 Day 4로 다시 (끝낸 건 was 에 남겨요) */  // 서버 것을 받기 전에 만든 오늘 몫도 바로잡아요
     if (S.eng.days[t].g3 == null) S.eng.days[t].g3 = S.eng.g3 || 0;
@@ -654,10 +654,18 @@
   // 지난 날 못 한 것은 이어 하지 않고 날짜대로 다음 것으로 넘어가요 (선생님 결정 10/25). 오늘 것을 하나도 안 풀었을 때만 옮겨요
   // 12/22 «어제·오늘 한 회차가 돌아오면 그건 뛰고» → wSet.skip 에 든 몫은 건너뛰어요
   const wSkipNext = (k) => { const sk = (S.eng.wSet || {}).skip || []; k++; while (sk.includes(k)) k++; return k; };
+  // 12/27 «당연히 단어도 똑같이 그래야지»: 못 한 묶음도 밀린 숙제에 남아요. 새 묶음은 단어 하는 날에만 하나씩 넘어가고, 일요일은 새 묶음이 없어요
+  const wdDay = (d) => { const v = (S.eng.days || {})[d]; return onDay('words', new Date(d + 'T00:00:00')) || !!(v && (v.wdone || Object.keys(v.wans || {}).length)); };
+  const wPack = (t) => { const w = S.eng.wSet, had = new Set(); let k = w.k; for (let d = w.from; d < t; d = addD(d, 1)) if (wdDay(d)) { const v = (S.eng.days || {})[d]; if (v && v.words != null) had.add(v.words); k = wSkipNext(k); } while (had.has(k)) k = wSkipNext(k); return k; };
+  const wFin = (v) => { if (!v || v.words == null) return 0; const n = Math.min(10, wordsFor(v.words).length), A = Object.values(v.wans || {}); return n && A.length >= n ? Math.max(1, ...A.map((x) => (x && x.at) || 0)) : v.wdone || 0; };  // 다 푼 때 (0 = 아직)
+  // 어제까지의 단어 묶음: 날짜마다 {d, k, fin}. 앱을 안 연 날도 그날 몫이 있어요
+  const wPast = (t = today()) => { const w = (S.eng || {}).wSet, O = []; if (!w || !WORDS.length) return O; for (let d = w.from; d < t; d = addD(d, 1)) if (wdDay(d)) { const v = (S.eng.days || {})[d], k = v && v.words != null ? v.words : wPack(d); if (wordsFor(k).length) O.push({ d, k, fin: wFin(v), n: Object.keys((v && v.wans) || {}).length, ok: Object.values((v && v.wans) || {}).filter((x) => x && x.ok).length }); } for (const x of O) if (!x.fin) { const y = O.find((z) => z.k === x.k && z.fin); if (y) x.dup = 1; } return O.filter((x) => !x.dup); };
+  const wName = (k) => `워드마스터 하이스트 ${wordsLabel(k)}`;
+  function wLateTasks() { const t = today(), now = (S.eng.days[t] || {}).words, on = onDay('words'); return wPast(t).filter((x) => !(on && !x.fin && x.k === now) && (!x.fin || (atDay(x.fin) === t && atDay(x.fin) > x.d))).map((x) => ({ k: 'wl:' + x.d, icon: 'books', t: wName(x.k), d: `${md(x.d)} 몫 · ${x.fin ? '오늘 따라잡았어요' : x.n ? `${x.n}/10 풀었어요` : '10문제'}`, late: true, done: !!x.fin })); }
   function engSkip(t) {
     const d = S.eng.days[t], prev = Object.keys(S.eng.days).filter((k) => k < t).map((k) => S.eng.days[k]); let ch = false;
     const top = (f) => Math.max(...prev.map((v) => +v[f] || 0));
-    const wS = S.eng.wSet, wPrev = wS && t >= wS.from ? Object.keys(S.eng.days).filter((k) => k >= wS.from && k < t).map((k) => S.eng.days[k]) : prev;  // 다시 시작한 뒤의 날만 견줘요
+    const wS = S.eng.wSet, wPrev = wS && t >= wS.from ? Object.keys(S.eng.days).filter((k) => k >= wS.from && k < t && wdDay(k)).map((k) => S.eng.days[k]) : prev;  // 다시 시작한 뒤의 날만 견줘요
     if (!prev.length) return;
     if (!Object.keys(d.wans || {}).length && !d.wdone && wPrev.some((v) => v.words === d.words) && WORDS.length) { d.words = Math.min(wSkipNext(Math.max(...wPrev.map((v) => +v.words || 0))), Math.ceil(WORDS.length / 10) - 1); S.eng.wordDay = Math.max(S.eng.wordDay || 0, d.words); ch = true; }
     // 12/27 자정 넘어 끝내면 다음 날 칸이 끝낸 유닛을 그대로 물고 「지난번에 이어서」로 떴어요 → 손대지 않은 칸이면 다음 유닛으로
@@ -840,7 +848,7 @@
     let math = 0, eng = 0, sci = 0, pages = 0;
     for (const it of myS().items) for (const [d, x] of Object.entries(it.log || {})) { if (it.unit === '건' || !x.n) continue; if (it.unit === '쪽') { pages += x.n; add(d, 1); continue; } if (/수학/.test(myCls(it.cls).name) || MB_ID(it.book)) math += x.n; add(d, x.n); }
     for (const [d, v] of Object.entries((S.sci || {}).days || {})) { const n = Object.keys(v.ans || {}).length; sci += n; add(d, n); }
-    for (const [d, v] of Object.entries((S.eng || {}).days || {})) { const n = Object.keys(v.uans || {}).length + Object.keys(v.wans || {}).length; eng += n; add(d, n); }
+    for (const [d, v] of Object.entries((S.eng || {}).days || {})) { const n = Object.keys(v.uans || {}).length; eng += n; add(d, n); for (const x of Object.values(v.wans || {})) { eng++; add(x && x.at ? atDay(x.at) : d, 1); } }
     // 공부 탭·숙제·수업 시험(nx)과 주아 그래머(jg) 답도 세요 (11/4 «윤건이는 스트릭이 되어 있나»: 정윤 기록만 세서 윤건·주아는 늘 0이었어요)
     let nx = 0; const nxA = (o) => { for (const v of Object.values(o || {})) if (v && typeof v.ok === 'boolean' && v.at) { nx++; add(atDay(v.at), 1); } };
     nxA((S.nx || {}).a); for (const o of Object.values((S.nx || {}).la || {})) nxA(o); nxA(S.jg);
@@ -1167,7 +1175,8 @@
     if (R2.length) tasks.unshift(...r2Tasks());  // 11/14 올림포스 2회독: 지문마다 한 줄, 맨 위에
     // 매일 영어 계획(PF) 기간엔 천일문이 계획 쪽에 Unit 41부터 들어가요 (10/31)
     if ((onDay('unit') ? has('unit') : carried('unit') || (!!unitDone && has('unit'))) && CH_UNITS.length && !(TUTOR && ppOn())) { const un = CH_UNITS[ed.unit] || CH_UNITS[CH_UNITS.length - 1]; tasks.push({ k: 'unit', icon: 'eng', t: `천일문 ${un.unit ? 'Unit ' + un.unit : ''} ${un.title || ''}`.trim(), d: unitDone ? '다 했어요' : cdesc('unit', '개념 · 문장 · 문제'), late: carried('unit'), done: !!unitDone }); }
-    if (has('words') && WORDS.length && !(WQ && today() < WQ.test)) tasks.push({ k: 'words', icon: 'books', t: wordsLabel(ed.words) ? `워드마스터 하이스트 ${wordsLabel(ed.words)}` : '워드마스터 하이스트 단어 10개 시험',  /* 12/22 «하이스트 DAY 몇에 1-10인지 그런 거로» */ d: wordsDone ? `${Object.values(ed.wans).filter((x) => x.ok).length}/10 맞힘` : cdesc('words', '10문제'), late: carried('words'), done: !!wordsDone });
+    if (WORDS.length && !(WQ && today() < WQ.test)) tasks.push(...wLateTasks());
+    if ((onDay('words') ? has('words') : Object.keys(ed.wans || {}).length) && WORDS.length && !(WQ && today() < WQ.test)) tasks.push({ k: 'words', icon: 'books', t: wordsLabel(ed.words) ? `워드마스터 하이스트 ${wordsLabel(ed.words)}` : '워드마스터 하이스트 단어 10개 시험',  /* 12/22 «하이스트 DAY 몇에 1-10인지 그런 거로» */ d: wordsDone ? `${Object.values(ed.wans).filter((x) => x.ok).length}/10 맞힘` : cdesc('words', '10문제'), late: carried('words'), done: !!wordsDone });
     // 매일 기사 하나: 오늘 읽은 기사가 있으면 그게 오늘 것(끝), 없으면 안 읽은 대이슈 → 안 읽은 최신 기사
     if ((WALLET || U.who === '윤건') && !(U.who === '정윤' && today() <= '2026-12-18')) {  // 11/24 «뉴스 이런 건 빼» → 정윤은 기말(12/18)까지 매일 기사 숙제 없음
       const N = ((D.news && D.news.items) || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), t = today();
@@ -1927,12 +1936,12 @@
       const unitsDone = new Set(Object.values(EDAYS).filter(uDone).map((e) => e.unit));
       // 같은 유닛·단어·과학 개념을 처음 끝낸 날 (11/7 밀린 걸 한 날은 원래 날이 아니라 한 날에 초록)
       const fstU = {}, fstW = {}, fstS = {}, wOk = (e) => !!(e && (e.wdone || (wordsFor(e.words).length && Object.keys(e.wans || {}).length >= Math.min(10, wordsFor(e.words).length))));
-      for (const [d, e] of Object.entries(EDAYS).sort()) { if (uDone(e) && !fstU[e.unit]) fstU[e.unit] = d; if (wOk(e) && fstW[e.words] == null) fstW[e.words] = d; }
+      for (const [d, e] of Object.entries(EDAYS).sort()) { if (uDone(e) && !fstU[e.unit]) fstU[e.unit] = d; { const wk = (wSetOn(d) ? 'n' : '') + e.words, wd = wOk(e) ? (wSetOn(d) && wFin(e) > 1 && atDay(wFin(e)) > d ? atDay(wFin(e)) : d) : ''; if (wd && (fstW[wk] == null || wd < fstW[wk])) fstW[wk] = wd; } }
       for (const [d, e] of Object.entries(SDAYS).sort()) { const s0 = dayStat(e); if (e.c != null && s0.n > 0 && s0.done >= s0.n && !fstS[e.c]) fstS[e.c] = d; }
       const dl = (f, d) => ({ done: !!f && f <= d, late: !!f && f > d });
       const DK = {
         unit: (d) => { const e = EDAYS[d], on = onDay('unit', new Date(d + 'T00:00:00')) && d >= first, un = e && CH_UNITS[e.unit]; const touched = !!(e && Object.keys((uV2(e) ? e.uans2 : e.uans) || {}).length); if (!e && !on) return null; if (d < first && !touched) return null; if (!on && !touched && !(e && unitsDone.has(e.unit))) return null; return { ...dl(e && fstU[e.unit], d), lb: un ? `Unit ${un.unit}` : '' }; },
-        words: (d) => { const e = EDAYS[d], on = onDay('words', new Date(d + 'T00:00:00')) && d >= first; if (!e && !on) return null; const n = e ? Object.keys(e.wans || {}).length : 0, need = e ? Math.min(10, wordsFor(e.words).length) : 10; if (!on && !n) return null; if (d < first && !n && !e.wdone) return null; return { ...(e ? dl(fstW[e.words], d) : { done: false }), lb: e ? wordsLabel(e.words) : '' }; },
+        words: (d) => { const e = EDAYS[d], on = onDay('words', new Date(d + 'T00:00:00')) && d >= first; if (!e && !on) return null; const n = e ? Object.keys(e.wans || {}).length : 0, need = e ? Math.min(10, wordsFor(e.words).length) : 10; if (!on && !n) return null; if (d < first && !n && !e.wdone) return null; return { ...(e ? dl(fstW[(wSetOn(d) ? 'n' : '') + e.words], d) : { done: false }), lb: e ? wordsLabel(e.words) : '' }; },
         g3: (d) => { const e = EDAYS[d], on = onDay('g3', new Date(d + 'T00:00:00')) && d >= first; if (!e && !on) return null; if (!on && !g3Did(e)) return null; if (d < first && !g3Did(e)) return null; return { done: g3Did(e), lb: '' }; },
         sci: (d) => { const e = SDAYS[d], on = onDay('sci', new Date(d + 'T00:00:00')) && d >= first; if (!e && !on) return null; const s = e ? dayStat(e) : { n: 0, done: 0 }; if (!on && !s.done && !(e && e.read)) return null; if (d < first && !s.done) return null; const c = e && SCI.concepts.find((x) => x.id === e.c); return { ...(e && e.c != null ? dl(fstS[e.c], d) : { done: s.n > 0 && s.done >= s.n }), lb: c ? c.title : '' }; },
       };
@@ -2985,12 +2994,14 @@
     });
   }
   // 지난 기록: 꾸준히 칸의 날짜를 누르면 그날 한 것
+  const wSetOn = (d) => { const w = (S.eng || {}).wSet; return !!w && d >= w.from; };
   function dayItems(d) {
-    const out = [], s = (S.sci.days || {})[d], e = (S.eng.days || {})[d];
+    const out = d <= today() ? wPast(addD(today(), 1)).filter((x) => x.fin && x.d < d && atDay(x.fin) === d).map((x) => ({ i: 'books', t: wName(x.k), d: `${x.ok}/${x.n} 맞힘 · ${md(x.d)} 몫`, sk: 'wl:' + x.d, pgo: 'pd:words:' + x.d, late: true })) : [], s = (S.sci.days || {})[d], e = (S.eng.days || {})[d];
     if (s) { const st = dayStat(s), c = SCI.concepts.find((x) => x.id === s.c); if (st.done) out.push({ i: 'sci', t: c ? `과학 · ${c.title}` : '오늘의 과학', d: `${st.n}문제 중 ${st.done}개 풀고 ${st.ok}개 맞힘`, sk: 'sci' }); }
     if (e) {
       if (uDone(e)) { const un = CH_UNITS[e.unit]; const V = Object.values(uStore(e)).filter((v) => v && typeof v === 'object' && 'ok' in v); out.push({ i: 'eng', t: `천일문 ${un ? 'Unit ' + un.unit + ' ' + (un.title || '') : ''}`.trim(), d: V.length ? `${V.filter((v) => v.ok).length}/${V.length} 맞힘` : '다 했어요', sk: 'unit', pgo: 'pd:unit:' + d }); }
-      const wn = Object.keys(e.wans || {}).length; if (wn) out.push({ i: 'books', t: e.words != null && wordsLabel(e.words) ? `워드마스터 하이스트 ${wordsLabel(e.words)}` : '워드마스터 하이스트 단어 시험', d: `${Object.values(e.wans).filter((x) => x.ok).length}/${wn} 맞힘`, sk: 'words', pgo: 'pd:words:' + d });
+      const wn = Object.keys(e.wans || {}).length, wF = wSetOn(d) ? wFin(e) : 1; if (wn && wF && (!wSetOn(d) || d >= today() || atDay(wF) <= d)) out.push({ i: 'books', t: e.words != null && wordsLabel(e.words) ? `워드마스터 하이스트 ${wordsLabel(e.words)}` : '워드마스터 하이스트 단어 시험', d: `${Object.values(e.wans).filter((x) => x.ok).length}/${wn} 맞힘`, sk: 'words', pgo: 'pd:words:' + d });
+      if (d === today() && wSetOn(d) && wn && !wF) out.push({ i: 'books', t: wName(e.words), d: `${wn}/10 풀었어요`, sk: 'words' });
       if (g3Did(e)) { const g = G3[e.g3 || 0]; out.push({ i: 'write', t: '고3 영어 한 문제', d: g ? `${g.type || ''} · ${g.src || ''}` : '풀었어요' }); }
     }
     // 11/10 «주아 밀림 있던 거 없어졌어, 모든 애들이 있어야» → 한 날(hwDoneAt) 칸에, 마감 지나 한 건 밀림 라벨 단 채 줄긋기
@@ -3040,7 +3051,7 @@
   const ypT = (it) => (it.id.startsWith('yp:') ? `${it.hd ? 3 : it.p === 'L' || it.p === 'Lh' ? 1 : 2}회독 · ` : '') + it.title;  // 11/16 «얘도 1회독 2회독 이런 거 써 놔»
   function calDone(d) { const out = dayItems(d).filter((x) => x.i !== 'clock' && x.i !== 'tomato'); /* 공부 시간·토마토는 숙제가 아니라 빼요 */ for (const it of YP) if (ypDone(it)) { const at = ypAt(it); if (at && atDay(at) === d) { const g = NXSETS[it.id] ? ypG(it) : null; out.push({ i: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: ypT(it), d: `${ypPl(it)} · 끝냈어요${g && it.p !== 'ch' ? ` · ${g.ok}/${g.n} 맞힘` : ''}${it.day < d ? ` · ${md(it.day)} 몫` : ''}${ypTimeTxt(it)}`.replace(' · 끝냈어요', ''), go: it.id }); } } for (const x of out) if ((x.go || x.sk) && !/에 (미리 )?끝/.test(x.d || '')) { const sp = taskSpan({ k: x.go || x.sk, t: x.t }, d); if (sp && atDay(sp[1]) === d) x.d = String(x.d || '').replace(/ · 끝냈어요$/, '') + doneTm(sp[0], sp[1]); } return out; }  // 11/30 지난 날 칸에도 끝낸 시각·걸린 시간
   // 그날 몫인데 못 한 것: 윤건 기말 계획·매일 영어(YP), 정윤 기말 예습·올림포스(FIN)
-  const calMiss = (d) => { if (d >= today()) return []; const out = HWL().filter((h) => h.due === d && !hwDone(h)).map((h) => ({ i: 'pin', t: h.title, d: '선생님 숙제 · 못 했어요', go: 'hwid:' + h.id })).concat(HWL().filter((h) => h.due === d && hwDone(h) && hwDoneAt(h) && atDay(hwDoneAt(h)) > d).map((h) => ({ i: 'pin', t: h.title, d: `선생님 숙제 · ${md(atDay(hwDoneAt(h)))}에 했어요`, go: 'hwid:' + h.id, moved: 1 }))).concat(YP.filter((it) => it.day === d && !ypDone(it)).map((it) => ({ i: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: ypT(it), d: `${ypPl(it)} · 못 했어요`, go: it.id }))); if (FIN_ON) for (const c of FIN_ORDER) if (addD(FIN_START, c.fday) === d && !finDone(c)) out.push({ i: c.subj === 'hist' ? 'scroll' : 'books', t: `${(c.subj === 'eng' ? '올림포스' : c.sname) + ' 1회독'} · ${c.title}`, d: '1회독 · 못 했어요', go: 'fincid:' + c.id }); for (const x of R2) if (x.day === d) { const dd = r2DoneDay(x); if (!dd) out.push({ i: 'eng', t: `올림포스 2회독 · ${r2Short(x)}`, d: '올림포스 2회독 · 못 했어요', go: 'r2:' + x.id }); else if (dd > d) out.push({ i: 'eng', t: `올림포스 2회독 · ${r2Short(x)}`, d: `올림포스 2회독 · ${md(dd)}에 했어요`, go: 'r2:' + x.id, moved: 1 }); } for (const x of R2S) if (x.day === d) { const dd = r2sDoneDay(x), t = `${r2sNm(x)} 2회독 · ${x.x.title}`; if (!dd) out.push({ i: R2S_SUBJ[x.sj].ic, t, d: `${r2sNm(x)} 2회독 · 못 했어요`, go: 'r2s:' + x.id }); else if (dd > d) out.push({ i: R2S_SUBJ[x.sj].ic, t, d: `${r2sNm(x)} 2회독 · ${md(dd)}에 했어요`, go: 'r2s:' + x.id, moved: 1 }); } for (const x of BN) if (x.day === d) { const dd = bnDoneDay(x), t = `한국사 백지 노트 · ${x.x.title}`; if (!dd) out.push({ i: 'scroll', t, d: '백지 노트 · 못 했어요', go: 'bn:' + x.id }); else if (dd > d) out.push({ i: 'scroll', t, d: `백지 노트 · ${md(dd)}에 했어요`, go: 'bn:' + x.id, moved: 1 }); } for (const x of R3) if (x.day === d) { const dd = r3DoneDay(x); if (!dd) out.push({ i: 'eng', t: `올림포스 3회독 · ${r2Short(x)}`, d: '올림포스 3회독 · 못 했어요', go: 'r3:' + x.id }); else if (dd > d) out.push({ i: 'eng', t: `올림포스 3회독 · ${r2Short(x)}`, d: `올림포스 3회독 · ${md(dd)}에 했어요`, go: 'r3:' + x.id, moved: 1 }); } for (const z of R3M) if (z.day === d) { const f = mkGet(z.id).fin; if (!f) out.push({ i: 'score', t: `${z.lb}`, d: `${z.y ? '올림포스 3회독' : '올림포스 모고'} · 못 했어요`, go: 'r3m:' + z.id }); else if (atDay(f.at) > d) out.push({ i: 'score', t: `${z.lb}`, d: `${z.y ? '올림포스 3회독' : '올림포스 모고'} · ${md(atDay(f.at))}에 했어요`, go: 'r3m:' + z.id, moved: 1 }); } for (const c of MG) for (const l of c.lec) if (mgDue(c, l) === d) { const dd = mgDay(c, l); if (!mgDone(c, l)) out.push({ ...mgItem({ c, l }), d: '인강 · 못 들었어요' }); else if (dd > d) out.push({ ...mgItem({ c, l }), d: `인강 · ${md(dd)}에 들었어요`, moved: 1 }); }
+  const calMiss = (d) => { if (d >= today()) return []; const out = HWL().filter((h) => h.due === d && !hwDone(h)).map((h) => ({ i: 'pin', t: h.title, d: '선생님 숙제 · 못 했어요', go: 'hwid:' + h.id })).concat(HWL().filter((h) => h.due === d && hwDone(h) && hwDoneAt(h) && atDay(hwDoneAt(h)) > d).map((h) => ({ i: 'pin', t: h.title, d: `선생님 숙제 · ${md(atDay(hwDoneAt(h)))}에 했어요`, go: 'hwid:' + h.id, moved: 1 }))).concat(YP.filter((it) => it.day === d && !ypDone(it)).map((it) => ({ i: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: ypT(it), d: `${ypPl(it)} · 못 했어요`, go: it.id }))); if (FIN_ON) for (const c of FIN_ORDER) if (addD(FIN_START, c.fday) === d && !finDone(c)) out.push({ i: c.subj === 'hist' ? 'scroll' : 'books', t: `${(c.subj === 'eng' ? '올림포스' : c.sname) + ' 1회독'} · ${c.title}`, d: '1회독 · 못 했어요', go: 'fincid:' + c.id }); if (!TUTOR) for (const x of wPast()) if (x.d === d) { if (!x.fin) out.push({ i: 'books', t: wName(x.k), d: x.n ? `${x.n}/10 풀었어요 · 남았어요` : '못 했어요', go: 'wl:' + d }); else if (atDay(x.fin) > d) out.push({ i: 'books', t: wName(x.k), d: `${md(atDay(x.fin))}에 했어요`, go: 'wl:' + d, moved: 1 }); } for (const x of R2) if (x.day === d) { const dd = r2DoneDay(x); if (!dd) out.push({ i: 'eng', t: `올림포스 2회독 · ${r2Short(x)}`, d: '올림포스 2회독 · 못 했어요', go: 'r2:' + x.id }); else if (dd > d) out.push({ i: 'eng', t: `올림포스 2회독 · ${r2Short(x)}`, d: `올림포스 2회독 · ${md(dd)}에 했어요`, go: 'r2:' + x.id, moved: 1 }); } for (const x of R2S) if (x.day === d) { const dd = r2sDoneDay(x), t = `${r2sNm(x)} 2회독 · ${x.x.title}`; if (!dd) out.push({ i: R2S_SUBJ[x.sj].ic, t, d: `${r2sNm(x)} 2회독 · 못 했어요`, go: 'r2s:' + x.id }); else if (dd > d) out.push({ i: R2S_SUBJ[x.sj].ic, t, d: `${r2sNm(x)} 2회독 · ${md(dd)}에 했어요`, go: 'r2s:' + x.id, moved: 1 }); } for (const x of BN) if (x.day === d) { const dd = bnDoneDay(x), t = `한국사 백지 노트 · ${x.x.title}`; if (!dd) out.push({ i: 'scroll', t, d: '백지 노트 · 못 했어요', go: 'bn:' + x.id }); else if (dd > d) out.push({ i: 'scroll', t, d: `백지 노트 · ${md(dd)}에 했어요`, go: 'bn:' + x.id, moved: 1 }); } for (const x of R3) if (x.day === d) { const dd = r3DoneDay(x); if (!dd) out.push({ i: 'eng', t: `올림포스 3회독 · ${r2Short(x)}`, d: '올림포스 3회독 · 못 했어요', go: 'r3:' + x.id }); else if (dd > d) out.push({ i: 'eng', t: `올림포스 3회독 · ${r2Short(x)}`, d: `올림포스 3회독 · ${md(dd)}에 했어요`, go: 'r3:' + x.id, moved: 1 }); } for (const z of R3M) if (z.day === d) { const f = mkGet(z.id).fin; if (!f) out.push({ i: 'score', t: `${z.lb}`, d: `${z.y ? '올림포스 3회독' : '올림포스 모고'} · 못 했어요`, go: 'r3m:' + z.id }); else if (atDay(f.at) > d) out.push({ i: 'score', t: `${z.lb}`, d: `${z.y ? '올림포스 3회독' : '올림포스 모고'} · ${md(atDay(f.at))}에 했어요`, go: 'r3m:' + z.id, moved: 1 }); } for (const c of MG) for (const l of c.lec) if (mgDue(c, l) === d) { const dd = mgDay(c, l); if (!mgDone(c, l)) out.push({ ...mgItem({ c, l }), d: '인강 · 못 들었어요' }); else if (dd > d) out.push({ ...mgItem({ c, l }), d: `인강 · ${md(dd)}에 들었어요`, moved: 1 }); }
     if (RDD_CFG[U.who]) { for (const x of rddSeq(U.who)) if (!x.cls && x.d === d) { const dd = rddDay(U.who, x), y = { i: 'eng', t: `마더텅 독해 · ${RDD_NM[x.key]} ${x.list.length}문제`, go: 'rdd:' + x.d }; if (!rddDone(U.who, x)) out.push({ ...y, d: '못 했어요' }); else if (dd > d) out.push({ ...y, d: `${md(dd)}에 했어요`, moved: 1 }); } for (const m of rdmTo(U.who, d)) if (m.d === d) { const f = rdmFin(m), y = { i: 'score', t: `20분 미니모의고사 ${m.n}회`, go: 'rdm:' + m.n }; if (!f) out.push({ ...y, d: '못 했어요' }); else if (atDay(f) > d) out.push({ ...y, d: `${md(atDay(f))}에 했어요`, moved: 1 }); } }
     if (!TUTOR) for (const it of myS().items) { const m = myMissOn(it, d); if (m) out.push({ i: 'write', t: it.book, d: `${myCls(it.cls).name} · ${m.did ? `이날 몫 ${m.want}${m.u} 중 ${m.did}${m.u} 했어요 · ${m.miss}${m.u} 남음` : `이날 몫 ${m.want}${m.u} 못 했어요`}`, go: 'my:' + it.id }); } return out; };
   const calLeft = () => { try { return todayTasks().tasks.filter((t) => t.icon !== 'party' && !t.memo && !t.done).length; } catch (e) { return 0; } };
@@ -3072,7 +3083,7 @@
     const pw = planWho || U.who;
     if (RDD_CFG[pw]) { for (const x of rddSeq(pw)) if (x.d === d) out.push(x.cls ? { i: 'eng', t: `수업에서 마더텅 ${RDD_NM[x.key]} ${x.list.length}문제`, d: '선생님이랑 같이 풀어요' } : { i: 'eng', t: `마더텅 독해 · ${RDD_NM[x.key]} ${x.list.length}문제`, d: '', go: 'rdd:' + d }); const m = rdmOn(pw, d); if (m) out.push({ i: 'score', t: `20분 미니모의고사 ${m.n}회`, d: '12문제 · 20분', go: 'rdm:' + m.n }); }
     // 12/22 «왜 영어나 다른 거 알아서 안 넣어 주니? 천일문 유닛 평일 1개, 워드마스터 단어 무조건» → 앞날 달력에도 매일 과제를 세요
-    if (!TUTOR && d > today()) { const dd = new Date(d + 'T12:00:00'); if (CH_UNITS.length && onDay('unit', dd)) { /* 12/22 «이건 또 왜 이런 거야»: 앞날도 몇 Unit인지 */ let k = (S.eng.days[today()] || {}).unit ?? S.eng.unit ?? 0; for (let x = new Date(today() + 'T12:00:00'); ; x.setDate(x.getDate() + 1)) { const xs = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (xs >= d) break; if (onDay('unit', x)) k++; } const un = CH_UNITS[Math.min(k, CH_UNITS.length - 1)] || {}; out.push({ i: 'eng', t: `천일문 ${un.unit ? 'Unit ' + un.unit : '유닛 1개'} ${un.title || ''}`.trim(), d: '매일 과제 · 개념 · 문장 · 문제', go: '' }); } if (WORDS.length && onDay('words', dd)) { /* 12/22 앞날도 Day·번호로: 시작점(다시 시작한 날 또는 오늘)의 몫에서 그날 전까지 단어 날 수만큼 넘겨요 */ const wS = S.eng.wSet, useS = wS && d >= wS.from && wS.from > today(), t0 = useS ? wS.from : today(); let k = useS ? wS.k : ((S.eng.days[today()] || {}).words ?? S.eng.wordDay ?? 0); for (let x = new Date(t0 + 'T12:00:00'); ; x.setDate(x.getDate() + 1)) { const xs = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (xs >= d) break; if (onDay('words', x)) k = wSkipNext(k); } const lb = wordsLabel(k); out.push({ i: 'books', t: lb ? `워드마스터 하이스트 ${lb}` : '워드마스터 하이스트 단어 10개', d: '매일 과제', go: '' }); } }
+    if (!TUTOR && d > today()) { const dd = new Date(d + 'T12:00:00'); if (CH_UNITS.length && onDay('unit', dd)) { /* 12/22 «이건 또 왜 이런 거야»: 앞날도 몇 Unit인지 */ let k = (S.eng.days[today()] || {}).unit ?? S.eng.unit ?? 0; for (let x = new Date(today() + 'T12:00:00'); ; x.setDate(x.getDate() + 1)) { const xs = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (xs >= d) break; if (onDay('unit', x)) k++; } const un = CH_UNITS[Math.min(k, CH_UNITS.length - 1)] || {}; out.push({ i: 'eng', t: `천일문 ${un.unit ? 'Unit ' + un.unit : '유닛 1개'} ${un.title || ''}`.trim(), d: '매일 과제 · 개념 · 문장 · 문제', go: '' }); } if (WORDS.length && onDay('words', dd)) { /* 12/22 앞날도 Day·번호로: 시작점(다시 시작한 날 또는 오늘)의 몫에서 그날 전까지 단어 날 수만큼 넘겨요 */ const wS = S.eng.wSet, useS = wS && d >= wS.from && wS.from > today(), t0 = useS ? wS.from : today(); let k = wS && d >= wS.from ? wPack(d) : ((S.eng.days[today()] || {}).words ?? S.eng.wordDay ?? 0); for (let x = new Date(t0 + 'T12:00:00'); ; x.setDate(x.getDate() + 1)) { const xs = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (xs >= d || (wS && d >= wS.from)) break; if (onDay('words', x)) k = wSkipNext(k); } const lb = wordsLabel(k); out.push({ i: 'books', t: lb ? `워드마스터 하이스트 ${lb}` : '워드마스터 하이스트 단어 10개', d: '매일 과제', go: '' }); } }
     for (const it of YP) if (it.day === d) out.push({ i: it.subj === 'hist' ? 'scroll' : it.subj === 'sci' ? 'sci' : 'eng', t: ypT(it), d: `${it.sub} · ${ypPl(it)}`, go: it.id });
     for (const h of S.hw || []) if (h.due === d && !hwDone(h) && !rdOld(h)) out.push({ i: 'pin', t: h.title, d: h.grp ? `선생님 숙제 · ${h.grp}` : '선생님 숙제', go: 'hwid:' + h.id });  // 11/1 «지원이 다른 날이 안 눌리네»
     if (FIN_ON) for (const c of FIN_ORDER) if (addD(FIN_START, c.fday) === d && !finDone(c)) out.push({ i: c.subj === 'hist' ? 'scroll' : 'books', t: `${(c.subj === 'eng' ? '올림포스' : c.sname) + ' 1회독'} · ${c.title}`, d: '1회독', go: 'fincid:' + c.id });
@@ -3238,7 +3249,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271253" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271307" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3270,7 +3281,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271253${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271307${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3482,7 +3493,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271253', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612271307', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3721,6 +3732,7 @@
       else if (k === 'sci') s = spanOf((S.sci.days || {})[d]);
       else if (k === 'unit') { const e = (S.eng.days || {})[d] || {}; s = spanOf(e.uans, e.uans2); }
       else if (k === 'words') s = spanOf(((S.eng.days || {})[d] || {}).wans);
+      else if (k.startsWith('wl:')) s = spanOf(((S.eng.days || {})[id] || {}).wans);
       else if (k === 'g3') s = spanOf((S.eng || {}).g3ans);
       else if (k.startsWith('cu:')) { const un = cuByNo(id); s = un && spanOf((S.eng.ua || {})[uKey(un)]); }
       else if (k.startsWith('my:')) { const it = myS().items.find((x) => x.id === id), lg = it && it.log && it.log[d]; if (lg && lg.at) { const sl = slogSpan(it.book, d); s = [sl && sl[0] < lg.at ? sl[0] : 0, lg.at]; } }
@@ -6133,7 +6145,7 @@
     if (e.target.closest('a, input, label') || b.classList.contains('is-done') || (b.closest('.li') || b).classList.contains('is-done') || TEACHER) return;
     const CL = UI.tab === 'exam', k = b.dataset.task || '', nxk = b.dataset.nx || '', h = b.dataset.hwopen ? (S.hw || []).find((x) => x.id === b.dataset.hwopen) : null, g = (h && h.go) || {};
     const co = b.dataset.coreopen || '';
-    if (co ? false : h ? /^(snu|chov|m3w|url|rep)$/.test(g.kind || '') || hwDone(h) : nxk ? nxLast(nxk) : CL ? !/^cl:(ch|mq|hd|gr|rd):/.test(k) : !/^(unit$|words$|wrong$|pp:|yp:|sci$|g3$|drill:|news:)/.test(k) || k.startsWith('wb:') || (YP.find((x) => x.id === k) || {}).m3h || (/^pp:wm:/.test(k) && (S.m3w || {})[k.slice(3)])) return;
+    if (co ? false : h ? /^(snu|chov|m3w|url|rep)$/.test(g.kind || '') || hwDone(h) : nxk ? nxLast(nxk) : CL ? !/^cl:(ch|mq|hd|gr|rd):/.test(k) : !/^(unit$|words$|wl:|wrong$|pp:|yp:|sci$|g3$|drill:|news:)/.test(k) || k.startsWith('wb:') || (YP.find((x) => x.id === k) || {}).m3h || (/^pp:wm:/.test(k) && (S.m3w || {})[k.slice(3)])) return;
     const li = b.closest('.li') || b, tE = $('.t', li); if (!tE && !h) return; const nm = h ? h.title : tE.cloneNode(true); if (!h) $$('.tag', nm).forEach((x) => x.remove()); const t = String(h ? nm : nm.textContent).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/\s+/g, ' ').trim(), sub = (($('.d', li) || {}).textContent || '').trim(); if (!t || /다 끝내면 풀어요/.test(sub)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const cu0 = (x) => /^(천일문|매3영)/.test(x) || !!wmKind(x);
@@ -6261,6 +6273,7 @@
     if (U.who === '정윤') {
       UI.run.mode = 'test';
       const i2 = wl.findIndex((_, k) => !wans[k]), hd = UI.wmHide == null ? (Object.keys(wans).length ? 'ko' : '') : UI.wmHide;
+      if (i2 < 0 && pdy && !ed.wdone && wFin(ed) > 1) { ed.wdone = wFin(ed); save('eng'); }  // 밀린 묶음은 그날 칸에 끝난 때만 적어요
       if (i2 < 0 && day == null && !pdy && !ed.wdone) { ed.wdone = Date.now(); S.eng.wordDay = (S.eng.wordDay || 0) + 1; save('eng'); }
       const tbl = `<section class="card wm-t"><div class="card-h"><h3>단어 ${wl.length}개</h3><div class="seg wm-seg">${[['', '다 보기'], ['ko', '뜻 가리기'], ['en', '영어 가리기']].map(([k, n]) => `<button type="button" class="${hd === k ? 'on' : ''}" data-wmh="${k}">${n}</button>`).join('')}</div></div><table class="tbl"><tbody>${wl.map((w, k) => { const r0 = wans[k]; return `<tr class="${k === i2 ? 'wm-cur' : ''}"><td class="num muted" style="width:28px">${k + 1}</td><td><span class="wm-c ${hd === 'en' && !r0 ? 'wm-hid' : ''}" data-wmpeek><b style="font-size:16px">${esc(w.en)}</b> <span class="tiny">${esc(w.pos || '')}</span></span></td><td style="color:var(--t2)"><span class="wm-c ${hd === 'ko' && !r0 ? 'wm-hid' : ''}" data-wmpeek>${esc(w.ko)}</span></td><td style="width:28px">${r0 ? ic(r0.ok ? 'ok' : 'x') : ''}</td></tr>`; }).join('')}</tbody></table><p class="tiny" style="margin:8px 0 0">가린 칸은 누르면 보여요</p></section>`;
       let rt;
@@ -6269,12 +6282,13 @@
         rt = `<div class="row between" style="margin-bottom:8px"><b>시험 · ${i2 + 1} / ${wl.length}</b></div><div class="progress-dots">${wl.map((_, k) => `<i class="${wans[k] ? (wans[k].ok ? 'ok' : 'no') : k === i2 ? 'cur' : ''}"></i>`).join('')}</div>
           <div class="card" style="text-align:center;padding:32px 24px"><div style="font-size:34px;font-weight:800;letter-spacing:-0.02em">${esc(w.en)}</div><div class="tiny">${esc(w.pos || '')}</div></div>
           <div class="choices">${opts.map((o, k) => `<button class="choice" data-wo="${k}" data-kb="${k + 1}" type="button"><span class="n">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>`; }
-      return `<div class="qwrap wm-b" style="max-width:1180px;margin:0 auto">${head}<h1 class="h1" style="margin-top:12px">${day != null ? '단어 10개' : '오늘의 단어 10개'}</h1><p class="sub">한 번 훑고 바로 시험 봐요</p><div class="wm-2"><div>${tbl}</div><div class="wm-r">${rt}</div></div></div>`;
+      return `<div class="qwrap wm-b" style="max-width:1180px;margin:0 auto">${head}<h1 class="h1" style="margin-top:12px">${day != null ? '단어 10개' : pdy ? `${md(pdy)} 단어 10개` : '오늘의 단어 10개'}</h1><p class="sub">한 번 훑고 바로 시험 봐요</p><div class="wm-2"><div>${tbl}</div><div class="wm-r">${rt}</div></div></div>`;
     }
-    if (mode === 'study') return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}<h1 class="h1">${day != null ? '단어 10개' : '오늘의 단어 10개'}</h1><p class="sub">한 번 훑고 바로 시험 봐요</p><div class="card"><table class="tbl"><tbody>${wl.map((w, k) => `<tr><td class="num muted" style="width:28px">${k + 1}</td><td><b style="font-size:16px">${esc(w.en)}</b> <span class="tiny">${esc(w.pos || '')}</span>${w.ex ? `<div class="tiny" style="margin-top:2px">${esc(w.ex)}</div>` : ''}</td><td style="color:var(--t2)">${esc(w.ko)}</td></tr>`).join('')}</tbody></table></div><div class="cta-bar"><button class="btn primary big block" id="w-test" type="button">시험 보기</button></div></div>`;
+    if (mode === 'study') return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}<h1 class="h1">${day != null ? '단어 10개' : pdy ? `${md(pdy)} 단어 10개` : '오늘의 단어 10개'}</h1><p class="sub">한 번 훑고 바로 시험 봐요</p><div class="card"><table class="tbl"><tbody>${wl.map((w, k) => `<tr><td class="num muted" style="width:28px">${k + 1}</td><td><b style="font-size:16px">${esc(w.en)}</b> <span class="tiny">${esc(w.pos || '')}</span>${w.ex ? `<div class="tiny" style="margin-top:2px">${esc(w.ex)}</div>` : ''}</td><td style="color:var(--t2)">${esc(w.ko)}</td></tr>`).join('')}</tbody></table></div><div class="cta-bar"><button class="btn primary big block" id="w-test" type="button">시험 보기</button></div></div>`;
     const i = wl.findIndex((_, k) => !wans[k]);
     if (i < 0) {
       const ok = Object.values(wans).filter((x) => x.ok).length;
+      if (pdy && !ed.wdone && wFin(ed) > 1) { ed.wdone = wFin(ed); save('eng'); }
       if (day == null && !pdy && !ed.wdone) { ed.wdone = Date.now(); S.eng.wordDay = (S.eng.wordDay || 0) + 1; save('eng'); }
       return `<div class="qwrap" style="max-width:760px;margin:0 auto">${head}${doneCard(ok, wl.length, '단어 시험 끝! 틀린 단어는 오답 노트에 들어갔어요', '<button class="btn primary big block" data-go="home" type="button">홈으로</button>', `<div class="list done-list">${wl.map((w, k) => `<div class="li"><div class="ico">${ic(wans[k] && wans[k].ok ? 'ok' : 'x')}</div><div class="body"><div class="t">${esc(w.en)}</div><div class="d">${esc(w.ko)}</div></div></div>`).join('')}</div>`)}</div>`;
     }
@@ -6290,12 +6304,12 @@
     const p = e.target.closest && e.target.closest('main .wm-hid'); if (p) p.classList.toggle('wm-peek');
   });
   function bindWords() {
-    const ed = engToday(true); const r = UI.run; if (!r || r.kind !== 'words') return;
+    const r = UI.run; if (!r || r.kind !== 'words') return; const pd = r.pday && (S.eng.days || {})[r.pday] ? r.pday : null, ed = pd ? S.eng.days[pd] : engToday(true);
     const wl = wordsFor(r.day != null ? r.day : ed.words);
-    const t = $('#w-test'); if (t) t.onclick = () => { UI.run = { kind: 'words', mode: 'test', day: r.day }; render(); window.scrollTo(0, 0); };
+    const t = $('#w-test'); if (t) t.onclick = () => { UI.run = { kind: 'words', mode: 'test', day: r.day, ...(pd ? { pday: pd } : {}) }; render(); window.scrollTo(0, 0); };
     $$('[data-wo]').forEach((b) => (b.onclick = () => {
       const w = wl[r.i], ok = r.opts[+b.dataset.wo] === w.ko;
-      const wans = r.day != null ? ((S.eng.wa = S.eng.wa || {})[r.day] = S.eng.wa[r.day] || {}) : engToday(true).wans;  // 누를 때 다시 찾아요 (서버 맞춤 뒤 옛 칸에 적지 않게)
+      const wans = r.day != null ? ((S.eng.wa = S.eng.wa || {})[r.day] = S.eng.wa[r.day] || {}) : pd ? (S.eng.days[pd].wans = S.eng.days[pd].wans || {}) : engToday(true).wans;  // 누를 때 다시 찾아요 (서버 맞춤 뒤 옛 칸에 적지 않게)
       $$('[data-wo]').forEach((x) => { x.disabled = true; if (r.opts[+x.dataset.wo] === w.ko) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       wans[r.i] = { ok, at: Date.now(), ...(ok ? {} : { v: r.opts[+b.dataset.wo] }) };
@@ -12800,7 +12814,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271253'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271307'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -12849,7 +12863,7 @@
     const cats = {}; for (const it of items) (cats[it.cat] = cats[it.cat] || []).push(it);
     const acc = [], add = (t, n, ok) => { if (n) acc.push({ t, n, ok }); };
     { const I = inkS(); let n = 0, ok = 0; for (const [k, v] of Object.entries(I.at)) if (inR(v) && I.st[k] === 'done' && I.q[k]) { n += I.q[k].n || 0; ok += I.q[k].ok || 0; } add('인강 미니 퀴즈', n, ok); }
-    { let n = 0, ok = 0, wn = 0, wok = 0; for (const d of days) { const e = (S.eng.days || {})[d]; if (!e) continue; for (const o of [e.uans, e.uans2]) for (const v of Object.values(o || {})) { n++; if (v && v.ok) ok++; } for (const v of Object.values(e.wans || {})) { wn++; if (v && v.ok) wok++; } } add('천일문 문제', n, ok); add('워드마스터 단어', wn, wok); }
+    { let n = 0, ok = 0, wn = 0, wok = 0; for (const d of days) { const e = (S.eng.days || {})[d]; if (!e) continue; for (const o of [e.uans, e.uans2]) for (const v of Object.values(o || {})) { n++; if (v && v.ok) ok++; } } for (const [d0, e] of Object.entries(S.eng.days || {})) for (const v of Object.values(e.wans || {})) if (days.includes(v && v.at ? atDay(v.at) : d0)) { wn++; if (v && v.ok) wok++; } add('천일문 문제', n, ok); add('워드마스터 단어', wn, wok); }
     { let n = 0, ok = 0; for (const v of Object.values(S.eng.g3ans || {})) if (v && atR(v.at)) { n++; if (v.ok) ok++; } add('고3 영어 문제', n, ok); }
     { let n = 0, ok = 0; for (const d of days) for (const v of Object.values(((S.sci.days || {})[d] || {}).ans || {})) { n++; if (v && v.ok) ok++; } add('과학 문제', n, ok); }
     { let n = 0, ok = 0; for (const A of Object.values(finS().ans)) for (const v of Object.values(A || {})) if (v && typeof v === 'object' && atR(v.at) && 'ok' in v) { n++; if (v.ok) ok++; } add('기말 예습 문제', n, ok); }
@@ -14970,6 +14984,7 @@
     if (k === 'sci') { UI.tab = 'hw'; UI.run = { kind: 'sci' }; }
     else if (k === 'unit') { UI.tab = 'hw'; UI.run = { kind: 'unit' }; }
     else if (k === 'words') { UI.tab = 'hw'; UI.run = { kind: 'words' }; }
+    else if (k.startsWith('wl:')) { const d = k.slice(3), x = wPast().find((y) => y.d === d); if (!x) return; if (!S.eng.days[d]) { S.eng.days[d] = { unit: S.eng.unit || 0, words: x.k, g3: S.eng.g3 || 0, uans: {}, wans: {} }; save('eng'); } else if (S.eng.days[d].words == null) S.eng.days[d].words = x.k; S.eng.days[d].wans = S.eng.days[d].wans || {}; UI.lib = null; UI.hwRun = null; UI.tab = 'hw'; UI.run = { kind: 'words', pday: d, ...(x.fin ? { mode: 'test', rv: true } : {}) }; }
     else if (k === 'g3') { UI.tab = 'hw'; UI.run = { kind: 'g3' }; }
     else if (k.startsWith('news:')) return newsSheet(k.slice(5));
     else if (k.startsWith('my:')) return mySheet(k.slice(3));
