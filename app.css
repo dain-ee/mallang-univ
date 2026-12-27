@@ -8430,3 +8430,5 @@ body:has(#main .xq) .coin-toast, body.jfull .coin-toast { top: auto; bottom: cal
 .ms-cv.wbx.bio .bk-art > rect[x="430"], .ms-cv.wbx.bio .bk-art > rect[x="430"] + g, .ms-cv.wbx.bio .bk-art > text, .ms-cv.wbx.bio .bk-art > rect[y="208"], .ms-cv.wbx.bio .bk-art > rect[y="208"] + g { display: none; }
 .sheet.ms .ms-cv.wbx.bio { min-height: 216px !important; } .sheet.ms .ms-cv.wbx.bio .bk-art { inset: auto; left: auto; bottom: auto; right: 4px; top: -4px; width: 480px; height: 280px; overflow: visible; }
 @media (max-width: 899px) { .sheet.ms .ms-cv.wbx.bio { min-height: 172px !important; } .sheet.ms .ms-cv.wbx.bio .bk-art { right: 8px; top: 0; width: 384px; height: 224px; } }
+/* 12/27 단계가 한두 개인 책은 칸 이름이 잘리지 않게 */
+.jgu-bar.n1 { grid-template-columns: minmax(0, 200px); } .jgu-bar.n2 { grid-template-columns: repeat(2, minmax(0, 130px)); }

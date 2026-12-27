@@ -3241,7 +3241,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271527" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271536" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3273,7 +3273,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271527${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271536${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3485,7 +3485,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271527', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612271536', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9965,10 +9965,12 @@
     $$('[data-jrmu]').forEach((b) => (b.onclick = () => { UI.run.ko = 0; UI.run.unit = +b.dataset.jrmu; render(); scrollTo(0, 0); }));
     $$('[data-jrmfok]').forEach((b) => (b.onclick = () => { jrW(jrU(UI.run.unit), 'pre').forEach((y) => { if (!jGet('jr', y.k)) jSet('jr', y.k, { ok: 1 }); }); jFx(true, b); render(); }));
     $$('[data-jrkoall]').forEach((b) => (b.onclick = () => at({ ko: 1 })));
-    $$('[data-jrend]').forEach((b) => (b.onclick = () => { const f = $('main [data-hwfin]') || $('main .snu-x'); if (f) f.click(); }));
+    const jrFin = () => { const f = $('main [data-hwfin]'); if (f) return f.click(); const M = Object.keys(jrS(u)), nm = !r.hwk && !UI.clRun && [...M.slice(M.indexOf(r.m) + 1), ...M].find((k) => { const [n, all] = jrTally(u, k); return k !== r.m && all && n < all; });  /* 12/27 «끝을 해도 넘어가지지도 않네»: 책 목록에서 열면 남은 다음 단계로, 다 했으면 닫기 */
+      if (nm) { UI.run = { kind: 'jr', unit: r.unit, m: nm, pg: r.pg }; render(); window.scrollTo(0, 0); return; } const x = $('main .snu-x'); if (x) x.click(); };
+    $$('[data-jrend]').forEach((b) => (b.onclick = jrFin));
     $$('[data-jrok]').forEach((b) => (b.onclick = () => { const W = jrW(u, r.m), i = +b.dataset.jrok, y = W[i]; if (!jGet('jr', y.k)) { jSet('jr', y.k, { ok: 1 }); jFx(true, b); }
       if (r.m === 'chunk' && !jGet('jr', y.pk) && W.filter((z) => z.x.page === y.x.page).every((z) => jGet('jr', z.k))) jSet('jr', y.pk, { ok: 1 });
-      if (i < W.length - 1) return at({ j: i + 1 }); const un = W.findIndex((z) => !jrRec(z)); at({ j: un < 0 ? i : un }); if (un < 0) setTimeout(() => { const f = $('main [data-hwfin]'); if (f) f.click(); }, 700); }));
+      if (i < W.length - 1) return at({ j: i + 1 }); const un = W.findIndex((z) => !jrRec(z)); at({ j: un < 0 ? i : un }); if (un < 0) setTimeout(() => { if (UI.run && UI.run.kind === 'jr' && UI.run.unit === r.unit && UI.run.m === r.m) jrFin(); }, 700); }));
     $$('[data-jrm]').forEach((b) => (b.onclick = () => { UI.run = { kind: 'jr', unit: r.unit, m: b.dataset.jrm, pg: r.pg }; render(); window.scrollTo(0, 0); }));
     $$('[data-jrpg]').forEach((b) => (b.onclick = () => { UI.run = { ...r, pg: b.dataset.jrpg, q: null }; jKeep(); }));
     $$('[data-jrhidew]').forEach((b) => (b.onclick = () => { UI.jrHide = b.dataset.jrhidew === '1'; jKeep(); }));
@@ -11423,7 +11425,7 @@
     //      예정 수업은 왼쪽 수업 카드와 같은 함수에서 같은 줄 (수업 전 시험 + 수업에서 할 것)
     const isUp = up.some((x) => x.date === sel) && !l, upX = up.find((x) => x.date === sel), sl0 = nxSlot();
     const setOf = (id) => { if (NXSETS[id]) return NXSETS[id]; try { return YG_CLS ? ygTest(id) : /^lw:/.test(id) ? nxWord(id.slice(3)) : nxLesson(id.slice(3)); } catch (e) { return null; } };
-    const tRow = (x) => { const s = setOf(x.id); return `<div class="li btnlike" data-nx="${esc(x.id)}"><div class="ico">${ic(x.ok === x.n ? 'trophy' : 'ok')}</div><div class="body"><div class="t">${esc(x.title)}</div><div class="d">${s && s.sub ? esc(s.sub) + ' · ' : ''}${nxTime(x.ms) ? '걸린 시간 ' + nxTime(x.ms) : '결과 다시 보기'}</div></div><b class="num">${x.ok} / ${x.n}</b><span class="chev"></span></div>`; };
+    const tRow = (x) => { const s0 = setOf(x.id), tu0 = YG_CLS && x.id.slice(0, 2) === 'ls' ? ygPlan(x.id.slice(3)).tu : null, s = tu0 && tu0.length ? { sub: `천일문 Unit ${tu0.join('·')}` } : s0; return `<div class="li btnlike" data-nx="${esc(x.id)}"><div class="ico">${ic(x.ok === x.n ? 'trophy' : 'ok')}</div><div class="body"><div class="t">${esc(x.title)}</div><div class="d">${s && s.sub ? esc(s.sub) + ' · ' : ''}${nxTime(x.ms) ? '걸린 시간 ' + nxTime(x.ms) : '결과 다시 보기'}</div></div><b class="num">${x.ok} / ${x.n}</b><span class="chev"></span></div>`; };
     const tk = (x) => (/단어/.test(x) ? 'lw' : /매3영/.test(x) ? 'lm' : /천일문/.test(x) ? 'ls' : '');
     const recL = [...ls, ...un.filter((x) => !ls.some((y) => y.includes(x.split(' ').slice(0, 3).join(' '))))].filter((x) => !(/시험/.test(x) && tk(x) && tests.some((z) => z.id.slice(0, 2) === tk(x))));
     let h1 = '수업 전 시험', s1 = tests.length ? `<div class="list">${tests.map(tRow).join('')}</div>` : '', h2 = '수업에서 한 것', sub2 = '', s2 = recL.length ? `<ul class="cl-cal-ul">${recL.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
@@ -11435,6 +11437,9 @@
       if (B) { h1 = B.h1; s1 = B.tests === '<div class="list"></div>' ? '' : B.tests; s2 = B.items; sub2 = B.sub2; }  /* 12/1 시험 없는 날(off lw)에 빈 「단어 시험」 칸이 달력에 뜨던 것 */
       else { const LH = LSN(sel), can = s.open || ROLE_T, q = !LH.length && sl0 && sl0.date === sel ? nxLesson(sel) : null; h1 = '수업 문제'; s1 = q ? `<div class="list"><div class="li"><div class="ico">${ic('books')}</div><div class="body"><div class="t">${esc(q.title)} · ${q.qs.length}문제</div><div class="d">${esc(nxMixTxt(q))}</div></div></div></div>` : ''; s2 = LH.length ? `<div class="list">${LH.map((h) => lsnRow(h, can)).join('')}</div>` : ''; }
       h2 = clDoH(sel, t); if (!s2 && (B || !s1)) s2 = clEmpty(sel, t);
+    } else if (!l && sel <= t) {  // 12/27 «몬 또 기록이 없어»: 선생님이 「했어요」를 안 눌러도, 그날 수업 목록에서 실제로 한 줄은 그대로 보여요
+      const B = YG_CLS && ygHas(sel) ? ygClassCard({ date: sel, time: '', open: true, left: 0 }, t, true) : (JW_CLS || U.who === '주아') && (has(sel) || L.some((x) => x.date === sel)) ? jwClassCard({ date: sel, time: '', open: true, left: 0 }, t, true) : null;
+      const bx = document.createElement('template'); bx.innerHTML = (B && B.items) || ''; const dn = [...bx.content.querySelectorAll('.li.is-done')].map((x) => x.outerHTML).join(''); if (dn) s2 = (s2 || '') + `<div class="list">${dn}</div>`; else if (!s2 && s1) s2 = '<p class="tiny" style="margin:0">수업 기록이 없어요</p>';
     } else if (!s2 && s1) s2 = '<p class="tiny" style="margin:0">수업 기록이 없어요</p>';
     const hd = l ? [l.nth ? `${esc(l.nth)}회차` : '', l.book ? esc(l.book) : ''].filter(Boolean).join(' · ') : isUp ? `${upX && upX.time ? esc(timeKo(upX.time)) + ' ' : ''}수업 예정` : s1 ? '' : '수업 기록이 없어요';
     const dup = UI.clSide && sel === today() && !l;  /* 12/22 «왜 굳이 두 번» → 오늘은 왼쪽 「오늘 수업」과 같아서 달력 아래엔 다시 안 그려요 */
@@ -12866,7 +12871,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271527'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271536'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
