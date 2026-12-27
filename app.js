@@ -1568,8 +1568,12 @@
   const wbDay = (c, w) => { const f = wbR(c, w).fin; return f ? atDay(f) : null; };
   const wbAll = () => MG.flatMap((c) => (c.wb || []).map((w) => ({ c, w })));
   // 오늘 풀 워크북: 배운 것 중 아직 안 푼 앞의 두 묶음까지만 (한꺼번에 쏟지 않아요) + 오늘 끝낸 것
-  const wbLate = (c, w) => { if (mgOk(c, today()) || wbR(c, w).fin || w.after == null) return false; const d = mgDay(c, mgL(c, w.after)); return !!d && d < today(); };  // 12/27 그 과목 쉬는 요일(일요일 포함)에도: 강의는 들었는데 안 푼 워크북
-  const wbToday = () => { const A = wbAll().filter(({ c, w }) => wbOpenOk(c, w) && (mgOk(c, today()) || wbR(c, w).st || wbLate(c, w))), dn = A.filter(({ c, w }) => wbDay(c, w) === today()); return MG.flatMap((c) => { const d = dn.filter((x) => x.c === c); return [...d, ...A.filter((x) => x.c === c && !wbR(c, x.w).fin).slice(0, Math.max(0, (c.wbn || 2) - d.length))]; }); };
+  // 12/27 풀기로 한 날: 강의를 들은 뒤 그 과목 하는 날마다 두 묶음씩. 그날이 지나야 밀린 것이에요 (쉬는 날 들은 강의가 다음 날 바로 밀림이 되지 않게)
+  const wbDue = (() => { let key = '', P = {}; return () => { const t = today(), k = t + JSON.stringify(S.mgd || 0) + JSON.stringify(S.mega || 0).length; if (k === key) return P; key = k; P = {};
+    for (const c of MG) { let W = (c.wb || []).filter((w) => w.after != null && wbOpenOk(c, w)).map((w) => ({ w, h: mgDay(c, mgL(c, w.after)) })).filter((x) => x.h); if (!W.length) continue; const h0 = W.map((x) => x.h).sort()[0];
+      for (let d = h0 > '2026-12-24' ? h0 : '2026-12-24', i = 0; d < t && W.length && i < 400; d = addD(d, 1), i++) { if (!mgOk(c, d)) continue; const X = W.filter((x) => x.h <= d).slice(0, c.wbn || 2); X.forEach((x) => { P[c.id + ':' + x.w.id] = d; }); W = W.filter((x) => !X.includes(x)); } } return P; }; })();
+  const wbLate = (c, w) => { if (wbR(c, w).fin || w.after == null || !wbDue()[c.id + ':' + w.id]) return false; if (!mgOk(c, today())) return true; /* 그 과목 하는 날: 앞의 두 묶음은 오늘 몫, 나머지가 밀린 것 */ const O = c.wb.filter((x) => wbOpenOk(c, x)); return O.filter((x) => !wbR(c, x).fin).indexOf(w) >= Math.max(0, (c.wbn || 2) - O.filter((x) => wbDay(c, x) === today()).length); };  // 12/27 그 과목 쉬는 요일(일요일 포함)에도: 강의는 들었는데 안 푼 워크북
+  const wbToday = () => { const A = wbAll().filter(({ c, w }) => wbOpenOk(c, w) && (mgOk(c, today()) || wbR(c, w).st || wbLate(c, w))), dn = A.filter(({ c, w }) => wbDay(c, w) === today()); return MG.flatMap((c) => { const d = dn.filter((x) => x.c === c); return [...d, ...A.filter((x) => x.c === c && !wbR(c, x.w).fin).filter((x, i) => i < Math.max(0, (c.wbn || 2) - d.length) || wbLate(c, x.w))]; }); };
   // 앞으로 풀 날: 강의 듣는 날에 맞춰 하루 두 묶음까지. 마지막 묶음까지 다 들어가요 (12/23 «결국 워크북을 다 풀긴 풀어야 한다»)
   const wbPlan = (() => { let key = '', P = {}; return () => { const t = today(), k = t + JSON.stringify(S.mega || 0).length + '_' + JSON.stringify(S.mgd || 0); if (k === key) return P; key = k; P = {};
     for (const c of MG) { if (!(c.wb || []).length) continue; const got = new Set(c.lec.filter((l) => mgDone(c, l)).map((l) => l.no)), T = new Set(wbToday().map((x) => x.w.id)); let L = c.wb.filter((w) => !wbR(c, w).fin && !T.has(w.id)); [...mgLag(c), ...mgToday(c)].forEach((l) => got.add(l.no));
@@ -3250,7 +3254,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271730" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271749" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3282,7 +3286,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271730${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271749${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3494,7 +3498,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271730', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612271749', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -7702,7 +7706,7 @@
       <p class="wh-k" style="--i:5">긴 문장은 that 절을 [ ]로 묶고, 바깥 if ~, then ~ 부터 읽어요</p>
       <div class="wh-a" style="--i:6"><b>Q. (C)는 왜 worse 예요?</b><span>습관에 굴복하면 그 불안한 느낌이 길게 보면 더 심해진다는 뜻이라 worse 예요. ⓒ it 은 the feeling of stress or worry 를 가리켜요</span></div></div>`;
   // 11/12 «정윤이 질문한 것들 질문 탭에 리스트로 차곡차곡 쌓아 놔 · 연결되는 올림포스 지문이나 천일문 chapter 는 버튼으로 · 보고 뒤로 오면 당연히 이 내용이어야 해»
-  const GD_VC = `<ol class="r2s-rules" style="margin-top:12px"><li style="--i:0"><span class="r2s-rn">1</span><div><b>꾸밈받는 말(주어)부터 찾아요</b><span>relating이면 꾸밈받는 costs, linked면 problems처럼 그 동작을 하는 쪽인지 볼 말을 먼저 찾아요</span></div></li><li style="--i:1"><span class="r2s-rn">2</span><div><b>직접 하면 -ing, 당하면 p.p.</b><span>비용이 스스로 ~와 「관련되는」 거라 relating (= costs which relate to)</span><span>문제들은 무언가에 의해 「연결된」 거라 linked (= problems which are linked)</span></div></li><li style="--i:2"><span class="r2s-rn">3</span><div><b>「누가 했지?」가 떠오르면 수동이에요</b><span>by 누구가 숨어 있으면 p.p.예요. 감정은 사람이 느끼면 p.p.(stressed), 감정을 일으키면 -ing(stressing)</span></div></li></ol><p class="tiny" style="margin:12px 0 0">문장 분석의 「포인트」에서 분사가 나오는 문장마다 이렇게 까닭을 적어 두었어요</p>`;
+  const GD_VC = `<ol class="r2s-rules" style="margin-top:12px"><li style="--i:0"><span class="r2s-rn">1</span><div><b>꾸밈받는 말(주어)부터 찾아요</b><span>relating이면 꾸밈받는 costs, linked면 problems처럼 그 동작을 하는 쪽인지 볼 말을 먼저 찾아요</span></div></li><li style="--i:1"><span class="r2s-rn">2</span><div><b>직접 하면 -ing, 당하면 p.p.</b><span>비용이 스스로 ~와 「관련되는」 거라 relating (= costs which relate to)</span><span>문제들은 무언가에 의해 「연결된」 거라 linked (= problems which are linked)</span></div></li><li style="--i:2"><span class="r2s-rn">3</span><div><b>「누가 했지?」가 떠오르면 수동이에요</b><span>by 누구가 숨어 있으면 p.p.예요. 감정은 사람이 느끼면 p.p.(stressed), 감정을 일으키면 -ing(stressing)</span></div></li></ol><p class="tiny" style="margin:12px 0 0">문장 분석의 「포인트」에서 분사가 나오는 문장마다 이렇게 이유를 적어 두었어요</p>`;
   const GD_CM = `<ol class="r2s-rules" style="margin-top:12px"><li style="--i:0"><span class="r2s-rn">1</span><div><b>바람이 미는 쪽으로 흘러요</b><span>적도~30°는 무역풍(동 → 서), 30°~60°는 편서풍(서 → 동), 60° 넘는 극 쪽은 극동풍(동 → 서)이에요</span><span>지도에 빠져 있던 극동풍도 넣었어요</span></div></li><li style="--i:1"><span class="r2s-rn">2</span><div><b>바다마다 큰 고리를 그려요</b><span>북반구는 시계 방향, 남반구는 시계 반대 방향으로 돌아요</span></div></li><li style="--i:2"><span class="r2s-rn">3</span><div><b>서한동난: 대륙 서쪽은 한류, 동쪽은 난류</b><span>적도에서 극으로 올라가면 따뜻한 난류(빨강), 극에서 적도로 내려오면 차가운 한류(파랑)예요</span><span>쿠로시오(동쪽 바다 → 난류), 캘리포니아(서쪽 바다 → 한류)처럼 붙여 외워요</span></div></li></ol>`;
   // 11/16 «왜 질문이 질문으로 바로 안 나오냐 · 바로바로 넣어야지 그 로직이 있었어야지» → 정윤이 물어본 것은 여기 한 줄만 넣으면 질문 탭에 쌓이고, 7일 동안 배너로도 떠요(gdQ)
   const GD_OR = `<ol class="r2s-rules" style="margin-top:12px"><li style="--i:0"><span class="r2s-rn">1</span><div><b>지문은 이제 교과서 원문 그대로예요</b><span>「춘향전」·「유자소전」·판소리계 소설·한글 맞춤법 글에서 일부러 한 군데 바꿔 싣던 문제 11개를 원문으로 되돌렸어요</span></div></li><li style="--i:1"><span class="r2s-rn">2</span><div><b>정답은 원문과 같은 선지예요</b><span>예전엔 바뀐 지문에 맞는 선지가 정답이었는데, 이제는 원문 그대로인 선지가 정답이에요. 원문을 외운 만큼 바로 맞힐 수 있어요</span></div></li><li style="--i:2"><span class="r2s-rn">3</span><div><b>함정은 선지 쪽에만 있어요</b><span>예방↔승발, 강정↔송편, 팔십만↔칠십만처럼 원문 한 군데만 바꾼 선지를 걸러 내면 돼요</span></div></li></ol>`;
@@ -8027,7 +8031,7 @@
   // (pfAsk 는 아래 함수)
     scr: { ask: 1, on: () => U.who === '정윤' && !TEACHER && !(exS().sciAsk || {}).at, ic: 'sci', cls: 'r2-ban', b: '과학 기말 범위, 이게 맞는지 봐 줄래요?', d: '인강 들은 걸로 짐작했어요 · 맞는 것만 남기면 과학 계획을 짜 줄게요', go0: '확인', keep: 1, open: () => sciAskSheet() },
     // 11/15 정윤 카톡 «능수동 좀 약해서 이거 왜 능동이고 수동인지 설명 좀 더 자세히» → 문장 분석 포인트 97개를 「왜」까지 고치고 배너로 알려요
-    vc: { on: () => U.who === '정윤' && today() <= '2026-11-22', ic: 'think', cls: 'r2-ban', b: '능동·수동, 왜 그런지까지 적었어요', d: '올림포스 문장 분석에 -ing인지 p.p.인지 까닭을 붙였어요', go0: '보기',
+    vc: { on: () => U.who === '정윤' && today() <= '2026-11-22', ic: 'think', cls: 'r2-ban', b: '능동·수동, 왜 그런지까지 적었어요', d: '올림포스 문장 분석에 -ing인지 p.p.인지 이유를 붙였어요', go0: '보기',
       open: () => sheet(`<h2>능동·수동, 이렇게 가려요</h2>${GD_VC}<button class="btn primary big block" id="vc-ok" type="button" style="margin-top:20px">알겠어요</button>`, (el, close) => { $('#vc-ok', el).onclick = () => close(); }) },
     // 11/15 정윤 카톡(시간 재기가 한국사로 묶임 · 잠금 화면 멈추기) 답을 배너로. 열어 보고 「알겠어요」면 사라져요
     tm: { on: () => U.who === '정윤' && today() <= '2026-11-22', ic: 'clock', cls: 'r2-ban', b: '공부 시간, 이제 과목마다 따로 재져요', d: '부탁한 두 가지 고쳤어요 · 앱을 한 번 껐다 켜 주세요', go0: '보기',
@@ -12984,7 +12988,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271730'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271749'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

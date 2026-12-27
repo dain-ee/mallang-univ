@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 서울대 LESEC 준비</title>
-<link rel="stylesheet" href="app.css?v=202612271730">
+<link rel="stylesheet" href="app.css?v=202612271749">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font-family:"Pretendard",-apple-system,sans-serif;color:#191f28;-webkit-font-smoothing:antialiased}
@@ -247,7 +247,7 @@ const TOP='ATGCCA', PAIR={A:'T',T:'A',G:'C',C:'G'};
 let step=0, zipped=false; const Q=[
  {p:'위 줄 ATGCCA의 짝 줄은 무엇일까요?', o:['TACGGT','ATGCCA','GCATTG'], a:'TACGGT', r:'A는 T와, G는 C와만 짝을 지어요', pick:[]},
  {p:'서울대에서 뽑을 DNA는 어느 것일까요?', o:['큰 염색체 DNA','작은 고리 플라스미드'], a:'작은 고리 플라스미드', r:'실험 이름이 「Plasmid DNA와 제한효소」예요', pick:[]},
- {p:'실험에 대장균을 쓰는 가장 큰 까닭은?', o:['20분쯤마다 둘로 나뉘어 빨리 불어나서','사람 몸에 꼭 있어야 해서','크기가 커서 눈으로 보여서'], a:'20분쯤마다 둘로 나뉘어 빨리 불어나서', r:'하룻밤 키우면 수십억 마리가 돼요', pick:[]}];
+ {p:'실험에 대장균을 쓰는 가장 큰 이유는?', o:['20분쯤마다 둘로 나뉘어 빨리 불어나서','사람 몸에 꼭 있어야 해서','크기가 커서 눈으로 보여서'], a:'20분쯤마다 둘로 나뉘어 빨리 불어나서', r:'하룻밤 키우면 수십억 마리가 돼요', pick:[]}];
 const LOG={qs:Q};
 const $=s=>document.querySelector(s);
 const tiles=(qi,cls)=>`<div class="tiles" style="--n:${Q[qi].o.length}" id="q${qi}">${Q[qi].o.map((o,i)=>`<button class="tile ${cls[i]||''}" data-v="${o}">${o}</button>`).join('')}</div>`;
@@ -276,7 +276,7 @@ const S=[
   <ul class="pts"><li><b>염색체 DNA</b>는 대장균이 살아가는 데 필요한 정보를 거의 다 담은 큰 DNA예요. 글자가 460만 쌍쯤 돼요.</li><li><b>플라스미드</b>란 염색체와 따로 떠 있는 작은 <b>고리 모양 DNA</b>예요. 글자가 수천 쌍뿐이에요.</li></ul>
   ${tiles(1,['bl','or'])}`},
  {cta:null, html:()=>`<p class="eb">왜 대장균일까</p>
-  <h2><span class="q">Q.</span>실험에 대장균을 쓰는<br>가장 큰 까닭은?</h2>
+  <h2><span class="q">Q.</span>실험에 대장균을 쓰는<br>가장 큰 이유는?</h2>
   <p class="sub">서울대 첫날에 대장균을 배지에 키워요. 다음 날 그 대장균에서 DNA를 뽑아요.</p>
   <div class="band y gro"><p class="gt">한 마리에서 시작하면</p><div class="gr">${[['0분',1],['20분',2],['40분',4],['60분',8]].map(([t,n])=>`<div class="gc"><div class="gd">${'<i></i>'.repeat(n)}</div><b>${n}마리</b><span>${t}</span></div>`).join('<span class="ga">→</span>')}</div><p class="gt2">하룻밤(10시간쯤)이면 <b>수십억 마리</b></p></div>
   ${tiles(2,[])}`},
@@ -300,7 +300,7 @@ function sheet(ok,title,ex,more,btn,fn){
 }
 function close(){ $('#dim').classList.remove('on'); $('#bsh').classList.remove('on'); }
 $('#dim').onclick=close;
-const WRONG=[{ATGCCA:'위 줄을 그대로 옮긴 거예요. 짝 글자로 바꿔야 해요.',GCATTG:'A의 짝은 G가 아니라 T예요.'},{'큰 염색체 DNA':'큰 DNA는 대장균이 사는 데 필요해서 실험 재료로 뽑지 않아요.'},{'사람 몸에 꼭 있어야 해서':'장에 살긴 하지만, 실험에 쓰는 까닭은 아니에요.','크기가 커서 눈으로 보여서':'대장균은 현미경으로만 보일 만큼 작아요.'}];
+const WRONG=[{ATGCCA:'위 줄을 그대로 옮긴 거예요. 짝 글자로 바꿔야 해요.',GCATTG:'A의 짝은 G가 아니라 T예요.'},{'큰 염색체 DNA':'큰 DNA는 대장균이 사는 데 필요해서 실험 재료로 뽑지 않아요.'},{'사람 몸에 꼭 있어야 해서':'장에 살긴 하지만, 실험에 쓰는 이유는 아니에요.','크기가 커서 눈으로 보여서':'대장균은 현미경으로만 보일 만큼 작아요.'}];
 const RIGHT=[['맞아요!','A→T, T→A, G→C, C→G, C→G, A→T','짝 규칙만 알면 한 줄로 다른 줄을 알 수 있어요.'],['맞아요!','서울대에서는 작은 고리, 플라스미드를 뽑아요.','작고 따로 떠 있어서 큰 DNA와 나눠 뽑기 쉬워요.'],['맞아요!','대장균은 20분쯤마다 둘로 나뉘어요.','한 마리가 하룻밤이면 수십억 마리가 돼서, DNA를 넉넉히 얻을 수 있어요.']];
 function quiz(qi){ let done=false; $('#q'+qi).onclick=e=>{ const b=e.target.closest('.tile'); if(!b||done) return; const v=b.dataset.v; Q[qi].pick.push(v);
   if(v===Q[qi].a){ done=true; b.classList.add('pick'); if(qi===0) document.querySelector('.dr.q').innerHTML=[...TOP].map(c=>`<b>${PAIR[c]}</b>`).join('');
