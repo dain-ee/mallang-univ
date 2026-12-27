@@ -3259,7 +3259,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612272116" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612272123" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3291,7 +3291,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612272116${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612272123${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3503,7 +3503,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612272116', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612272123', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -11257,7 +11257,9 @@
   const clDoH = (d, t) => (d === t ? '오늘 수업' : '수업에서 할 것');
   const clEmpty = (d, t) => `<p class="tiny" style="margin:0">선생님이 ${d === t ? '오늘' : '이날'} 나갈 단원을 넣으면 나와요</p>`;
   const ygHas = (d, open) => open || rddCls(d).length > 0 || Object.values(ygPlan(d)).some((v) => Array.isArray(v));  // 윤건 수업 카드를 쓰는 날 (범위가 있거나 수업 중)
-  const lsnRow = (h, can) => { const x = lsRd(h), it = x && RDD_CFG[U.who] && RDM.has() && RDM.itemB(RDD_CFG[U.who].b, x.key, x.i); if (!it || it.id !== x.id || !can) return lsnRow0(h, can); const st = ((S.eng || {}).rd || {})[x.id] || {}, ok = hwDone(h) || cdOk('hw:' + h.id);
+  const lsnRow = (h, can) => { if (can && h.go && h.go.kind === 'core' && typeof coreU === 'function') { const u = coreU(h.go.unit), L = u && nxLast('core4:' + u.unit), ok = hwDone(h) || cdOk('cl:cr:' + (u || {}).unit);  // 12/27 수업에 더 넣은 천일문 핵심도 원래 줄 꼴로
+      if (u) return `<div class="li btnlike ${ok ? 'is-done' : ''}" data-coreopen="${+u.unit}"><div class="ico">${ic(ok ? 'ok' : 'eng')}</div><div class="body"><div class="t">천일문 핵심 Unit ${+u.unit} ${esc(u.title)}</div><div class="d">Ch.${esc(u.chN)} ${esc(u.chT)} · 개념 → 구조분석 → 판별 ${(u.qs || []).length}문제${L ? ` · ${L.ok} / ${L.n}` : ''}</div></div><span class="chev"></span></div>`; }
+    const x = lsRd(h), it = x && RDD_CFG[U.who] && RDM.has() && RDM.itemB(RDD_CFG[U.who].b, x.key, x.i); if (!it || it.id !== x.id || !can) return lsnRow0(h, can); const st = ((S.eng || {}).rd || {})[x.id] || {}, ok = hwDone(h) || cdOk('hw:' + h.id);
     return `<div class="li btnlike ${ok ? 'is-done' : ''}" data-rdcls="${x.key}" data-rdix="${x.i}"><div class="ico">${ic(ok ? 'ok' : 'books')}</div><div class="body"><div class="t">마더텅 고1 독해 · ${RDD_NM[x.key]} ${String(it.no).padStart(2, '0')}번</div><div class="d">단계 풀이 · ${esc(it.src || '')}${st.pick != null ? (st.pick === it.answer ? ' · 맞았어요' : ' · 틀렸어요') : ''}</div></div><span class="chev"></span></div>`; };
   const lsnRow0 = (h, can) => `<div class="li ${can ? 'btnlike' : 'is-lock'} ${hwDone(h) || cdOk('hw:' + h.id) ? 'is-done' : ''}" ${can ? `data-hwopen="${esc(h.id)}"` : 'aria-disabled="true"'}><div class="ico">${ic(hwDone(h) ? 'ok' : can ? tkIc({ icon: 'eng', t: String(h.title || '') }) : '1f512')}</div><div class="body"><div class="t">${LVJ ? lvStepTag(h) : ''}${esc(String(h.title || '').replace(/^[^\p{L}\p{N}]+\s/u, ''))}</div></div>${can ? '<span class="chev"></span>' : ''}</div>`;
   // ───────── 윤건 수업 시험 (11/3) ─────────
@@ -13006,7 +13008,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612272116'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612272123'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
