@@ -184,7 +184,6 @@ img.ic { width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
 .hero .dday div { padding: 12px; background: var(--fill2); border-radius: 14px; }
 .hero .dday b { display: block; font-size: 18px; font-weight: 700; }
 .hero .dday span { font-size: 12px; color: var(--t3); }
-.hero-band { position: absolute; inset: 0 0 auto 0; height: 6px; }
 
 /* 링 게이지 */
 .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1551,7 +1550,6 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .pet-anchor { position: relative; height: 0; margin-bottom: -12px; }
 @media (min-width: 900px) { .pet-anchor { margin-bottom: -16px; } }
 @media (max-width: 520px) { .pet-anchor.has-perch { margin-top: 76px; } }
-.has-perch.hero .hero-band { border-radius: var(--r-card) var(--r-card) 0 0; height: var(--r-card); clip-path: inset(0 0 calc(100% - 6px) 0); pointer-events: none; }  /* 11/8 띠 모서리가 카드 둥근 모서리보다 삐져나와 보였어요 → 카드 모서리 높이만큼 그리고 위 6px만 남겨요 */
 .pet-perch { position: absolute; right: 28px; top: 0; width: 120px; height: 120px; transform: translateY(-78%); padding: 0; border: 0; background: none; z-index: 3; animation: perch-in .7s cubic-bezier(.2, 1.12, .35, 1) both; }
 .pet-perch img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .pet-perch .pet-say { position: absolute; right: 88%; top: 8%; width: max-content; max-width: 220px; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--card); color: var(--t1); font-size: 13px; font-weight: 600; box-shadow: var(--shadow-pop); text-align: left; }
@@ -2546,7 +2544,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :root[data-theme="dark"] .fire-news { background: linear-gradient(135deg, #3b2412, #3b1717); } :root[data-theme="dark"] .fire-news .fn-t { color: #f8f9fa; }
 
 /* 다음 수업 카드 윗줄도 테마 색 (10/27 시나모롤인데 분홍이었어요) */
-:root:not([data-skin="ghost"]) .ls-hero .hero-band { background: var(--blue) !important; }
 .pet-perch .pet-say.side { width: max-content; }
 .pet-perch[data-skin="ghost"] { width: 92px; height: 92px; transform: translateY(-96%); }
 .fire-lite .hot-ic svg { transform-origin: 50% 90%; animation: fl-flick 1.6s ease-in-out infinite; }
@@ -2765,7 +2762,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :root[data-skin="teacher"] .top { background: var(--card); border-bottom: 1px solid var(--line); }  /* 검은 줄은 «별론데» → 연한 선 */
 :root[data-skin="teacher"] .tabs:not(.tabbar) > button.on { background: var(--t1); color: var(--card); }
 :root[data-skin="teacher"] .tabs:not(.tabbar) .seg-ind { background: var(--t1); }  /* 움직이는 알약도 검정 */
-:root[data-skin="teacher"] .hero-band { background: var(--t1) !important; }  /* 대학 색 띠(인라인) 대신 검정 */
 :root[data-skin="teacher"] .grow-st, :root[data-skin="teacher"] .grow-st * { color: var(--red); }
 :root[data-skin="teacher"] .nt-card .btn img.ic { filter: grayscale(1) brightness(.2); }
 :root[data-skin="teacher"] .pet-perch .pet-say { background: #111; color: #fff; border: 0; box-shadow: none; }
@@ -8105,7 +8101,7 @@ button.mwt-i.t { cursor: pointer; } .mwt-i.t b { padding-right: 34px; overflow-w
 .ink-bar .dot { flex-basis: 32px; width: 32px; min-width: 26px; } .ink-bar .dot span { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: box-shadow .15s; } .ink-bar .dot.on { background: none; } .ink-bar .dot.on span { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px #3182f6; } .ink-bar .dot[hidden] { display: none; } .ink-bar .th span { width: 22px; border-radius: 9px; background: currentColor; }
 .ink-bar { transition: background-color .2s; } .ink-bar.off { background: #e5e8eb !important; border-radius: 14px; box-shadow: none !important; } .ink-bar.off svg { opacity: .45; } .ink-bar.off > :not([data-it]) { display: none; } .ink-bar.off::after { content: '필기 꺼짐'; padding: 0 16px 0 6px; font: 600 15px/1 Pretendard, -apple-system, sans-serif; color: #6b7684; white-space: nowrap; }
 .ink-show { display: block; width: 100%; min-height: 44px; margin: 12px 0 0; border: 0; border-radius: 12px; background: #f2f4f6; color: #4e5968; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.rdsheet > .ink-hd { position: sticky; top: -22px; z-index: 4; background: var(--card, #fff); margin: -22px -4px 10px; padding: 18px 4px 6px; } .rdsheet .ink-hd .rdsrc { margin: 0; } .rdsheet .ink-top { display: flex; margin: 4px -8px 0; } .rdsheet .ink-top:empty { display: none; }
+.rdsheet > .ink-hd { position: sticky; top: -22px; z-index: 4; background: var(--card, #fff); margin: -22px -4px 10px; padding: 18px 4px 6px; } .rdsheet .ink-hd .rdsrc { margin: 0; } .rdsheet .ink-top { display: flex; margin: 4px -8px 0; } .rdsheet .ink-top:has(.off) { margin-left: 0; } .rdsheet .ink-top:empty { display: none; }
 .mkp-tmr .ink-bar { background: #fff; border-radius: 14px; padding: 0 6px; } .ink-stick { position: sticky; top: 72px; z-index: 5; display: flex; justify-content: center; margin: 0 0 12px; } .ink-stick:empty { display: none; } .ink-stick .ink-bar { background: #fff; border-radius: 14px; padding: 0 6px; box-shadow: 0 2px 12px rgba(0,27,55,.1); }
 [data-ink] > .q-no { flex-wrap: wrap; } [data-ink] > .q-no:has(.ink-bar) { display: flex; align-items: center; gap: 8px; } [data-ink] > .q-no .ink-bar { margin: -8px -8px -8px auto; }
 @media (max-width: 1023px) { .mkp .xp-cols { column-count: 1; column-rule: 0; } }
@@ -8465,3 +8461,9 @@ body:has(.rdsx-card .sxq) .svf-fab, body:has(.rdsx-card .sxq) .svf-pane, body:ha
 /* 12/27 관계대명사절은 괄호 한 덩어리 */
 .sx-r.sx-rel { border-bottom: 0; color: #4e5968; } .sx-rel > .sx-l { background: #6b7684; } .sx-rel > .sx-p { font-size: 1.15em; color: #4e5968; }
 .sx-rel > .sx-l { padding: 2px 5px; }
+
+/* 12/27 모의고사에서 틀린 지문: 구조 문제가 있는 문장 밑줄 · 시험 문제 접어 두기 */
+.rdsx-sn.qz { text-decoration: underline; text-decoration-color: #90c2ff; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.mkq > div { display: grid; gap: 12px; } .mkq .mkq-q { color: #191f28; } .mkq p { margin: 0; } .mkq .mkq-p { white-space: pre-line; } .mkq .mkq-g { padding: 12px 16px; border: 1px solid #d1d6db; border-radius: 12px; background: #fff; }
+.mkq img { width: 100%; max-width: 480px; height: auto; border-radius: 8px; } .mkq ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; } .mkq li { display: flex; gap: 8px; align-items: baseline; }
+.mkq-a, .mkq-m { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; } .mkq-a { background: #e8f3ff; color: #1b64da; } .mkq-m { background: #e5e8eb; color: #4e5968; }
