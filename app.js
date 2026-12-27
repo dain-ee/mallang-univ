@@ -1570,10 +1570,12 @@
   // 오늘 풀 워크북: 배운 것 중 아직 안 푼 앞의 두 묶음까지만 (한꺼번에 쏟지 않아요) + 오늘 끝낸 것
   // 12/27 풀기로 한 날: 강의를 들은 뒤 그 과목 하는 날마다 두 묶음씩. 그날이 지나야 밀린 것이에요 (쉬는 날 들은 강의가 다음 날 바로 밀림이 되지 않게)
   const wbDue = (() => { let key = '', P = {}; return () => { const t = today(), k = t + JSON.stringify(S.mgd || 0) + JSON.stringify(S.mega || 0).length; if (k === key) return P; key = k; P = {};
-    for (const c of MG) { let W = (c.wb || []).filter((w) => w.after != null && wbOpenOk(c, w)).map((w) => ({ w, h: mgDay(c, mgL(c, w.after)) })).filter((x) => x.h); if (!W.length) continue; const h0 = W.map((x) => x.h).sort()[0];
-      for (let d = h0 > '2026-12-24' ? h0 : '2026-12-24', i = 0; d < t && W.length && i < 400; d = addD(d, 1), i++) { if (!mgOk(c, d)) continue; const X = W.filter((x) => x.h <= d).slice(0, c.wbn || 2); X.forEach((x) => { P[c.id + ':' + x.w.id] = d; }); W = W.filter((x) => !X.includes(x)); } } return P; }; })();
-  const wbLate = (c, w) => { if (wbR(c, w).fin || w.after == null || !wbDue()[c.id + ':' + w.id]) return false; if (!mgOk(c, today())) return true; /* 그 과목 하는 날: 앞의 두 묶음은 오늘 몫, 나머지가 밀린 것 */ const O = c.wb.filter((x) => wbOpenOk(c, x)); return O.filter((x) => !wbR(c, x).fin).indexOf(w) >= Math.max(0, (c.wbn || 2) - O.filter((x) => wbDay(c, x) === today()).length); };  // 12/27 그 과목 쉬는 요일(일요일 포함)에도: 강의는 들었는데 안 푼 워크북
-  const wbToday = () => { const A = wbAll().filter(({ c, w }) => wbOpenOk(c, w) && (mgOk(c, today()) || wbR(c, w).st || wbLate(c, w))), dn = A.filter(({ c, w }) => wbDay(c, w) === today()); return MG.flatMap((c) => { const d = dn.filter((x) => x.c === c); return [...d, ...A.filter((x) => x.c === c && !wbR(c, x.w).fin).filter((x, i) => i < Math.max(0, (c.wbn || 2) - d.length) || wbLate(c, x.w))]; }); };
+    // 12/27 정윤 «이거 자꾸 늘어나 은근슬쩍»: 날마다 화면에 실제로 떴던 묶음을 처음부터 따라가요. 그날 뜬 것(남은 것 먼저, 모자라면 새것으로 하루 몫까지)만 그날 몫이고, 안 뜬 묶음은 밀림이 되지 않아요
+    for (const c of MG) { const W = (c.wb || []).filter((w) => w.after != null && wbOpenOk(c, w)).map((w) => ({ i: c.id + ':' + w.id, h: mgDay(c, mgL(c, w.after)), f: wbDay(c, w) })).filter((x) => x.h); if (!W.length) continue; const h0 = W.map((x) => x.h).sort()[0];
+      for (let d = h0 > '2026-12-24' ? h0 : '2026-12-24', n = 0; d < t && n < 400; d = addD(d, 1), n++) { if (!mgOk(c, d)) continue; const U = W.filter((x) => x.h <= d && !(x.f && x.f < d)), X = U.filter((x) => P[x.i] || x.f === d); for (const x of U) { if (X.length >= (c.wbn || 2)) break; if (!X.includes(x)) X.push(x); } X.forEach((x) => { if (!P[x.i]) P[x.i] = d; }); } } return P; }; })();
+  const wbLate = (c, w) => !wbR(c, w).fin && !!wbDue()[c.id + ':' + w.id];
+  // 오늘 목록: 오늘 끝낸 것 + 밀린 것 + 남는 자리만큼 새것. 하나를 끝내도 다른 줄이 새로 생기지 않아요
+  const wbToday = () => { const A = wbAll().filter(({ c, w }) => wbOpenOk(c, w) && (mgOk(c, today()) || wbR(c, w).st || wbLate(c, w))); return MG.flatMap((c) => { const M = A.filter((x) => x.c === c), d = M.filter((x) => wbDay(c, x.w) === today()), u = M.filter((x) => !wbR(c, x.w).fin), L = u.filter((x) => wbLate(c, x.w)), N = u.filter((x) => !L.includes(x)).slice(0, Math.max(0, (c.wbn || 2) - d.length - L.length)); return [...d, ...u.filter((x) => L.includes(x) || N.includes(x))]; }); };
   // 앞으로 풀 날: 강의 듣는 날에 맞춰 하루 두 묶음까지. 마지막 묶음까지 다 들어가요 (12/23 «결국 워크북을 다 풀긴 풀어야 한다»)
   const wbPlan = (() => { let key = '', P = {}; return () => { const t = today(), k = t + JSON.stringify(S.mega || 0).length + '_' + JSON.stringify(S.mgd || 0); if (k === key) return P; key = k; P = {};
     for (const c of MG) { if (!(c.wb || []).length) continue; const got = new Set(c.lec.filter((l) => mgDone(c, l)).map((l) => l.no)), T = new Set(wbToday().map((x) => x.w.id)); let L = c.wb.filter((w) => !wbR(c, w).fin && !T.has(w.id)); [...mgLag(c), ...mgToday(c)].forEach((l) => got.add(l.no));
@@ -3254,7 +3256,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271820" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612272025" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3286,7 +3288,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271820${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612272025${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3498,7 +3500,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271820', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612272025', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -12999,7 +13001,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271820'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612272025'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
