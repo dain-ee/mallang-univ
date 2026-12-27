@@ -3241,7 +3241,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271323" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612271503" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3273,7 +3273,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271323${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612271503${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3485,7 +3485,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612271323', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612271503', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -5961,14 +5961,21 @@
     [/^(?!.*(리딩|리스닝)).*(워드마스터|단어)/, [['단어 외우기', '뜻을 가리고 떠올려 봐요'], ['단어 시험', '맞는 뜻을 골라요'], ['틀린 단어 다시', '맞힐 때까지 다시 나와요']], '외운 다음에 시험을 봐요.'],
   ];
   let covGo = null;
+  // 12/27 «이거 모야 미친 거 아냐» 제목이 통째로 큰 글씨에 들어가 여섯 줄이 되던 것 → 큰 글씨는 짧게, 나머지는 작은 글씨로
+  const covCut = (t, sj) => {
+    let m = t.match(/^(꼭 읽기|오늘의 기사): (.+)$/); if (m) return m[1] === '꼭 읽기' ? [t, '요즘 대이슈', m[2], '꼭 읽기'] : [t, '오늘의 기사', m[2], sj];
+    if (t.length <= 14) return null;
+    m = t.match(/^(마더텅(?: 고\d 독해)?) (.+)$/) || t.match(/^(.{2,14}?)(?:: | · )(.+)$/); if (m) return [t, m[1], m[2], sj];
+    const W = t.split(' '); let a = W.shift(); while (W.length && (a + ' ' + W[0]).length <= 10) a += ' ' + W.shift(); return W.length && a.length <= 14 ? [t, a, W.join(' '), sj] : null;
+  };
   // ───────── 지문 필기 (12/23 «그 애들 영어독해에도 해야지» · «필기는 조은거같아») ─────────
   //   펜은 지문에 바로 쓰고, 손가락은 화면을 넘기고, 보기는 누르기만 해요. 켜고 끄는 모드는 없어요. 마우스는 도구를 누른 뒤에만 써요(평소엔 글자 고르기).
   //   지문은 늘 같은 폭으로 줄을 바꾸고 통째로 크기만 맞춰서 아이패드를 돌려도 필기 자리가 안 어긋나요. 매3영(m3.html)도 같은 코드예요
   function inkKit(H) {
-    const COL = { pen: [['#191f28', '검정'], ['#f04452', '빨강'], ['#3182f6', '파랑']], hl: [['#ffe680', '노랑'], ['#b9efc9', '초록'], ['#ffc9dc', '분홍']] };
-    const WID = { pen: [1.5, 2.2, 3.4], hl: [11, 17, 24], er: [6, 11, 20] }, WN = ['얇게', '보통', '굵게'], TN = { pen: '펜', hl: '형광펜', er: '지우개' }, TAP = 'button,a,input,textarea,[data-tk],[data-v],[data-rdslot],mark';
-    const LS = 'mu:inkset', set = Object.assign({ tool: 'pen', c: { pen: 0, hl: 0 }, w: { pen: 1, hl: 1, er: 1 } }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })());
-    const IC = { pen: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.500z"/><path d="M14.500 6l3.500 3.500"/>', hl: '<path d="M9 14l-2 2v3h4l2-2"/><path d="M9 14l8-9 3 3-9 8z"/><path d="M4 21.500h16"/>', er: '<path d="M8.500 19L4 14.500a1.500 1.500 0 010-2.100L12.400 4a1.500 1.500 0 012.100 0L20 9.500a1.500 1.500 0 010 2.100L12.600 19z"/><path d="M8.500 8l7.500 7.500M8.500 19H20"/>', undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 010 11h-3"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5.500 5.500 0 000 11h3"/>' };
+    const COL = { pen: [['#191f28', '검정'], ['#f04452', '빨강'], ['#3182f6', '파랑']], pc: [['#3f444c', '검정'], ['#dc4a55', '빨강'], ['#3f7fd6', '파랑']], hl: [['#ffe680', '노랑'], ['#b9efc9', '초록'], ['#ffc9dc', '분홍']] };
+    const WID = { pen: [1.5, 2.2, 3.4], pc: [1.8, 2.8, 4.8], hl: [11, 17, 24], er: [6, 11, 20] }, WN = ['얇게', '보통', '굵게'], TN = { pen: '펜', pc: '연필', hl: '형광펜', er: '지우개' }, TAP = 'button,a,input,textarea,[data-tk],[data-v],[data-rdslot],mark';
+    const LS = 'mu:inkset', set = Object.assign({ tool: 'pen', c: { pen: 0, hl: 0 }, w: { pen: 1, hl: 1, er: 1 } }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })()); set.c = { pen: 0, pc: 0, hl: 0, ...set.c }; set.w = { pen: 1, pc: 1, hl: 1, er: 1, ...set.w };
+    const IC = { pen: '<path d="M12.500 19.500l7-7 2 2-7 7z"/><path d="M18.500 13.500L17 6.500 3 3l3.500 14 7 1.500z"/><path d="M3 3l6.800 6.800"/><circle cx="11" cy="11" r="1.700"/>', pc: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.500z"/><path d="M14.500 6l3.500 3.500M5 15.500l3 3"/>', hl: '<path d="M9 14l-2 2v3h4l2-2"/><path d="M9 14l8-9 3 3-9 8z"/><path d="M4 21.500h16"/>', er: '<path d="M8.500 19L4 14.500a1.500 1.500 0 010-2.100L12.400 4a1.500 1.500 0 012.100 0L20 9.500a1.500 1.500 0 010 2.100L12.600 19z"/><path d="M8.500 8l7.500 7.500M8.500 19H20"/>', undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 010 11h-3"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5.500 5.500 0 000 11h3"/>' };
     const svg = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
     const mouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches; 
     // 켜짐·꺼짐은 하나예요. 켜진 도구를 한 번 더 누르면 꺼지고, 꺼지면 바가 회색이 돼요 (12/23 «활성화가 되었는지 안 되었는지 헷갈려서»). 마우스는 꺼진 채로 시작해요
@@ -5976,32 +5983,52 @@
     // 저장 글자: 획마다 「도구·색·굵기 + 점(앞 점과의 차이, 1/4칸)」 을 한두 글자씩. 그대로 적는 것의 1/6쯤이에요
     const AB = Array.from({ length: 92 }, (_, i) => String.fromCharCode(35 + i)).filter((c) => c !== '\\'), AI = new Map(AB.map((c, i) => [c, i])), N = AB.length;
     const eN = (v) => { const z = v < 0 ? -2 * v - 1 : 2 * v; if (z < 70) return AB[z]; const y = z - 70; if (y < 20 * N) return AB[70 + Math.floor(y / N)] + AB[y % N]; const x = Math.min(y - 20 * N, N * N * N - 1); return AB[90] + AB[Math.floor(x / N / N)] + AB[Math.floor(x / N) % N] + AB[x % N]; };
-    const enc = (L) => { let px = 0, py = 0; return L.map((s) => { let o = 'pher'[s.t === 'hl' ? 1 : 0] + Math.max(0, COL[s.t].findIndex((c) => c[0] === s.c)) + Math.max(0, WID[s.t].indexOf(s.w)), pr = 0; for (const q of s.p) { const x = Math.round(q[0] * 4), y = Math.round(q[1] * 4); o += eN(x - px) + eN(y - py); px = x; py = y; if (s.t === 'pen') { const r = Math.round(q[2] * 20); o += eN(r - pr); pr = r; } } return o; }).join(' '); };
-    const dec = (T) => { const L = []; let px = 0, py = 0; if (!T || typeof T !== 'string') return L; for (const w of T.split(' ')) { const t = w[0] === 'h' ? 'hl' : 'pen', s = { t, c: (COL[t][+w[1]] || COL[t][0])[0], w: WID[t][+w[2]] || WID[t][1], p: [] }; let i = 3, pr = 0; const rd = () => { const a = AI.get(w[i++]); let z = a; if (a >= 70 && a < 90) z = 70 + (a - 70) * N + AI.get(w[i++]); else if (a === 90) { const b = AI.get(w[i++]), c = AI.get(w[i++]); z = 70 + 20 * N + (b * N + c) * N + AI.get(w[i++]); } return z % 2 ? -(z + 1) / 2 : z / 2; }; while (i < w.length) { px += rd(); py += rd(); if (t === 'pen') pr += rd(); s.p.push([px / 4, py / 4, t === 'pen' ? pr / 20 : 0.5]); } if (s.p.length && s.p.every((q) => q.every(Number.isFinite))) L.push(s); } return L; };
+    const enc = (L) => { let px = 0, py = 0; return L.map((s) => { let o = (s.t === 'hl' ? 'h' : s.t === 'pc' ? 'e' : 'p') + Math.max(0, COL[s.t].findIndex((c) => c[0] === s.c)) + Math.max(0, WID[s.t].indexOf(s.w)), pr = 0; for (const q of s.p) { const x = Math.round(q[0] * 4), y = Math.round(q[1] * 4); o += eN(x - px) + eN(y - py); px = x; py = y; if (s.t !== 'hl') { const r = Math.round(q[2] * 20); o += eN(r - pr); pr = r; } } return o; }).join(' '); };
+    const dec = (T) => { const L = []; let px = 0, py = 0; if (!T || typeof T !== 'string') return L; for (const w of T.split(' ')) { const t = w[0] === 'h' ? 'hl' : w[0] === 'e' ? 'pc' : 'pen', s = { t, c: (COL[t][+w[1]] || COL[t][0])[0], w: WID[t][+w[2]] || WID[t][1], p: [] }; let i = 3, pr = 0; const rd = () => { const a = AI.get(w[i++]); let z = a; if (a >= 70 && a < 90) z = 70 + (a - 70) * N + AI.get(w[i++]); else if (a === 90) { const b = AI.get(w[i++]), c = AI.get(w[i++]); z = 70 + 20 * N + (b * N + c) * N + AI.get(w[i++]); } return z % 2 ? -(z + 1) / 2 : z / 2; }; while (i < w.length) { px += rd(); py += rd(); if (t !== 'hl') pr += rd(); s.p.push([px / 4, py / 4, t !== 'hl' ? pr / 20 : 0.5]); } if (s.p.length && s.p.every((q) => q.every(Number.isFinite))) L.push(s); } return L; };
     // 촘촘한 점은 솎아요 (꺾이는 곳은 남겨요)
     const thin = (P) => { const O = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const a = O[O.length - 1], b = P[i], c = P[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]))); if (d > 2.4 || (d > 1 && v > 0.45)) O.push(b); } if (P.length > 1) O.push(P[P.length - 1]); return O; };
     const mem = {}, undo = {}, redo = {}, tops = {}, show = {}; let act = null, live = null, LW = null, F = [], LV = null;
     const get = (id) => { const raw = H.get(id) || ''; const m = mem[id]; if (m && m.raw === raw) return m.L; return (mem[id] = { raw, L: dec(raw) }).L; };
-    const put = (id, L) => { const raw = enc(L); mem[id] = { raw, L }; H.put(id, raw); setTimeout(() => { if (!live) F.filter((M) => M.lo && M.id === id).forEach(fit); }, 0); };
+    const put = (id, L) => { const raw = enc(L); mem[id] = { raw, L }; H.put(id, raw); setTimeout(() => { if (!live) F.filter((M) => (M.lo || M.area) && M.id === id).forEach(fit); }, 0); };
     const wOf = (s, p) => s.w * (s.t === 'hl' ? 1 : 0.5 + p), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     function quad(g, s, a, c, b) { const n = Math.max(1, Math.ceil((Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(b[0] - c[0], b[1] - c[1])) / 1.6)); let x = a[0], y = a[1]; for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t, X = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], Y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]; g.lineWidth = wOf(s, a[2] + (b[2] - a[2]) * t); g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); x = X; y = Y; } }
     const ready = (g, s) => { g.strokeStyle = g.fillStyle = s.c; g.lineCap = g.lineJoin = 'round'; };
     const seg = (g, s, i) => { const P = s.p; quad(g, s, i === 1 ? P[0] : mid(P[i - 1], P[i]), P[i], mid(P[i], P[i + 1])); };
     const last = (g, s) => { const P = s.p, n = P.length; if (n < 2) { g.beginPath(); g.arc(P[0][0], P[0][1], wOf(s, P[0][2]) / 2, 0, 7); g.fill(); return; } const a = n === 2 ? P[0] : mid(P[n - 2], P[n - 1]); quad(g, s, a, mid(a, P[n - 1]), P[n - 1]); };
-    function stroke(g, s) { const P = s.p, n = P.length; if (!n) return; ready(g, s); if (s.t === 'hl') { g.lineWidth = s.w; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < n - 1; i++) { const m = mid(P[i], P[i + 1]); g.quadraticCurveTo(P[i][0], P[i][1], m[0], m[1]); } g.lineTo(P[n - 1][0] + (n === 1 ? 0.1 : 0), P[n - 1][1]); g.stroke(); return; } for (let i = 1; i < n - 1; i++) seg(g, s, i); last(g, s); }
-    const OX = 14;   // 글줄 양옆 여백에도 써져요 (맨 앞 낱말에 동그라미를 치면 왼쪽이 잘렸어요)
-    const size = (M, c) => { c.width = Math.round((M.W + OX * 2) * M.k); c.height = Math.round(M.H * M.k); c.style.width = (M.W + OX * 2) * M.s + 'px'; c.style.height = M.H * M.s + 'px'; c.style.left = -OX * M.s + 'px'; c.getContext('2d').setTransform(M.k, 0, 0, M.k, OX * M.k, 0); };
-    const clear = (M, c) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(M.k, 0, 0, M.k, OX * M.k, 0); return g; };
-    const mk = (cls) => { const c = document.createElement('canvas'); c.className = cls; return c; };
-    const lay = (M, t) => { if (!M[t]) { M[t] = mk(t === 'hl' ? 'b' : ''); size(M, M[t]); M.inn.after(M[t]); } return M[t]; };   // 쓴 게 있는 층만 만들어요 (모의고사는 지문이 열둘)
-    function draw(M) { const L = get(M.id); for (const t of ['hl', 'pen']) { const A = L.filter((s) => s.t === t); if (!A.length && !M[t]) continue; const g = clear(M, lay(M, t)); for (const s of A) stroke(g, s); } M.raw = H.get(M.id) || ''; btns(); }
-    // 세로 화면은 답 칸이 문제 밑에 있어서 여백을 줄여요. 쓰면 쓴 만큼 종이가 늘어나요 (이미 쓴 글씨는 안 잘려요)
-    const padOf = (M) => { if (!M.lo || !matchMedia('(max-width: 900px)').matches) return M.pad; let y = 0; for (const s of get(M.id)) for (const p of s.p) if (p[1] > y) y = p[1]; return Math.max(M.lo, y ? y - M.inn.offsetHeight + M.lo : 0); };
-    function fit(M) {
-      if (!M.w.isConnected) return; const av = M.w.clientWidth; if (!av) return; const s = Math.min(M.cap, av / M.W), h = Math.max(M.inn.offsetHeight + padOf(M), M.fill ? (M.fill.clientHeight - 130) / s : 0); if (Math.abs(s - (M.s || 0)) < 0.001 && Math.abs(h - (M.H || 0)) < 1) return;
-      M.s = s; M.H = h; M.k = Math.min(s * Math.min(3, devicePixelRatio || 1), Math.sqrt(9e6 / (M.W * h))); M.inn.style.transform = `scale(${s})`; M.w.style.height = h * s + 'px'; for (const t of ['hl', 'pen']) if (M[t]) size(M, M[t]); draw(M);
+    // 연필: 종이 결이 비치는 무늬로 칠해요. 옅은 겉선 위에 진한 심을 얹고, 꾹 누르면 심이 굵고 진해져요. 획마다 한 번에 칠해서 겹친 마디가 까매지지 않아요
+    const GR = {}; function grain(c, d) {
+      const key = c + d; if (GR[key]) return GR[key]; const n = 256, x = document.createElement('canvas'); x.width = x.height = n; const g = x.getContext('2d'), I = g.createImageData(n, n), V = new Float32Array(n * n); let z = 20251227; const rnd = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); for (let i = 0; i < V.length; i++) V[i] = rnd();
+      const at = (x, y) => V[((y + n) % n) * n + ((x + n) % n)], rgb = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+      for (let y = 0; y < n; y++) for (let q = 0; q < n; q++) { const v = at(q, y) * 0.46 + (at(q - 1, y) + at(q + 1, y) + at(q, y - 1) + at(q, y + 1)) * 0.135, o = (y * n + q) * 4, a = Math.max(0, Math.min(1, (d - v) * 3 + 0.5)); I.data[o] = rgb[0]; I.data[o + 1] = rgb[1]; I.data[o + 2] = rgb[2]; I.data[o + 3] = Math.round(a * 255); }
+      g.putImageData(I, 0, 0); return (GR[key] = x);
     }
-    const barHtml = () => ['pen', 'hl', 'er'].map((t) => `<button type="button" data-it="${t}" aria-label="${TN[t]}" title="${TN[t]}">${svg(t)}</button>`).join('') + '<i></i>' + [0, 1, 2].map((k) => `<button type="button" class="dot" data-ic="${k}"><span></span></button>`).join('') + `<button type="button" class="th" data-iw><span></span></button><i></i><button type="button" data-iu aria-label="되돌리기" title="되돌리기">${svg('undo')}</button><button type="button" data-ir aria-label="다시 하기" title="다시 하기">${svg('redo')}</button>`;
+    const tube = (g, Q) => { g.beginPath(); for (let i = 0; i < Q.length; i++) { const [x, y, r] = Q[i]; g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); if (!i) continue; const [u, v, w] = Q[i - 1], L = Math.hypot(x - u, y - v); if (!L) continue; const a = -(y - v) / L, b = (x - u) / L; g.moveTo(u - a * w, v - b * w); g.lineTo(x - a * r, y - b * r); g.lineTo(x + a * r, y + b * r); g.lineTo(u + a * w, v + b * w); g.closePath(); } g.fill(); };
+    function pencil(g, s) {
+      const P = s.p, S = [P[0]]; for (let i = 1; i < P.length; i++) { const e = i === P.length - 1, a = S[S.length - 1], c = P[i], b = e ? c : mid(P[i], P[i + 1]), n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.4)); for (let k = 1; k <= n; k++) { const t = k / n, u = 1 - t; S.push([0, 1, 2].map((j) => u * u * a[j] + 2 * u * t * c[j] + t * t * b[j])); } }
+      const pr = P.reduce((x, q) => x + q[2], 0) / P.length, al = g.globalAlpha, pat = (d) => { const p = g.createPattern(grain(s.c, d), 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(0.36)); return p; };
+      g.fillStyle = pat(0.46); g.globalAlpha = 0.45 + 0.3 * pr; tube(g, S.map((q) => [q[0], q[1], (s.w * (0.7 + 0.7 * q[2])) / 2])); g.fillStyle = pat(0.68); g.globalAlpha = 0.62 + 0.38 * pr; tube(g, S.map((q) => [q[0], q[1], (s.w * (0.4 + 0.75 * q[2])) / 2])); g.globalAlpha = al;
+    }
+    function stroke(g, s) { const P = s.p, n = P.length; if (!n) return; if (s.t === 'pc') return pencil(g, s); ready(g, s); if (s.t === 'hl') { g.lineWidth = s.w; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < n - 1; i++) { const m = mid(P[i], P[i + 1]); g.quadraticCurveTo(P[i][0], P[i][1], m[0], m[1]); } g.lineTo(P[n - 1][0] + (n === 1 ? 0.1 : 0), P[n - 1][1]); g.stroke(); return; } for (let i = 1; i < n - 1; i++) seg(g, s, i); last(g, s); }
+    const size = (M, c) => { c.width = Math.round((M.W + M.x0 + M.x1) * M.k); c.height = Math.round((M.H + M.y0 + M.y1) * M.k); c.style.width = (M.W + M.x0 + M.x1) * M.s + 'px'; c.style.height = (M.H + M.y0 + M.y1) * M.s + 'px'; c.style.left = -M.x0 * M.s + 'px'; c.style.top = -M.y0 * M.s + 'px'; c.getContext('2d').setTransform(M.k, 0, 0, M.k, M.x0 * M.k, M.y0 * M.k); };
+    const clear = (M, c) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(M.k, 0, 0, M.k, M.x0 * M.k, M.y0 * M.k); return g; };
+    const mk = (cls) => { const c = document.createElement('canvas'); c.className = cls; return c; };
+    const lay = (M, t) => { if (t === 'pc') t = 'pen'; if (!M[t]) { M[t] = mk(t === 'hl' ? 'b' : ''); size(M, M[t]); M.inn.after(M[t]); } return M[t]; };   // 쓴 게 있는 층만 만들어요 (모의고사는 지문이 열둘)
+    function draw(M) { const L = get(M.id); for (const t of ['hl', 'pen']) { const A = L.filter((s) => (s.t === 'hl') === (t === 'hl')); if (!A.length && !M[t]) continue; const g = clear(M, lay(M, t)); for (const s of A) stroke(g, s); } M.raw = H.get(M.id) || ''; btns(); }
+    // 세로 화면은 답 칸이 문제 밑에 있어서 여백을 줄여요. 쓰면 쓴 만큼 종이가 늘어나요 (이미 쓴 글씨는 안 잘려요)
+    const reach = (M) => { let x = 0, X = M.W, y = 0; for (const s of get(M.id)) for (const p of s.p) { if (p[0] < x) x = p[0]; if (p[0] > X) X = p[0]; if (p[1] > y) y = p[1]; } return { x, X, y }; };
+    const slim = () => matchMedia('(max-width: 900px)').matches;
+    const padOf = (M, y) => { if (!M.lo) return M.pad; const n = slim(), k = n ? M.lo : M.pad; return Math.max(k, y ? y - M.inn.offsetHeight + (n ? M.lo : 180) : 0); };
+    // 지문 칸 전체가 종이예요 (12/27 «왼쪽 구역은 그냥 다 필기 가능한 구역으로»). area 는 글줄 상자 밖으로 남은 자리(px)를 알려 줘요
+    const edge = (M) => { if (M.area) return M.area(M.w); const c = getComputedStyle(M.el); return { l: Math.max(14, parseFloat(c.paddingLeft)), r: Math.max(14, parseFloat(c.paddingRight)), t: 0, b: parseFloat(c.paddingBottom) || 0 }; };
+    function fit(M) {
+      if (!M.w.isConnected) return; const cs = getComputedStyle(M.el), av = M.el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (!(av > 0)) return; const w = M.w, q = reach(M); let s = Math.min(M.cap, av / M.W), e = edge(M), ml = 0;
+      const el = e.l + (parseFloat(w.style.marginLeft) || 0) * (M.area ? -1 : 0);
+      if (M.area && (-q.x * s > el + 2 || q.X * s > av + e.r + 2)) { s = Math.min(s, (el + av + e.r - 24) / (q.X - q.x)); ml = Math.max(0, -q.x * s - el + 12); }   // 다른 기기에서 넓게 쓴 글씨는 통째로 줄여서 다 보여요
+      const h = Math.max(M.inn.offsetHeight + padOf(M, q.y), M.fill ? (typeof M.fill === 'function' ? M.fill(w) : M.fill.clientHeight - 130) / s : 0);
+      w.style.marginLeft = ml ? ml + 'px' : ''; w.style.height = h * s + 'px'; e = edge(M); const x0 = e.l / s, x1 = (e.r + w.clientWidth - M.W * s) / s, y0 = e.t / s, y1 = e.b / s, sig = [s, h, x0, x1, y0, y1].map((v) => v.toFixed(2)).join(); if (sig === M.sig) return; M.sig = sig;
+      Object.assign(M, { s, H: h, x0, x1, y0, y1 }); M.k = Math.min(s * Math.min(3, devicePixelRatio || 1), Math.sqrt(9e6 / ((M.W + x0 + x1) * (h + y0 + y1)))); M.inn.style.transform = `scale(${s})`; w.style.setProperty('--ie', `${-e.t}px ${-e.r}px ${-e.b}px ${-e.l}px`); for (const t of ['hl', 'pen']) if (M[t]) size(M, M[t]); draw(M);
+    }
+    const barHtml = () => ['pen', 'pc', 'hl', 'er'].map((t) => `<button type="button" data-it="${t}" aria-label="${TN[t]}" title="${TN[t]}">${svg(t)}</button>`).join('') + '<i></i>' + [0, 1, 2].map((k) => `<button type="button" class="dot" data-ic="${k}"><span></span></button>`).join('') + `<button type="button" class="th" data-iw><span></span></button><i></i><button type="button" data-iu aria-label="되돌리기" title="되돌리기">${svg('undo')}</button><button type="button" data-ir aria-label="다시 하기" title="다시 하기">${svg('redo')}</button>`;
     const bars = () => document.querySelectorAll('.ink-bar');
     function paint() { const t = set.tool, off = !on; document.documentElement.classList.toggle('ink-m', on && mouse()); bars().forEach((bar) => {
       bar.classList.toggle('off', off);
@@ -6016,9 +6043,9 @@
       if (b.dataset.it) { turn(!(on && set.tool === b.dataset.it)); set.tool = b.dataset.it; } else { if (b.dataset.ic) set.c[set.tool] = +b.dataset.ic; else set.w[set.tool] = (set.w[set.tool] + 1) % 3; }
       try { localStorage.setItem(LS, JSON.stringify(set)); } catch (x) {} paint();
     }, true);
-    const ro = window.ResizeObserver ? new ResizeObserver((E) => { for (const e of E) { const M = F.find((m) => m.inn === e.target || m.w === e.target); if (M && !live) fit(M); } }) : null;
+    const ro = window.ResizeObserver ? new ResizeObserver((E) => { for (const e of E) { const M = F.find((m) => m.inn === e.target || m.w === e.target || m.el === e.target || m.ae === e.target); if (M && !live) fit(M); } }) : null;
     function scan() {
-      F = F.filter((M) => { if (M.w.isConnected) return true; if (ro) { ro.unobserve(M.inn); ro.unobserve(M.w); } return false; }); let n = 0;
+      F = F.filter((M) => { if (M.w.isConnected) return true; if (ro) { ro.unobserve(M.inn); ro.unobserve(M.w); ro.unobserve(M.el); if (M.ae) ro.unobserve(M.ae); } return false; }); let n = 0;
       for (const M of F) if ((H.get(M.id) || '') !== M.raw && !live) draw(M);
       document.querySelectorAll(H.sel).forEach((el) => {
         if (el.querySelector(':scope > .ink-w, :scope > [data-inkshow]')) return; const o = H.of(el); if (!o || !o.id) return;
@@ -6026,9 +6053,9 @@
         if (av < 400 && !show[o.id]) { if (H.get(o.id)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ink-show'; b.dataset.inkshow = o.id; b.textContent = '내 필기 보기'; el.appendChild(b); } return; }   // 휴대폰: 글자가 너무 작아져서 평소엔 지문만
         const w = document.createElement('div'), inn = document.createElement('div'); w.className = 'ink-w'; inn.className = 'ink-in'; inn.style.width = o.W + 'px';
         [...el.childNodes].filter((x) => x !== o.head).forEach((x) => inn.appendChild(x)); w.appendChild(inn); el.appendChild(w);
-        const M = { id: o.id, w, inn, W: o.W, cap: o.cap || 1.2, pad: o.pad == null ? 48 : o.pad, lo: o.lo, fill: o.fill }; F.push(M); n++;
+        const M = { id: o.id, el, area: o.area, ae: o.ae, w, inn, W: o.W, cap: o.cap || 1.2, pad: o.pad == null ? 48 : o.pad, lo: o.lo, fill: o.fill }; F.push(M); n++;
         const host = o.bar && o.bar(el); if (host && !host.querySelector('.ink-bar') && av >= 400) { const b = document.createElement('div'); b.className = 'ink-bar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '필기 도구'); b.innerHTML = barHtml(); host.appendChild(b); }
-        fit(M); bind(M); if (ro) { ro.observe(inn); ro.observe(w); } if (!o.many) act = o.id;
+        fit(M); bind(M); if (ro) { ro.observe(inn); ro.observe(w); ro.observe(el); if (o.ae) ro.observe(o.ae); } if (!o.many) act = o.id;
         if (o.roll) { const r = o.roll; if (tops[o.id]) r.scrollTop = tops[o.id]; r.addEventListener('scroll', () => { if (r.isConnected) tops[o.id] = r.scrollTop; }, { passive: true }); }
       });
       if (n || document.querySelector('.ink-bar:not([data-ok])')) { bars().forEach((b) => { b.dataset.ok = 1; }); paint(); }
@@ -6042,6 +6069,7 @@
       const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (live) drawLive(); }); };
       const wipe = () => { if (!box) return; LV.tl.getContext('2d').clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); box = null; };
       function drawLive() {
+        if (live.t === 'pc') { stroke(clear(M, LV.lv), live.line ? live : { ...live, p: [...live.p, ...tip] }); return; }
         if (live.t === 'hl' || live.line) { stroke(clear(M, live.t === 'hl' ? LV.lh : LV.lv), live); return; }
         const g = LV.lv.getContext('2d'), P = live.p; ready(g, live); for (; live.i < P.length - 1; live.i++) seg(g, live, live.i);
         wipe(); const h = LV.tl.getContext('2d'); ready(h, live); const n = P.length, st = n > 2 ? mid(P[n - 2], P[n - 1]) : P[0], Q = [st, P[n - 1], ...tip];
@@ -6077,7 +6105,7 @@
         if (!er && s && !tap && (e.type === 'pointerup' || s.p.length > 3)) {
           const l = s.p[s.p.length - 1]; if (!s.line && Math.hypot(raw[0] - l[0], raw[1] - l[1]) > 0.3) s.p.push([raw[0], raw[1], l[2]]);
           if (s.t === 'hl' && !s.line) { const X = s.p.map((q) => q[0]), Y = s.p.map((q) => q[1]); if (Math.max(...Y) - Math.min(...Y) < 9 && Math.max(...X) - Math.min(...X) > 40) { const y = Y.reduce((a, b) => a + b, 0) / Y.length; s.p = [[s.p[0][0], y, 0.5], [raw[0], y, 0.5]]; } }
-          snap(id0); const o = { t: s.t, c: s.c, w: s.w, p: thin(s.p) }, L = [...get(id0), o]; put(id0, L); M.raw = H.get(id0) || ''; stroke(lay(M, o.t).getContext('2d'), o); btns();
+          const inb = s.p.filter((q) => q[0] > -M.x0 && q[0] < M.W + M.x1 && q[1] > -M.y0 && q[1] < M.H + M.y1); if (inb.length) s.p = inb; snap(id0); const o = { t: s.t, c: s.c, w: s.w, p: thin(s.p) }, L = [...get(id0), o]; put(id0, L); M.raw = H.get(id0) || ''; stroke(lay(M, o.t).getContext('2d'), o); btns();
         }
         if (!tap) { const kill = (c) => { c.stopPropagation(); c.preventDefault(); }; w.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => w.removeEventListener('click', kill, { capture: true }), 60); } else if (e.target === w && e.type === 'pointerup') b0.click();
         setTimeout(scan, 0);
@@ -6095,7 +6123,9 @@
   addEventListener('pagehide', handF, true); document.addEventListener('visibilitychange', () => { if (document.hidden) handF(); }, true);
   const HAND = inkKit({
     sel: 'main [data-ink], .wbk [data-ink]', root: () => document.body, get: window.__hand.get, put: window.__hand.put, ro: window.__hand.ro,
-    of: (el) => { const id = el.dataset.ink; if (el.classList.contains('wbq')) return { id, W: 560, cap: 1.3, pad: 430, lo: 130, bar: () => document.querySelector('.wbk .wb-tool') }; if (el.classList.contains('mkp-pass')) return { id, W: 514, cap: 1.5, pad: 0, many: 1, bar: () => { const t = document.querySelector('main .mkp-tmr'); if (t) { let h = t.querySelector('.ink-h'); if (!h) { h = document.createElement('div'); h.className = 'ink-h'; t.insertBefore(h, t.children[1] || null); } return h; } let k = document.querySelector('main .ink-stick'); const p = document.querySelector('main .mkp'); if (!k && p) { k = document.createElement('div'); k.className = 'ink-stick'; p.before(k); } return k; } };
+    of: (el) => { const id = el.dataset.ink; if (el.classList.contains('wbq')) { const L = el.closest('.wb-l'), ov = el.closest('.wbk'), wide = () => !matchMedia('(max-width: 900px)').matches; return { id, W: 560, cap: 1.3, pad: 430, lo: 130, ae: L,
+        area: (w) => { const a = L.getBoundingClientRect(), b = w.getBoundingClientRect(), o = ov.getBoundingClientRect(); return { l: b.left - o.left, r: wide() ? a.right - 2 - b.right : o.left + ov.clientWidth - b.right, t: b.top - a.top, b: a.bottom - b.bottom + (wide() ? parseFloat(getComputedStyle(ov).paddingBottom) || 0 : -2) }; },
+        fill: (w) => (wide() ? ov.clientHeight - (w.getBoundingClientRect().top - ov.getBoundingClientRect().top + ov.scrollTop) - (parseFloat(getComputedStyle(ov).paddingBottom) || 0) : 0), bar: () => document.querySelector('.wbk .wb-tool') }; } if (el.classList.contains('mkp-pass')) return { id, W: 514, cap: 1.5, pad: 0, many: 1, bar: () => { const t = document.querySelector('main .mkp-tmr'); if (t) { let h = t.querySelector('.ink-h'); if (!h) { h = document.createElement('div'); h.className = 'ink-h'; t.insertBefore(h, t.children[1] || null); } return h; } let k = document.querySelector('main .ink-stick'); const p = document.querySelector('main .mkp'); if (!k && p) { k = document.createElement('div'); k.className = 'ink-stick'; p.before(k); } return k; } };
       if (el.classList.contains('rdsheet')) { let t = el.querySelector(':scope > .ink-hd > .ink-top'); const src = el.querySelector(':scope > .rdsrc') || ''; if (!t) { t = document.createElement('div'); t.className = 'ink-top'; const x = document.createElement('div'); x.className = 'ink-hd'; el.prepend(x); x.append(src, t); } return { id, head: el.querySelector(':scope > .ink-hd'), W: 560, roll: el, bar: () => t }; }
       if (el.classList.contains('xq-ik')) return { id, W: 600, pad: 56, bar: (x) => x.closest('.xq').querySelector('.xq-ib') };
       return { id, head: el.querySelector(':scope > .q-no'), W: U.who === '정윤' ? 400 : 600, pad: 56, bar: (x) => x.querySelector(':scope > .q-no') }; },
@@ -6141,10 +6171,10 @@
     const li = b.closest('.li') || b, tE = $('.t', li); if (!tE && !h) return; const nm = h ? h.title : tE.cloneNode(true); if (!h) $$('.tag', nm).forEach((x) => x.remove()); const t = String(h ? nm : nm.textContent).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/\s+/g, ' ').trim(), sub = (($('.d', li) || {}).textContent || '').trim(); if (!t || /다 끝내면 풀어요/.test(sub)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const cu0 = (x) => /^(천일문|매3영)/.test(x) || !!wmKind(x);
-    const st = STEPS.find(([re]) => re.test(t)), P = st && !/^\d+\/\d+ .*시험/.test(t) && !(nxk && (NXSETS[nxk] || {}).kind === 'words') ? st[1] : [], cu = /^천일문/.test(t), m3 = /^매3영/.test(t), T9 = nxk && /시험/.test(t) ? covBk(t, (NXSETS[nxk] || {}).sub || sub) : null, V9 = T9 ? null : /^DYB 단어/.test(t) ? t.match(/^DYB 단어 (Day [\d·~,]+)\s*·?\s*(.*)$/) : JB[wmKind(t)] ? (() => { const x = t.match(/((?:Unit|Chapter|Day) [\d·~,]+)\s*·?\s*(.*)$/); return x && [t, x[1], x[2].replace(/\s*\((?:책 )?([^)]*?)(?: 한 판)?\)\s*$/, ' · $1'), JB[wmKind(t)]]; })() : !cu0(t) ? (() => { const x = t.match(/^(.{2,22}?) · (\d+(?:문제|개).*)$/) || t.match(/^(글쓰기) · (.+)$/); return x && [t, x[1], x[2], (h && h.subj) || (CL ? '오늘 수업' : '오늘 숙제')]; })() : null, tq = T9 && (T9.wk || T9.ch), wk = tq ? T9.wk : wmKind(t), wmm = wk && t.match(/(워드마스터 (?:하이스트|수능 2000))\s*(Day [\d·~,]+)?\s*·?\s*(.*)$/), mm = t.match(/^(천일문(?: 핵심| 완성)? Unit \d+|매3영 Day \d+(?: [A-G])?|워드마스터 (?:하이스트|수능 2000)?|.*?워드마스터 수능 2000)\s*(.*)$/), ckb = cu && t.match(/^천일문 (핵심|완성) /), big = wmm && wmm[2] ? wmm[2] : mm ? mm[1].replace(/^(천일문|매3영) (?:(?:핵심|완성) )?/, '').replace(/^단어 외우기 · /, '').trim() : t, rest = wmm && wmm[2] ? wmm[3] : mm ? mm[2].replace(/ 복습$/, '') : '';
+    const st = STEPS.find(([re]) => re.test(t)), P = st && !/^\d+\/\d+ .*시험/.test(t) && !(nxk && (NXSETS[nxk] || {}).kind === 'words') ? st[1] : [], cu = /^천일문/.test(t), m3 = /^매3영/.test(t), T9 = nxk && /시험/.test(t) ? covBk(t, (NXSETS[nxk] || {}).sub || sub) : null, V9 = T9 ? null : /^DYB 단어/.test(t) ? t.match(/^DYB 단어 (Day [\d·~,]+)\s*·?\s*(.*)$/) : JB[wmKind(t)] ? (() => { const x = t.match(/((?:Unit|Chapter|Day) [\d·~,]+)\s*·?\s*(.*)$/); return x && [t, x[1], x[2].replace(/\s*\((?:책 )?([^)]*?)(?: 한 판)?\)\s*$/, ' · $1'), JB[wmKind(t)]]; })() : !cu0(t) ? (() => { const x = t.match(/^(.{2,22}?) · (\d+(?:문제|개).*)$/) || t.match(/^(글쓰기) · (.+)$/); return (x && [t, x[1], x[2], (h && h.subj) || (CL ? '오늘 수업' : '오늘 숙제')]) || covCut(t, (h && h.subj) || (CL ? '오늘 수업' : '오늘 숙제')); })() : null, tq = T9 && (T9.wk || T9.ch), wk = tq ? T9.wk : wmKind(t), wmm = wk && t.match(/(워드마스터 (?:하이스트|수능 2000))\s*(Day [\d·~,]+)?\s*·?\s*(.*)$/), mm = t.match(/^(천일문(?: 핵심| 완성)? Unit \d+|매3영 Day \d+(?: [A-G])?|워드마스터 (?:하이스트|수능 2000)?|.*?워드마스터 수능 2000)\s*(.*)$/), ckb = cu && t.match(/^천일문 (핵심|완성) /), big = wmm && wmm[2] ? wmm[2] : mm ? mm[1].replace(/^(천일문|매3영) (?:(?:핵심|완성) )?/, '').replace(/^단어 외우기 · /, '').trim() : t, rest = wmm && wmm[2] ? wmm[3] : mm ? mm[2].replace(/ 복습$/, '') : '';
     const ov = document.createElement('div'); ov.className = 'rdx rdx-ov cvst'; const off = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('popstate', off); };
     ov.innerHTML = `<div class="rdx-w ${P.length ? '' : 'one'}"><div class="rdx-c"><div class="rdm3c ${m3 ? '' : cu || (tq && T9.ch) ? `cucd ch${ckb || (tq && T9.core) ? ' core' : ''}` : wk ? `cucd wm ${wk}` : 'cucd gen ml'}">${m3 ? '<img src="assets/mae3/logo.png" alt="매3영">' : cu || (tq && T9.ch) ? CHOV_RINGS : wk ? wmW(wk) : ghW('idle')}<div><span class="m3e">${tq ? (T9.ch ? '<i>*</i> ' : '') + esc(T9.nm) : V9 ? esc(V9[3] || "DYB Let's Voca 2") : cu ? `<i>*</i> 천일문${ckb ? ' ' + ckb[1] : ''}` : wmm && wmm[2] ? wmm[1] : m3 ? '고1 · 학력평가 기출' : esc((h && h.subj) || (/단어|워드마스터/.test(t) ? '영어 단어' : CL ? '오늘 수업' : '오늘 숙제'))}</span><b class="${(tq ? (T9.wk ? T9.day : T9.un) || '시험' : V9 ? V9[1] : big).length > 9 ? 'sm' : wk && (tq || V9) ? 'md' : ''}">${esc(tq ? (T9.wk ? T9.day : T9.un) || '시험' : V9 ? V9[1] : big)}</b>${tq || V9 ? `<span class="m3n">${esc(tq ? t.replace(/^\d+\/\d+\s*/, '').replace(/ · \d+문제$/, '') : V9[2])}</span>` : rest ? `<span class="m3n">${esc(rest)}</span>` : ''}</div></div>
-      <div class="rdx-hr"><h1 class="rdx-h">${nxk ? '시험을 시작해요' : /복습$/.test(t) ? '배운 것을 다시 봐요' : /문장 구조와 해석/.test(t) ? '문장을 하나씩 읽어 봐요' : /^리스닝/.test(t) ? '잘 듣고 풀어요' : /^그래머.*Test/.test(t) ? '시험지를 풀어요' : /^글쓰기/.test(t) ? '글을 써 봐요': /단어|워드마스터/.test(t) ? '오늘 단어를 외워요' : /^(꼭 읽기|오늘의 기사)/.test(t) ? '오늘 소식을 읽어요' : /^오늘 틀린 문제/.test(t) ? '틀린 문제를 다시 풀어요' : CL ? (cu ? '이 유닛을 배워요' : '수업을 시작해요') : '오늘 숙제를 시작해요'}</h1>${tq ? `<p class="rdx-m">${esc((t.match(/^(\d+)\/(\d+)/) || []).slice(1).join('월 ') + '일')}${/(\d+문제)$/.test(t) ? ' · ' + t.match(/(\d+문제)$/)[1] : ''}</p>` : sub ? `<p class="rdx-m">${esc(sub.replace(/^\d+개 외우고 떠올리기 · /, ''))}</p>` : ''}</div>
+      <div class="rdx-hr"><h1 class="rdx-h">${nxk ? '시험을 시작해요' : /복습$/.test(t) ? '배운 것을 다시 봐요' : /문장 구조와 해석/.test(t) ? '문장을 하나씩 읽어 봐요' : /^리스닝/.test(t) ? '잘 듣고 풀어요' : /^그래머.*Test/.test(t) ? '시험지를 풀어요' : /^글쓰기/.test(t) ? '글을 써 봐요': /단어|워드마스터/.test(t) ? '오늘 단어를 외워요' : /^(꼭 읽기|오늘의 기사)/.test(t) ? '오늘 소식을 읽어요' : /^오늘 틀린 문제/.test(t) ? '틀린 문제를 다시 풀어요' : CL ? (cu ? '이 유닛을 배워요' : '수업을 시작해요') : '오늘 숙제를 시작해요'}</h1>${tq ? `<p class="rdx-m">${esc((t.match(/^(\d+)\/(\d+)/) || []).slice(1).join('월 ') + '일')}${/(\d+문제)$/.test(t) ? ' · ' + t.match(/(\d+문제)$/)[1] : ''}</p>` : sub ? `<p class="rdx-m">${esc(sub.replace(/^(?:\d+개 외우고 떠올리기|요즘 대이슈) · /, ''))}</p>` : ''}</div>
       <button type="button" class="rdx-go" data-cvgo>시작해 볼까요</button></div>${P.length ? `<ol class="rdx-plan rdx-law">${P.map(([a, d], i) => `<li><div class="rdx-li"><span class="pn">${i + 1}</span><div><span class="pd">${esc(d)}</span><b>${esc(a)}</b></div></div></li>`).join('')}</ol>` : ''}</div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     ov.onclick = (ev) => { const q = ev.target.closest('button'); if (!q) return; off(); if (q.dataset.cvgo == null) return; const x = document.contains(b) ? b : $$('main [data-task], main [data-hwopen], main [data-nx], main [data-coreopen]').find((y) => co ? y.dataset.coreopen === co : nxk ? y.dataset.nx === nxk : (h ? y.dataset.hwopen === h.id : y.dataset.task === k)); if (!x) return; covGo = x; x.click(); covGo = null; };
     window.addEventListener('popstate', off); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
@@ -12806,7 +12836,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271323'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612271503'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
