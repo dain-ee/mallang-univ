@@ -3263,7 +3263,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612281204" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612281501" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3295,7 +3295,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612281204${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612281501${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3507,7 +3507,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612281204', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612281501', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9846,17 +9846,118 @@
   }
   // 12/26 매직핑거: 한 문장씩 넘기지 않고, 챕터마다 질문 전부 + 출판사 워크시트를 한 화면에
   // 12/28 Magic Finger 단어와 내용 확인 사이: 종이책을 펴서 읽고 와요. 본문은 앱에 싣지 않고 쪽수와 낱말만 보여 줘요
+  // 12/28 책 읽기: 선생님이 찍어 준 책을 두 쪽씩 펼친 꼴로. 한 쪽은 506×777, 글줄·그림은 책에서 잰 자리(x,y) 그대로 놓아요. 낱말 뜻은 bd
+  const BK = { i: 0, u: null, one: false, fx: false, v: {} }, bkL = () => (BK.u && BK.u.bk2) || [], bkO = () => (bkL().length && bkL()[0].p % 2 ? 1 : 0), bkN = () => (BK.one ? bkL().length : Math.ceil((bkL().length + bkO()) / 2));  // 홀수 쪽은 책처럼 오른쪽
+  const bkKey = (k) => jrK(BK.u, 'book', k), bkNorm = (t) => String(t).toLowerCase().replace(/[‘’`]/g, "'").replace(/[.!?,]/g, '').replace(/\s+/g, ' ').trim();
+  function bkWords(t) {
+    const D = BK.u.bd || {}, K = t.split(/([A-Za-z][A-Za-z’]*)/), o = []; let i = 0;
+    while (i < K.length) {
+      if (i % 2) { let hit = 0; for (let n = 5; n >= 0; n--) { const e = i + n * 2; if (e >= K.length || !/^ ?$/.test(K.slice(i + 1, e).filter((_, x) => x % 2 === 0).join('').trim())) continue; const w = K.slice(i, e + 1).join(''), m = D[w.toLowerCase()]; if (m) { o.push(`<span class="bkw" data-bkw="${esc(m)}">${esc(w)}</span>`); i = e + 1; hit = 1; break; } } if (hit) continue; }
+      o.push(esc(K[i++]));
+    }
+    return o.join('');
+  }
+  const bkLine = (l) => l.replace(/^>/, '').split(/(\*\*[^*]+\*\*|_[^_]+_|~[^~]+~)/).map((x) => (/^\*\*/.test(x) ? `<b>${bkWords(x.slice(2, -2))}</b>` : /^_/.test(x) ? `<i>${bkWords(x.slice(1, -1))}</i>` : /^~/.test(x) ? `<small>${esc(x.slice(1, -1))}</small>` : bkWords(x))).join('');
+  const bkPos = (e) => `${e.ds ? `--n:${e.ds};` : ''}left:calc(var(--u)*${e.x || 0});top:calc(var(--u)*${e.y});${e.w ? `width:calc(var(--u)*${e.w});` : ''}${e.h ? `height:calc(var(--u)*${e.h});` : ''}`;
+  const BK_WS = ['woh', 'tail', 'xrt', 'magic', 'swk', 'shoot', 'ain', 'hunt', 'owo', 'whisker', 'icl'];
+  function bkEl(e) {
+    if (e.i) return `<img class="bk-i" style="${bkPos(e)}" src="${e.i}" alt="" draggable="false">`;
+    if (e.bg) return `<span class="bk-g ${e.bg}" style="${bkPos(e)}"></span>`;
+    if (e.ws) { const ok = (w) => w === 'magic' || jGet('jr', bkKey('w_' + w)); return `<div class="bk-t bw" style="left:calc(var(--u)*60);top:calc(var(--u)*252);width:calc(var(--u)*394)">${['magic', 'shoot', 'tail', 'whisker', 'hunt'].map((w) => `<b class="${ok(w) ? 'on' : ''}" data-bkl="${w}">${w}</b>`).join('')}</div><svg class="bk-ws" viewBox="0 0 506 777"><path id="bkc" d="M62 404 C100 340 180 345 212 405 C245 465 228 510 262 566 C300 630 385 632 446 562" fill="none"/><text><textPath href="#bkc">${BK_WS.map((w) => (['tail', 'magic', 'shoot', 'hunt', 'whisker'].includes(w) ? `<tspan data-bks="${w}" class="${ok(w) ? 'on' : ''}">${w}</tspan>` : w)).join('')}</textPath></text></svg>`; }
+    if (e.bw) return `<div class="bk-t bw" style="left:calc(var(--u)*${e.x});top:calc(var(--u)*${e.y});width:calc(var(--u)*${e.w})">${e.bw.map((w) => `<b class="${w[0] === '*' ? 'on' : ''}">${esc(w.replace('*', ''))}</b>`).join('')}</div>`;
+    if (e.q) { const d = jGet('jr', bkKey('q_' + e.q)), v = d ? d.a : BK.v[bkKey('q_' + e.q)] || ''; return e.ex ? `<div class="bk-q ex ${e.sm ? 'sm' : ''} ${e.ds ? 'ds' : ''} ${e.cx ? 'cx' : ''}" style="${bkPos(e)}">${bkLine(e.ex)}</div>` : `<input ${e.ds ? `maxlength="${e.ds}"` : e.cx || e.one ? 'maxlength="1"' : ''} class="bk-q ${e.sm ? 'sm' : ''} ${e.ds ? 'ds' : ''} ${e.cx ? 'cx' : ''} ${e.cx || e.one ? 'one' : ''} ${d ? 'ok' : ''}" style="${bkPos(e)}" data-bkq="${e.q}" value="${esc(v)}" ${d ? 'readonly' : ''} aria-label="${e.q}번 고친 문장" autocomplete="off" autocapitalize="off" spellcheck="false">`; }
+    return `<div class="bk-t ${e.s}${e.c ? ' c' : ''}" style="${bkPos(e)}${e.p ? `--lp:${e.p};` : ''}${e.fs ? `font-size:calc(var(--u)*${e.fs});` : ''}">${e.t.map((l) => `<span class="${/^>/.test(l) ? 'nd' : ''}">${e.s === 'H' ? l.split('').map((c) => (c === ' ' ? ' ' : `<em>${esc(c)}</em>`)).join('') : bkLine(l)}</span>`).join('')}</div>`;
+  }
+  const bkPg = (k, side) => { const g = bkL()[k]; return `<div class="bk-p ${side}">${g ? g.e.map(bkEl).join('') : ''}</div>`; };
+  const bkAt = (i) => (BK.one ? [null, i] : [i * 2 - bkO(), i * 2 + 1 - bkO()]);
+  function bkBar() { const n = bkN(), g = bkAt(BK.i).filter((k) => k != null && bkL()[k]).map((k) => bkL()[k].p), c = $('.bkc'); if (!c) return; c.textContent = `${g.join('–')}쪽`; $$('[data-bkgo]').forEach((b) => { b.disabled = +b.dataset.bkgo < 0 ? !BK.i : BK.i >= n - 1; }); const e = $('.bk-end'); if (e) e.classList.toggle('on', BK.i >= n - 1); }
+  function bkDraw() { const b = $('.bkf'); if (!b) return; const [l, r] = bkAt(BK.i); b.innerHTML = (l == null ? '' : bkPg(l, 'l')) + bkPg(r, 'r'); bkBar(); }
+  // 글씨체가 기기마다 달라도 책 줄 너비에 맞게 글자 크기를 맞춰요
+  function bkFit() { const f = $('.bkf'); if (!f) return; const t = document.createElement('span'); t.className = 'bk-m'; t.textContent = 'point my Magic Finger, but I cannot stop doing it.'; f.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); if (w) f.style.setProperty('--fs', Math.min(23, 20 * 379 / w * f.clientHeight / 777).toFixed(2)); }
+  function bkInit(u) { const one = innerWidth < 760; if (BK.u !== u || BK.one !== one) { if (BK.u !== u) BK.i = 0; else BK.i = one ? Math.max(0, BK.i * 2 - bkO()) : (BK.i + bkO()) >> 1; BK.u = u; BK.one = one; } requestAnimationFrame(() => { const f = $('.bkf'); if (!f) return; f.classList.toggle('one', one); bkFit(); bkDraw(); }); }
+  function bkGo(d) {
+    const f = $('.bkf'), to = BK.i + d; if (!f || BK.fx || to < 0 || to >= bkN()) return; bkTip();
+    const a = bkAt(BK.i), b = bkAt(to), done = () => { BK.fx = false; BK.i = to; bkDraw(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    BK.fx = true; const L = document.createElement('div'); L.className = 'bk-lf';
+    if (BK.one) { const cur = d > 0 ? a[1] : b[1]; f.innerHTML = bkPg(d > 0 ? b[1] : a[1], 'r'); L.innerHTML = `<div class="bk-fc">${bkPg(cur, 'r')}</div><div class="bk-fc bk"><div class="bk-p l"></div></div>`; }
+    else { f.innerHTML = bkPg(d > 0 ? a[0] : b[0], 'l') + bkPg(d > 0 ? b[1] : a[1], 'r'); L.innerHTML = `<div class="bk-fc">${bkPg(d > 0 ? a[1] : b[1], 'r')}</div><div class="bk-fc bk">${bkPg(d > 0 ? b[0] : a[0], 'l')}</div>`; }
+    f.appendChild(L); const an = L.animate([{ transform: `rotateY(${d > 0 ? 0 : -180}deg)` }, { transform: `rotateY(${d > 0 ? -180 : 0}deg)` }], { duration: 720, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+    let end = 0; const fin = () => { if (!end) { end = 1; done(); } }; an.onfinish = fin; setTimeout(fin, 1000);
+  }
+  function bkTip(w) { let t = $('#bk-tip'); if (!w) { if (t) t.classList.remove('on'); $$('.bkw.on').forEach((x) => x.classList.remove('on')); return; } if (!t) { t = document.createElement('div'); t.id = 'bk-tip'; document.body.appendChild(t); } $$('.bkw.on').forEach((x) => x.classList.remove('on')); w.classList.add('on'); t.textContent = w.dataset.bkw; const r = w.getBoundingClientRect(), z = t.offsetWidth, up = r.top > 60; t.style.left = Math.max(8, Math.min(innerWidth - z - 8, r.left + r.width / 2 - z / 2)) + 'px'; t.style.top = (up ? r.top - t.offsetHeight - 6 : r.bottom + 6) + 'px'; t.classList.add('on'); }
+  (() => {
+    const D = document, inB = (e) => e.target.closest && e.target.closest('.bkf');
+    D.addEventListener('pointerover', (e) => { if (e.pointerType === 'touch' || BK.fx) return; const w = inB(e) && e.target.closest('[data-bkw]'); if (w) bkTip(w); else if ($('#bk-tip.on')) bkTip(); });
+    let sx = null; D.addEventListener('pointerdown', (e) => { sx = inB(e) ? [e.clientX, e.clientY] : null; });
+    D.addEventListener('click', (e) => {
+      if (!$('.bkf')) { bkTip(); return; }
+      const g = e.target.closest('[data-bkgo]'); if (g) return bkGo(+g.dataset.bkgo);
+      const f = inB(e); if (!f) return bkTip();
+      if (sx && Math.abs(e.clientX - sx[0]) > 40) return bkGo(e.clientX < sx[0] ? 1 : -1);
+      const s = e.target.closest('[data-bks]'); if (s) { const w = s.dataset.bks; if (w !== 'magic' && !jGet('jr', bkKey('w_' + w))) { jSet('jr', bkKey('w_' + w), { ok: 1 }); } $$(`[data-bks="${w}"],[data-bkl="${w}"]`).forEach((x) => x.classList.add('on')); return; }
+      const w = e.target.closest('[data-bkw]'); if (w) return bkTip(w); bkTip();
+      if (e.target.closest('input')) return;
+      const r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; if (x > .9) bkGo(1); else if (x < .1) bkGo(-1);
+    });
+    let tx = null; D.addEventListener('touchstart', (e) => { tx = inB(e) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    D.addEventListener('touchend', (e) => { if (!tx) return; const c = e.changedTouches[0], x = c.clientX - tx[0], y = c.clientY - tx[1]; tx = null; if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) bkGo(x < 0 ? 1 : -1); });
+    // 12/28 칸 채점을 한곳에: Enter 로도, 한 글자 칸(낱말 퍼즐·순서)은 치자마자
+    const bkQGrade = (t) => { const q = t.dataset.bkq; const it = bkL().flatMap((g) => g.e).find((x) => x.q === +q), v = t.value; if (!v.trim()) return; const dup = it.g && bkL().flatMap((g) => g.e).some((x) => x.g === it.g && x.q !== it.q && jGet('jr', bkKey('q_' + x.q)) && bkNorm(jGet('jr', bkKey('q_' + x.q)).a) === bkNorm(v)); if (!dup && it.a.some((a) => bkNorm(a) === bkNorm(v))) { jSet('jr', bkKey('q_' + q), { ok: 1, a: v.trim() }); t.classList.remove('no'); t.classList.add('ok'); t.readOnly = true; const n = [...$$('.bkf input.bk-q:not(.ok)')][0]; if (n) n.focus(); } else { t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); if (t.classList.contains('one')) t.select(); } };
+    D.addEventListener('input', (e) => { const q = e.target.dataset && e.target.dataset.bkq; if (q) { BK.v[bkKey('q_' + q)] = e.target.value; e.target.classList.remove('no'); if (e.target.classList.contains('one') && !e.target.readOnly && !e.isComposing && e.target.value.trim().length === 1) bkQGrade(e.target); } });
+    D.addEventListener('focusin', (e) => { const x = e.target; if (x.classList && x.classList.contains('one') && x.dataset.bkq && !x.readOnly) x.select(); });
+    D.addEventListener('keydown', (e) => {
+      if (!$('.bkf')) return; const q = e.target.dataset && e.target.dataset.bkq;
+      if (q) { if (!e.target.readOnly && e.target.classList.contains('one') && e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.target.value = ''; return; } if (e.key !== 'Enter' || e.isComposing || e.target.readOnly) return; e.preventDefault(); bkQGrade(e.target); return; }
+      if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') bkGo(1); else if (e.key === 'ArrowLeft') bkGo(-1);
+    });
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ($('.bkf') && BK.u && !(D.activeElement && D.activeElement.dataset.bkq)) bkInit(BK.u); }, 150); });
+  })();
   function jrMfBook(u) {
     const on = jrRec(jrW(u, 'book')[0]);
+    if (u.bk2) {
+      bkInit(u); const ar = (d, t) => `<button type="button" class="bk-ar ${d < 0 ? 'pv' : 'nx'}" data-bkgo="${d}" aria-label="${t}"><svg viewBox="0 0 24 24"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+      return `<div class="nx-wrap xq jr jmf bkv">${JX_X}<div class="bk-top">${jxSeg(jrM(u), 'book', 'data-jrm')}<span class="bkc"></span></div><div class="bk-s">${ar(-1, '앞 쪽')}<div class="bkf"></div>${ar(1, '다음 쪽')}</div><button type="button" class="bk-end" ${on ? 'data-jrm="quiz"' : 'data-jrok="0"'}>${on ? '내용 확인 풀기' : '다 읽었어요'}</button></div>`;
+    }
     const card = `<div class="rdm3c cucd wm mf">${wmW('mf')}<div><span class="m3e">${JB.mf}</span><b>${esc(u.title)}</b><span class="m3n">${esc(u.pages)}</span></div></div>`;
     const R = `<div class="xq-tab">${jxSeg(jrM(u), 'book', 'data-jrm')}</div><div class="jmf-b"><b>책 ${esc(u.pages)}을 읽어요</b><span>다 읽으면 내용 확인 문제를 풀어요</span></div><h3 class="jmf-h">읽을 때 볼 낱말</h3><div class="jmf-w">${(u.words || []).map((w) => `<div><b class="xq-en">${esc(w.en)}</b><span>${esc(w.ko)}</span></div>`).join('')}</div><button type="button" class="rdx-go" ${on ? 'data-jrm="quiz"' : 'data-jrok="0"'}>${on ? '내용 확인 풀기' : '다 읽었어요'}</button>`;
     return xqBox({ card, nums: '', l: '', r: R, x: JX_X, cls: 'jr jmf', jst: false });
   }
+  // 12/28 «체크할 수 있게 만들어»: 매직핑거 워크시트를 그림 대신 직접 풀고 채점해요. 첫 답을 저장하고 다시 열면 푼 그대로 보여요
+  const WSV = {}, wsKey = (u) => jrK(u, 'ws', 'a'), wsMd = (t) => esc(t).replace(/_([^_]+)_/g, '<i>$1</i>');
+  const wsA = (w) => (w.k === 'tick' || w.k === 'sort' ? w.q.map((q) => q[1]) : w.q.flatMap(([t]) => (t.match(/\{[^}]+\}/g) || []).map((m) => { const o = m.slice(1, -1).split('/'); return w.k === 'pick' ? o.findIndex((x) => x[0] === '*') : w.b.indexOf(o[0]); })));
+  function wsV(u) { const d = jGet('jr', wsKey(u)); if (d && u.ws.k !== 'write') return { v: String(d.a).split(',').map((x) => (x === '' ? null : +x)), d: 1 }; return { v: WSV[u.unit] || (WSV[u.unit] = u.ws.k === 'tick' ? u.ws.q.map(() => 0) : wsA(u.ws).map(() => null)), d: 0, t: d && d.a }; }
+  function jrWs(u) {
+    const w = u.ws, { v, d, t } = wsV(u), A = w.k === 'write' ? [] : wsA(w), ok = v.filter((x, i) => x === A[i]).length, dis = d ? 'disabled' : ''; let n = -1, body = '';
+    const cl = (i) => (d ? (v[i] === A[i] ? 'ok' : 'no') : '');
+    if (w.k === 'tick') body = `<ol class="ws-q">${w.q.map(([q, a], i) => `<li class="${cl(i)}"><button type="button" data-jsht="${i}" aria-pressed="${!!v[i]}" ${dis}><i>${i + 1}</i><span>${wsMd(q)}</span><em class="ws-ck ${v[i] ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 13l5 6L21 3"/></svg></em></button>${d && v[i] !== a ? `<small>${a ? '맞는 말이라 체크해야 해요' : '틀린 말이라 체크하지 않아요'}</small>` : ''}</li>`).join('')}</ol>`;
+    if (w.k === 'pick') body = `<ol class="ws-q">${w.q.map(([q], i) => `<li><p><i>${i + 1}</i><span>${q.split(/(\{[^}]+\})/).map((x) => { if (x[0] !== '{') return wsMd(x); n++; const m = n; return x.slice(1, -1).split('/').map((o, k) => `<button type="button" class="ws-o ${v[m] === k ? 'on' : ''} ${d ? (k === A[m] ? 'ok' : v[m] === k ? 'no' : '') : ''}" data-jshp="${m},${k}" ${dis}>${esc(o.replace('*', ''))}</button>`).join(' / '); }).join('')}</span></p></li>`).join('')}</ol>`;
+    if (w.k === 'fill') body = `<div class="ws-b">${w.b.map((b, k) => `<button type="button" data-jshf="${k}" class="${!w.re && v.includes(k) ? 'used' : ''}" ${d || (!w.re && v.includes(k)) ? 'disabled' : ''}>${esc(b)}</button>`).join('')}</div><ol class="ws-q">${w.q.map(([q], i) => `<li><p><i>${i + 1}</i><span>${q.split(/(\{[^}]+\})/).map((x) => { if (x[0] !== '{') return wsMd(x); n++; return `<button type="button" class="ws-g ${v[n] != null ? 'on' : ''} ${cl(n)}" data-jshg="${n}" ${dis} aria-label="빈칸 ${n + 1}">${v[n] == null ? '' : esc(w.b[v[n]])}</button>${d && v[n] !== A[n] ? `<b class="ws-an">${esc(w.b[A[n]])}</b>` : ''}`; }).join('')}</span></p></li>`).join('')}</ol>`;
+    if (w.k === 'sort') { const s = WSV['s' + u.unit]; body = `<div class="ws-b">${w.q.map(([q], i) => (v[i] == null ? `<button type="button" data-jshs="${i}" class="${s === i ? 'sel' : ''}">${esc(q)}</button>` : '')).join('') || '<span>모두 옮겼어요</span>'}</div><div class="ws-c">${w.c.map((c, k) => `<div data-jshc="${k}" class="${s != null && !d ? 'rdy' : ''}"><b>${esc(c)}</b>${w.q.map(([q], i) => (v[i] === k ? `<button type="button" class="${cl(i)}" data-jshx="${i}" ${dis}>${esc(q)}</button>` : '')).join('')}</div>`).join('')}</div>`; }
+    if (w.k === 'write') body = `<div class="ws-w"><b>${esc(w.q[0][0])}</b><textarea data-jshw rows="9" spellcheck="false" aria-label="이야기 쓰기">${esc(WSV['t' + u.unit] != null ? WSV['t' + u.unit] : t || '')}</textarea></div>`;
+    const full = w.k === 'tick' ? v.some(Boolean) : v.every((x) => x != null);
+    return `<div class="jws jsh-${w.k} ${w.im ? 'im' : ''}" data-jsh="${u.unit}"><div class="ws-h"><b>${esc(w.h)}</b><span>${esc(w.s)}</span></div><div class="ws-m"><div>${body}</div>${w.im ? `<img src="${w.im}" alt="">` : ''}</div>${d ? `<p class="ws-r">${A.length}개 중 <b>${ok}개</b> 맞았어요</p>` : `<button type="button" class="ws-go" data-jshgo ${w.k === 'write' || full ? '' : 'disabled'}>${w.k === 'write' ? (t ? '고친 글 저장하기' : '저장하기') : '채점하기'}</button>`}</div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const box = e.target.closest && e.target.closest('[data-jsh]'); if (!box) return; const u = jrU(+box.dataset.jsh), w = u.ws, S = wsV(u), v = S.v, b = e.target.closest('button'), c = e.target.closest('[data-jshc]'); if (S.d) return;
+    const D = (b && !b.disabled && b.dataset) || {}, sk = 's' + u.unit;
+    if (D.jsht != null) v[+D.jsht] = v[+D.jsht] ? 0 : 1;
+    else if (D.jshp) { const [m, k] = D.jshp.split(',').map(Number); v[m] = v[m] === k ? null : k; }
+    else if (D.jshf != null) { const i = v.indexOf(null); if (i < 0) return; v[i] = +D.jshf; }
+    else if (D.jshg != null) v[+D.jshg] = null;
+    else if (D.jshs != null) WSV[sk] = WSV[sk] === +D.jshs ? null : +D.jshs;
+    else if (D.jshx != null) v[+D.jshx] = null;
+    else if (D.jshgo != null) { if (w.k === 'write') { const t = box.querySelector('textarea').value.trim(); if (!t) return box.querySelector('textarea').focus(); jSet('jr', wsKey(u), { ok: 1, a: t }); WSV['t' + u.unit] = null; } else { jSet('jr', wsKey(u), { ok: 1, a: v.map((x) => (x == null ? '' : x)).join(',') }); if (v.every((x, i) => x === wsA(w)[i])) jFx(true, b); } }
+    else if (c && WSV[sk] != null) { v[WSV[sk]] = +c.dataset.jshc; WSV[sk] = null; }
+    else return;
+    box.outerHTML = jrWs(u);
+  });
+  document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.jshw != null) WSV['t' + e.target.closest('[data-jsh]').dataset.jsh] = e.target.value; });
   function jrMf(u, r) {
     const W = jrW(u, 'pre'), dn = W.every(jrRec), sh = jrU(u.sheetOf) || {}, n = +jrNo(u), go = (at, t) => `<button type="button" class="rdx-go" ${at}>${t}</button>`;
     const card = `<div class="rdm3c cucd wm mf">${wmW('mf')}<div><span class="m3e">${JB.mf}</span><b>${esc(u.title)}</b><span class="m3n">질문 ${W.length}개 · 워크시트</span></div></div>`;
     const nums = `<div class="xq-n">${JR.filter((y) => y.bk === 'mf').map((y) => { const [a, b] = jrTally(y, 'pre'); return `<button type="button" data-jrmu="${y.unit}" class="${y.unit === u.unit ? 'now' : a >= b ? 'ok' : ''}" aria-label="Chapter ${jrNo(y)}">${jrNo(y)}</button>`; }).join('')}</div>`;
-    const R = `<div class="xq-tab">${jxSeg(jrM(u), 'pre', 'data-jrm')}</div><h3 class="jmf-h">읽고 답해 보기</h3><ol class="jmf-q ${r.ko ? 'ko' : ''} ${r.an ? 'an' : ''}">${W.map(({ x }, i) => `<li><i>${i + 1}</i><div><span class="xq-en">${esc(x.en)}</span><div class="jmf-f k"><div><small>${esc(x.ko)}</small></div></div>${x.ans ? `<div class="jmf-f a"><div><p class="jmf-a"><span class="xq-en">${esc(x.ans)}</span><small>${esc(x.ansKo)}</small></p></div></div>` : ''}</div></li>`).join('')}</ol><div class="xq-two"><button type="button" class="xq-sf" data-jmfo="ko" aria-pressed="${!!r.ko}">${r.ko ? '해석 가리기' : '해석 보기'}</button>${W.some(({ x }) => x.ans) ? `<button type="button" class="xq-sf" data-jmfo="an" aria-pressed="${!!r.an}">${r.an ? '답 가리기' : '답 보기'}</button>` : ''}</div>${sh.sheet ? `<h3 class="jmf-h">워크시트 <span>Chapter ${sh.no}·${sh.no + 1}</span></h3><img class="jmf-s" src="${sh.sheet}" width="${sh.sheetWH[0]}" height="${sh.sheetWH[1]}" alt="Chapter ${sh.no}, ${sh.no + 1} 워크시트">` : ''}${go(dn ? 'data-jrend' : 'data-jrmfok', dn ? '끝내기' : '다 했어요')}`;
+    const R = `<div class="xq-tab">${jxSeg(jrM(u), 'pre', 'data-jrm')}</div><h3 class="jmf-h">읽고 답해 보기</h3><ol class="jmf-q ${r.ko ? 'ko' : ''} ${r.an ? 'an' : ''}">${W.map(({ x }, i) => `<li><i>${i + 1}</i><div><span class="xq-en">${esc(x.en)}</span><div class="jmf-f k"><div><small>${esc(x.ko)}</small></div></div>${x.ans ? `<div class="jmf-f a"><div><p class="jmf-a"><span class="xq-en">${esc(x.ans)}</span><small>${esc(x.ansKo)}</small></p></div></div>` : ''}</div></li>`).join('')}</ol><div class="xq-two"><button type="button" class="xq-sf" data-jmfo="ko" aria-pressed="${!!r.ko}">${r.ko ? '해석 가리기' : '해석 보기'}</button>${W.some(({ x }) => x.ans) ? `<button type="button" class="xq-sf" data-jmfo="an" aria-pressed="${!!r.an}">${r.an ? '답 가리기' : '답 보기'}</button>` : ''}</div>${sh.sheet ? `<h3 class="jmf-h">워크시트 <span>Chapter ${sh.no}·${sh.no + 1}</span></h3>${sh.ws ? jrWs(sh) : `<img class="jmf-s" src="${sh.sheet}" width="${sh.sheetWH[0]}" height="${sh.sheetWH[1]}" alt="Chapter ${sh.no}, ${sh.no + 1} 워크시트">`}` : ''}${go(dn ? 'data-jrend' : 'data-jrmfok', dn ? '끝내기' : '다 했어요')}`;
     return xqBox({ card, nums, l: '', r: R, x: JX_X, cls: 'jr jmf', jst: false });
   }
   // 12/26 «추가 문제 말고 ebook 보고 교재 그대로»: Link Starter 는 책의 개념 쪽을 한 화면에, 그다음 책 문제를 그대로
@@ -11665,7 +11766,7 @@
       b += `<div class="eyebrow nx-lh">단원별 · ${esc(sb.name)} ${sb.units.length}단원</div><div class="jgu-l">${sb.units.map(nxTile).join('')}</div>`;
     } else {
       if ((NXD.mocks || []).length) b += `<div class="eyebrow nx-lh">고1 모의고사 빈칸추론 · 한 문제씩 바로 채점</div><div class="list">${NXD.mocks.map((m) => nxRow(NXSETS[m.id])).join('')}</div>`;
-      if (NXD.words) b += `<div class="eyebrow nx-lh">${esc(NXD.words.title || '단어')}${NXD.words.when ? ' · ' + esc(NXD.words.when) : ''}</div><p class="tiny" style="margin:0 0 8px">틀린 단어는 몇 장 뒤에 또 나와요. 한 번 틀린 단어는 두 번 연달아 맞혀야 외운 걸로 쳐요</p><div class="list">${['jw:ko', 'jw:en'].map((id) => nxRow(NXSETS[id])).join('')}</div>`;
+      if (NXD.words && U.who !== '주아') b += `<div class="eyebrow nx-lh">${esc(NXD.words.title || '단어')}${NXD.words.when ? ' · ' + esc(NXD.words.when) : ''}</div><p class="tiny" style="margin:0 0 8px">틀린 단어는 몇 장 뒤에 또 나와요. 한 번 틀린 단어는 두 번 연달아 맞혀야 외운 걸로 쳐요</p><div class="list">${['jw:ko', 'jw:en'].map((id) => nxRow(NXSETS[id])).join('')}</div>`;
     }
     return b ? `<section class="card c12 nx-lib"><div class="card-h"><h2>따로 공부</h2><span class="tiny">${SB.length === 1 ? '언제든 골라서 풀어요' : '시험 문제를 언제든 골라서 풀어요'}</span></div>${b}</section>` : '';
   }
@@ -12311,7 +12412,7 @@
   const CORE_QT = { S: '주어를 찾아요', V: '진짜 동사를 찾아요', A: '문장을 여는 부사(구·절)를 찾아요' };
   const CORE_QS = { 2: '주어 전체를 찾아요 (명사구 주어)', 3: '주어 전체를 찾아요 (명사절 주어)', 4: '긴 주어 뒤의 진짜 동사를 찾아요', 5: '무생물 주어를 찾아요' };
   // 12/8 «관련 있는 천일문 기본 chapter 칩» → 핵심 유닛마다 이어지는 기본 유닛
-  const CORE_BASIC = { 1: [8, 9, 10], 2: [8], 3: [9, 10], 4: [52, 64], 5: [101], 6: [12, 13], 7: [11, 14, 95], 8: [15], 9: [16, 54], 10: [17, 69, 70], 11: [19], 12: [21], 13: [22, 23, 24, 25, 26] };
+  const CORE_BASIC = { 1: [8, 9, 10], 2: [8], 3: [9, 10], 4: [52, 64], 5: [101], 6: [12, 13], 7: [11, 14, 95], 8: [15], 9: [16, 54] };
   // 12/13 «우연히 옆까지 골라진 건 인정해 줘» → 정답 그대로, 또는 정답 + 끝 한 단어 더
   const cfSelOk = (tk, c) => { const lo = Math.min(...c), hi = Math.max(...c); return [[tk.from, tk.to], ...(tk.alt || [])].some(([f, e]) => (lo === f && hi === e) || (lo <= f && hi >= e && (f - lo) + (hi - e) === 1) || (tk.inner && lo >= f && hi <= e && (lo === f || hi === e))); };  // 12/21 «a scientific finding 이 의미상 주어인데 왜 틀려» → 기본 유닛 문제는 정답 덩어리 안의 앞·뒤 부분도 맞음
   function coreTask(no, s) {
@@ -13101,7 +13202,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612281204'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612281501'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
