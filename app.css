@@ -8482,3 +8482,7 @@ body:has(.rdsx-card .sxq) .svf-fab, body:has(.rdsx-card .sxq) .svf-pane, body:ha
 .xq.jr .mwt-ch button > span { white-space: pre-line; }
 @media (max-width: 560px) { .lkl-b { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .lkl-b { animation: none; } .lkl-h svg { transition: none; } }
+
+.sxq-line.tap .sxq-w.pk { background: #dcebff; color: #1b64da; font-weight: 700; cursor: default; }
+.sxq-gp { position: relative; display: inline-block; white-space: nowrap; line-height: 1.4; margin: 0 9px; } .sxq-gp .sxq-w.yes { position: static; font-weight: 700; } .sxq-gp > .pen { position: absolute; left: -12px; top: -7px; width: calc(100% + 24px); height: calc(100% + 14px); pointer-events: none; overflow: visible; } .sxq-gp > .pen path { fill: none; stroke: #f04452; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .9; vector-effect: non-scaling-stroke; } .sxq-gp.just > .pen path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rpPen .55s cubic-bezier(.4,0,.2,1) .05s forwards; }
+@media (prefers-reduced-motion: reduce) { .sxq-gp.just > .pen path { animation: none; stroke-dashoffset: 0; } }
