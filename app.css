@@ -8568,3 +8568,10 @@ body:has(.rdsx-card .sxq) .svf-fab, body:has(.rdsx-card .sxq) .svf-pane, body:ha
 @media (max-width: 759px) { .bk-end { bottom: 12px; height: 52px; padding: 0 24px; font-size: 16px; } }
 @media (min-width: 760px) { .nx-wrap.bkv { margin-bottom: -76px; } }
 .bk-q.cx { margin-top: 0; border-bottom: 0; border-radius: calc(var(--u)*3); text-align: center; font-size: calc(var(--u)*21); line-height: calc(var(--u)*31); transition: background-color .2s, color .2s; } .bk-q.cx:focus { background: rgba(49,130,246,.1); } .bk-q.cx.ok { background: rgba(49,130,246,.07); } .bk-q.cx.no { background: rgba(240,68,82,.1); } .bk-q.ex.cx { display: flex; align-items: center; justify-content: center; }
+/* 12/28 끼워 넣기: 낱말 사이 자리를 누르면 말이 들어가요 */
+.lki-in { display: flex; flex-wrap: wrap; align-items: center; row-gap: 10px; } .lki-w { display: inline-flex; align-items: center; } .lki-w > span { padding: 0 4px; }
+.lki-g { position: relative; width: 26px; height: 44px; padding: 0; border: 1.5px dashed #b0b8c1; border-radius: 10px; background: #f2f4f6; font: inherit; color: #1b64da; cursor: pointer; transition: transform .15s cubic-bezier(.2,0,0,1), background-color .15s, border-color .15s; } .lki-g:not(.on)::before { content: ''; position: absolute; inset: -4px -6px; } .lki-g:not(.on):hover { border-color: #3182f6; background: #e8f3ff; } .lki-g:active { transform: scale(.96); }
+.lki-g.on { width: auto; margin: 0 4px; padding: 0 12px; border: 0; background: #e8f3ff; animation: lklIn .2s ease; } @media (prefers-reduced-motion: reduce) { .lki-g, .lki-g.on { transition: none; animation: none; } }
+
+/* 12/28 책에 인쇄된 쪽수 */
+.q-no .pg-n { font-style: normal; font-weight: 600; color: var(--t3, #8b95a1); margin-left: 8px; } .q-no .pg-n:empty { display: none; }
