@@ -8575,3 +8575,8 @@ body:has(.rdsx-card .sxq) .svf-fab, body:has(.rdsx-card .sxq) .svf-pane, body:ha
 
 /* 12/28 책에 인쇄된 쪽수 */
 .q-no .pg-n { font-style: normal; font-weight: 600; color: var(--t3, #8b95a1); margin-left: 8px; } .q-no .pg-n:empty { display: none; }
+
+/* 12/28 지문 속 번호를 눌러 답 고르기 */
+.tn-n { cursor: pointer; padding: 4px 5px; margin: -4px -3px; border-radius: 999px; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s; }
+@media (hover: hover) { .tn-n:not(.off):hover { background: #e8f3ff; color: #1b64da; } }
+.tn-n:not(.off):active { background: #c9e2ff; } .tn-n.on { background: #191f28; color: #fff; } .tn-n.off { cursor: default; }

@@ -3277,7 +3277,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612281532" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612281544" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3309,7 +3309,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612281532${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612281544${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3521,7 +3521,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612281532', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612281544', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -3685,6 +3685,31 @@
   document.addEventListener('error', (e) => { const im = e.target; if (!(im instanceof HTMLImageElement) || im.src.startsWith('blob:') || im.src.startsWith('data:')) return; const n = +(im.dataset.retry || 0); if (n >= 2) return; im.dataset.retry = n + 1; const u = im.getAttribute('src').replace(/[?&]r=\d+$/, ''); setTimeout(() => { im.src = u + (u.includes('?') ? '&' : '?') + 'r=' + Date.now(); }, 1200 * (n + 1)); }, true);
   document.addEventListener('input', (e) => { const r = e.target; if (r.type === 'range') r.style.setProperty('--p', `${(r.value - r.min) / ((r.max - r.min) || 1) * 100}%`); });
   new MutationObserver(() => ghFill(document)).observe(document.body, { childList: true, subtree: true });
+  // 12/28 «모의고사에서 본문에 있는 번호 선택했는데 안 되던데»: 지문 속 ①~⑤ · (a)~(e) 를 누르면 아래 보기를 누른 것과 같아요 (모든 시험지 · 매일 독해 · 수업 문제)
+  const TN_B = '[data-rdmp],[data-rdpick],[data-xpp],[data-nxpk],[data-nxp]', TN_C = '①②③④⑤';
+  const tnBox = (b) => b.closest('.xp-q, .nxp-q, .rdtwo') || b.closest('main') || document.body;
+  function tnScan() {
+    const seen = new Set();
+    for (const b of document.querySelectorAll(TN_B)) {
+      const box = tnBox(b); if (seen.has(box)) continue; seen.add(box);
+      const B = [...box.querySelectorAll(TN_B)]; if (B.length !== 5) continue;
+      const open = B.some((x) => !x.disabled), had = box.querySelectorAll('.tn-n'); if (had.length) { had.forEach((e) => { e.classList.toggle('off', !open); }); tnSync(box, B); if (had.length === 5) continue; }
+      if (!open) continue;
+      const lab = B.map((x) => x.textContent.replace(/\s+/g, ' ').trim().replace(/^[1-5①-⑤]\s*/, '').trim()), abc = lab.every((t, k) => t === `(${'abcde'[k]})`);
+      const W = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('button, textarea, input, svg, [data-rdslot], .tn-n, .xp-ch, .rdst, .xp-stem, .rdqt') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+      const H = [], re = abc ? /\(([a-e])\)/g : /[①②③④⑤]/g; let n; while ((n = W.nextNode())) { let m; re.lastIndex = 0; while ((m = re.exec(n.data))) H.push({ n, at: m.index, len: m[0].length, k: abc ? 'abcde'.indexOf(m[1]) : TN_C.indexOf(m[0]) }); }
+      if (H.length !== 5 || new Set(H.map((h) => h.k)).size !== 5) continue;
+      const full = box.textContent.replace(/\s+/g, ' ');
+      if (!abc && !lab.every((t, k) => !t || /^번/.test(t) || new RegExp('^' + TN_C[k]).test(t) || full.replace(/ /g, '').includes(TN_C[k] + t.replace(/ /g, '')))) continue;   // 보기가 지문 번호와 상관없는 문제는 그대로
+      for (const h of H.reverse()) { const r = h.n.splitText(h.at); r.splitText(h.len); const e = document.createElement('span'); e.className = 'tn-n'; e.dataset.tn = h.k; e.setAttribute('role', 'button'); e.tabIndex = 0; r.replaceWith(e); e.appendChild(r); }
+      tnSync(box, B);
+    }
+  }
+  function tnSync(box, B) { box.querySelectorAll('.tn-n').forEach((e) => { const b = B[+e.dataset.tn]; e.classList.toggle('on', !!b && b.classList.contains('on')); }); }
+  const tnGo = (e) => { const t = e.target.closest && e.target.closest('.tn-n'); if (!t || t.classList.contains('off') || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); const box = t.closest('.xp-q, .nxp-q, .rdtwo') || t.closest('main') || document.body, b = box.querySelectorAll(TN_B)[+t.dataset.tn]; if (b && !b.disabled) b.click(); };
+  document.addEventListener('click', tnGo, true); document.addEventListener('keydown', tnGo, true);
+  document.addEventListener('click', () => { cancelAnimationFrame(tnScan.r); tnScan.r = requestAnimationFrame(tnScan); });
+  new MutationObserver(() => { cancelAnimationFrame(tnScan.r); tnScan.r = requestAnimationFrame(tnScan); }).observe(document.body, { childList: true, subtree: true });
   // ───────── 다 푼 뒤 「다시 풀기」 ─────────
   // 푼 답은 S.redo 에 잠깐 맡겨 두고 처음부터 다시 풀어요. 끝까지 다시 풀어도, 중간에 나가도
   // 화면을 나가면 처음 답으로 되돌려요 (12/23 저장은 처음 푼 것만)
@@ -5466,7 +5491,7 @@
      if(it.group) return `<div class="rdpsg">${it.parts?Object.keys(it.parts).map(k=>`<div class="rdpart4"><b>(${k})</b><p>${ulAE(it.parts[k])}</p></div>`).join(''):String(it.passage||'').split(/\n+/).map(p=>`<p class="rdpg">${ulAE(p)}</p>`).join('')}</div>`;
      if(it.summary) return `<div class="rdpsg rdsumb">${esc(it.passage)}</div><div class="rdsuma" aria-hidden="true">↓</div><div class="rdpsg rdsumb">${esc(it.summary).replace(/\(([AB])\) _____/g,'<span class="rdsumk">($1)</span>')}</div>`;
      if((it.underlines||[]).length){ let h=esc(it.passage); it.underlines.forEach((u,k)=>{const c='①②③④⑤'[k],i=h.indexOf(c),w=esc(u),j=i<0?-1:h.indexOf(w,i); if(j>=0&&j-i<4) h=h.slice(0,j)+`<span class="ul">${w}</span>`+h.slice(j+w.length);}); return `<div class="rdpsg">${h}</div>`; }
-     if(key==='blank') return `<div class="rdpsg">${esc(it.passage).replace(/_____/,'<span class="blank">&nbsp;</span>')}</div>`;
+     if(key==='blank') return `<div class="rdpsg">${esc(it.passage).replace(/_____(?:\s+_____)*/,'<span class="blank">&nbsp;</span>')}</div>`;
      if(key==='meaning'){const u=it.underline;return `<div class="rdpsg">${esc(it.passage).replace(esc(u),`<span class="ul">${esc(u)}</span>`)}</div>`;}
      if(key==='irrelevant'){
       const parts=it.passage.split(/(?=[①②③④⑤])/); const head=parts[0], rest=parts.slice(1);
@@ -13236,7 +13261,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612281532'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612281544'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
