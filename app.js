@@ -808,7 +808,7 @@
     const sn = seasonNow(), hi = sn && sn.day === today() ? sn.hi : '';
     const main = `<h1 class="h1">${hi ? ic(sn.i) + ' ' : ''}<mark class="hl-g">${nameCall()}</mark>,<br class="br-m"> ${hi || greet()}</h1>
       <div class="row between wrap" style="gap:8px;margin-bottom:16px;min-height:36px"><p class="sub" style="margin:0">${homeLine()}</p></div>
-      <div class="grid">${seasonCard()}${giftHome()}${upCard()}${noteCard()}${giftCard()}${gdCard()}${appCard()}${lessonHero()}${TUTOR ? '' : MG.length ? mgHome() : ''}${JY_MO() ? jmBand() : `${chkCard()}${jyRepBand()}${gnBand()}`}${finCard()}${TUTOR ? `${ygRsCard()}${ygFinCard()}` : ''}${ptCard('c12')}${walletCard('c12')}${TUTOR ? `${fireNews()}${juaRepCard()}${juaLinks()}${kmlaCard()}${midCard()}` : ''}${careerCard()}${missCard()}${qlogCard()}${winCard()}${perfCard()}${rngCard()}${TUTOR ? '' : admitCard('c12')}${lagCard()}${growCard('c12')}${pomoCard('c12 rail-inline')}${railCards(true)}${TUTOR ? tNewsCard('c12') : `${diaryCard()}${hotCard('c12 rail-inline')}${insightCard('c7')}${schedCard('c5')}`}</div>${owned().length ? '<div class="home-set"><button type="button" data-homeset><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg>홈 화면 설정</button></div>' : ''}`;
+      <div class="grid">${seasonCard()}${giftHome()}${upCard()}${noteCard()}${giftCard()}${gdCard()}${appCard()}${lessonHero()}${TUTOR ? dybCard() : MG.length ? mgHome() : ''}${JY_MO() ? jmBand() : `${chkCard()}${jyRepBand()}${gnBand()}`}${finCard()}${TUTOR ? `${ygRsCard()}${ygFinCard()}` : ''}${ptCard('c12')}${walletCard('c12')}${TUTOR ? `${fireNews()}${juaRepCard()}${juaLinks()}${kmlaCard()}${midCard()}` : ''}${careerCard()}${missCard()}${qlogCard()}${winCard()}${perfCard()}${rngCard()}${TUTOR ? '' : admitCard('c12')}${lagCard()}${growCard('c12')}${pomoCard('c12 rail-inline')}${railCards(true)}${TUTOR ? tNewsCard('c12') : `${diaryCard()}${hotCard('c12 rail-inline')}${insightCard('c7')}${schedCard('c5')}`}</div>${owned().length ? '<div class="home-set"><button type="button" data-homeset><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8b95a1" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 15.9a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8z"/></svg>홈 화면 설정</button></div>' : ''}`;
     return `<div class="layout has-rail"><div>${main}</div><aside class="rail">${railCards(false)}</aside></div>`;
   }
   // 11/8 «정윤이 너무 홈이 너무 지저분해»
@@ -3277,7 +3277,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612290006" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612291959" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3309,7 +3309,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612290006${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612291959${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3521,7 +3521,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612290006', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612291959', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9354,7 +9354,9 @@
   const jDel = (k, id) => { if ((S[k] || {})[id]) { S[k][id] = { off: 1, at: Date.now() }; save(k); } };
   const jSeed = (arr, seed) => { let h = 7; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // 12/26 «주아 책 다 넣어 봐»: 능률 VOCA 는 단어 → 뜻 고르기. 보기는 같은 Day 의 다른 단어 뜻
-  (JUA.reading || []).filter((u) => u.bk === 'nv').forEach((u) => { u.questions = u.words.map((w, i) => { const O = [w.ko], n = u.words.length; for (let k = 1; O.length < 4 && k < n; k++) { const y = u.words[(i + k * 7) % n]; if (y.en !== w.en && !O.includes(y.ko)) O.push(y.ko); } return { id: 'q' + w.id, sec: '', prompt: w.en, answers: [w.ko], choices: jSeed(O, w.id) }; }); });
+  (JUA.reading || []).filter((u) => u.bk === 'nv').forEach((u) => { u.questions = u.words.map((w, i) => { const O = [w.ko], n = u.words.length; for (let k = 1; O.length < 4 && k < n; k++) { const y = u.words[(i + k * 7) % n]; if (y.en !== w.en && !O.includes(y.ko)) O.push(y.ko); } return { id: 'q' + w.id, sec: '', prompt: w.en, answers: [w.ko], choices: jSeed(O, w.id) }; });
+    // 12/29 «학원 시험이 한글 보고 영어로 쓰기»: 같은 낱말이 품사만 다르게 두 번 나오면 하나로 묶어요 (Day 1·2 = 24개씩)
+    const M = new Map(); u.words.forEach((w) => { const m = M.get(w.en); if (m) m.prompt += '\n' + w.ko; else M.set(w.en, { id: 's' + w.id, sec: '', prompt: w.ko, answers: [w.en] }); }); u.spell = [...M.values()]; });
   const JX_K = ['jl', 'jr', 'jw', 'lv', 'gram'];
   const jFx = (ok, el) => { if (!ok) { UI.jRun = 0; return; } UI.jRun = (UI.jRun || 0) + 1; ding(UI.jRun); if (el) { const b = el.getBoundingClientRect(); boom(b.left + b.width / 2, b.top, UI.jRun >= 5 ? 2 : 1); } };
   const jKeep = (still) => { const y = scrollY; UI.jStill = still ? 1 : 0; render(); UI.jStill = 0; window.scrollTo(0, y); };  // 보던 자리 그대로 다시 그림
@@ -9853,7 +9855,7 @@
   const JR_M = { words: '단어', chunk: '끊어 읽기', pick: '해석 고르기', self: '해석 해 보기', quiz: '교과서 문제' };
   const JR_S = { words: '단어', chunk: '끊어 읽기', pick: '고르기', self: '해석', quiz: '문제' };
   // 12/26 «앞쪽에 슈퍼 파워 6개 그런 것도, immortal 단어 부분도 하나씩»: 책 앞쪽을 카드 한 장씩. 이 자료(pre)가 있는 유닛에만 「읽기 전」 단계가 생겨요
-  const jrM = (u) => (u.bk === 'nv' ? { words: '단어', quiz: '뜻 고르기' } : u.bk === 'lk' ? (u.pre ? { pre: '개념', quiz: '문제' } : { quiz: '문제' }) : u.bk === 'mf' ? { words: '단어', book: '책 읽기', quiz: '내용 확인', pre: '질문·워크시트' } : u.pre ? { pre: '읽기 전', ...JR_M } : JR_M), jrS = (u) => (u.bk === 'nv' ? { words: '단어', quiz: '뜻' } : u.bk === 'lk' ? (u.pre ? { pre: '개념', quiz: '문제' } : { quiz: '문제' }) : u.bk === 'mf' ? { words: '단어', book: '읽기', quiz: '내용', pre: '질문' } : u.pre ? { pre: '읽기 전', ...JR_S } : JR_S);
+  const jrM = (u) => (u.bk === 'nv' ? { words: '단어', quiz: '뜻 고르기', spell: '영어로 쓰기' } : u.bk === 'lk' ? (u.pre ? { pre: '개념', quiz: '문제' } : { quiz: '문제' }) : u.bk === 'mf' ? { words: '단어', book: '책 읽기', quiz: '내용 확인', pre: '질문·워크시트' } : u.sv ? { pre: '읽기 전', words: JR_M.words, chunk: JR_M.chunk, sv: '주어·동사', pick: JR_M.pick, self: JR_M.self, quiz: JR_M.quiz } : u.pre ? { pre: '읽기 전', ...JR_M } : JR_M), jrS = (u) => (u.bk === 'nv' ? { words: '단어', quiz: '뜻', spell: '쓰기' } : u.bk === 'lk' ? (u.pre ? { pre: '개념', quiz: '문제' } : { quiz: '문제' }) : u.bk === 'mf' ? { words: '단어', book: '읽기', quiz: '내용', pre: '질문' } : u.pre ? { pre: '읽기 전', ...JR_S } : JR_S);
   const spI = (n, c) => `<img class="${c || ''}" src="assets/sp/${n}.webp" alt="" draggable="false">`;
   const JR_SC = {
     hero: () => spI('cloud', 'c1') + spI('cloud', 'c2') + spI('woman_superhero', 'm bob'), love: () => spI('books', 'm') + spI('red_heart', 'ht'),
@@ -10002,6 +10004,86 @@
     const card = `<div class="rdm3c cucd wm lk">${wmW('lk')}<div><span class="m3e">${JB.lk}</span><b>Chapter ${lkCh(u)}${lkUn(u) ? ` · Unit ${lkUn(u)}` : ''}</b><span class="m3n">${esc(lkSub(u))}<br>${esc(u.pages)}</span></div></div>`;
     return xqBox({ card, nums: '', l: '', r: `<div class="xq-tab">${jxSeg(jrM(u), 'pre', 'data-jrm')}</div>${y.x.html}<button type="button" class="rdx-go" data-jrcon>문제 ${n}개 풀기</button>`, x: JX_X, cls: 'jr lkc', jst: false });
   }
+  // 12/29 학원 숙제(English Coach 해석)용: 끊어 읽기 문장에서 주어 · 동사를 찾아보고 눌러서 확인해요
+  // 12/29 «색연필로 직접 긋고 채점»: 단어 위를 그으면 색연필 줄이 생겨요. 답은 u.sv 의 <주어> [동사], {…} 는 주어에 넣어도 맞는 말
+  function jspKey(u, id) {
+    let k = ''; return u.sv[id].split(' ').map((w) => { if (/[<[{(]/.test(w)) k = w.includes('<') ? 's' : w.includes('[') ? 'v' : w.includes('(') ? 'a' : 'o'; const me = k || '.'; if (/[>\]})]/.test(w)) k = ''; return { t: w.replace(/[<>[\]{}()|]/g, ''), k: me, b: w[0] === '|' ? 1 : 0 }; });
+  }
+  // 주어·동사 묶음. 의문문의 do 는 뒤 동사와 한 묶음이라 둘 중 하나만 그어도 맞아요
+  function jspUn(K) { const U = []; let a = -1; K.forEach((y, i) => { if (y.k === 'a') { a = i; return; } if (y.k !== 's' && y.k !== 'v') return; const l = U[U.length - 1]; if (l && l.k === y.k && l.I[l.I.length - 1] === i - 1) l.I.push(i); else { U.push({ k: y.k, I: [i], a: y.k === 'v' ? a : -1 }); if (y.k === 'v') a = -1; } }); return U; }
+  function jspJudge(K, v) {
+    let bad = false; const L = [], U = jspUn(K);
+    U.forEach((g) => { const full = g.I.every((i) => v[i] === g.k), no = g.I.every((i) => v[i] === '.'), d = g.a < 0 ? '.' : v[g.a]; if (d === 's') bad = true; else if (full || (no && d === 'v')) return; else if (no) L.push(g.k); else bad = true; });
+    for (let i = 0; i < K.length; i++) { const k = K[i].k; if (k === '.' && v[i] !== '.') bad = true; if (k !== 'o') continue; let e = i; while (e < K.length && K[e].k === 'o') e++; const o = v.slice(i, e), n = e - i, w = i && v[i - 1] !== '.' ? v[i - 1] : '.'; if (o !== '.'.repeat(n) && o !== w.repeat(n)) bad = true; i = e - 1; }
+    return { ok: !bad && !L.length, more: !bad && L.length > 0 && L.length < U.length };
+  }
+  const jspOk = (K, v) => jspJudge(K, v).ok;
+  const jspMore = (K, v) => { const n = { s: 0, v: 0 }; jspUn(K).forEach((g) => { if (g.I.every((i) => v[i] === '.') && (g.a < 0 || v[g.a] === '.')) n[g.k]++; }); return !n.s && !n.v ? '' : n.s === n.v ? `주어와 동사를 ${n.s === 1 ? '하나씩' : `${n.s}개씩`} 더 찾아보세요` : !n.s ? `동사를 ${n.v}개 더 찾아보세요` : !n.v ? `주어를 ${n.s}개 더 찾아보세요` : `주어 ${n.s}개, 동사 ${n.v}개를 더 찾아보세요`; };
+  // 색연필 줄: 이어진 단어를 줄마다 한 번에 긋고, 앞머리에 S · V 를 적어요
+  function jspDraw(box) {
+    const W = [...box.querySelectorAll('.jsp-w')], b = box.getBoundingClientRect(), G = []; let svg = box.querySelector('.jsp-ln'); if (!svg || !b.width) return;
+    W.forEach((w, i) => { const k = w.dataset.k; if (!k || k === '.') return; const q = w.getBoundingClientRect(), l = G[G.length - 1], x0 = q.left - b.left, x1 = q.right - b.left, y = q.bottom - b.top; if (l && l.i === i - 1 && l.k === k && Math.abs(l.y - y) < 6) { l.x1 = x1; l.i = i; } else G.push({ k, x0, x1, y, i, h: !(l && l.i === i - 1 && l.k === k) }); });
+    svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`); svg.setAttribute('width', b.width); svg.setAttribute('height', b.height);
+    const Z = W.filter((w) => w.dataset.b).map((w) => { const q = w.getBoundingClientRect(), x = q.left - b.left - 9, t = q.top - b.top, e = q.bottom - b.top; return `<g class="b" filter="url(#xqPencil)"><path d="M${(x + 4).toFixed(1)} ${(t - 5).toFixed(1)}Q${(x + 1).toFixed(1)} ${((t + e) / 2).toFixed(1)} ${(x - 4).toFixed(1)} ${(e + 5).toFixed(1)}"/></g>`; }).join('');
+    const J = G.map((g, n) => { if (g.k !== 'a') return ''; const m = G.slice(n + 1).find((z) => z.k === 'v'); if (!m || Math.abs(m.y - g.y) > 6) return ''; const h = W[g.i].getBoundingClientRect().height, t = g.y - h - 1, x0 = (g.x0 + g.x1) / 2, x1 = (m.x0 + m.x1) / 2; return `<g class="a" filter="url(#xqPencil)"><path d="M${x0.toFixed(1)} ${t.toFixed(1)}C${(x0 + 8).toFixed(1)} ${(t - 12).toFixed(1)} ${(x1 - 8).toFixed(1)} ${(t - 12).toFixed(1)} ${x1.toFixed(1)} ${t.toFixed(1)}"/></g>`; }).join('');
+    if (!G.length && !Z) { svg.innerHTML = ''; return; }
+    svg.innerHTML = XQF + Z + J + G.map((g) => { const n = Math.max(2, Math.round((g.x1 - g.x0) / 38)), wob = (j) => Math.sin(g.x0 * .7 + j * 2.1 + g.y) * 1.5, P = Array.from({ length: n + 1 }, (_, j) => [g.x0 + 1 + ((g.x1 - g.x0 - 2) * j) / n, g.y + 1 + wob(j)]); let d = `M${P[0].map((z) => z.toFixed(1)).join(' ')}`; for (let j = 1; j < P.length; j++) d += `Q${((P[j - 1][0] + P[j][0]) / 2).toFixed(1)} ${(P[j - 1][1] + 1.4).toFixed(1)} ${P[j].map((z) => z.toFixed(1)).join(' ')}`; return `<g class="${g.k}" filter="url(#xqPencil)"><path d="${d}"/></g>${g.h && g.k !== 'a' ? `<text class="${g.k}" x="${(g.x0 + 1).toFixed(1)}" y="${(g.y + 21).toFixed(1)}">${g.k.toUpperCase()}</text>` : ''}`; }).join('');
+  }
+  const jspBox = (K, v, c = '', end = '', br = 0) => `<div class="jsp ${c}"><svg class="jsp-ln" aria-hidden="true"></svg>${K.map((x, i) => `<span class="jsp-w" data-i="${i}" data-k="${v[i] || '.'}"${br && x.b ? ' data-b="1"' : ''}>${esc(x.t)}</span>`).join(' ')}${end}</div>`;
+  const jspSay = (K) => jspUn(K).map((g) => `<span class="${g.k}"><b>${g.k.toUpperCase()}</b>${g.a < 0 ? '' : `${esc(K[g.a].t)} … `}${esc(g.I.map((i) => K[i].t).join(' ').replace(/[,.?!:;]+$/, ''))}</span>`).join('');
+  // 12/29 «일렬로 쭉 … 랜덤 5문장을 찾아야 해 … 5개만 하면 되니까»: 문장을 다 펼쳐 두고, 숙제에 나온 5문장만 골라 그어요
+  const JSV_N = 5, jsvGood = (c) => !!c && !!((c.ok && !c.see) || c.fx), jsvCnt = (u) => jrW(u, 'sv').filter((y) => jsvGood(jrRec(y))).length;
+  function jrSv(u, r) {
+    const W = jrW(u, 'sv'), D = (UI.jsp = UI.jsp || {}), n = jsvCnt(u), RE = (UI.jspR = UI.jspR || {});
+    const card = `<div class="rdm3c cucd wm rd">${wmW('rd')}<div><span class="m3e">${JB.rd}</span><b>${Math.min(n, JSV_N)} / ${JSV_N}</b><span class="m3n">Unit ${esc(jrNo(u))} · ${esc(u.title)}<br>${esc(u.pages || '')}</span></div></div>`;
+    const nums = `<div class="xq-n">${W.map((y, k) => { const c = jrRec(y); return `<button type="button" data-jsqj="${k}" class="${!c ? '' : jsvGood(c) ? 'ok' : 'no'}" aria-label="${k + 1}번 문장으로">${k + 1}</button>`; }).join('')}</div>`;
+    const row = (y, k) => {
+      const x = y.x, id = `${u.unit}:${x.id}`, K = jspKey(u, x.id), c = jrRec(y), re = c && !jsvGood(c) && RE[id], a = !c || re ? null : c.v2 != null ? { v: c.v2, ok: c.o2 } : c, v = a ? a.v || '' : (D[id] = D[id] || K.map(() => '.')).join(''), seen = (UI.jspS || {})[id], mr = !a && (UI.jspM || {})[id], can = v.includes('s') && v.includes('v'), jst = r.jt && r.jk === k && Date.now() - r.jt < 800;
+      const pg = !k || W[k - 1].x.page !== x.page ? `<h3 class="jsq-pg">Real Deep 책 ${x.page}쪽</h3>` : '';
+      const foot = a ? `${a.ok ? '' : `<div class="jsp-an"><b class="xq-lb">정답</b>${jspBox(K, K.map((z) => (z.k === 'o' ? '.' : z.k)), K.some((z) => z.k === 'a') ? 'hi' : '', '', 1)}</div>`}${(u.svx || {})[x.id] ? `<p class="jsq-ko">${esc(u.svx[x.id])}</p>` : ''}<p class="jsq-ko">${esc(x.ko)}</p>${jsvGood(c) ? '' : '<button type="button" class="jsq-b" data-jsqre>다시 긋기</button>'}` : `<div class="jsq-f">${seen ? `<div class="jrh-t jsp-tip" role="status">${jspSay(K)}</div>` : ''}${mr ? `<p class="jsq-mr" role="status"><b>여기까지 맞았어요</b><span>${jspMore(K, v)}</span></p>` : ''}<div class="jsq-bs"><button type="button" class="jsq-b go" data-jspgo ${can ? '' : 'hidden'}>채점하기</button><span class="jsq-nx" ${can ? 'hidden' : ''}>${v.includes('s') ? '동사도 그어요' : v.includes('v') ? '주어도 그어요' : ''}</span></div></div>`;
+      return `${pg}<div class="jsq-r ${jst ? 'jst' : ''} ${!a && (/[sv]/.test(v) || seen) ? 'act' : ''}" data-k="${k}">${xqNo(k + 1, a ? (a.ok ? 'o' : 'x') : '')}<div class="jsq-m">${jspBox(K, a ? K.map((z, q) => (a.ok && K.some((g) => g.k === 'a') ? (z.k === 'o' ? '.' : z.k) : z.k === 'a' && v[q] === 'v' && jspUn(K).some((g) => g.a === q && v[g.I[0]] === 'v') ? 'a' : v[q])) : v, a ? (K.some((z) => z.k === 'a') ? 'hi' : '') : 'can', a || seen ? '' : ' <button type="button" class="jrh-c" data-jspsee>답 보기</button>', mr ? 1 : 0)}${foot}</div></div>`;
+    };
+    const R = `<div class="xq-tab">${jxSeg(jrM(u), 'sv', 'data-jrm')}</div>${u.svn ? `<p class="jsq-g">${esc(u.svn)}</p>` : ''}${n >= JSV_N ? '<div class="jsq-t"><button type="button" class="jsq-b go jsq-end" data-jsvask>숙제 끝내기</button></div>' : ''}<button type="button" data-jrend hidden></button><div class="jsq-l">${W.map(row).join('')}</div>`;
+    return xqBox({ card, nums, l: '', r: R, x: JX_X, cls: 'jr jsq' });
+  }
+  // 확인 창은 숙제·수업 창과 같은 꼴 (위에 책 표지, 아래 단추 둘)
+  function jsvAsk(u) {
+    if (!UI.run || UI.run.m !== 'sv' || $('#jsv-go')) return; const h = UI.hwRun && (S.hw || []).find((x) => x.id === UI.hwRun.id);
+    sheet(`${hwCov({ title: h ? h.title : `Real Deep · Unit ${jrNo(u)} 주어·동사 찾기`, kk: '숙제' })}<h2 class="ms-q">이 숙제 했다고 체크할까요?</h2><p class="ms-nt">${jsvCnt(u)}문장을 맞혔어요</p><div class="pm-btns"><button class="btn big" id="jsv-no" type="button">더 할게요</button><button class="btn primary big" id="jsv-go" type="button">했어요</button></div>`, (el, close) => {
+      $('#jsv-no', el).onclick = () => close();
+      $('#jsv-go', el).onclick = () => { close(); if (!UI.run || UI.run.m !== 'sv') return; jSet('jr', jrK(u, 'sv', 'fin'), { ok: 1 }); jKeep(1); const e = $('main [data-jrend]'); if (e) e.click(); };
+    });
+  }
+  // 말풍선은 하나를 만들어 두고 옮겨 써요
+  const jspPopEl = () => jspPopEl.el || (jspPopEl.el = Object.assign(document.createElement('div'), { className: 'jsq-p', hidden: true })), jspPopX = () => { jspPopEl().hidden = true; };
+  document.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.jsq-p, .jsp.can'))) jspPopX(); }, true);
+  function jspBind(u, r) {
+    jspPopX();
+    const all = () => $$('main .jsp').forEach(jspDraw); all(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    if (!jspBind.on) { jspBind.on = 1; addEventListener('resize', () => $$('main .jsp').forEach(jspDraw)); }
+    $$('[data-jsqj]').forEach((b) => (b.onclick = () => { const e = $(`main .jsq-r[data-k="${b.dataset.jsqj}"]`); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 96, behavior: 'smooth' }); }));
+    $$('[data-jsvask]').forEach((b) => (b.onclick = () => jsvAsk(u)));
+    const L = jrW(u, 'sv');
+    $$('main .jsq-r').forEach((row) => {
+      const y = L[+row.dataset.k], id = `${u.unit}:${y.x.id}`, rb = $('[data-jsqre]', row); if (rb) rb.onclick = () => { (UI.jspR = UI.jspR || {})[id] = 1; UI.jsp[id] = null; jKeep(1); };
+      const box = $('.jsp.can', row), K = jspKey(u, y.x.id), V = (UI.jsp || {})[id], btn = $('[data-jspgo]', row); if (!box || !V) return;
+      const W = [...box.querySelectorAll('.jsp-w')], put = (i, k) => { V[i] = k; W[i].dataset.k = k; };
+      let st = -1, en = -1, base = null, k = '.', last = '', pid = null; const at = (e) => { let n = -1, d = 1e9; W.forEach((w, i) => { const q = w.getBoundingClientRect(), dx = Math.max(q.left - e.clientX, 0, e.clientX - q.right), dy = Math.max(q.top - 6 - e.clientY, 0, e.clientY - q.bottom - 14), z = dx + dy * 3; if (z < d) { d = z; n = i; } }); return d < 40 ? n : -1; };
+      const nxt = $('.jsq-nx', row), fin = () => { jspDraw(box); const hs = V.includes('s'), hv = V.includes('v'); btn.hidden = !(hs && hv); nxt.hidden = hs && hv; nxt.textContent = hs ? '동사도 그어요' : hv ? '주어도 그어요' : ''; const m = $('.jsq-mr', row); if (m) m.style.visibility = 'hidden'; }, line = (n) => { en = n; base.forEach((o, i) => put(i, i >= Math.min(st, n) && i <= Math.max(st, n) ? k : o)); fin(); };
+      // 12/29 «위에 갔다 오는 것도 귀찮고»: 펜을 고르러 가지 않아요. 주어 → 동사 차례로 저절로 바뀌고, 다르면 그은 자리 위 말풍선에서 바꿔요
+      const guess = (n) => (/^(do|does|did|am|is|are|was|were|may|might|can|could|will|would|should|must|has|have|had)$/i.test(K[n].t) ? 'v' : !V.includes('s') ? 's' : !V.includes('v') ? 'v' : (() => { let i = n - 1; while (V[i] === 'v') i--; return i < n - 1 && V[i] === 's'; })() || last === 's' ? 'v' : 's');
+      const pop = (a, b) => { jspPopX(); const q = W[a].getBoundingClientRect(), z = box.getBoundingClientRect(), p = jspPopEl();
+        p.innerHTML = [['s', '주어'], ['v', '동사'], ['.', '지우기']].map(([c, t]) => `<button type="button" class="${c === '.' ? 'x' : c} ${V[a] === c ? 'on' : ''}" data-c="${c}">${t}</button>`).join('');
+        p.onpointerdown = (e) => e.stopPropagation(); p.onclick = (e) => { const c = e.target.dataset.c; if (!c) return; for (let i = a; i <= b; i++) put(i, c); if (c !== '.') last = c; fin(); jspPopX(); };
+        box.append(p); p.hidden = false; p.style.left = Math.max(0, Math.min(q.left - z.left, z.width - p.offsetWidth)) + 'px'; p.style.top = q.top - z.top - p.offsetHeight - 6 + 'px'; };
+      box.onpointerdown = (e) => { if (e.button) return; const n = at(e); if (n < 0) return; jspPopX(); st = en = n; pid = e.pointerId; base = V.slice(); k = V[n] !== '.' ? V[n] : guess(n); if (e.pointerType === 'mouse') { e.preventDefault(); try { box.setPointerCapture(pid); } catch (x) {} } line(n); };
+      box.onpointermove = (e) => { if (e.pointerId !== pid) return; const n = at(e); if (n >= 0) line(n); };
+      box.onpointerup = (e) => { if (e.pointerId !== pid) return; pid = null; let a = Math.min(st, en), b = Math.max(st, en); if (base[st] !== '.') { while (a > 0 && V[a - 1] === k) a--; while (b < V.length - 1 && V[b + 1] === k) b++; } last = k; row.classList.add('act'); pop(a, b); };
+      box.onpointercancel = (e) => { if (e.pointerId !== pid) return; pid = null; base.forEach((o, i) => put(i, o)); fin(); };  // 위아래로 밀어 화면을 넘긴 것은 긋지 않은 것으로
+      btn.onclick = () => { const was = jrRec(y), v = V.join(''), jd = jspJudge(K, v), ok = jd.ok; if (jd.more) { (UI.jspM = UI.jspM || {})[id] = 1; jKeep(1); return; } const see = (UI.jspS || {})[id] ? 1 : 0, n0 = jsvCnt(u); if (was && jsvGood(was)) return; jSet('jr', y.k, was ? { ...was, v2: v, o2: ok ? 1 : 0, fx: ok && !see ? 1 : 0 } : { v, ok: ok ? 1 : 0, ...(see ? { see: 1 } : {}) }); delete UI.jsp[id]; delete (UI.jspR || {})[id]; delete (UI.jspM || {})[id]; if (see) delete UI.jspS[id]; r.jt = Date.now(); r.jk = +row.dataset.k; jFx(ok, btn); jKeep(1); if (jsvCnt(u) >= JSV_N && n0 < JSV_N && !jGet('jr', jrK(u, 'sv', 'fin'))) setTimeout(() => jsvAsk(u), 1100); };
+      const se = $('[data-jspsee]', row); if (se) se.onpointerdown = (e) => e.stopPropagation(); if (se) se.onclick = () => { jspPopX(); (UI.jspS = UI.jspS || {})[id] = 1; jKeep(1); };
+    });
+  }
   const jrU = (no) => JR.find((u) => +u.unit === +no);
   const jrNo = (u) => u.no || u.unit;
   const lkCh = (u) => u.ch || 1, lkUn = (u) => (String(u.title).match(/^Unit (\d+) /) || [])[1], lkSub = (u) => String(u.title).replace(/^Unit \d+ /, '');  // 12/27 링크 스타터 2~11장
@@ -10011,7 +10093,9 @@
   const jrOk = (u, kind, id) => (jGet('jr', jrK(u, kind, id)) || {}).ok;
   function jrTally(u, m) {
     if (m === 'pre') return [(u.pre || []).filter((x) => jGet('jr', jrK(u, 'pre', x.id))).length, (u.pre || []).length];
-    if (m === 'book') return [jrRec(jrW(u, 'book')[0]) ? 1 : 0, 1];
+    if (m === 'book') return [jrRec(jrW(u, m)[0]) ? 1 : 0, 1];
+    if (m === 'sv') { if (!jrW(u, m).length) return [0, 0]; return [jGet('jr', jrK(u, 'sv', 'fin')) ? 5 : Math.min(4, jsvCnt(u)), 5]; }
+    if (m === 'spell') return [(u.spell || []).filter((q) => jGet('jr', jrK(u, 'q', q.id))).length, (u.spell || []).length];
     if (m === 'words') return [(u.words || []).filter((w) => jGet('jr', jrK(u, 'w', w.id))).length, (u.words || []).length];
     if (m === 'chunk') return [jrPages(u).filter((p) => jGet('jr', jrK(u, 'read', p))).length, jrPages(u).length];
     if (m === 'pick' || m === 'self') return [u.sentences.filter((x) => jrOk(u, m, x.id)).length, u.sentences.length];
@@ -10019,7 +10103,7 @@
   }
   const jrChunks = (x, hide) => `<div class="j-chunks ${hide ? 'hide-ko' : ''}">${x.chunks.map(([en, ko], i) => `<span class="j-ch" data-jch><b>${esc(en)}</b><small>${esc(ko)}</small></span>${i < x.chunks.length - 1 ? '<i class="j-sl">/</i>' : ''}`).join('')}</div>`;
   function jrQueue(u, r) { r.q = jrSents(u, r.pg).filter((x) => !jrOk(u, r.m, x.id)).map((x) => x.id); r.phase = 'ask'; r.qm = r.m; r.qpg = r.pg; }
-  const jrW = (u, m) => (m === 'book' ? [{ x: { id: 'pg' }, k: jrK(u, 'book', 'pg') }] : m === 'pre' ? (u.pre || []).map((x) => ({ x, k: jrK(u, 'pre', x.id) })) : m === 'words' ? u.words.map((x) => ({ x, k: jrK(u, 'w', x.id) })) : m === 'chunk' ? u.sentences.map((x) => ({ x, k: jrK(u, 'rs', x.id), pk: jrK(u, 'read', x.page) })) : (u.questions || []).map((x) => ({ x, k: jrK(u, 'q', x.id) })));
+  const jrW = (u, m) => (m === 'book' ? [{ x: { id: 'pg' }, k: jrK(u, 'book', 'pg') }] : m === 'pre' ? (u.pre || []).map((x) => ({ x, k: jrK(u, 'pre', x.id) })) : m === 'words' ? u.words.map((x) => ({ x, k: jrK(u, 'w', x.id) })) : m === 'chunk' ? u.sentences.map((x) => ({ x, k: jrK(u, 'rs', x.id), pk: jrK(u, 'read', x.page) })) : (m === 'sv' ? u.sentences.filter((x) => (u.sv || {})[x.id]) : m === 'spell' ? u.spell || [] : u.questions || []).map((x) => ({ x, k: jrK(u, m === 'sv' ? 'sv' : 'q', x.id) })));
   const jrRec = (y) => jGet('jr', y.k) || (y.pk && jGet('jr', y.pk)) || null;
   function jrTwo(u, r, m) {
     const W = jrW(u, m), un = W.findIndex((y) => !jrRec(y)), j = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)), c = W[j], x = c.x, a = jrRec(c), last = j === W.length - 1;
@@ -10115,9 +10199,9 @@
     return { stem, body, ins: lkEz(bank.length ? String(x.ins).replace(/\n\s*보기\s+[\s\S]+$/, '') : x.ins, q, D, x.prompt) };
   }
   function lkBind(u, r) {
-    const el = $('[data-lkgo]'); if (!el) return; const x = u.questions.find((y) => y.id === el.dataset.lkgo), I = $$('[data-lki]'); if (!x) return;
+    const el = $('[data-lkgo]'); if (!el) return; const x = (UI.run.m === 'spell' ? u.spell : u.questions).find((y) => y.id === el.dataset.lkgo), I = $$('[data-lki]'); if (!x) return;
     const D = lkMine(x), chk = () => { el.disabled = !lkFull(x); }; let cur = 0; chk();
-    const go = () => { if (el.disabled || jGet('jr', jrK(u, 'q', x.id))) return; const q = lkIn(x), V = q.t === 'order' ? D.map((n) => q.w[n]) : q.t === 'ins' ? [lkPut(q, D).flat().join(' ')] : D.slice(), ok = lkOk(q, V); jSet('jr', jrK(u, 'q', x.id), { v: V.join(' ‖ '), ok: ok ? 1 : 0 }); r.jt = Date.now(); if (document.activeElement) document.activeElement.blur(); jFx(ok, el); jKeep(1); };
+    const go = () => { const was = jGet('jr', jrK(u, 'q', x.id)), re = r.re && r.m === 'spell' && was && (!was.ok || was.h), ht = r.m === 'spell' && (UI.jrHt || {})[x.id] ? 1 : 0; if (el.disabled || (was && !re)) return; const q = lkIn(x), V = q.t === 'order' ? D.map((n) => q.w[n]) : q.t === 'ins' ? [lkPut(q, D).flat().join(' ')] : D.slice(), ok = lkOk(q, V); jSet('jr', jrK(u, 'q', x.id), re ? { ...was, v2: V.join(' ‖ '), fx: ok && !ht ? 1 : 0 } : { v: V.join(' ‖ '), ok: ok ? 1 : 0, ...(ht ? { h: 1 } : {}) }); if (ht) delete UI.jrHt[x.id]; if (re) r.rd = x.id; if (r.m === 'spell') delete UI.jrD[`${r.unit}:${x.id}`]; r.jt = Date.now(); if (document.activeElement) document.activeElement.blur(); jFx(ok, el); jKeep(1); };
     I.forEach((e, i) => { e.onfocus = () => { cur = i; }; e.oninput = () => { D[i] = e.value; chk(); }; e.onkeydown = (v) => { if (v.key !== 'Enter' || v.isComposing) return; v.preventDefault(); const n = I.find((y) => !lkSq(y.value)); if (n) n.focus(); else go(); }; });
     $$('[data-lkw]').forEach((b) => (b.onclick = () => { const e = lkSq(I[cur].value) ? I.find((y) => !lkSq(y.value)) || I[cur] : I[cur]; e.value = b.dataset.lkw; D[I.indexOf(e)] = e.value; chk(); }));
     $$('[data-lkt]').forEach((b) => (b.onclick = () => { D.push(+b.dataset.lkt); jKeep(1); }));
@@ -10134,24 +10218,35 @@
     a.onplay = a.onpause = a.onended = () => { const b = $('main [data-jrau]'); if (b) b.textContent = a.paused ? '본문 듣기' : '멈추기'; };
     a.play().catch(() => toast('소리를 못 불러왔어요'));
   }
+  // 12/29 «바로 단어를 못 쓸 것 같아서 힌트 보기»: 첫 글자와 글자 수 → 앞쪽 절반. 힌트를 본 단어는 끝에 한 번 더 써요
+  function jrHint(x) {
+    const n = (UI.jrHt || {})[x.id] || 0, at = `type="button" class="jrh-c" data-jrht="${esc(x.id)}"`; if (!n) return ` <button ${at}>힌트</button>`; const w = lkVar(lkIn(x).f[0].a[0])[0], L = w.replace(/[^A-Za-z]/g, '').length, m = n === 1 ? 1 : Math.max(2, Math.ceil(L / 2)); let c = 0;
+    return ` <button ${at} ${n > 1 ? 'disabled' : ''} aria-label="힌트 ${n === 1 ? '더 보기' : ''}">${[...w].map((ch) => (ch === ' ' ? '<i class="sp"></i>' : !/[A-Za-z]/.test(ch) ? `<i>${esc(ch)}</i>` : c++ < m ? `<i>${esc(ch)}</i>` : '<i class="no"></i>')).join('')}${n === 1 ? '<em>더 보기</em>' : ''}</button>`;
+  }
   function jrXq(u, r, m) {
-    jrNw = []; if (u.bk === 'mf' && m === 'pre') return jrMf(u, r); if (u.bk === 'mf' && m === 'book') return jrMfBook(u); if (u.bk === 'lk' && m === 'pre') return jrCon(u, r);
-    const Z = m === 'chunk' || m === 'quiz' || m === 'pre', W = Z ? jrW(u, m) : jrSents(u, r.pg).map((x) => ({ x, k: jrK(u, m, x.id) }));
+    jrNw = []; if (u.bk === 'mf' && m === 'pre') return jrMf(u, r); if (u.bk === 'mf' && m === 'book') return jrMfBook(u); if (u.bk === 'lk' && m === 'pre') return jrCon(u, r); if (m === 'sv') return jrSv(u, r);
+    const sp = m === 'spell', Z = m === 'chunk' || m === 'quiz' || m === 'pre' || sp, W = Z ? jrW(u, m) : jrSents(u, r.pg).map((x) => ({ x, k: jrK(u, m, x.id) }));
     let i, x, a = null, ph = r.phase, jst = r.jt && Date.now() - r.jt < 800, R = '', L = '', mk = '';
-    if (Z) { const un = W.findIndex((y) => !jrRec(y)); i = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)); x = W[i].x; a = jrRec(W[i]); }
+    if (Z) { const un = W.findIndex((y) => !jrRec(y)); i = r.j = Math.max(0, Math.min(W.length - 1, r.j != null ? r.j : un < 0 ? 0 : un)); x = W[i].x; a = jrRec(W[i]); if (sp && r.re && a && (!a.ok || a.h)) a = r.rd === x.id ? { v: a.v2, ok: a.fx } : null; }
     else { if (!r.q || r.qm !== m || r.qpg !== r.pg) { jrQueue(u, r); ph = r.phase; } const id = ph === 'ask' ? r.q[0] : r.last; i = W.findIndex((y) => y.x.id === id); x = i < 0 ? null : W[i].x; }
     const bk = u.bk || 'bm', card = `<div class="rdm3c cucd wm ${bk}">${wmW(bk)}<div><span class="m3e">${JB[bk]}</span><b>${(i < 0 ? W.length : i + 1)} / ${W.length}</b><span class="m3n">${u.bk === 'lk' ? `Chapter ${lkCh(u)} · ` : u.bk === 'mf' || u.bk === 'nv' ? '' : `Unit ${esc(jrNo(u))} · `}${esc(u.title)}${u.pages ? `<br>${esc(u.pages)}` : ''}</span></div></div>`;
     const nums = `<div class="xq-n">${W.map((y, k) => { const c = Z ? jrRec(y) : jGet('jr', y.k); return `<button type="button" ${Z ? `data-jrj="${k}"` : `data-jrgo="${esc(y.x.id)}"`} class="${k === i ? 'now' : !c ? '' : c.ok ? 'ok' : 'no'}" aria-label="${k + 1}번">${k + 1}</button>`; }).join('')}</div>`;
     const top = `<div class="xq-tab">${jxSeg(jrM(u), m, 'data-jrm')}</div>`, pg = !Z && jrPages(u).length > 1 ? `<div class="xq-pg">${jxSeg({ all: '전체', ...Object.fromEntries(jrPages(u).map((p) => [p, p + '쪽'])) }, r.pg, 'data-jrpg')}</div>` : '';
     const go = (at, t) => `<button type="button" class="rdx-go" ${at}>${t}</button>`, soft = (at, t) => `<button type="button" class="xq-sf" ${at}>${t}</button>`, ko = (y) => `<div class="xq-p nx-box"><b class="xq-lb">해석</b>${esc(y.ko)}</div>`;
+    // 단어 쓰기: 끝까지 쓰면 틀린 것만 다시 써요. 처음 쓴 답(v · ok)은 그대로 두고 다시 쓴 것은 v2 · fx 에 적어요
+    const spNx = () => { const bad = W.map((y, k) => k).filter((k) => { const c = jrRec(W[k]); return c && (!c.ok || c.h) && !c.fx; }), un = W.findIndex((y) => !jrRec(y));
+      if (r.re) { const n = bad.find((k) => k > i) ?? bad.find((k) => k !== i) ?? bad[0]; return n == null ? go('data-jrend', '끝내기') : go(`data-jrre="${n}"`, `다음 단어 · ${bad.length}개 남음`); }
+      if (un >= 0) return go(`data-jrj="${i < W.length - 1 && !jrRec(W[i + 1]) ? i + 1 : un}"`, '다음 단어');
+      if (i < W.length - 1) return go(`data-jrj="${i + 1}"`, '다음 단어');
+      return bad.length ? go(`data-jrre="${bad[0]}"`, `한 번 더 쓸 단어 ${bad.length}개`) : go('data-jrend', '끝내기'); };
     if (!x) { const n = W.filter((y) => (jGet('jr', y.k) || {}).ok).length; R = `<div class="xq-big"><b>${n >= W.length ? '다 했어요' : `${n} / ${W.length}`}</b></div>${n >= W.length ? go('data-jrend', '끝내기') + '<button type="button" class="mwt-skip xq-pv" data-jragain>처음부터 한 번 더</button>' : go('data-jrnext', '남은 문장 다시')}`; }
     else if (m === 'pre') R = jrPre(u, r, W, i, x, a);
     else if (m === 'chunk') R = `<h2 class="xq-q xq-en">${xqNo(i + 1)}${jrCut(x, r.ko)}</h2>${r.ko ? ko(x) : soft('data-jrkoall', '해석 보기')}${xqNv(i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전 문장</button>` : '', go(`data-jrok="${i}"`, i === W.length - 1 ? '다 읽었어요' : '다음 문장'))}`;
-    else if (m === 'quiz') {
+    else if (m === 'quiz' || sp) {
       const see = UI.jrSee && UI.jrSee[x.id], P = x.choices ? x.choices.findIndex((o) => a && jgNorm(a.v) === jgNorm(o)) : -1; mk = a ? (a.ok ? 'o' : 'x') : ''; jrNw = a ? [] : x.nw || [];
       if (UI.jrOf !== u.unit) { UI.jrOf = u.unit; UI.jrSee = {}; UI.jrTx = {}; }
-      const K = u.bk === 'lk' && !x.choices ? lkAsk(x, a) : null, opn = !x.choices && !K;
-      R = `${x.sec ? `<p class="xq-sec">${esc(x.sec)}</p>` : ''}${(K ? K.ins : x.ins) ? `<p class="lk-ins">${esc(K ? K.ins : u.bk === 'lk' ? lkEz(x.ins, null, null, x.prompt) : x.ins).replace(/\{([^}]+)\}/g, '<u>$1</u>')}</p>` : ''}<h2 class="xq-q xq-en">${xqNo(i + 1, mk)}<span${K ? ' class="lki-q"' : ''}>${K ? K.stem : esc(x.prompt).replace(/\{([^}]+)\}/g, '<u>$1</u>')}</span></h2>${x.im ? `<img class="lk-im" src="${x.im}" alt="">` : ''}${K ? K.body : ''}${opn && !a ? `<textarea class="inp lki-tx" data-jrtx="${esc(x.id)}" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="답을 써요" ${see ? 'readonly' : ''}>${esc((UI.jrTx || {})[x.id] || '')}</textarea>` : ''}${K ? '' : x.choices ? xqOps(x.choices.map((t) => esc(t).replace(/\{([^}]+)\}/g, '<u>$1</u>')), (k) => `data-jrq="${esc(x.id)}" data-o="${k}"`, a ? (k) => x.answers.some((z) => jgNorm(z) === jgNorm(x.choices[k])) : null, P) : see || a ? `<div class="xq-p nx-box"><b class="xq-lb">정답</b>${esc(x.model || x.answers[0])}</div>` : ''}${a || x.choices ? '' : K ? go(`data-lkgo="${esc(x.id)}"`, '채점하기') : see ? `<div class="xq-two">${go(`data-jrqs="${esc(x.id)}" data-ok="1"`, '맞았어요')}${soft(`data-jrqs="${esc(x.id)}" data-ok="0"`, '틀렸어요')}</div>` : go(`data-jrsee="${esc(x.id)}" ${((UI.jrTx || {})[x.id] || '').trim() ? '' : 'disabled'}`, '정답과 비교하기')}${xqNv(i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전 문제</button>` : '', a ? go(i === W.length - 1 ? 'data-jrend' : `data-jrj="${i + 1}"`, i === W.length - 1 ? '끝내기' : '다음 문제') : '')}`;
+      const K = (u.bk === 'lk' || sp) && !x.choices ? lkAsk(x, a) : null, opn = !x.choices && !K;
+      R = `${x.sec ? `<p class="xq-sec">${esc(x.sec)}</p>` : ''}${(K ? K.ins : x.ins) ? `<p class="lk-ins">${esc(K ? K.ins : u.bk === 'lk' ? lkEz(x.ins, null, null, x.prompt) : x.ins).replace(/\{([^}]+)\}/g, '<u>$1</u>')}</p>` : ''}<h2 class="xq-q xq-en">${xqNo(i + 1, mk)}<span${K ? ' class="lki-q"' : ''}>${K ? K.stem + (sp && !a ? jrHint(x) : '') : esc(x.prompt).replace(/\{([^}]+)\}/g, '<u>$1</u>')}</span></h2>${x.im ? `<img class="lk-im" src="${x.im}" alt="">` : ''}${K ? K.body : ''}${opn && !a ? `<textarea class="inp lki-tx" data-jrtx="${esc(x.id)}" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="답을 써요" ${see ? 'readonly' : ''}>${esc((UI.jrTx || {})[x.id] || '')}</textarea>` : ''}${K ? '' : x.choices ? xqOps(x.choices.map((t) => esc(t).replace(/\{([^}]+)\}/g, '<u>$1</u>')), (k) => `data-jrq="${esc(x.id)}" data-o="${k}"`, a ? (k) => x.answers.some((z) => jgNorm(z) === jgNorm(x.choices[k])) : null, P) : see || a ? `<div class="xq-p nx-box"><b class="xq-lb">정답</b>${esc(x.model || x.answers[0])}</div>` : ''}${a || x.choices ? '' : K ? go(`data-lkgo="${esc(x.id)}"`, '채점하기') : see ? `<div class="xq-two">${go(`data-jrqs="${esc(x.id)}" data-ok="1"`, '맞았어요')}${soft(`data-jrqs="${esc(x.id)}" data-ok="0"`, '틀렸어요')}</div>` : go(`data-jrsee="${esc(x.id)}" ${((UI.jrTx || {})[x.id] || '').trim() ? '' : 'disabled'}`, '정답과 비교하기')}${xqNv(i ? `<button type="button" class="xq-bk" data-jrj="${i - 1}">‹ 이전 문제</button>` : '', a ? sp ? spNx() : go(i === W.length - 1 ? 'data-jrend' : `data-jrj="${i + 1}"`, i === W.length - 1 ? '끝내기' : '다음 문제') : '')}`;
       if (a && x.why) L = `<div class="xq-e explain"><div class="xq-et">${esc(x.why)}</div></div>`;
     } else {
       const ops = m === 'pick' ? jSeed([x.ko, ...(x.wrong || [])], x.id) : null, end = ph === 'show' && m === 'pick' || ph === 'mark'; mk = end ? (r.ok ? 'o' : 'x') : '';
@@ -10225,18 +10320,18 @@
     $$('[data-jrpk]').forEach((b) => (b.onclick = () => { const c = u.pre.find((y) => y.t === 'pick'); jSet('jr', jrK(u, 'pre', c.id), { ok: 1, v: b.dataset.jrpk }); jKeep(); }));
     $$('[data-jrau]').forEach((b) => (b.onclick = () => jrPlay(u)));
     $$('[data-jrcon]').forEach((b) => (b.onclick = () => { const y = jrW(u, 'pre')[0]; if (!jrRec(y)) jSet('jr', y.k, { ok: 1 }); UI.run = { ...r, m: 'quiz', j: null, ko: 0 }; jKeep(); scrollTo(0, 0); }));
-    $$('[data-jmfo]').forEach((b) => (b.onclick = () => { const k = b.dataset.jmfo, on = UI.run[k] ? 0 : 1; UI.run[k] = on; $('.jmf-q').classList.toggle(k, !!on); b.setAttribute('aria-pressed', !!on); b.textContent = `${k === 'ko' ? '해석' : '답'} ${on ? '가리기' : '보기'}`; }));
+    $$('[data-jmfo]').forEach((b) => (b.onclick = () => { const k = b.dataset.jmfo, on = UI.run[k] ? 0 : 1; UI.run[k] = on; $('.jmf-q').classList.toggle(k, !!on); b.setAttribute('aria-pressed', !!on); b.textContent = `${b.dataset.l || (k === 'ko' ? '해석' : '답')} ${on ? '가리기' : '보기'}`; }));
     $$('[data-jrmu]').forEach((b) => (b.onclick = () => { UI.run.ko = 0; UI.run.an = 0; UI.run.unit = +b.dataset.jrmu; render(); scrollTo(0, 0); }));
     $$('[data-jrmfok]').forEach((b) => (b.onclick = () => { jrW(jrU(UI.run.unit), 'pre').forEach((y) => { if (!jGet('jr', y.k)) jSet('jr', y.k, { ok: 1 }); }); jFx(true, b); render(); }));
     $$('[data-jrkoall]').forEach((b) => (b.onclick = () => { UI.run = { ...r, ko: 1 }; jKeep(1); }));
-    const jrFin = () => { const f = $('main [data-hwfin]'); if (f) return f.click(); const M = Object.keys(jrS(u)), nm = !r.hwk && !UI.clRun && [...M.slice(M.indexOf(r.m) + 1), ...M].find((k) => { const [n, all] = jrTally(u, k); return k !== r.m && all && n < all; });  /* 12/27 «끝을 해도 넘어가지지도 않네»: 책 목록에서 열면 남은 다음 단계로, 다 했으면 닫기 */
+    const jrFin = () => { const hr = UI.hwRun && (S.hw || []).find((h) => h.id === UI.hwRun.id), hn = hr && hr.go && hr.go.kind === 'jr' && +hr.go.unit === +r.unit && (hr.go.ms || []).find((k) => { const [n, all] = jrTally(u, k); return k !== r.m && n < all; }); if (hn) { UI.run = { ...hr.go, m: hn }; render(); window.scrollTo(0, 0); return; } const f = $('main [data-hwfin]'); if (f) return f.click(); const M = Object.keys(jrS(u)), nm = !r.hwk && !UI.clRun && [...M.slice(M.indexOf(r.m) + 1), ...M].find((k) => { const [n, all] = jrTally(u, k); return k !== r.m && all && n < all; });  /* 12/27 «끝을 해도 넘어가지지도 않네»: 책 목록에서 열면 남은 다음 단계로, 다 했으면 닫기 */
       if (nm) { UI.run = { kind: 'jr', unit: r.unit, m: nm, pg: r.pg }; render(); window.scrollTo(0, 0); return; } const x = $('main .snu-x'); if (x) x.click(); };
     $$('[data-jrend]').forEach((b) => (b.onclick = jrFin));
     $$('[data-jrok]').forEach((b) => (b.onclick = () => { const W = jrW(u, r.m), i = +b.dataset.jrok, y = W[i]; if (!jGet('jr', y.k)) { jSet('jr', y.k, { ok: 1 }); jFx(true, b); }
       if (r.m === 'chunk' && !jGet('jr', y.pk) && W.filter((z) => z.x.page === y.x.page).every((z) => jGet('jr', z.k))) jSet('jr', y.pk, { ok: 1 });
       if (i < W.length - 1) return at({ j: i + 1 }); const un = W.findIndex((z) => !jrRec(z)); at({ j: un < 0 ? i : un }); if (un < 0) setTimeout(() => { if (UI.run && UI.run.kind === 'jr' && UI.run.unit === r.unit && UI.run.m === r.m) jrFin(); }, 700); }));
     $$('[data-jrm]').forEach((b) => (b.onclick = () => { UI.run = { kind: 'jr', unit: r.unit, m: b.dataset.jrm, pg: r.pg }; render(); window.scrollTo(0, 0); }));
-    $$('[data-jrpg]').forEach((b) => (b.onclick = () => { UI.run = { ...r, pg: b.dataset.jrpg, q: null }; jKeep(); }));
+    $$('[data-jrpg]').forEach((b) => (b.onclick = () => { UI.run = { ...r, pg: b.dataset.jrpg, q: null}; jKeep(); }));
     $$('[data-jrhidew]').forEach((b) => (b.onclick = () => { UI.jrHide = b.dataset.jrhidew === '1'; jKeep(); }));
     $$('[data-jrhide]').forEach((b) => (b.onclick = () => { UI.jrHideKo = !(UI.jrHideKo !== false); jKeep(); }));
     $$('[data-jrev]').forEach((x) => (x.onclick = () => x.classList.remove('hid')));
@@ -10258,6 +10353,9 @@
     $$('[data-jrq]').forEach((b) => (b.onclick = () => { const q = u.questions.find((x) => x.id === b.dataset.jrq); if (!q || jGet('jr', jrK(u, 'q', q.id))) return; const v = q.choices[+b.dataset.o], ok = q.answers.some((x) => jgNorm(x) === jgNorm(v)); jSet('jr', jrK(u, 'q', q.id), { v, ok: ok ? 1 : 0 }); r.jt = Date.now(); jFx(ok, b); jKeep(); }));
     $$('[data-jrsee]').forEach((b) => (b.onclick = () => { UI.jrSee = { ...(UI.jrSee || {}), [b.dataset.jrsee]: 1 }; jKeep(1); }));
     lkBind(u, r);
+    $$('[data-jrht]').forEach((b) => (b.onclick = () => { const H = UI.jrHt = UI.jrHt || {}; H[b.dataset.jrht] = (H[b.dataset.jrht] || 0) + 1; jKeep(1); const e = $('main [data-lki]'); if (e) { e.focus({ preventScroll: true }); e.setSelectionRange(e.value.length, e.value.length); } }));
+    if (r.m === 'spell') { const e = $('[data-lki]'); if (e && innerWidth > 720) e.focus({ preventScroll: true }); $$('[data-jrre]').forEach((b) => (b.onclick = () => { UI.run = { ...r, re: 1, rd: '', j: +b.dataset.jrre }; jKeep(); })); }
+    if (r.m === 'sv') jspBind(u, r);
     $$('[data-jrtx]').forEach((e) => (e.oninput = () => { (UI.jrTx = UI.jrTx || {})[e.dataset.jrtx] = e.value; const b = $('[data-jrsee]'); if (b) b.disabled = !e.value.trim(); }));
     $$('[data-jrqs]').forEach((b) => (b.onclick = () => { const ok = b.dataset.ok === '1'; jSet('jr', jrK(u, 'q', b.dataset.jrqs), { ok: ok ? 1 : 0, self: 1, ...((UI.jrTx || {})[b.dataset.jrqs] ? { v: UI.jrTx[b.dataset.jrqs] } : {}) }); r.jt = Date.now(); jFx(ok, b); jKeep(); }));
     $$('[data-jrqre]').forEach((b) => (b.onclick = () => { for (const q of u.questions) jDel('jr', jrK(u, 'q', q.id)); UI.jrSee = {}; jKeep(); }));
@@ -10452,6 +10550,18 @@
       ${r.foot ? `<p class="tiny">${esc(r.foot)}</p>` : ''}</div>`);
   }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-jrep]'); if (b) juaRepOpen(b.dataset.jrep); });
+  // 12/29 «월수금 무슨 수업 있는지 홈에 띄워 줘, 주아가 몰라서»: 시간은 학원 공지(겨울특강), 날마다 할 것은 cls.dyb.days 에 적어요
+  // 12/29 진짜 시간표 꼴: 월 · 수 · 금 칸에 1교시 · 2교시, 그 아래 다음 학원 날에 볼 시험과 가져갈 숙제
+  function dybCard() {
+    const C = (S.cls || {}).dyb || {}, Y = C.days; if (U.who !== '주아' || !Y) return '';
+    const t = today(), wd = (d) => new Date(d + 'T12:00:00').getDay(), m0 = addD(t, wd(t) === 6 ? 2 : wd(t) === 0 ? 1 : 1 - wd(t)), sp = (d) => (d >= '2027-01-11' && d <= '2027-01-29') || (d >= '2027-02-15' && d <= '2027-02-26');
+    const D = [0, 2, 4].map((n) => addD(m0, n)), nx = D.find((d) => d >= t) || D[2], wn = (d) => '일월화수목금토'[wd(d)], end = (d) => (sp(d) && wd(d) !== 5 ? 7 : 6), WK = C.week || {};
+    const head = D.map((d) => `<div class="dyw-h ${d === nx ? 'on' : ''} ${d < t ? 'past' : ''}"><b>${wn(d)}</b><span>${+d.slice(5, 7)}/${+d.slice(8)}</span>${d === nx ? `<em>${d === t ? '오늘' : d === addD(t, 1) ? '내일' : '다음'}</em>` : ''}</div>`).join('');
+    const rows = D.map((d) => `<div class="dyw-c ${d === nx ? 'on' : ''} ${d < t ? 'past' : ''}">${(WK[wd(d)] || []).map((x) => `<span class="dyw-s ${/시험/.test(x) ? 'tst' : ''}">${esc(x)}</span>`).join('')}</div>`).join('');
+    const y = Y[nx] || {}, li = (A) => A.map((x) => { const m = String(x).match(/^(.*?)\s*\((.*)\)$/), n = m ? m[1] : x; return `<div class="hx-r"><span class="ico">${ic(bkI(n, 'write'))}</span><span class="hx-t">${esc(n)}${m ? `<em>${esc(m[2])}</em>` : ''}</span></div>`; }).join(''), z = (l, A) => ((A || []).length ? `<div class="hx-z"><div class="hx-h"><b>${l} <span class="blue num">${A.length}</span></b></div>${li(A)}</div>` : '');
+    const bx = z('시험', y.test) + z('가져갈 숙제', y.hw);
+    return `<section class="card c12" id="dybCard"><div class="card-h"><h2>학원 시간표</h2><span class="tiny">DYB · 오후 4시 시작</span></div>${Object.keys(WK).length ? `<div class="dyw">${head}${rows}</div>` : ''}<div class="hx-next dyw-n"><span class="hx-cal"><i>${+nx.slice(5, 7)}월</i><b class="num">${+nx.slice(8)}</b></span><div class="hx-nb"><span>다음 학원</span><b>${wn(nx)}요일 오후 4시 ~ ${end(nx)}시</b></div><b class="hx-dd num">${nx === t ? '오늘' : nx < t ? '' : `D-${dday(nx)}`}</b></div>${bx ? `<div class="hx-two">${bx}</div>` : `<p class="dyw-e">${esc(y.note || '시험과 숙제가 아직 안 올라왔어요')}</p>`}${C.bring ? `<div class="dyw-b"><b>챙길 것</b>${C.bring.split(' · ').map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</section>`;
+  }
   function juaLinks() {
     if (!(D.jua || {}).units) return '';
     return `<section class="card c12 jua-links"><div class="card-h"><h2>${ic('pin')} 학원 바로가기</h2><span class="tiny">누르면 새 창으로 열려요</span></div><div class="list">${JUA_LINKS.map((x) => `<a class="li btnlike" href="${x.url}" target="_blank" rel="noopener"><div class="ico">${ic(x.ic)}</div><div class="body"><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div></div><span class="chev"></span></a>`).join('')}</div></section>`;
@@ -13264,7 +13374,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612290006'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612291959'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
