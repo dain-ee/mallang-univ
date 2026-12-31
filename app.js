@@ -3282,7 +3282,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612312103" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612312151" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3314,7 +3314,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612312103${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612312151${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3529,7 +3529,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612312103', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612312151', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -13081,10 +13081,41 @@
   function mkWrap(blk, m) {
     const T = mkTexts(blk), full = T.map((n) => n.nodeValue).join(''); let at = -1; for (let k = 0; k <= (m.o || 0); k++) { at = full.indexOf(m.t, at + 1); if (at < 0) return false; }
     let pos = 0; const end = at + m.t.length;
-    for (const n of T) { const a = pos, b = pos + n.nodeValue.length; pos = b; if (b <= at || a >= end) continue; if (n.parentElement.closest('mark.mk, sup, .sx-cut, .sx-n')) continue;
+    for (const n of T) { const a = pos, b = pos + n.nodeValue.length; pos = b; if (b <= at || a >= end || a === b) continue; if (n.parentElement.closest('mark.mk, sup, .sx-cut, .sx-n')) continue;
       const r = document.createRange(); r.setStart(n, Math.max(0, at - a)); r.setEnd(n, Math.min(n.nodeValue.length, end - a)); const mk = document.createElement('mark'); mk.className = `mk mk-${m.c}${m.u ? ' mk-u' : ''}`; mk.dataset.mk = m.id; try { r.surroundContents(mk); } catch (e) { /* 겹친 표시는 건너뛰어요 */ } }
     return true;
   }
+
+  // 12/31 «드래그해도 빈공간까지 되고 밑줄도 쭉이 아니라 공간이 남아» → 지문에서 시작한 드래그는 그 지문 안에만 머물고, 줄은 낱말 끝까지 이어져요 (app.js · m3.html 두 벌)
+  const mkSpan = (BX, SK, TX) => {
+    let pt = null, dn = null; const el = (n) => (n && (n.nodeType === 1 ? n : n.parentElement)), bx = (n) => { const e = el(n); return e && e.closest(BX); };
+    const off = () => { dn = null; document.documentElement.classList.remove('mk-dg'); document.querySelectorAll('.mk-here').forEach((x) => x.classList.remove('mk-here')); };
+    document.addEventListener('pointerdown', (e) => { off(); pt = null; if (e.pointerType !== 'mouse' || e.button) return; const b = e.target.closest && e.target.closest(BX); if (!b || e.target.closest('button, input, textarea')) return; dn = b; b.classList.add('mk-here'); document.documentElement.classList.add('mk-dg'); }, true);
+    document.addEventListener('pointermove', (e) => { if (dn) pt = [e.clientX, e.clientY]; }, true);
+    for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => setTimeout(off, 0), true); addEventListener('blur', off); document.addEventListener('keydown', () => { pt = null; }, true);
+    const caret = (x, y) => { if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); return c && [c.offsetNode, c.offset]; } if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(x, y); return c && [c.startContainer, c.startOffset]; } return null; };
+    return (sel) => {
+      const rg = sel.getRangeAt(0).cloneRange(), ba = bx(sel.anchorNode), bf = bx(sel.focusNode), b = ba || bf; if (!b) return rg;
+      const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), T = []; let n, s = ''; while ((n = w.nextNode())) { if (n.parentElement.closest(SK) || (TX && !n.parentElement.closest(TX))) continue; T.push([n, s.length]); s += n.nodeValue; } if (!s.trim()) return rg;
+      const pos = (c, o) => { const p = document.createRange(); p.setStart(c, o); p.collapse(true); for (const [t, k] of T) { if (t === c) return k + o; if (p.comparePoint(t, 0) >= 0) return k; } return s.length; };
+      let i = pos(sel.anchorNode, sel.anchorOffset), j = pos(sel.focusNode, sel.focusOffset);
+      if (ba && pt) {  // 마우스가 글자 밖에 있으면 가장 가까운 줄을 찾아 거기까지만
+        const R = []; for (const [t] of T) { const g = document.createRange(); g.selectNodeContents(t); for (const q of g.getClientRects()) if (q.width > 1) R.push(q); }
+        const [px, py] = pt, on = R.some((q) => px >= q.left && px <= q.right && py >= q.top && py <= q.bottom);
+        if (R.length && !(on && bf === ba)) { const hi = Math.max(...R.map((q) => q.bottom)), lo = Math.min(...R.map((q) => q.top)), dy = (q) => (py < q.top ? q.top - py : py > q.bottom ? py - q.bottom : 0);
+          if (py > hi + 6) j = s.length; else if (py < lo - 6) j = 0; else { const m = Math.min(...R.map(dy)), L = R.filter((q) => dy(q) <= m + 1), mid = L[0].top + L[0].height / 2, S = L.filter((q) => q.top < mid && q.bottom > mid), a = Math.min(...S.map((q) => q.left)), z = Math.max(...S.map((q) => q.right)), c = caret(Math.max(a + 1, Math.min(z - 1, px)), mid); if (c && b.contains(c[0])) { j = pos(c[0], c[1]); if (px >= z) while (j < s.length && /[^\s]/.test(s[j])) j++; } } }
+      }
+      if (i > j) [i, j] = [j, i];
+      const W = /[A-Za-z0-9'’\-]/, wd = (k) => { let x = k, y = k; while (x > 0 && W.test(s[x - 1])) x--; while (y < s.length && W.test(s[y])) y++; return [x, y]; };
+      const [x1, y1] = wd(i), [x2, y2] = wd(j);  // 영어는 낱말 가운데서 끊기면 절반 넘게 끌었을 때만 그 낱말까지. 한 낱말 안에서만 고른 것은 그대로 둬요
+      if (x1 !== x2 || y1 !== y2) { if (i > x1 && i < y1) i = i - x1 <= (y1 - x1) / 2 ? x1 : y1; if (j > x2 && j < y2) j = j - x2 >= (y2 - x2) / 2 ? y2 : x2; }
+      while (i < j && /\s/.test(s[i])) i++; while (j > i && /\s/.test(s[j - 1])) j--; if (i >= j) return null;
+      const o = document.createRange(); for (const [t, k] of T) { const L = t.nodeValue.length; if (i >= k && i < k + L) o.setStart(t, i - k); if (j > k && j <= k + L) { o.setEnd(t, j - k); break; } } return o;
+    };
+  };
+  // 바로 옆에 같은 색 줄이 있으면 사이 빈칸까지 이어요
+  const mkJoin = (T, at, t, c, u) => { const full = T.map((n) => n.nodeValue).join(''), same = (k) => { let p = 0; for (const n of T) { const L = n.nodeValue.length; if (k < p + L) { const q = n.parentElement.closest('mark.mk'); return !!q && q.classList.contains('mk-' + c) && q.classList.contains('mk-u') === !!u; } p += L; } return false; };
+    let a = at, z = at + t.length; if (full.slice(a, z) !== t) return [at, t]; let x = a, y = z; while (x > 0 && /\s/.test(full[x - 1])) x--; while (y < full.length && /\s/.test(full[y])) y++; if (x < a && x > 0 && same(x - 1)) a = x; if (y > z && y < full.length && same(y)) z = y; return [a, full.slice(a, z)]; };
 
   // 11/29 «underline bold 불렛 번호 … **강조** 이런 식으로 마크다운이 아닌 정말 이미 강조가 되어 있는 것처럼»
   //   필기·질문·AI 답은 글(문자열) 그대로 저장하고 가벼운 표기만 써요: **굵게** · __밑줄__ · 줄머리 「- 」 글머리 · 「1. 」 번호 · ### 머리 · 탭으로 나뉜 줄은 표
@@ -13169,7 +13200,7 @@
   }
   (() => {
     const bar = document.createElement('div'); bar.className = 'mk-bar'; bar.hidden = true; document.body.appendChild(bar);
-    let cur = null, ul = false;
+    let cur = null, ul = false; const spanOf = mkSpan('[data-ink]', '.mk-note, sup.mk-n');
     const hide = () => { bar.hidden = true; cur = null; };
     // 11/24 «밑줄 하이라이트 두 개 있게, 밑줄 누르면 하이라이트로 바뀌지 말고» → 형광펜 줄과 밑줄 줄을 따로
     const draw = () => { const row = (u, lb) => `<div class="mk-row"><span class="mk-lb">${lb}</span>${MK_C.map((c, i) => `<button type="button" class="mk-sw mk-${c}${u ? ' mk-u' : ''}" data-mkc="${c}" data-mku="${u}" aria-label="${lb} 색 ${i + 1}"><i>가</i></button>`).join('')}</div>`;
@@ -13177,8 +13208,8 @@
     const form = (k) => { bar.dataset.mode = 'form'; bar.innerHTML = `<div class="mk-form"><p class="mk-sel">${esc(cur.sel.slice(0, 80))}${cur.sel.length > 80 ? '…' : ''}</p>${noteEd('mk-ta', '', k === 'q' ? '이 부분에서 궁금한 것을 적어요' : '이 문장 옆에 적을 필기를 써요')}<div class="mk-fb"><button type="button" class="mk-md" data-mkx>취소</button><button type="button" class="mk-md mk-go" data-mksend="${k}">${k === 'q' ? '질문 보내기' : '필기 붙이기'}</button></div></div>`; place(cur.rect); ntBind(bar); setTimeout(() => { const t = $('#mk-ta', bar); if (t) t.focus(); }, 50); };
     const addMark = (c, nid) => { const key = mkKey(); S.mk = S.mk || {}; const L = (S.mk[key] || []).slice(), rg = cur.rg, G = new Map(), root = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { if (!rg.intersectsNode(n)) continue; const blk = mkBlk(n); if (!blk) continue; const a = n === rg.startContainer ? rg.startOffset : 0, z = n === rg.endContainer ? rg.endOffset : n.nodeValue.length; if (z <= a) continue; if (!G.has(blk)) G.set(blk, { t: '', first: n, a }); G.get(blk).t += n.nodeValue.slice(a, z); }
-      for (const [blk, g] of G) { if (!g.t.trim()) continue; const T = mkTexts(blk); let off = 0; for (const x of T) { if (x === g.first) break; off += x.nodeValue.length; } off += g.a; const full = T.map((x) => x.nodeValue).join(''); let o = 0, at = full.indexOf(g.t); while (at >= 0 && at < off) { o++; at = full.indexOf(g.t, at + 1); }
-        const m = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: g.t.slice(0, 400), o, c, u: ul ? 1 : 0, h: blk.textContent.replace(/\s+/g, ' ').trim().slice(0, 20) }; if (mkRef() != null) m.r = mkRef(); { const ik = blk.closest('[data-ink]'); if (ik) m.k = ik.dataset.ink; } if (nid) m.n = nid; L.push(m); if (mkWrap(blk, m)) $$(`mark.mk[data-mk="${m.id}"]`).forEach((x) => x.classList.add('mk-new')); }
+      for (const [blk, g] of G) { if (!g.t.trim()) continue; const T = mkTexts(blk); let off = 0; for (const x of T) { if (x === g.first) break; off += x.nodeValue.length; } off += g.a; [off, g.t] = mkJoin(T, off, g.t, c, ul); const full = T.map((x) => x.nodeValue).join(''); let o = 0, at = full.indexOf(g.t); while (at >= 0 && at < off) { o++; at = full.indexOf(g.t, at + 1); }
+        const m = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: g.t.slice(0, 4000), o, c, u: ul ? 1 : 0, h: blk.textContent.replace(/\s+/g, ' ').trim().slice(0, 20) }; if (mkRef() != null) m.r = mkRef(); { const ik = blk.closest('[data-ink]'); if (ik) m.k = ik.dataset.ink; } if (nid) m.n = nid; L.push(m); if (mkWrap(blk, m)) $$(`mark.mk[data-mk="${m.id}"]`).forEach((x) => x.classList.add('mk-new')); }
       const all = Object.values(S.mk).reduce((n2, x) => n2 + x.length, 0); if (all > 200) { const k0 = Object.keys(S.mk).find((k) => k !== key && S.mk[k].length); if (k0) delete S.mk[k0]; }
       if (L.length) S.mk[key] = L; };
     const scrTitle = () => { const h = $('main h1, main h2, main .r2s-ct, main h3'); return h ? h.textContent.trim().slice(0, 80) : ''; };
@@ -13212,8 +13243,8 @@
     addEventListener('resize', fit);
     document.addEventListener('selectionchange', () => { clearTimeout(bar.t); bar.t = setTimeout(() => {
       const sel = window.getSelection(); { const an = sel && sel.anchorNode, ae = an && (an.nodeType === 1 ? an : an.parentElement); if (ae && ae.closest('.nt-ed, .mk-bar')) return; }  // 필기 칸 안에서 글자를 고를 땐 표시 막대가 끼어들지 않게
-      const t = sel && String(sel).trim(); if (!t || !sel.rangeCount || sel.isCollapsed) { if (!(cur && cur.id) && bar.dataset.mode !== 'form') hide(); return; }
-      const rg = sel.getRangeAt(0); if (!mkBlk(rg.startContainer) || !mkBlk(rg.endContainer)) return hide();
+      if (!sel || !String(sel).trim() || !sel.rangeCount || sel.isCollapsed) { if (!(cur && cur.id) && bar.dataset.mode !== 'form') hide(); return; }
+      const rg = spanOf(sel), t = rg && String(rg).trim(); if (!t || !mkBlk(rg.startContainer) || !mkBlk(rg.endContainer)) return hide();
       if (bar.dataset.mode === 'form') return;
       cur = { rg: rg.cloneRange(), sel: t, rect: rg.getBoundingClientRect() }; draw(); place(cur.rect);
     }, 180); });
@@ -13629,7 +13660,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612312103'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612312151'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });

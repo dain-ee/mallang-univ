@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑대학 · 유형별 법칙 시안</title>
-<link rel="stylesheet" href="app.css?v=202612312103">
+<link rel="stylesheet" href="app.css?v=202612312151">
 <style>
 body{background:var(--bg,#f2f4f6);margin:0}
 body{cursor:default}.psg{cursor:text}.ink-m .psg{cursor:inherit}input:disabled,textarea:disabled{cursor:default}
@@ -378,6 +378,8 @@ body.m3emb .eye,body.m3emb .rtop{display:none}
 .psc .card-h{position:sticky;top:-22px;z-index:4;background:#fff;margin:-22px -4px 8px;padding:18px 4px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .psc .card-h .ink-bar{margin-left:auto}.psc .card-h:has(.ink-bar) .tiny{order:3;flex-basis:100%}
 @media (max-width:1023px){.psc:has(.ink-w){max-height:56vh!important}}
+html.mk-dg body * { -webkit-user-select: none; user-select: none; }
+html.mk-dg body .mk-here, html.mk-dg body .mk-here * { -webkit-user-select: text; user-select: text; }
 </style></head>
 <body><div class="wrap">
 <p class="eye">유형별 법칙 · 고1 학평</p>
@@ -747,8 +749,39 @@ cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); if(RVL&&EMB){ st[EK]=RVL; pg[EK]=T[c
  const blocks=()=>[...root().querySelectorAll(BL)].filter(b=>!b.closest('button, .mk-note, .mk-bar, #intro')&&!b.querySelector(BL));
  const texts=b=>{ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.mk-note, sup.mk-n, button:not(.vwb):not(.slb)')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); const a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // 12/31 «드래그해도 빈공간까지 되고 밑줄도 쭉이 아니라 공간이 남아» → 지문에서 시작한 드래그는 그 지문 안에만 머물고, 줄은 낱말 끝까지 이어져요 (app.js · m3.html 두 벌)
+  const mkSpan = (BX, SK, TX) => {
+    let pt = null, dn = null; const el = (n) => (n && (n.nodeType === 1 ? n : n.parentElement)), bx = (n) => { const e = el(n); return e && e.closest(BX); };
+    const off = () => { dn = null; document.documentElement.classList.remove('mk-dg'); document.querySelectorAll('.mk-here').forEach((x) => x.classList.remove('mk-here')); };
+    document.addEventListener('pointerdown', (e) => { off(); pt = null; if (e.pointerType !== 'mouse' || e.button) return; const b = e.target.closest && e.target.closest(BX); if (!b || e.target.closest('button, input, textarea')) return; dn = b; b.classList.add('mk-here'); document.documentElement.classList.add('mk-dg'); }, true);
+    document.addEventListener('pointermove', (e) => { if (dn) pt = [e.clientX, e.clientY]; }, true);
+    for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => setTimeout(off, 0), true); addEventListener('blur', off); document.addEventListener('keydown', () => { pt = null; }, true);
+    const caret = (x, y) => { if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); return c && [c.offsetNode, c.offset]; } if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(x, y); return c && [c.startContainer, c.startOffset]; } return null; };
+    return (sel) => {
+      const rg = sel.getRangeAt(0).cloneRange(), ba = bx(sel.anchorNode), bf = bx(sel.focusNode), b = ba || bf; if (!b) return rg;
+      const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), T = []; let n, s = ''; while ((n = w.nextNode())) { if (n.parentElement.closest(SK) || (TX && !n.parentElement.closest(TX))) continue; T.push([n, s.length]); s += n.nodeValue; } if (!s.trim()) return rg;
+      const pos = (c, o) => { const p = document.createRange(); p.setStart(c, o); p.collapse(true); for (const [t, k] of T) { if (t === c) return k + o; if (p.comparePoint(t, 0) >= 0) return k; } return s.length; };
+      let i = pos(sel.anchorNode, sel.anchorOffset), j = pos(sel.focusNode, sel.focusOffset);
+      if (ba && pt) {  // 마우스가 글자 밖에 있으면 가장 가까운 줄을 찾아 거기까지만
+        const R = []; for (const [t] of T) { const g = document.createRange(); g.selectNodeContents(t); for (const q of g.getClientRects()) if (q.width > 1) R.push(q); }
+        const [px, py] = pt, on = R.some((q) => px >= q.left && px <= q.right && py >= q.top && py <= q.bottom);
+        if (R.length && !(on && bf === ba)) { const hi = Math.max(...R.map((q) => q.bottom)), lo = Math.min(...R.map((q) => q.top)), dy = (q) => (py < q.top ? q.top - py : py > q.bottom ? py - q.bottom : 0);
+          if (py > hi + 6) j = s.length; else if (py < lo - 6) j = 0; else { const m = Math.min(...R.map(dy)), L = R.filter((q) => dy(q) <= m + 1), mid = L[0].top + L[0].height / 2, S = L.filter((q) => q.top < mid && q.bottom > mid), a = Math.min(...S.map((q) => q.left)), z = Math.max(...S.map((q) => q.right)), c = caret(Math.max(a + 1, Math.min(z - 1, px)), mid); if (c && b.contains(c[0])) { j = pos(c[0], c[1]); if (px >= z) while (j < s.length && /[^\s]/.test(s[j])) j++; } } }
+      }
+      if (i > j) [i, j] = [j, i];
+      const W = /[A-Za-z0-9'’\-]/, wd = (k) => { let x = k, y = k; while (x > 0 && W.test(s[x - 1])) x--; while (y < s.length && W.test(s[y])) y++; return [x, y]; };
+      const [x1, y1] = wd(i), [x2, y2] = wd(j);  // 영어는 낱말 가운데서 끊기면 절반 넘게 끌었을 때만 그 낱말까지. 한 낱말 안에서만 고른 것은 그대로 둬요
+      if (x1 !== x2 || y1 !== y2) { if (i > x1 && i < y1) i = i - x1 <= (y1 - x1) / 2 ? x1 : y1; if (j > x2 && j < y2) j = j - x2 >= (y2 - x2) / 2 ? y2 : x2; }
+      while (i < j && /\s/.test(s[i])) i++; while (j > i && /\s/.test(s[j - 1])) j--; if (i >= j) return null;
+      const o = document.createRange(); for (const [t, k] of T) { const L = t.nodeValue.length; if (i >= k && i < k + L) o.setStart(t, i - k); if (j > k && j <= k + L) { o.setEnd(t, j - k); break; } } return o;
+    };
+  };
+  // 바로 옆에 같은 색 줄이 있으면 사이 빈칸까지 이어요
+  const mkJoin = (T, at, t, c, u) => { const full = T.map((n) => n.nodeValue).join(''), same = (k) => { let p = 0; for (const n of T) { const L = n.nodeValue.length; if (k < p + L) { const q = n.parentElement.closest('mark.mk'); return !!q && q.classList.contains('mk-' + c) && q.classList.contains('mk-u') === !!u; } p += L; } return false; };
+    let a = at, z = at + t.length; if (full.slice(a, z) !== t) return [at, t]; let x = a, y = z; while (x > 0 && /\s/.test(full[x - 1])) x--; while (y < full.length && /\s/.test(full[y])) y++; if (x < a && x > 0 && same(x - 1)) a = x; if (y > z && y < full.length && same(y)) z = y; return [a, full.slice(a, z)]; };
+ const spanOf=mkSpan('.psc','.mk-note, sup.mk-n, button:not(.vwb):not(.slb)','.psg');
  function wrap(b,m){ const T=texts(b); let pos=0, done=false; const full=T.map(n=>n.nodeValue).join(''); let a=m.o; if(full.substr(a,m.t.length)!==m.t){ let best=-1; for(let i=full.indexOf(m.t);i>=0;i=full.indexOf(m.t,i+1)) if(best<0||Math.abs(i-m.o)<Math.abs(best-m.o)) best=i; if(best>=0) a=best; } const z=a+m.t.length;
-   for(const n of T){ const L=n.nodeValue.length, s0=pos, e0=pos+L; pos=e0; if(e0<=a||s0>=z) continue;
+   for(const n of T){ const L=n.nodeValue.length, s0=pos, e0=pos+L; pos=e0; if(e0<=a||s0>=z||!L) continue;
      const r=document.createRange(); r.setStart(n,Math.max(0,a-s0)); r.setEnd(n,Math.min(L,z-s0)); const mk=document.createElement('mark'); mk.className=`mk mk-${m.c}${m.u?' mk-u':''}`; mk.dataset.mk=m.id; try{ r.surroundContents(mk); done=true; }catch(e){} }
    return done; }
  function apply(){ root().querySelectorAll('.mk-note, sup.mk-n').forEach(x=>x.remove()); root().querySelectorAll('mark.mk').forEach(x=>x.replaceWith(...x.childNodes));
@@ -768,11 +801,11 @@ cur=T.findIndex(x=>x.key===(EMB?EK:'m8a')); if(RVL&&EMB){ st[EK]=RVL; pg[EK]=T[c
  function add(c,u,nid){ const rg=cur.rg, BS=blocks(), L=B.get(key()), out=[];
    for(const b of BS){ if(!rg.intersectsNode(b)) continue; const T=texts(b); let off=0, t='', first=-1;
      for(const n of T){ const len=n.nodeValue.length; if(rg.intersectsNode(n)){ const a=n===rg.startContainer?rg.startOffset:0, z=n===rg.endContainer?rg.endOffset:len; if(z>a){ if(first<0) first=off+a; t+=n.nodeValue.slice(a,z); } } off+=len; }
-     if(first<0||!t.trim()) continue; const m={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),b:BS.indexOf(b),o:first,t,c,u:u?1:0}; if(nid) m.n=nid; L.push(m); out.push(m.id); }
+     if(first<0||!t.trim()) continue; [first,t]=mkJoin(T,first,t,c,u); const m={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),b:BS.indexOf(b),o:first,t,c,u:u?1:0}; if(nid) m.n=nid; L.push(m); out.push(m.id); }
    B.set(key(),L); apply(); for(const id of out) root().querySelectorAll(`mark.mk[data-mk="${id}"]`).forEach(x=>x.classList.add('mk-new')); }
  document.addEventListener('selectionchange',()=>{ clearTimeout(bar.t); bar.t=setTimeout(()=>{ const sel=getSelection(); const an=sel&&sel.anchorNode, ae=an&&(an.nodeType===1?an:an.parentElement); if(ae&&ae.closest('.mk-bar')) return;
-   const t=sel&&String(sel).trim(); if(!t||!sel.rangeCount||sel.isCollapsed){ if(bar.dataset.mode!=='form') hide(); return; }
-   const rg=sel.getRangeAt(0); if(!root().contains(rg.commonAncestorContainer)||(ae&&ae.closest('button, #intro'))) return hide(); if(bar.dataset.mode==='form') return;
+   if(!sel||!String(sel).trim()||!sel.rangeCount||sel.isCollapsed){ if(bar.dataset.mode!=='form') hide(); return; }
+   const rg=spanOf(sel), t=rg&&String(rg).trim(); if(!t||!root().contains(rg.commonAncestorContainer)||(ae&&ae.closest('button, #intro'))) return hide(); if(bar.dataset.mode==='form') return;
    cur={rg:rg.cloneRange(),sel:t,rect:rg.getBoundingClientRect()}; menu(); place(cur.rect); },180); });
  bar.addEventListener('pointerdown',e=>{ if(!e.target.closest('textarea')) e.preventDefault(); });
  bar.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b||!cur) return;

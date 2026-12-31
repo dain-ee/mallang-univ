@@ -8673,3 +8673,6 @@ body:has(.rdsx-card .sxq) .svf-fab, body:has(.rdsx-card .sxq) .svf-pane, body:ha
 @media (max-width: 520px) { .mlt-b { width: 236px; height: 150px; margin: 22px 0 26px; } .mlt-h { font-size: 29px; } .mlt-s { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .mlt-ov, .mlt-ov * { animation: none !important; } .mlt-ov.open .mlt-o { transform: none; } }
 @media (min-width: 900px) { .mlt-top { background: var(--fill); } }
+/* 12/31 지문에서 끌기 시작하면 다른 문제까지 파랗게 잡히지 않게 */
+html.mk-dg body * { -webkit-user-select: none; user-select: none; }
+html.mk-dg body .mk-here, html.mk-dg body .mk-here * { -webkit-user-select: text; user-select: text; }
