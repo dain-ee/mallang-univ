@@ -5,13 +5,15 @@
   const U = window.UNIV, D = U.data || {};
   // 12/22 아이폰은 16px보다 작은 글자 칸을 누르면 화면을 확대해 옆이 잘려요: 누르는 순간 16px로
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) for (const ev of ['touchstart', 'focusin']) document.addEventListener(ev, (e) => { const t = e.target; if (t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select') && parseFloat(getComputedStyle(t).fontSize) < 16) t.style.fontSize = '16px'; }, { capture: true, passive: true });
-  const ROLE_T = U.role === 'teacher' || U.role === 'admin';
+  // 12/31 과외 선생님(role tutor): 선생님이 「화면 보기」로 들어간 것과 똑같이 보여요. 열쇠가 보기 전용이라 서버에 적을 수 없어요 (univ_view)
+  const TV = U.role === 'tutor';
+  const ROLE_T = U.role === 'teacher' || U.role === 'admin' || TV;
   // 선생님이 「정윤이 화면으로 보기」를 누르면 학생 화면을 그대로 보여 줌. 보기만 하고 아무것도 저장하지 않아요
   // 11/10 어머니 화면(role parent): 학생 기록을 받아 보기만 하고 아무것도 저장하지 않아요 (PEEK 와 같은 규칙)
   const PAR = U.role === 'parent';
-  const PEEK = PAR || ROLE_T && !!window.__TL || ROLE_T && (() => { try { return sessionStorage.getItem('mu:peek') === '1'; } catch (e) { return false; } })();
+  const PEEK = PAR || TV || ROLE_T && !!window.__TL || ROLE_T && (() => { try { return sessionStorage.getItem('mu:peek') === '1'; } catch (e) { return false; } })();
   const TEACHER = ROLE_T && !PEEK;
-  const KEY = 'mallang-univ:state:' + U.who;
+  const KEY = 'mallang-univ:state:' + U.who + (TV ? ':tv' : '');
   // 학생마다 다른 설정 (content/students.json): 용돈은 정윤만(가족), 보이는 탭, 말랑영어(초등)
   const ST = D.student || { name: U.who, edition: 'univ', wallet: true };
   const WALLET = ST.wallet !== false;
@@ -284,11 +286,11 @@
   }
   async function syPull(full) {
     let remote, part = false;
-    if (!full && syFull && syHas.pull !== false) {
+    if (!TV && !full && syFull && syHas.pull !== false) {
       try { remote = await rpc('univ_pull', { p_student: U.who, p_code: U.key, p_base: syBase }); part = true; syHas.pull = true; }
       catch (e) { if (e.status !== 404) throw e; syHas.pull = false; }
     }
-    if (!part) { remote = await rpc('univ_get', { p_student: U.who, p_code: U.key }); syShadow = new Map(); syBase = {}; }
+    if (!part) { remote = await rpc(TV ? 'univ_view' : 'univ_get', { p_student: U.who, p_code: U.key }); syShadow = new Map(); syBase = {}; }
     const changed = syMerge(remote, part);
     if (!part) syFull = true;
     pulled = true; syLastPull = Date.now();
@@ -3280,7 +3282,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612310905" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612311447" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3312,7 +3314,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612310905${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612311447${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3527,7 +3529,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612310905', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612311447', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -13627,7 +13629,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612310905'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612311447'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -15619,7 +15621,7 @@
   }
   // 11/29 수업 탭 「했다 체크」: 수업 카드에서 연 항목(UI.clItem)을 나오는 순간(뒤로·나가기·다른 탭) 아직 안 끝났으면 묻기
   function clW(field, k) { S[field] = S[field] || {}; if (field === 'copen' && S[field][k]) return; const v = Date.now(); S[field][k] = v;
-    if (PAR) return; if (PEEK) dPut(U.who, field, (d) => { d[field] = { ...(d[field] || {}), [k]: v }; }).catch(() => toast('저장이 안 됐어요. 다시 눌러 주세요')); else save(field); }
+    if (PAR || TV) return; if (PEEK) dPut(U.who, field, (d) => { d[field] = { ...(d[field] || {}), [k]: v }; }).catch(() => toast('저장이 안 됐어요. 다시 눌러 주세요')); else save(field); }
   function clIn(it) { const R = UI.run, k = it.k;
     if (k.startsWith('cl:ch:')) return !!(R && R.kind === 'unit' && CH_UNITS[R.ref] && String(CH_UNITS[R.ref].unit) === k.slice(6));
     if (/^cl:(gr|rd|m3|m3p):/.test(k)) return !!(UI.clRun || document.getElementById('snuOv'));
@@ -16021,9 +16023,9 @@ $$('[data-hrpk]').forEach((b) => (b.onclick = () => { if (UI.hrpK === b.dataset.
     const fix = () => { const d = vv ? Math.max(0, Math.round(vv.offsetTop + vv.height - root.clientHeight)) : 0, v = d > 2 ? d : 0; if (v !== last) { last = v; root.style.setProperty('--vvfix', v + 'px'); } };
     if (vv) { vv.addEventListener('resize', fix); vv.addEventListener('scroll', fix); }
     window.addEventListener('resize', fix); window.addEventListener('orientationchange', () => setTimeout(fix, 300)); window.addEventListener('scroll', fix, { passive: true }); document.addEventListener('visibilitychange', fix); setInterval(fix, 1000); fix(); }
-  if (PEEK && !PAR) { const bar = document.createElement('div'); bar.className = 'peek-bar'; bar.innerHTML = '<span>' + esc(NMI()) + '가 보는 화면 · 눌러도 저장되지 않아요</span><button type="button">선생님 화면으로</button>'; document.body.appendChild(bar);
+  if (PEEK && !PAR) { const bar = document.createElement('div'); bar.className = 'peek-bar'; bar.innerHTML = '<span>' + esc(NMI()) + '가 보는 화면 · 눌러도 저장되지 않아요</span><button type="button">' + (TV ? '나가기' : '선생님 화면으로') + '</button>'; document.body.appendChild(bar);
     // 새 탭이 막혀 같은 탭에서 열렸으면 window.close() 가 안 돼요. 이 탭의 학생·미리 보기 기억을 지우고 선생님 화면으로 돌아가요
-    $('button', bar).onclick = () => { try { ['mu:peek', 'mu:who', 'mu:after'].forEach((k) => sessionStorage.removeItem(k)); } catch (e) {} if (window.opener) { try { window.close(); } catch (e) {} } setTimeout(() => location.reload(), 150); }; }
+    $('button', bar).onclick = () => { if (TV) { try { for (const k of Object.keys(localStorage)) if (k === 'mallang-univ:v1' || k === KEY || k.startsWith('mallang-univ:content')) localStorage.removeItem(k); } catch (e) {} location.replace(location.pathname); return; } try { ['mu:peek', 'mu:who', 'mu:after'].forEach((k) => sessionStorage.removeItem(k)); } catch (e) {} if (window.opener) { try { window.close(); } catch (e) {} } setTimeout(() => location.reload(), 150); }; }
   $('#pomo-top').onclick = openPomo;
   $('#coin-top').onclick = () => (PHONE ? ptSheet() : openWallet());
   $('#bell-top').onclick = toggleBell;
