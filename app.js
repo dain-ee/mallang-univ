@@ -3280,7 +3280,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612310852" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612310905" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3312,7 +3312,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612310852${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612310905${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3527,7 +3527,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612310852', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612310905', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6915,10 +6915,10 @@
   function rpMark(k) { if (rpHas(k)) return; if (ROLE_T || PAR || PEEK) { rpV[k] = 1; try { sessionStorage.setItem(RPK, JSON.stringify(rpV)); } catch (e) {} } else gdMark('rp:' + k); setTimeout(nav, 0); }
   const ltOk = () => !DASH_ONLY && TABS.some((x) => x[0] === 'report'), ltNew = () => { const v = ltOk() ? ltNow() : null; return v && !rpHas(v.id) ? v : null; };
   const LTGH = '<circle cx="100" cy="135" r="17" fill="#3182f6"/><path d="M91 142V133a9 9 0 0 1 18 0V142q-2.200 2.400-4.500 0-2.200 2.400-4.500 0-2.200 2.400-4.500 0-2.300 2.400-4.500 0Z" fill="#fff"/><circle cx="97" cy="133" r="1.500" fill="#191f28"/><circle cx="103" cy="133" r="1.500" fill="#191f28"/>';
-  const LTENV = `<svg class="mlt-e" viewBox="0 0 200 190" aria-hidden="true"><path class="mlt-fo" d="M24 90H176L107 141Q100 146 93 141Z" fill="#c3dafb"/><rect x="20" y="88" width="160" height="96" rx="12" fill="#a9c9f8"/>
-    <clipPath id="mltClip"><path d="M0-120H200V182H0Z"/></clipPath><g clip-path="url(#mltClip)"><g class="mlt-pp"><rect x="34" y="94" width="132" height="120" rx="8" fill="#fff"/><text x="48" y="118" font-size="15" font-weight="800" fill="#191f28">말랑 리포트</text><path d="M50 131H150M50 145H132" stroke="#dfe5ec" stroke-width="5" stroke-linecap="round"/><path class="mlt-o" d="M119 104C99 98 76 104 76 113.500C77 124 125 125 129 113C131 104 112 99.500 92 103" pathLength="1" fill="none" stroke="#f04452" stroke-width="3.400" stroke-linecap="round"/></g></g>
-    <path d="M20 100Q20 92 27 97L93 143Q100 148 107 143L173 97Q180 92 180 100V172A12 12 0 0 1 168 184H32A12 12 0 0 1 20 172Z" fill="#eaf2fe"/><path d="M25 181L84 137M175 181L116 137" stroke="#c9ddf9" stroke-width="2.500" stroke-linecap="round"/>
-    <g class="mlt-fc"><path d="M32 88H168A12 12 0 0 1 178 95L107 144Q100 149 93 144L22 95A12 12 0 0 1 32 88Z" fill="#fff"/><path d="M22 95L93 144Q100 149 107 144L178 95" fill="none" stroke="#c9ddf9" stroke-width="2.500" stroke-linecap="round"/>${LTGH}</g></svg>`;
+  const LTENV = `<svg class="mlt-e" viewBox="0 0 200 190" aria-hidden="true"><path class="mlt-fo" d="M28.800 90H171.200L107 136.800Q100 141.900 93 136.800Z" fill="#c3dafb"/><path d="M21.360 95.400L28.800 90H171.200L178.640 95.400L107 152H93Z" fill="#a9c9f8"/>
+    <clipPath id="mltPap"><rect x="34" y="94" width="132" height="120" rx="8"/></clipPath><clipPath id="mltClip"><path d="M0-120H200V182H0Z"/></clipPath><g clip-path="url(#mltClip)"><g class="mlt-pp"><g clip-path="url(#mltPap)"><rect x="34" y="94" width="132" height="120" fill="#fff"/><rect x="34" y="94" width="132" height="37" fill="#d9e8fd"/><text x="45" y="117.500" font-size="14" font-weight="800" fill="#191f28">말랑 리포트</text><image href="icons/270f.svg" x="134" y="100" width="24" height="24"/><rect x="45" y="141" width="110" height="6" rx="3" fill="#e5e8eb"/><rect class="mlt-o" x="45" y="141" width="82" height="6" rx="3" fill="#3182f6"/><path d="M66 158H134M82 169H118" stroke="#e5e8eb" stroke-width="5" stroke-linecap="round"/></g></g></g>
+    <path d="M20 100Q20 92 27 97L93 143Q100 148 107 143L173 97Q180 92 180 100V172A12 12 0 0 1 168 184H32A12 12 0 0 1 20 172Z" fill="#eaf2fe"/><path d="M27.500 179.100L84 137M172.500 179.100L116 137" stroke="#c9ddf9" stroke-width="2.500" stroke-linecap="round"/>
+    <g class="mlt-fc"><path d="M32 88H168A12 12 0 0 1 180 100L176 96.400L107 144Q100 149 93 144L24 96.400L20 100A12 12 0 0 1 32 88Z" fill="#fff"/><path d="M24 96.400L93 144Q100 149 107 144L176 96.400" fill="none" stroke="#c9ddf9" stroke-width="2.500" stroke-linecap="round"/>${LTGH}</g></svg>`;
   const ltBusy = () => sheetOn() || gdModal.on || !!document.querySelector('.mlt-ov, .rdx-ov, .snu-ov, .bdg-pop, .splash, .boot-msg, .code-ask');
   // 홈에 들어왔을 때 안 읽은 편지가 있으면 한 번만 저절로 떠요. 다른 창이 있으면 그 창이 닫힌 뒤에
   function ltAuto() {
@@ -6930,7 +6930,7 @@
   function ltOpen() {
     const v = ltNow(); if (!v || $('.mlt-ov')) return; ltAuto.id = v.id; const must = !rpHas(v.id);  // 12/30 «무조건 봐야 해, x나 다른 거 누르면 안 돼» → 안 읽은 편지는 열어야만 넘어가요
     const ov = document.createElement('div'), was = document.activeElement; ov.className = 'mlt-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '말랑 리포트 편지');
-    ov.innerHTML = `<div class="mlt-m"><p class="mlt-s">띵동, 리포트가 도착했어요</p><button type="button" class="mlt-b" aria-label="편지 열기"><i class="mlt-r"></i>${LTENV}</button><p class="mlt-h">나를 돌아보는<br>말랑 리포트</p><p class="mlt-w">${esc(v.h)}</p>${must ? '<p class="mlt-tap">편지를 눌러 열어 보세요</p>' : '<button type="button" class="mlt-n">닫기</button>'}</div><i class="mlt-l"></i>`;
+    ov.innerHTML = `<div class="mlt-m"><p class="mlt-s">띵동, 리포트가 도착했어요</p><button type="button" class="mlt-b" aria-label="편지 열기"><i class="mlt-r"></i>${LTENV}</button><p class="mlt-h">나를 돌아보는<br>말랑 리포트</p><p class="mlt-w">${esc(v.h)}</p>${must ? '<p class="mlt-tap">편지를 눌러 열어 보세요</p>' : '<button type="button" class="mlt-n">닫기</button>'}</div>`;
     document.body.append(ov); document.body.style.overflow = 'hidden'; ltBell();
     const env = $('.mlt-b', ov); ov.tabIndex = -1; ov.focus({ preventScroll: true });
     const end = () => { document.removeEventListener('keydown', key, true); document.body.style.overflow = ''; };
@@ -6939,9 +6939,19 @@
     document.addEventListener('keydown', key, true);
     if (!must) { $('.mlt-n', ov).onclick = later; ov.onclick = (e) => { if (e.target === ov) later(); }; }
     env.onclick = () => {
-      if (ov.dataset.go) return; ov.dataset.go = 1; const b = env.getBoundingClientRect(), l = $('.mlt-l', ov); l.style.left = b.left + b.width / 2 + 'px'; l.style.top = b.top + b.height * 0.4 + 'px'; l.style.setProperty('--k', Math.ceil(Math.hypot(innerWidth, innerHeight) / 60));
-      ov.classList.add('open'); ding(1);
-      setTimeout(() => { end(); UI.srTab = 'hw'; UI.hrpC = v.id; UI.hrpK = ''; UI.hr2A = ''; go('report'); ov.classList.add('out'); setTimeout(() => ov.remove(), RM() ? 200 : 700); }, RM() ? 120 : 1750);
+      if (ov.dataset.go) return; ov.dataset.go = 1; ov.classList.add('open'); ding(1);
+      setTimeout(() => {
+        const q = $('.mlt-pp', ov).getBoundingClientRect(); end(); UI.srTab = 'hw'; UI.hrpC = v.id; UI.hrpK = ''; UI.hr2A = ''; go('report');
+        if (RM() || !ov.animate) { ov.classList.add('out'); setTimeout(() => ov.remove(), 200); return; }
+        // 12/31 시안 「리포트를 꺼내요」: 편지지 자리에서 작은 리포트가 올라와 화면만 해져요. 리포트 화면을 그대로 베껴 움직이고 끝나면 지워요
+        const ht = $('main .hr2-t'); if (ht) ht.classList.add('still');
+        const W = document.documentElement.clientWidth, k = Math.min(1, q.width / W), pg = document.createElement('div'), T = (x, y, z) => `translate(${x}px, ${y}px) scale(${z})`;
+        pg.className = 'mlt-pg'; pg.inert = true; pg.setAttribute('aria-hidden', 'true'); pg.style.width = W + 'px'; pg.style.background = getComputedStyle(document.body).backgroundColor;
+        for (const e of [$('header.top'), $('#main'), $('#tabs-bottom')]) if (e) pg.append(e.cloneNode(true)); $$('.hr2-t, .hr2', pg).forEach((e) => e.classList.add('still')); $$('.hr2-p, .hr2-i, .hr2-dt, .hr2-k', pg).forEach((e) => e.classList.add('go')); document.body.append(pg);
+        const m = $('.mlt-m', ov); $('.mlt-pp', ov).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(160px)' }], { duration: 480, delay: 280, fill: 'forwards', easing: 'ease-in' });
+        pg.animate([{ opacity: 0, transform: T(q.left, q.top, k), borderRadius: '60px' }, { opacity: 1, transform: T(q.left, q.top - 34, k), borderRadius: '60px', offset: 0.28, easing: 'cubic-bezier(.3,0,.1,1)' }, { opacity: 1, transform: 'none', borderRadius: '0px' }], { duration: 1000, fill: 'forwards', easing: 'ease-out' });
+        setTimeout(() => { ov.remove(); pg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); setTimeout(() => pg.remove(), 230); }, 1010);
+      }, RM() ? 120 : 1450);
     };
   }
   // 위 메뉴의 편지: 안 읽었으면 닫힌 편지와 파란 점, 읽었으면 열린 편지
@@ -13617,7 +13627,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612310852'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612310905'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
