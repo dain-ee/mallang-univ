@@ -3282,7 +3282,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612312151" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612312202" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3314,7 +3314,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612312151${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612312202${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3529,7 +3529,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612312151', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612312202', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -12687,11 +12687,13 @@
   const SXQ_R = ['S', 'V', 'O', 'C', 'M'], SXQ_H = { S: '「누가, 무엇이」에 해당하는 말인지 봐요.', V: '「~다」로 해석되는 말인지 봐요.', O: '「~을, ~를」로 해석되는 말인지 봐요.', C: '주어나 목적어가 어떤지, 무엇이 되는지 설명하는 말인지 봐요.', M: '빼도 문장이 되는 말인지 봐요.' }, sxqM = {};
   const sxqL = (id, i) => { const c = `${id}:${i}`; if (sxqM[c]) return sxqM[c]; const Q0 = (SXQ[id] || [])[i] || [], u = m3U(id.split(':')[0]); if (!Q0.length && u && u.mk) return (sxqM[c] = []); const  ps = u && (u.notes.passages || []).find((p) => p.letter === id.split(':')[1]), sn = ps && ps.sents[i]; if (!sn) return Q0;
     const V = new Set(Q0.filter((q) => q.t === '주절 동사' && !q.dim).flatMap((q) => q.tap)), R = relR(sn).filter((x) => x.label !== '()').map((x) => ({ from: x.from, to: x.to, l: x.label === 'A' ? 'M' : x.label, rel: x.rel }));
+    // 12/31 «가주어인데 같이 C로 묶고»: 가주어 it 뒤의 진주어도 S. 왜 S인지 알려 줘요
+    const itS = (x) => { const S0 = R.filter((y) => y.l === 'S' && y.to < x.from).pop(); return x.l === 'S' && !!S0 && S0.from === S0.to && /^[^A-Za-z]*it(?:[’'](?:s|d|ll))?$/i.test(sn.tokens[S0.from]) && /^(?:to|that|whether|if|for|how|why|what|who|when|where|\w+ing)$/i.test(sn.tokens[x.from]) && !R.some((y) => y.l === 'O' && y.from > S0.to && y.to < x.from); };
     R.forEach((x) => { x.pre = x.l === 'V' && [...V].some((v) => v >= x.from && v <= x.to); });
-    return (sxqM[c] = [...Q0, ...R.filter((x) => !x.pre).map((x) => ({ t: 'S·V·O·C·M 표시', q: '파란 칸은 문장에서 무엇일까요?', ch: SXQ_R, a: SXQ_R.indexOf(x.l), ...(x.rel ? { q: 'which부터 끝까지는 문장에서 무엇일까요?', no: '이 문장의 주어와 동사는 앞에 이미 있어요. which부터는 앞을 꾸미는 말이에요.', ex: '**괄호로 묶어요.** which가 주격 관계대명사이고, 묶은 부분이 앞 내용을 꾸며요. 이 문장의 주어와 동사는 앞에 하나씩만 있어요.' } : { no: SXQ_H[x.l] }), mk: x, R }))]); };
+    return (sxqM[c] = [...Q0, ...R.filter((x) => !x.pre).map((x) => ({ t: 'S·V·O·C·M 표시', q: '파란 칸은 문장에서 무엇일까요?', ch: SXQ_R, a: SXQ_R.indexOf(x.l), ...(x.rel ? { q: 'which부터 끝까지는 문장에서 무엇일까요?', no: '이 문장의 주어와 동사는 앞에 이미 있어요. which부터는 앞을 꾸미는 말이에요.', ex: '**괄호로 묶어요.** which가 주격 관계대명사이고, 묶은 부분이 앞 내용을 꾸며요. 이 문장의 주어와 동사는 앞에 하나씩만 있어요.' } : itS(x) ? { no: '앞의 it은 뜻이 없는 가짜 주어(가주어)예요. 진짜 주어가 뒤에 와요.', ex: '앞의 **it은 가주어**, 이 부분이 **진주어**예요. 「~하는 것은」 하고 이 부분부터 해석해요.' } : { no: SXQ_H[x.l] }), mk: x, R }))]); };
   const sxqK = (h, i, j) => `sxq:${h.id}:${i}:${j}`, sxqA = (h, i, j) => (S.sxo || {})[sxqK(h, i, j)];
   const sxqAt = (C, h, i) => { const L = sxqL(C.id, i); const j = L.findIndex((_, x) => !(sxqA(h, i, x) || {}).done); return j < 0 ? L.length : j; };
-  const sxqDone = (C, h, i) => sxqAt(C, h, i) >= sxqL(C.id, i).length && !(UI.sxqW && UI.sxqW.i === i);
+  const sxqDone = (C, h, i) => (sxqAt(C, h, i) >= sxqL(C.id, i).length || (S.sxo || {})[`mt:${C.id}:${i}`] > (h.at || 0)) &&  /* 해석까지 본 문장은 나중에 문제가 늘어도 다시 열지 않아요 */ !(UI.sxqW && UI.sxqW.i === i);
   // 고르는 자리는 정답이 늘 같은 자리에 오지 않게 문장·문제 번호로 돌려요 (형식과 S·V·O·C·M 은 순서 그대로)
   const sxqOrd = (q, i, j) => { const n = q.ch.length, o = q.ch.map((_, x) => x); if (q.ch === SXQ_F || q.ch === SXQ_R) return o; const k = (i * 2 + j) % n; return [...o.slice(k), ...o.slice(0, k)]; };
   const sxqB = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -12712,7 +12714,7 @@
         ${q.tap && !ok ? `<p class="sxq-h">${q.tap.length < 2 ? '위 문장에서 낱말을 눌러요' : PK.length ? `${['', '하나', '두 개', '세 개'][q.tap.length - PK.length] || q.tap.length - PK.length + '개'} 더 있어요. 마저 눌러요` : '위 문장에서 알맞은 낱말을 모두 눌러요'}</p>` : ''}
         <div class="ops rdops sxq-o ${q.ch === SXQ_F || q.ch === SXQ_R ? 'f r' : ''} ${jx != null ? 'buzz' : ''}">${ops}${res}</div>
         ${why ? `<p class="sxq-ex">${why}</p>` : ''}</div>
-        ${jxFoot(k ? jxPrev(`data-rdsxi="${k - 1}"`, '‹ 앞 문장') : '', ok && (!q.mk || q.ex) ? jxNext('data-sxqn', j < L.length - 1 ? '다음 문제' : '구조 보기') : '')}`;
+        ${jxFoot(j ? jxPrev('data-sxqp', '‹ 이전 문제') : k ? jxPrev(`data-rdsxi="${k - 1}"`, '‹ 앞 문장') : '', ok && (!q.mk || q.ex || W.bk) ? jxNext('data-sxqn', j < L.length - 1 ? '다음 문제' : '구조 보기') : '')}`;
   }
   // 다 풀면: 종류별로 몇 개 맞혔는지, 틀린 것은 그 문장으로
   const sxqSum = (id, h) => { const G = {}, X = []; (SXQ[id] || []).forEach((_, i) => sxqL(id, i).forEach((q, j) => { const a = sxqA(h, i, j); if (!a) return; const g = G[q.t] = G[q.t] || [0, 0]; g[1]++; if (a.ok) g[0]++; else X.push({ i, j, q }); })); return { G, X, n: Object.values(G).reduce((a, g) => a + g[1], 0), ok: Object.values(G).reduce((a, g) => a + g[0], 0) }; };
@@ -12724,9 +12726,10 @@
         ${R.X.length ? `<div class="sxq-n" style="margin-top:24px">헷갈린 것</div><div class="sxq-x">${R.X.map((x) => `<button type="button" data-rdsxi="${x.i}"><span>문장 ${x.i + 1}</span><p><b>${x.q.mk ? `「${esc(sxqT(C, x))}」` : esc(x.q.q)}</b>${x.q.mk && !x.q.ex ? `${SXQ_R[x.q.a]} · ${SX_L[SXQ_R[x.q.a]]}` : sxqB(x.q.ex)}</p></button>`).join('')}</div>` : ''}</div>
         ${jxFoot(jxPrev(`data-rdsxi="${C.sents.length - 1}"`), jxNext('data-rdsxend', esc(UI.sxEnd || '끝내기') + ' ›'))}`;
   }
-  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-sxqv],[data-sxqn],[data-sxqr]'); if (!t || !SX2) return; const h = sxqHw(SX2); if (!h) return; const k = Math.max(0, (UI.rdsxI || {})[SX2.id] || 0);
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-sxqv],[data-sxqn],[data-sxqp],[data-sxqr]'); if (!t || !SX2) return; const h = sxqHw(SX2); if (!h) return; const k = Math.max(0, (UI.rdsxI || {})[SX2.id] || 0);
     if (t.dataset.sxqr != null) { UI.sxqR = 1; return sx2Paint(1); }
-    if (t.dataset.sxqn != null) { UI.sxqW = null; UI.sxqX = null; return sx2Paint(1); }
+    if (t.dataset.sxqp != null) { const at = sxqAt(SX2, h, k), w = UI.sxqW, j = (w && w.i === k ? w.j : at) - 1; if (j < 0) return; UI.sxqX = null; UI.sxqP = null; UI.sxqW = { i: k, j, bk: 1 }; return sx2Paint(1); }  // 이전 문제: 푼 그대로 다시 보기만 (기록은 안 바뀌어요)
+    if (t.dataset.sxqn != null) { const w = UI.sxqW, at = sxqAt(SX2, h, k); UI.sxqW = w && w.bk && w.j + 1 < at ? { i: k, j: w.j + 1, bk: 1 } : null; UI.sxqX = null; return sx2Paint(1); }
     const j = sxqAt(SX2, h, k), q = sxqL(SX2.id, k)[j]; if (!q || UI.sxqW) return; const v = +t.dataset.sxqv, ok = q.tap ? q.tap.includes(v) : v === q.a, was = sxqA(h, k, j);
     if (q.tap && ok && q.tap.length > 1) { const p = [...new Set([...sxqP(SX2, k, j), v])]; UI.sxqP = { k: `${SX2.id}:${k}:${j}`, v: p }; if (p.length < q.tap.length) { UI.sxqX = null; return sx2Paint(0); } UI.sxqP = null; }
     const rec = was ? { ...was } : { ok: ok ? 1 : 0, v, at: Date.now() }; if (ok) rec.done = 1; else rec.ws = [...(rec.ws || []), v];
@@ -12750,7 +12753,7 @@
         ${koOn ? `<div class="rdsx-ko">${esc(sn.ko || '')}</div>` : C.u ? '' : `<button type="button" class="rdsx-kob" data-rdsxko="${esc(tk)}">해석 보기</button>`}
         ${qh && !koOn ? '' : star}
         ${C.u ? `<div class="rdsx-more">${memo}${C.ko && koOn && k === SN.length - 1 ? `<details class="rdexp-ko"><summary>지문 전체 해석</summary><p>${esc(C.ko)}</p></details>` : ''}</div>
-        ${koOn && k === SN.length - 1 && C.foot ? C.foot : jxFoot(k ? jxPrev(`data-rdsxi="${k - 1}"`) : C.foot ? jxPrev('data-rdsxback', '‹ 문제') : '', !koOn ? jxNext(`data-rdsxko="${esc(tk)}"`, '해석 보기') : k < SN.length - 1 ? jxNext(`data-rdsxi="${k + 1}"`, '다음 문장 ›') : qh ? jxNext('data-sxqr', '결과 보기') : C.u ? jxNext('data-rdsxend', esc(UI.sxEnd || '끝내기') + ' ›') : '')}` : `${memo}
+        ${koOn && k === SN.length - 1 && C.foot ? C.foot : jxFoot(qh && sxqAt(C, qh, k) ? jxPrev('data-sxqp', '‹ 이전 문제') : k ? jxPrev(`data-rdsxi="${k - 1}"`) : C.foot ? jxPrev('data-rdsxback', '‹ 문제') : '', !koOn ? jxNext(`data-rdsxko="${esc(tk)}"`, '해석 보기') : k < SN.length - 1 ? jxNext(`data-rdsxi="${k + 1}"`, '다음 문장 ›') : qh ? jxNext('data-sxqr', '결과 보기') : C.u ? jxNext('data-rdsxend', esc(UI.sxEnd || '끝내기') + ' ›') : '')}` : `${memo}
         ${C.ko ? `<details class="rdexp-ko"><summary>지문 전체 해석 보기</summary><p>${esc(C.ko)}</p></details>` : ''}
         ${C.foot || ''}`}`}
       </div></div>`;
@@ -13660,7 +13663,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612312151'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612312202'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
