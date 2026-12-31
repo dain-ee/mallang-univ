@@ -24,6 +24,8 @@ window.__boot = [];
       const h = await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text(), m = h.match(/loader\.js\?v=(\d+)/);
       if (m && m[1] !== mine[1]) {
         const go = () => { sessionStorage.setItem('mu:upd', m[1]); location.replace(location.pathname + '?_=' + m[1]); };
+        // 12/31 다른 창에 갔다 돌아오면 푸는 중에도 바로 새로 열렸어요 → 푸는 중이면 그대로 두고, 끝나면 app.js 가 알아서 바꿔요
+        if (window.__verSafe && !window.__verSafe()) { busy = false; if (window.__verCheck) window.__verCheck(); return; }
         if (auto && sessionStorage.getItem('mu:upd') !== m[1]) go(); else pill(go);
       }
     } catch (e) {}

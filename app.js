@@ -3221,6 +3221,12 @@
     const WAS = X && (S.m3w || {})[key]; if (WAS && WAS.n) { pg = 'fin'; W.forEach((x, n) => { if ((WAS.miss || []).includes(x.en)) miss[n] = 1; }); }
     const RVR = UI.wRv && (S.m3w || {})[key]; if (RVR && RVR.n) { pg = 'rv'; W.forEach((x, n) => { done[n] = 1; if ((RVR.miss || []).includes(x.en)) miss[n] = 1; }); }  // 12/23 끝낸 단어 숙제를 다시 열면 점수와 틀린 단어부터
     const RK = X ? null : UI.wRk || (RVR && Ls.length === 1 && m3Log(m3Fk(d, Ls[0])) ? m3Fk(d, Ls[0]) : null);
+    // 12/31 윤건 «단어 하다가 업데이트되어서 지워졌다»: 끝까지 풀어야만 저장돼서 도중에 새로 열리면 처음부터였어요 → 한 문제마다 이 기기에 적어 두고 이어서 풀어요
+    const TKEY = 'mallang-univ:mwt:' + U.who, TSIG = W.map((x) => x.en).join('|'), TOFF = PEEK || TV || ROLE_T;
+    const tAll = () => { try { return JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) { return {}; } };
+    const tPut = (v) => { if (TOFF) return; try { const o = tAll(); for (const k of Object.keys(o)) if (Date.now() - (o[k].at || 0) > 7 * 864e5) delete o[k]; if (v) o[key] = v; else delete o[key]; localStorage.setItem(TKEY, JSON.stringify(o)); } catch (e) {} };
+    const tKeep = () => { if (!(S.m3w || {})[key] && pg === 'test' && order.length && (Object.keys(done).length || Object.keys(miss).length)) tPut({ sig: TSIG, order, miss, done, pick, PK, at: Date.now() }); };
+    if (!TOFF && !(S.m3w || {})[key] && !UI.wRv) { const T0 = tAll()[key]; if (T0 && T0.sig === TSIG && (T0.order || []).length && Date.now() - T0.at < 7 * 864e5) { order = T0.order; miss = T0.miss || {}; done = T0.done || {}; pick = T0.pick == null ? null : T0.pick; PK = T0.PK || {}; pg = 'test'; setTimeout(() => toast('풀던 데부터 이어서 해요'), 300); } }
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'rdx rdx-ov mwt'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const kd = (e) => { if (pg === 'list' || pg === 'rv') { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); } else if (pg === 'test') { const n = +e.key; if (n >= 1 && n <= 4) { const b = ov.querySelector(`[data-wp="${n - 1}"]`); if (b && !b.disabled) b.click(); } else if (e.key === 'Enter') { const b = ov.querySelector('[data-wn]'); if (b) { e.preventDefault(); b.click(); } } } };
     const close = () => { if (X && X.off) X.off(); document.removeEventListener('keydown', kd); ov.remove(); document.body.style.overflow = ''; render(); };
@@ -3262,9 +3268,9 @@
       if (D0.wgo === 'test') { start(); return draw(); }
       if (D0.wi != null) { i = +D0.wi; return draw(); } if (D0.wg != null) return go(+D0.wg);
       if (D0.wh != null) { hide = !hide; return draw(); } if (D0.ws != null) { const p = document.createElement('p'); p.className = 'rdsx-in'; p.textContent = W[i].ko; b.replaceWith(p); return; }
-      if (D0.wp != null) { const j = order[0]; pick = +D0.wp; if (pick === W[j].q.a) done[j] = 1; else { miss[j] = 1; if (!PK[W[j].en]) PK[W[j].en] = String(W[j].q.ch[pick]); } draw(); if (X && X.say) jSay(W[j].en); return; }
+      if (D0.wp != null) { const j = order[0]; pick = +D0.wp; if (pick === W[j].q.a) done[j] = 1; else { miss[j] = 1; if (!PK[W[j].en]) PK[W[j].en] = String(W[j].q.ch[pick]); } tKeep(); draw(); if (X && X.say) jSay(W[j].en); return; }
       if (D0.wn != null) { const j = order.shift(); if (!done[j]) order.splice(Math.min(3, order.length), 0, j); pick = null;
-        if (!order.length) { const M0 = W.filter((_, n) => miss[n]); S.m3w = S.m3w || {}; if (X) X.fin(S.m3w[key] ? [] : M0, M0); if (!S.m3w[key]) S.m3w[key] = { ok: W.length - M0.length, n: W.length, at: Date.now(), miss: M0.map((x) => x.en), ...(M0.length ? { pk: PK } : {}) }; save('m3w'); if (!X && u.id) for (const L of stLessons(u)) if (Ls.includes(L.m3)) m3Sync(u, L); pg = 'fin'; } return draw(); } };
+        if (!order.length) { const M0 = W.filter((_, n) => miss[n]); S.m3w = S.m3w || {}; if (X) X.fin(S.m3w[key] ? [] : M0, M0); if (!S.m3w[key]) S.m3w[key] = { ok: W.length - M0.length, n: W.length, at: Date.now(), miss: M0.map((x) => x.en), ...(M0.length ? { pk: PK } : {}) }; save('m3w'); tPut(null); if (!X && u.id) for (const L of stLessons(u)) if (Ls.includes(L.m3)) m3Sync(u, L); pg = 'fin'; } else tKeep(); return draw(); } };
     document.addEventListener('keydown', kd); draw();
   }
   // 매3영 문제 화면을 푼 상태로 열 때 쓰는 기록. 옛 기록에 화면 상태가 없으면 고른 답으로 만들어요
@@ -3282,7 +3288,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612312202" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202612312341" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3314,7 +3320,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612312202${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202612312341${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3529,7 +3535,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202612312202', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202612312341', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -13663,7 +13669,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612312202'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202612312341'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -16229,7 +16235,8 @@ $$('[data-hrpk]').forEach((b) => (b.onclick = () => { if (UI.hrpK === b.dataset.
   (function autoUpdate() {
     const cur = (document.querySelector('link[href*="app.css?v="]') || {}).href?.match(/v=(\d+)/)?.[1]; if (!cur) return;
     let pending = false;
-    const safe = () => !UI.run && !$('#snuOv, .rdx-ov') && !(UI.lib === 'rd' && $('main .rdtwo')) && !$('.sheet') && !P.run && ![...document.querySelectorAll('audio')].some((a) => !a.paused) && !document.activeElement?.matches('input, textarea');
+    const safe = () => !UI.run && !$('#snuOv, .rdx-ov') && !(UI.lib === 'rd' && $('main .rdtwo')) && !$('.sheet') && !P.run && ![...document.querySelectorAll('audio')].some((a) => !a.paused) && !document.activeElement?.matches('input, textarea') && !$('main .rdsx-card');
+    window.__verSafe = safe;
     const apply = () => { if (!pending) return; if (safe()) location.reload(); };
     const check = async () => {
       if (pending) return apply();
