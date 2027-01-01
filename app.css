@@ -3228,6 +3228,7 @@ button.st-k.rv { animation: stRv .32s cubic-bezier(.2, .8, .2, 1); }
 .jw-cl .cl-st .list .li, .cl-cal .cl-st .list .li { background: var(--card); border-radius: 16px; margin-top: 8px; padding: 12px; }
 .jw-cl .cl-st .list .li .ico, .cl-cal .cl-st .list .li .ico { background: var(--fill); }
 .jw-cl .cl-st .list .li:first-child, .cl-cal .cl-st .list .li:first-child { margin-top: 0; }
+.jw-cl .cl-st .list .li.btnlike, .cl-cal .cl-st .list .li.btnlike { margin-left: 0; margin-right: 0; }
 .jw-cl .cl-pick { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; }
 @media (max-width: 640px) { .jw-cl .cl-ch { grid-template-columns: 1fr; gap: 6px; padding: 8px 0; } .jw-cl .cl-st, .cl-cal .cl-st { padding: 12px; } }
 .wm-l .li .ico.num { font-size: 13px; color: var(--t3); }

@@ -3299,7 +3299,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701012156" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701012207" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3345,7 +3345,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701012156${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701012207${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3560,7 +3560,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701012156', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701012207', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -8345,6 +8345,8 @@
     // 11/16 선생님 «국어 4단원 나 몰라, 윤건이가 그런지 아닌지 배너에서 맞다 아니다 선택할 수 있게» → 고른 건 학생 기록 gdi(k4y·k4n)에 남아요
     // 12/14 윤건 톡 «저 과학 별 문제 더 만들어주세요» → 선생님 «오늘 숙제로 내주고 모달로 띄워»
     // 12/15 정윤 톡 «서술형 배열은 13강 Practice 3번 한 지문에서 아무 문장이나» → 배열 연습 세트 + 알림
+    // 1/1 «뉴런 기하, 대수 시발점 끝나고 · 교재 사라고 7일 전에 알림» → 2/18 시작, 2/11부터 시작 날까지 창으로
+    nrg211: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() >= '2027-02-11' && today() <= '2027-02-18', ic: 'math', cls: 'r2-ban', b: '뉴런 기하 책을 주문해 주세요', d: '2월 18일(목)에 시작해요', go0: '보기', q: { id: 'nrg211', ban: '뉴런 기하 책을 주문해 주세요', sub: '2월 18일(목)에 시작해요', html: '<p>시발점 대수가 끝나면 <b>뉴런 기하</b>를 시작해요. 책이 오는 데 며칠 걸리니 <b>오늘 주문</b>해 주세요.</p><p>· <b>2023 뉴런 기하</b><br>· <b>2023 시냅스 기하</b> (같이 푸는 문제집)</p><p>메가스터디에서 뉴런 기하 강의를 먼저 신청하면 책도 살 수 있어요.</p>' }, open: () => gdModal() },
     jy13s: { del: 1, on: () => !XDONE && U.who === '정윤' && !TEACHER && today() <= '2026-12-16', ic: 'eng', cls: 'r2-ban', b: '서술형 배열 · 13강 Practice 03 연습 넣었어요', d: '오늘 숙제 · 12문제', go0: '보기', q: { id: 'jy13s', ban: '서술형 배열 · 13강 Practice 03', sub: '오늘 숙제 「서술형 배열 대비 · 올림포스 13강 Practice 03」', html: '<p>선생님이 짚어 준 <b>13강 Practice 03 (92쪽, 스포츠와 미디어)</b> 지문으로 서술형 배열 연습을 <b>오늘 숙제</b>에 넣었어요.</p><p>통째로 외우지 않아도 돼요. 먼저 <b>뼈대(주어 + 동사) → 덩어리 → 문법 포인트</b>로 읽고, 지문의 모든 문장을 시험 꼴(괄호 안 배열, 1개 어형 변화)로 12번 배열해 봐요. 어떤 문장이 나와도 쓸 수 있게요.</p><p>단골 포인트: have developed · an important, if not the principal, source · decisive for A to V · result in · allow A to V · deliver A to B · increased revenue · without ~ would V</p>' }, open: () => gdModal() },
     jy17s: { del: 1, on: () => !XDONE && U.who === '정윤' && !TEACHER && today() <= '2026-12-18', ic: 'sci', cls: 'r2-ban', b: '통합과학 모의고사 3세트 · 실제 난도 · 어려운 ①②', d: '오늘 숙제 · 과학 모고', go0: '보기', q: { id: 'jy17s', ban: '통합과학 모의고사 3세트', sub: '내일 과학 시험 대비', html: '<p>국어 96.5점 축하해요! 이제 과학 하나 남았어요.</p><p>통합과학 모의고사 3세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 실제 난도 · <b>실제 시험과 같은 난도</b> · 28문항<br>· 어려운 모의고사 ① · <b>약 1.6~1.8배</b> · 28문항<br>· 어려운 모의고사 ② · <b>약 1.7~2배</b> · 28문항</p><p>2학기 1차 시험지 꼴 그대로예요. 실제 난도부터 풀고, 시간 남으면 어려운 것까지 해요.</p>' }, open: () => gdModal() },
     jy16k: { del: 1, on: () => false && U.who === '정윤' && !TEACHER && today() <= '2026-12-17', ic: 'kor', cls: 'r2-ban', b: '국어 어려운 모의고사 2세트 · ① 약 1.6~1.8배 · ② 약 1.7~2배', d: '오늘 숙제 · 국어 모고 묶음', go0: '보기', q: { id: 'jy16k', ban: '국어 어려운 모의고사 2세트 · 난도', sub: '영어처럼 한 번에 모의고사로', html: '<p>영어처럼 <b>더 어렵게</b> 만든 공통국어2 모의고사 2세트를 <b>오늘 숙제</b>에 넣었어요.</p><p>· 어려운 모의고사 ① · <b>실제 시험의 약 1.6~1.8배</b> · 27문항<br>· 어려운 모의고사 ② · <b>실제 시험의 약 1.7~2배</b> · 27문항</p><p>경화여고 시험지 꼴 그대로예요. 문학 1~11, 독서 12~18, 문법 19~27. 말한 사람 바꿔치기, 표기는 맞고 이유만 틀린 선지처럼 선생님이 쓰는 함정으로만 어렵게 했어요.</p><p>이제 <b>OMR은 따로 안 칠해도 돼요.</b> 시험지에서 고르면 OMR에 저절로 칠해져요. 영어 어려운 모의고사 ①도 고른 답으로 다시 채점했어요(22/25).</p><p>많이 틀려도 괜찮아요. 틀린 건 해설 보고 그 지문만 한 번 더 읽고 자요.</p>' }, open: () => gdModal() },
@@ -13718,7 +13720,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701012156'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701012207'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
