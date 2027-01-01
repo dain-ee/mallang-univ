@@ -8693,3 +8693,6 @@ html.mk-dg body .mk-here, html.mk-dg body .mk-here * { -webkit-user-select: text
 
 /* 1/1 표지 줄바꿈 · 수업 순서 번호 */
 .cv-nb { white-space: nowrap; } @media (max-width: 640px) { .cv-nb { white-space: normal; } } .ls-sq { display: inline-block; min-width: 24px; margin-right: 6px; color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; } .is-done .ls-sq { color: inherit; }
+
+/* 1/1 선생님이 학생 화면을 볼 때 아래 막대가 알림 글을 가리지 않게 */
+body:has(> .peek-bar) .toast { bottom: 84px; } @media (max-width: 899px) { body:has(> .peek-bar) .toast { bottom: calc(var(--tab-h) + 76px + env(safe-area-inset-bottom)); } }
