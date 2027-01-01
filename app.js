@@ -1139,7 +1139,7 @@
     const x = BK_RULE.find((y) => y[0].test(t)), k = x && (typeof x[1] === 'function' ? x[1]() : x[1]); return !k ? (/단어/.test(t) ? 'bk-voc' : /듣기/.test(t) ? 'headph' : /문법|어법 특강/.test(t) ? 'pencil' : icon) : k === '=' ? 'write' : 'bk-' + k; };
   const tkIc = (t) => bkI(t.t, t.icon);
   // 인강과 인강 교재 줄: 교재 표지 색. 강기본은 독서(하늘)와 문학(분홍)을 나눠요
-  const MG_BK = { 54079: 'sbd', 58796: 'sbg', 59518: 'sbn', 54647: 'sbc', 57802: 'phy', 58261: 'chm', 58223: 'bio' };
+  const MG_BK = { 54079: 'sbd', 58796: 'sbg', 59518: 'sbn', 54647: 'sbc', 60934: 'sbr', 57802: 'phy', 58261: 'chm', 58223: 'bio' };
   const mgBi = (c, t) => (String(c.id) === '58540' ? (/문학|시가|소설|산문|작품|갈래/.test(t || '') ? 'bk-kgl' : 'bk-kgr') : MG_BK[c.id] ? 'bk-' + MG_BK[c.id] : c.ic);
   function todayTasks(...a) { const r = todayTasks0(...a); (r.tasks || []).forEach((t) => { t.icon = tkIc(t); }); return r; }
   // 12/23 «몇 개 맞았는지도 알려 주고, 모든 애들»: 끝낸 선생님 숙제 줄에 맞은 개수 (천일문 · 그래머 · 단어 · 문제 세트). 점수가 없는 읽기 숙제는 비워요
@@ -3299,7 +3299,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701012229" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701012239" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3345,7 +3345,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701012229${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701012239${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3560,7 +3560,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701012229', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701012239', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -8342,6 +8342,8 @@
     $$('[data-jyqna]').forEach((b) => (b.onclick = () => { qnaOpen(b.dataset.jyqna); UI.jyBack = 1; }));
   }
   const GD = {
+    // 1/1 «뉴런 대수 그렇게 하자 · 10일 전에 시키라고 해»: 2/18 시작, 2/8부터 책 주문 창
+    nrd208: { del: 1, on: () => U.who === '정윤' && !TEACHER && today() >= '2027-02-08' && today() <= '2027-02-18', ic: 'math', cls: 'r2-ban', b: '뉴런 대수 책을 주문해 주세요', d: '2월 18일(목)에 시작해요', go0: '보기', q: { id: 'nrd208', ban: '뉴런 대수 책을 주문해 주세요', sub: '2월 18일(목)에 시작해요', html: '<p>시발점 대수가 끝나면 <b>뉴런 대수</b>를 시작해요. 책이 오는 데 며칠 걸리니 <b>오늘 주문</b>해 주세요.</p><p>· <b>2028 뉴런 대수</b> 34,000원<br>· <b>2028 시냅스 대수</b> 19,000원 (같이 푸는 문제집)</p><p>메가스터디 내 강의실에서 뉴런 대수 강의의 「교재 구매」를 누르면 두 권 다 살 수 있어요.</p>' }, open: () => gdModal() },
     // 11/16 선생님 «국어 4단원 나 몰라, 윤건이가 그런지 아닌지 배너에서 맞다 아니다 선택할 수 있게» → 고른 건 학생 기록 gdi(k4y·k4n)에 남아요
     // 12/14 윤건 톡 «저 과학 별 문제 더 만들어주세요» → 선생님 «오늘 숙제로 내주고 모달로 띄워»
     // 12/15 정윤 톡 «서술형 배열은 13강 Practice 3번 한 지문에서 아무 문장이나» → 배열 연습 세트 + 알림
@@ -10657,7 +10659,7 @@
   const jwText = (w) => (jGet('jw', w.id + ':text') || {}).text || '';
   const jwUsed = (w, t) => (w.trans || []).filter((x) => new RegExp(`(^|[^A-Za-z])${x.replace(/[,.]/g, '').replace(/ /g, '\\s+')}\\b`, 'i').test(t || ''));
   function jwTally(w, m) {
-    if (w.kind === 'pick') { if (m === 'free') return [jfN(w), 3]; if (m === 'read') return [(jGet('jw', w.id + ':read') || {}).n ? 1 : 0, w.story ? 1 : 0]; if (m === 'say') return [Math.min(3, (jGet('jw', w.id + ':say') || {}).n || 0), 3]; const L = jpSents(w).filter((x) => jpN(x) && !x.opt); return [L.filter((x) => jpDone(w, x)).length, L.length]; }
+    if (w.kind === 'pick') { if (m === 'free') return [jfN(w), 3]; if (m === 'read') return [(jGet('jw', w.id + ':read') || {}).n ? 1 : 0, w.story ? 1 : 0]; if (m === 'say' && !jpSayOn(w)) { const Z = jpSents(w).filter((x) => jpN(x) && !x.opt); return [Z.length && Z.every((x) => jpDone(w, x)) ? 1 : 0, 1]; } if (m === 'say') return [Math.min(3, (jGet('jw', w.id + ':say') || {}).n || 0), 3]; const L = jpSents(w).filter((x) => jpN(x) && !x.opt); return [L.filter((x) => jpDone(w, x)).length, L.length]; }
     if (m === 'idea') return [jGet('jw', w.id + ':idea') ? 1 : 0, 1];
     if (m === 'build') return [w.sents.filter((_, i) => jGet('jw', `${w.id}:b${i}`)).length, w.sents.length];
     if (m === 'trans') return [w.tq.filter((_, i) => jGet('jw', `${w.id}:t${i}`)).length, w.tq.length];
@@ -10674,31 +10676,46 @@
   const jpDone = (w, x) => { const v = jpVals(w, x); return Array.from({ length: jpN(x) }, (_, i) => v[i]).every((y) => y && String(y).trim()); };
   const jpLine = (w, x, html) => x.f.replace(/\{(\d)\}/g, (_, i) => { const v = jpVals(w, x)[+i], lb = (x.lb || [])[+i]; return html ? `<b class="jp-b ${v ? 'on' : ''} ${lb === '주어' ? 'sv-s' : lb === '동사' ? 'sv-v' : ''}">${v ? esc(v) : lb ? `(${lb})` : '_____'}</b>` : v || '_____'; });
   // 12/23 «맨날 주어 동사만 하길래 · 지금 거 그대로 두고 그 이후에 또 뭔가»: 고르기를 다 한 다음 ① 우리말 보고 문장 통째로 ② 문장 길게 늘리기 ③ 보기 없이 새로 쓰기
+  const jpSayOn = (w) => !/리포트|에세이|글/.test(w.sayNm || '');  // 1/1 «읽지 않아도 되는데 왜 저렇게 됐지»: 소리 내어 읽기는 녹음하는 대본(HEE)에만. 리포트·에세이·글은 복사해서 붙여 넣기만
   const jfHas = (w) => /리포트|에세이/.test(w.sayNm || '');
-  const JF_BOOK = { grow: [['I like this book', 'because', '이 책이 좋은 이유를 because 뒤에 이어 써요'], ['When I read this book,', 'when', '이 책을 읽을 때 어떤 기분이었는지 이어 써요']], q: 'What was your favorite part? Why?', qk: '가장 좋았던 장면은 어디예요? 왜 좋았어요?', st: ['My favorite part is when …', 'I like it because …', 'It made me feel …'] };
-  const JF_ESSAY = { grow: [['I think so', 'because', '그렇게 생각하는 이유를 because 뒤에 이어 써요'], ['If I could change one thing,', 'if', '한 가지를 바꿀 수 있다면 무엇을 바꿀지 이어 써요']], q: 'Your friend has a different idea. What would you say?', qk: '친구는 다르게 생각해요. 친구에게 뭐라고 말해 줄래요?', st: ['I understand your idea, but …', 'I think … because …', 'For example, …'] };
+  // 1/1 «내 힘으로 쓰기 너무 좋은데 너무 어려워 주아한테» → ① 낱말 순서대로 누르기 ② 뒤에 올 말 고르기(grow 넷째 칸) ③ 첫마디 뒤만 쓰기(fill)
+  const JF_BOOK = { grow: [['I like this book', 'because', '이 책이 좋은 이유를 골라요', [['the story is fun', '이야기가 재미있어서'], ['the pictures are pretty', '그림이 예뻐서'], ['the characters are kind', '캐릭터들이 친절해서']]], ['When I read this book,', 'when', '이 책을 읽으면 어떤지 골라요', [['I feel happy', '행복해요'], ['I laugh a lot', '많이 웃어요'], ['I want to read more', '더 읽고 싶어요']]]], q: 'What was your favorite part?', qk: '가장 좋았던 장면은 어디예요?', fill: [['My favorite part is', '내가 가장 좋아하는 부분은 ○○예요.', [['the ending', '끝부분'], ['the first page', '첫 쪽']]], ['It made me feel', '그 부분을 읽고 ○○ 기분이 들었어요.', [['happy', '행복한'], ['surprised', '놀란']]], ['I want to read', '나는 ○○ 읽고 싶어요.', [['it again', '그것을 다시'], ['more books', '책을 더']]]] };
+  const JF_ESSAY = { grow: [['I think so', 'because', '그렇게 생각하는 이유를 골라요', [['it is fun', '재미있어서'], ['it is important', '중요해서'], ['it helps people', '사람들을 도와줘서']]], ['If I could change one thing,', 'if', '한 가지를 바꿀 수 있다면 무엇을 할지 골라요', [['I would plant more trees', '나무를 더 심을 거예요'], ['I would build a park', '공원을 만들 거예요'], ['I would help animals', '동물을 도울 거예요']]]], q: 'What do you think?', qk: '내 생각은 어때요?', fill: [['I think it is', '나는 그것이 ○○하다고 생각해요.', [['fun', '재미있는'], ['important', '중요한']]], ['For example, I can', '예를 들어, 나는 ○○ 수 있어요.', [['help my friends', '친구들을 돕다'], ['save water', '물을 아끼다']]], ['I feel', '나는 ○○ 기분이에요.', [['happy', '행복한'], ['excited', '신나는']]]] };
   const jfD = (w) => w.free || (w.story ? JF_BOOK : JF_ESSAY);
-  const jfS = (w) => { const L = jpSents(w).filter((x) => jpN(x) && (x.ans || []).length >= jpN(x) && (x.ans || []).every(Boolean) && !x.opt).map((x) => ({ k: x.k, ko: x.ko, pi: x.pi, en: x.f.replace(/\{(\d)\}/g, (_, i) => x.ans[+i]) })).filter((x) => { const n = x.en.split(/\s+/).length; return n >= 5 && n <= 13; }), out = []; for (let k = 0; out.length < 4 && k < 4; k++) for (const p of [...new Set(L.map((x) => x.pi))]) { const x = L.filter((y) => y.pi === p)[k]; if (x && out.length < 4) out.push(x); } return out.sort((a, b) => a.pi - b.pi); };
+  const jfS = (w) => { const L = jpSents(w).filter((x) => jpN(x) && (x.ans || []).length >= jpN(x) && (x.ans || []).every(Boolean) && !x.opt).map((x) => ({ k: x.k, ko: x.ko, pi: x.pi, en: x.f.replace(/\{(\d)\}/g, (_, i) => x.ans[+i]) })).filter((x) => { const n = x.en.split(/\s+/).length; return n >= 4 && n <= 9; }), out = []; for (let k = 0; out.length < 4 && k < 4; k++) for (const p of [...new Set(L.map((x) => x.pi))]) { const x = L.filter((y) => y.pi === p)[k]; if (x && out.length < 4) out.push(x); } return out.sort((a, b) => a.pi - b.pi); };
   const jfW = (t) => String(t || '').toLowerCase().replace(/[“”"'’‘.,!?;:]/g, '').split(/\s+/).filter(Boolean);
   const jfCmp = (me, en) => { const A = jfW(me), B = jfW(en), T = Array.from({ length: A.length + 1 }, () => Array(B.length + 1).fill(0)); for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); const hit = new Set(); let i = 0, j = 0; while (i < A.length && j < B.length) { if (A[i] === B[j]) { hit.add(j); i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; } return { ok: A.length === B.length && hit.size === B.length, hit, n: B.length }; };
   const jfGrowOk = (g, v) => jfW(v).length >= jfW(g[0]).length + (g[1] === 'because' ? 4 : 3) && jfW(v).includes(g[1]) && jfW(v).join(' ').startsWith(jfW(g[0]).join(' '));
   const jfSn = (t) => (String(t || '').match(/[^.!?]+[.!?]+/g) || []).filter((x) => jfW(x).length >= 3).length;
-  const jfT = (w) => { const S1 = jfS(w), F = jfD(w); return [S1.length ? S1.every((x) => (jGet('jw', x.k + ':f') || {}).ok) : true, F.grow.every((g, i) => (jGet('jw', `${w.id}:g${i}`) || {}).ok), jfSn((jGet('jw', w.id + ':fq') || {}).text) >= 3]; };
+  const jfT = (w) => { const S1 = jfS(w), F = jfD(w); return [S1.length ? S1.every((x) => (jGet('jw', x.k + ':f') || {}).ok) : true, F.grow.every((g, i) => (jGet('jw', `${w.id}:g${i}`) || {}).ok), (F.fill || []).length > 0 && F.fill.every((g, i) => (jGet('jw', `${w.id}:c${i}`) || {}).ok)]; };
   const jfN = (w) => jfT(w).filter(Boolean).length;
-  const jfSteps = (w) => [...(jfS(w).length ? [['a', '문장을 통째로 써요', '우리말만 보고 처음부터 끝까지']] : []), ['b', '문장을 길게 늘려요', '짧은 문장 뒤에 내 생각을 이어요'], ['c', '보기 없이 새로 써요', '세 문장 넘게 써 봐요. 틀려도 괜찮아요']];
+  const jfSteps = (w) => [...(jfS(w).length ? [['a', '낱말을 순서대로 놓아요', '우리말을 보고 낱말을 차례로 눌러요']] : []), ['b', '문장을 길게 늘려요', '뒤에 올 말을 골라요'], ['c', '뒷말만 써서 완성해요', '첫마디는 있어요. 한두 마디만 써도 돼요']];
+  // 낱말 섞기: 같은 문장은 늘 같은 순서로 섞여요. 첫 낱말은 작은 글자로 바꿔서(이름과 I 는 그대로) 맨 앞이 어디인지 스스로 찾아요
+  const jfWs = (x) => x.en.replace(/[.!?]$/, '').split(/\s+/).map((y, i) => (i || /^(I|Bonnie|Beast)$/.test(y) || !/^(the|this|that|they|she|he|it|my|we|you|then|but|so|because|in|first|second|also|when|if|her|his|some|do|these|there)$/i.test(y) ? y : y.toLowerCase()));
+  const jfMix = (x) => { const W = jfWs(x); let h = 7; for (const c of x.k + x.en) h = (h * 31 + c.charCodeAt(0)) >>> 0; const I = W.map((_, i) => i); for (let i = I.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [I[i], I[j]] = [I[j], I[i]]; } if (I.every((y, i) => W[y] === W[i])) I.reverse(); return I; };
   const jfOkOf = (w, k) => jfT(w)[{ a: 0, b: 1, c: 2 }[k]];
   function jfHtml(w, k) {
-    const F = jfD(w), tx = (jGet('jw', w.id + ':fq') || {}).text || '';
-    if (k === 'a') return jfS(w).map((x) => { const r = jGet('jw', x.k + ':f') || {}, m = r.v && !r.ok ? jfCmp(r.v, x.en) : null, ws = x.en.split(/\s+/);
-      return `<div class="jf-q"><p class="jf-ko">${esc(x.ko)}</p>${r.ok ? `<p class="jf-en">${esc(x.en)}</p>` : `<form class="jf-f" data-jff="${esc(x.k)}"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어로 써요" value="${esc(r.v || '')}"><button class="btn soft" type="submit">확인</button></form>${m ? `<p class="jf-see">${ws.map((y, i) => (m.hit.has(i) || r.n >= 3 ? `<span class="${m.hit.has(i) ? 'y' : 'n'}">${esc(y)}</span>` : '<span class="b">____</span>')).join(' ')}</p><p class="tiny">${r.n >= 3 ? '정답을 보고 한 번 똑같이 써 봐요' : m.hit.size === m.n ? '필요 없는 단어가 있거나 순서가 달라요' : `${m.n}개 단어 중 ${m.hit.size}개 맞았어요. 빈칸을 채워 다시 써요`}</p>` : ''}`}</div>`; }).join('');
-    if (k === 'b') return F.grow.map((g, i) => { const r = jGet('jw', `${w.id}:g${i}`) || {}; return `<div class="jf-q"><p class="jf-ko">${esc(g[2])}</p><form class="jf-f" data-jfg="${i}"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(r.v || g[0] + ' ' + (g[1] === 'because' ? 'because ' : ''))}"><button class="btn soft" type="submit">${r.ok ? '고치기' : '넣기'}</button></form>${r.ok ? '<p class="tiny jf-okd">좋아요, 문장이 길어졌어요</p>' : ''}</div>`; }).join('');
-    return `<p class="jf-qq">${esc(F.q)}</p><p class="jf-ko">${esc(F.qk)}</p><textarea class="inp jw-ta" id="jf-ta" rows="7" spellcheck="false" placeholder="영어로 써요">${esc(tx)}</textarea><p class="tiny" id="jf-n">${jfSn(tx)} / 3문장 · 쓰는 대로 저장돼요</p><details class="jg-again"><summary>막히면 첫마디 보기</summary><ul class="jw-ul">${F.st.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+    const F = jfD(w);
+    if (k === 'a') return jfS(w).map((x) => { const r = jGet('jw', x.k + ':f') || {}, W = jfWs(x), t = (r.t || []).filter((y) => W[y] != null);
+      return `<div class="jf-q"><p class="jf-ko">${esc(x.ko)}</p>${r.ok ? `<p class="jf-en">${esc(x.en)}</p>` : `<div class="jfo-l">${t.length ? t.map((y, q) => `<button type="button" class="jfo-w in" data-jfo="${esc(x.k)}" data-q="${q}">${esc(W[y])}</button>`).join('') : '<span>여기에 낱말이 놓여요</span>'}</div><div class="jfo-p">${jfMix(x).map((y) => `<button type="button" class="jfo-w" data-jfp="${esc(x.k)}" data-y="${y}" ${t.includes(y) ? 'disabled' : ''}>${esc(W[y])}</button>`).join('')}</div>`}</div>`; }).join('');
+    if (k === 'b') return F.grow.map((g, i) => { const r = jGet('jw', `${w.id}:g${i}`) || {}, hd = g[0] + (g[1] === 'because' ? ' because' : ''), cur = r.ok && String(r.v || '').startsWith(hd) ? r.v.slice(hd.length).trim().replace(/[.!?]$/, '') : '', own = cur && !(g[3] || []).some(([e]) => e === cur);
+      return `<div class="jf-q"><p class="jf-ko">${esc(g[2])}</p><p class="jp-en">${esc(hd)} <b class="jp-b ${cur ? 'on' : ''}">${cur ? esc(cur) : '_____'}</b>.</p><div class="jp-ops">${(g[3] || []).map(([e, ko]) => `<button type="button" class="jp-op ${cur === e ? 'on' : ''}" data-jfe="${i}" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(ko)}</small></button>`).join('')}<button type="button" class="jp-op mine ${own ? 'on' : ''}" data-jfm="${i}"><b>직접 쓰기</b><small>${own ? esc(cur) : '내 생각'}</small></button></div></div>`; }).join('');
+    return `<p class="jf-qq">${esc(F.q)}</p><p class="jf-ko">${esc(F.qk)}</p>${(F.fill || []).map((g, i) => { const r = jGet('jw', `${w.id}:c${i}`) || {}; return `<div class="jf-q"><p class="jf-ko">${esc(g[1])}</p><p class="jp-en">${esc(g[0])} <b class="jp-b ${r.ok ? 'on' : ''}">${r.ok ? esc(r.v) : '_____'}</b>.</p><form class="jf-f" data-jfc="${i}"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="뒷말만 영어로 써요" value="${esc(r.v || '')}"><button class="btn soft" type="submit">${r.ok ? '고치기' : '넣기'}</button></form><p class="tiny">이런 말을 써도 돼요: ${g[2].map(([e, ko]) => `<b>${esc(e)}</b> ${esc(ko)}`).join(' · ')}</p></div>`; }).join('')}`;
   }
   function jfBind(w) {
-    const S1 = jfS(w), F = jfD(w);
-    $$('[data-jff]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const x = S1.find((y) => y.k === f.dataset.jff), v = $('input', f).value.trim(), p = jGet('jw', x.k + ':f') || {}; if (!v) return toast('영어로 써 봐요'); const ok = jfCmp(v, x.en).ok; jSet('jw', x.k + ':f', { v, ok: ok ? 1 : 0, n: (p.n || 0) + 1, first: p.n ? p.first : ok ? 1 : 0 }); jFx(ok, f); jKeep(); }));
-    $$('[data-jfg]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const i = +f.dataset.jfg, g = F.grow[i], v = $('input', f).value.trim(), ok = jfGrowOk(g, v); jSet('jw', `${w.id}:g${i}`, { v, ok: ok ? 1 : 0 }); jFx(ok, f); if (!ok) toast(`「${g[0]}${g[1] === 'because' ? ' because' : ''}」 뒤에 세 단어 넘게 이어 써요`); jKeep(); }));
-    const ta = $('#jf-ta'); if (ta) ta.oninput = () => { const a = jfSn((jGet('jw', w.id + ':fq') || {}).text), b = jfSn(ta.value); jSet('jw', w.id + ':fq', { text: ta.value }); $('#jf-n').textContent = `${b} / 3문장 · 쓰는 대로 저장돼요`; if (a < 3 && b >= 3) jFx(true, ta); const em = $('.jx .rdd-t em'); if (em) em.textContent = `${jfN(w)} / ${jfT(w).length}`; };
+    const S1 = jfS(w), F = jfD(w), by = (k) => S1.find((y) => y.k === k), T = (x) => jGet('jw', x.k + ':f') || {};
+    $$('[data-jfo]').forEach((b) => (b.onclick = () => { const x = by(b.dataset.jfo), p = T(x); jSet('jw', x.k + ':f', { ...p, t: (p.t || []).filter((_, q) => q !== +b.dataset.q) }); jKeep(); }));
+    $$('[data-jfp]').forEach((b) => (b.onclick = () => { const x = by(b.dataset.jfp), p = T(x), W = jfWs(x), t = [...(p.t || []), +b.dataset.y];
+      if (t.length < W.length) { jSet('jw', x.k + ':f', { ...p, t }); return jKeep(); }
+      const bad = t.findIndex((y, i) => W[y] !== W[i]), ok = bad < 0;
+      jSet('jw', x.k + ':f', { ...p, v: t.map((y) => W[y]).join(' '), t: ok ? t : t.slice(0, bad), ok: ok ? 1 : 0, n: (p.n || 0) + 1, first: p.n ? p.first : ok ? 1 : 0 }); jFx(ok, b);
+      if (!ok) toast(bad ? `「${t.slice(0, bad).map((y) => W[y]).join(' ')}」까지 맞았어요. 그다음 낱말을 다시 놓아요` : '맨 앞에는 「누가·무엇이」가 와요. 다시 놓아 봐요'); jKeep(); }));
+    const grow = (i, tail, el) => { const g = F.grow[i], hd = g[0] + (g[1] === 'because' ? ' because' : ''); jSet('jw', `${w.id}:g${i}`, { v: `${hd} ${tail}.`, ok: 1 }); jFx(true, el); jKeep(); };
+    const clean = (v, hd) => { v = v.trim().replace(/[.!?]+$/, '').trim(); return v.toLowerCase().startsWith(hd.toLowerCase() + ' ') ? v.slice(hd.length).trim() : v; }, eng = (v) => /[a-z]/i.test(v) && !/[ㄱ-힣]/.test(v);
+    $$('[data-jfe]').forEach((b) => (b.onclick = () => grow(+b.dataset.jfe, b.dataset.v, b)));
+    $$('[data-jfm]').forEach((b) => (b.onclick = () => { const i = +b.dataset.jfm, g = F.grow[i], hd = g[0] + (g[1] === 'because' ? ' because' : ''); b.outerHTML = `<form class="jp-mine" data-jfg="${i}"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어로 써요"><button class="btn sm soft" type="submit">넣기</button></form>`;
+      const f = $(`[data-jfg="${i}"]`), a = $('input', f); a.focus(); f.onsubmit = (e) => { e.preventDefault(); const v = clean(a.value, hd); if (!eng(v) || jfW(v).length < 2) return toast('영어로 두 마디 넘게 써 봐요'); grow(i, v, f); }; }));
+    $$('[data-jfc]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const i = +f.dataset.jfc, v = clean($('input', f).value, F.fill[i][0]); if (!eng(v)) return toast('첫마디 뒤에 올 말을 영어로 써 봐요'); jSet('jw', `${w.id}:c${i}`, { v, ok: 1 }); jFx(true, f); jKeep(); }));
   }
   function jpRun(w, r) {
     const M = jpM(w), m = M[r.m] ? r.m : Object.keys(M)[0]; r.m = m;
@@ -10722,11 +10739,12 @@
         return `<div class="jp-s ${ok ? 'ok' : ''}" data-jpk="${esc(x.k)}"><p class="jp-ko">${esc(x.ko)}</p><p class="jp-en">${jpLine(w, x, true)}</p>${(x.opts || []).map((g, gi) => `<div class="jp-ops">${x.lb && x.lb[gi] ? `<span class="jp-lb ${x.lb[gi] === '주어' ? 's' : 'v'}">${esc(x.lb[gi])}</span>` : ''}${g.map(([e, k]) => `<button type="button" class="jp-op ${v[gi] === e ? 'on' : ''}" data-jpk="${esc(x.k)}" data-gi="${gi}" data-v="${esc(e)}"><b>${esc(e)}</b><small>${esc(k)}</small></button>`).join('')}<button type="button" class="jp-op mine ${mine(gi) ? 'on' : ''}" data-jpmine="${esc(x.k)}" data-gi="${gi}"><b>직접 쓰기</b><small>${mine(gi) ? esc(v[gi]) : dr(gi) ? '쓰던 것: ' + esc(dr(gi)) : '내 답'}</small></button></div>`).join('')}</div>`; };
       body = jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">${pi + 1}번</span></div>${jxBar(N, (j) => (j === pi ? 'on' : pd(j)[0] >= pd(j)[1] ? 'did' : ''))}<h3 class="jx-h">${esc(p.h.replace(/^[\d①-⑨]+[.\s]*/, ''))}</h3>${p.tip ? `<p class="jx-tip">${esc(p.tip)}</p>` : ''}<div class="rdsx-in">${L.filter((x) => x.pi === pi).map(sent).join('')}</div>${jxFoot(pi ? jxPrev(`data-jpi="${pi - 1}"`) : '', pi < N - 1 ? jxNext(`data-jpi="${pi + 1}"`, '다음 문항 ›') : toM('say'))}`);
     } else if (m === 'say') {
-      const n = Math.min(3, (jGet('jw', w.id + ':say') || {}).n || 0); em = `${n} / 3`; sub = '완성한 글을 소리 내어 읽어요';
+      const n = Math.min(3, (jGet('jw', w.id + ':say') || {}).n || 0); const on = jpSayOn(w); em = on ? `${n} / 3` : ''; sub = on ? '완성한 글을 소리 내어 읽어요' : w.copy ? '문항마다 복사해서 학원 사이트에 붙여 넣어요' : '완성한 글이에요';
       const left = w.parts.map((p, pi) => `<div class="jx-pt"><div class="row between"><b>${esc(p.h)}</b>${w.copy ? `<button class="btn sm soft" data-jpcopy="${pi}" type="button">복사</button>` : ''}</div><p>${L.filter((x) => x.pi === pi).map((x) => (jpDone(w, x) ? `<span class="jp-line" data-jpsay="${esc(x.k)}">${esc(jpLine(w, x))}</span>` : x.opt ? '' : '<span class="jp-line miss">(아직 안 고른 문장)</span>')).join(' ')}</p></div>`).join('');
-      body = jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">소리 내어 읽기</span><button class="btn sm soft" data-jpall type="button">전체 듣기</button></div>${jxBar(3, (j) => (j < n ? 'did' : j === n ? 'on' : ''))}<div class="mwt-big rdsx-in"><b>${n >= 3 ? '세 번 다 읽었어요' : `${n + 1}번째 읽기`}</b><p>${miss.length ? `아직 안 만든 문장이 ${miss.length}개 있어요` : '왼쪽 글을 읽어요. 모르는 문장은 눌러서 들어요'}</p></div>${miss.length ? `<button class="rdsx-kob" data-jpi="${miss[0].pi}" type="button">안 만든 문장 채우러 가기</button>` : ''}${n < 3 ? '<button class="rdsx-kob jx-gap" data-jpread type="button">한 번 읽었어요</button>' : ''}${jxFoot(jxPrev('data-jwm="pick"'), nxM ? toM(nxM) : fin)}`, 'lf');
+      if (!on) body = jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">${esc(M.say)}</span></div><div class="mwt-big rdsx-in"><b>${miss.length ? `${miss.length}문장 남았어요` : '다 썼어요'}</b><p>${miss.length ? '안 만든 문장을 먼저 채워요' : w.copy ? '왼쪽 「복사」를 누르고 학원 사이트의 같은 번호 칸에 붙여 넣어요' : '왼쪽 글을 한 번 살펴봐요'}</p></div>${miss.length ? `<button class="rdsx-kob" data-jpi="${miss[0].pi}" type="button">안 만든 문장 채우러 가기</button>` : ''}${jxFoot(jxPrev('data-jwm="pick"'), nxM ? toM(nxM) : fin)}`, 'lf');
+      else body = jxTwo(left, `<div class="rdsx-top"><span class="rdsx-k">소리 내어 읽기</span><button class="btn sm soft" data-jpall type="button">전체 듣기</button></div>${jxBar(3, (j) => (j < n ? 'did' : j === n ? 'on' : ''))}<div class="mwt-big rdsx-in"><b>${n >= 3 ? '세 번 다 읽었어요' : `${n + 1}번째 읽기`}</b><p>${miss.length ? `아직 안 만든 문장이 ${miss.length}개 있어요` : '왼쪽 글을 읽어요. 모르는 문장은 눌러서 들어요'}</p></div>${miss.length ? `<button class="rdsx-kob" data-jpi="${miss[0].pi}" type="button">안 만든 문장 채우러 가기</button>` : ''}${n < 3 ? '<button class="rdsx-kob jx-gap" data-jpread type="button">한 번 읽었어요</button>' : ''}${jxFoot(jxPrev('data-jwm="pick"'), nxM ? toM(nxM) : fin)}`, 'lf');
     } else {
-      const S1 = jfSteps(w), un = S1.findIndex(([k]) => !jfOkOf(w, k)), i = r.fi = Math.max(0, Math.min(S1.length - 1, r.fi != null ? r.fi : un < 0 ? 0 : un)), [k, t, d] = S1[i]; em = `${S1.filter(([x]) => jfOkOf(w, x)).length} / ${S1.length}`; sub = '이제 보기 없이 내 힘으로 써요';
+      const S1 = jfSteps(w), un = S1.findIndex(([k]) => !jfOkOf(w, k)), i = r.fi = Math.max(0, Math.min(S1.length - 1, r.fi != null ? r.fi : un < 0 ? 0 : un)), [k, t, d] = S1[i]; em = `${S1.filter(([x]) => jfOkOf(w, x)).length} / ${S1.length}`; sub = '이제 내 힘으로 문장을 만들어요';
       body = jxTwo(S1.map(([x, a, b2], j) => jxRow(`data-jfi="${j}"`, j + 1, a, b2, j === i, jfOkOf(w, x))).join(''), `<div class="rdsx-top"><span class="rdsx-k">${i + 1}단계</span></div>${jxBar(S1.length, (j) => (j === i ? 'on' : jfOkOf(w, S1[j][0]) ? 'did' : ''))}<h3 class="jx-h">${t}</h3><p class="jx-tip">${d}</p><div class="rdsx-in">${jfHtml(w, k)}</div>${jxFoot(i ? jxPrev(`data-jfi="${i - 1}"`) : jxPrev('data-jwm="say"'), i < S1.length - 1 ? jxNext(`data-jfi="${i + 1}"`, '다음 단계 ›') : fin)}`);
     }
     return `<div class="qwrap jx">${jxHead(esc(w.title), em, sub, seg)}${body}</div>`;
@@ -13718,7 +13736,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701012229'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701012239'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
