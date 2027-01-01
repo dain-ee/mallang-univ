@@ -8676,3 +8676,5 @@ body:has(.rdsx-card .sxq) .svf-fab, body:has(.rdsx-card .sxq) .svf-pane, body:ha
 /* 12/31 지문에서 끌기 시작하면 다른 문제까지 파랗게 잡히지 않게 */
 html.mk-dg body * { -webkit-user-select: none; user-select: none; }
 html.mk-dg body .mk-here, html.mk-dg body .mk-here * { -webkit-user-select: text; user-select: text; }
+/* 1/1 정윤 모의고사 구조 분석: 맞힌 덩어리 뜻이 차례대로 쌓여요 */
+.sxq-cz { margin-top: 16px; display: grid; gap: 8px; } .sxq-cz > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; font-size: 14px; line-height: 1.5; } .sxq-cz span { color: #6b7684; } .sxq-cz b { color: #333d4b; font-weight: 600; } @media (max-width: 600px) { .sxq-cz > div { grid-template-columns: 1fr; gap: 0; } }
