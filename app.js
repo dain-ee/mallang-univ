@@ -1614,11 +1614,11 @@
       for (let d = h0 > '2026-12-24' ? h0 : '2026-12-24', n = 0; d < t && n < 400; d = addD(d, 1), n++) { if (!mgOk(c, d) && !wbNw(c, G[0])) continue; const U = W.filter((x) => x.h <= d && !(x.f && x.f < d)), X = U.filter((x) => P[x.i] || x.f === d); for (const x of U) { if (X.length >= wbMx(c, G[0])) break; if (!X.includes(x)) X.push(x); } X.forEach((x) => { if (!P[x.i]) P[x.i] = d; }); } } return P; }; })();
   const wbLate = (c, w) => !wbR(c, w).fin && !!wbDue()[c.id + ':' + w.id];
   // 오늘 목록: 오늘 끝낸 것 + 밀린 것 + 남는 자리만큼 새것. 하나를 끝내도 다른 줄이 새로 생기지 않아요
-  const wbToday = () => { const H = new Set(mgAll().map((x) => x.c.id + ':' + x.l.no)), A = wbAll().filter(({ c, w }) => (wbOpenOk(c, w) || ((wbNw(c, w) || wbSu(c, w)) && H.has(c.id + ':' + w.after))) && (mgOk(c, today()) || wbNw(c, w) || (wbSu(c, w) && H.has(c.id + ':' + w.after)) || wbR(c, w).st || wbLate(c, w)) && (!w.bk || today() >= WB_BK0 || wbR(c, w).st)); return MG.flatMap((c) => wbGp(A.filter((x) => x.c === c), (x) => [x.c, x.w])).flatMap((M) => { const c = M[0].c, d = M.filter((x) => wbDay(c, x.w) === today()), u = M.filter((x) => !wbR(c, x.w).fin), L = u.filter((x) => wbLate(c, x.w)), N = u.filter((x) => !L.includes(x)).slice(0, Math.max(0, wbMx(c, M[0].w) - d.length - L.length)); return [...d, ...u.filter((x) => L.includes(x) || N.includes(x))]; }); };
+  const wbToday = () => { const H = new Set(mgAll().map((x) => x.c.id + ':' + x.l.no)), A = wbAll().filter(({ c, w }) => (wbOpenOk(c, w) || ((wbNw(c, w) || wbSu(c, w)) && H.has(c.id + ':' + w.after))) && (mgOk(c, today()) || wbNw(c, w) || (wbSu(c, w) && H.has(c.id + ':' + w.after)) || wbR(c, w).st || wbLate(c, w)) && (!w.bk || wbNw(c, w) || today() >= WB_BK0 || wbR(c, w).st)); return MG.flatMap((c) => wbGp(A.filter((x) => x.c === c), (x) => [x.c, x.w])).flatMap((M) => { const c = M[0].c, d = M.filter((x) => wbDay(c, x.w) === today()), u = M.filter((x) => !wbR(c, x.w).fin), L = u.filter((x) => wbLate(c, x.w)), N = u.filter((x) => !L.includes(x)).slice(0, Math.max(0, wbMx(c, M[0].w) - d.length - L.length)); return [...d, ...u.filter((x) => L.includes(x) || N.includes(x))]; }); };
   // 앞으로 풀 날: 강의 듣는 날에 맞춰 하루 두 묶음까지. 마지막 묶음까지 다 들어가요 (12/23 «결국 워크북을 다 풀긴 풀어야 한다»)
   const wbPlan = (() => { let key = '', P = {}; return () => { const t = today(), k = t + JSON.stringify(S.mega || 0).length + '_' + JSON.stringify(S.mgd || 0); if (k === key) return P; key = k; P = {};
-    for (const c of MG) for (const G of wbGp(c.wb || [], (w) => [c, w])) { const got = new Set(c.lec.filter((l) => mgDone(c, l)).map((l) => l.no)), T = new Set(wbToday().map((x) => x.w.id)); let L = G.filter((w) => !wbR(c, w).fin && !T.has(w.id)); [...mgLag(c), ...mgToday(c)].forEach((l) => got.add(l.no));
-      for (let d = addD(t, 1), i = 0; L.length && i < 200; d = addD(d, 1), i++) { mgPlan(d).forEach((x) => x.c === c && got.add(x.l.no)); if (!mgOk(c, d)) continue; const X = L.filter((w) => (w.after == null || got.has(w.after)) && (!w.bk || d >= WB_BK0)).slice(0, wbMx(c, G[0])); X.forEach((w) => { P[c.id + ':' + w.id] = d; }); L = L.filter((w) => !X.includes(w)); } } return P; }; })();
+    for (const c of MG) for (const G of wbGp(c.wb || [], (w) => [c, w])) { const got = new Set(c.lec.filter((l) => mgDone(c, l)).map((l) => l.no)), T = new Set(wbToday().filter((x) => x.c === c).map((x) => x.w.id)); let L = G.filter((w) => !wbR(c, w).fin && !T.has(w.id)); [...mgLag(c), ...mgToday(c)].forEach((l) => got.add(l.no));
+      for (let d = addD(t, 1), i = 0; L.length && i < 200; d = addD(d, 1), i++) { mgPlan(d).forEach((x) => x.c === c && got.add(x.l.no)); if (!mgOk(c, d) && !wbNw(c, G[0])) continue; /* 1/1 «항상 강의랑 본책은 붙어 있어야지»: 지금 진도 본책은 쉬는 요일이어도 강의 날에 같이 */ const X = L.filter((w) => (w.after == null || got.has(w.after)) && (!w.bk || wbNw(c, w) || d >= WB_BK0)).slice(0, wbMx(c, G[0])); X.forEach((w) => { P[c.id + ':' + w.id] = d; }); L = L.filter((w) => !X.includes(w)); } } return P; }; })();
   const wbOk = (c, w) => { const a = wbR(c, w).a || {}; return w.qs.filter((q) => (a[q.n] || {}).ok).length; };
   const wbSub = (c, w) => { const R = wbR(c, w), n = w.qs.length, k = Object.keys(R.a || {}).length; return R.fin ? `${wbOk(c, w)} / ${n} 맞음${doneTm(R.st, R.fin)}` : `${w.x && !w.no ? '' : w.pg + ' · '}${w.sp ? w.qs.map((q) => q.n).join('·') + '번' : n + '문제'}${k ? ` · ${k}번째까지 풀었어요` : ''}`; };
   const wbTasks = () => wbToday().map(({ c, w }) => ({ k: wbK(c, w), icon: mgBi(c, wbTh(w)), t: `${wbBk(c, w)} · ${wbTh(w)} · ${wbNo(w)}`, d: (wbLate(c, w) ? `${md(mgDay(c, mgL(c, w.after)))}에 들은 강의 · ` : '') + (wbOpenOk(c, w) ? '' : '강의를 들으면 열려요 · ') + wbSub(c, w), late: wbLate(c, w), done: !!wbR(c, w).fin }));
@@ -3302,7 +3302,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701012249" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701012318" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3348,7 +3348,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701012249${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701012318${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3563,7 +3563,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701012249', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701012318', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -13739,7 +13739,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701012249'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701012318'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
