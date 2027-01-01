@@ -3289,7 +3289,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701011253" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701011508" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3335,7 +3335,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701011253${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701011508${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3550,7 +3550,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701011253', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701011508', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -12185,10 +12185,10 @@
     const mqRows = C.mq.map(({ k: mk0, m, from }) => { const L = nxLast(m.s.id) || (cdOk('cl:mq:' + mk0) ? { man: 1 } : null);
       return `<div class="li btnlike ${L ? 'is-done' : ''}" data-task="cl:mq:${esc(m.mk.id)}:${m.k}"><div class="ico">${ic(L ? 'ok' : 'pencil')}</div><div class="body"><div class="t">${esc(m.s.title)}</div><div class="d">${fromTx(from)}${m.mm ? `모의고사 ${esc(m.mm.type || '')}` : '모의고사 빈칸추론'}${L ? ` · ${L.man ? '수업에서 했어요' : L.ok === L.n ? '맞혔어요' : '틀렸어요'}` : ''}</div></div><span class="chev"></span></div>`; }).join('');
     // 12/10 «다음 수업때는 당연히 천일문 101이랑 핵심과 그 마더텅» → 12/13 수업부터 핵심·독해 책 줄
-    // 12/24 «왤케 많지, 이렇게까지 풀지는 못하는데» → 수업 목록은 그날 할 수 있는 만큼만
+    // 12/24 «왤케 많지, 이렇게까지 풀지는 못하는데» → 독해는 그날 할 수 있는 만큼만. 천일문 핵심은 한 챕터씩 (1/1 «천일문은 거의 한 챕터씩 넣어 놔»)
     const crAt = (no) => (S.cdone || {})['cl:cr:' + no] || (nxLast('core4:' + no) || {}).at || 0, crDo = (no) => { const t9 = crAt(no); return !t9 || dateOf(t9) >= sl.date; };
     const crB = coreBk('천일문 핵심').find((b) => (b.units || []).some((u) => crDo(+u.unit)));
-    const xCore = !crB ? '' : crB.units.filter((u) => crDo(+u.unit)).slice(0, 4).map((u) => { const L = nxLast('core4:' + u.unit), Ld = !!crAt(+u.unit); return `<div class="li btnlike ${Ld ? 'is-done' : ''}" data-coreopen="${+u.unit}"><div class="ico">${ic(Ld ? 'ok' : 'bk-chk')}</div><div class="body"><div class="t">천일문 핵심 Unit ${+u.unit} ${esc(u.title)}</div><div class="d">${pgCh('chk', +u.unit)} · Ch.${esc(crB.ch)} ${esc(crB.title)} · 개념 → 구조분석 → 판별 ${(u.qs || []).length}문제${L ? ` · ${L.ok} / ${L.n}` : ''}</div></div><span class="chev"></span></div>`; }).join('');
+    const xCore = !crB ? '' : crB.units.filter((u) => crDo(+u.unit)).map((u) => { const L = nxLast('core4:' + u.unit), Ld = !!crAt(+u.unit); return `<div class="li btnlike ${Ld ? 'is-done' : ''}" data-coreopen="${+u.unit}"><div class="ico">${ic(Ld ? 'ok' : 'bk-chk')}</div><div class="body"><div class="t">천일문 핵심 Unit ${+u.unit} ${esc(u.title)}</div><div class="d">${pgCh('chk', +u.unit)} · Ch.${esc(crB.ch)} ${esc(crB.title)} · 개념 → 구조분석 → 판별 ${(u.qs || []).length}문제${L ? ` · ${L.ok} / ${L.n}` : ''}</div></div><span class="chev"></span></div>`; }).join('');
     const xRd = !RDD_CFG[U.who] || !RDM.has() ? [] : rddSeq(U.who).filter((x) => x.cls && x.d <= sl.date).flatMap((x) => x.list).map((o) => { const it = RDM.itemB(RDD_CFG[U.who].b, o.key, o.i); if (!it) return null; const st = (S.eng.rd || {})[it.id] || {}, h9 = (S.hw || []).find((h) => { const y = lsRd(h); return y && y.id === it.id; }), t9 = st.pick != null ? st.at || 1 : (S.cdone || {})[`cl:md:${o.key}:${o.i}`] || (h9 && hwDone(h9) ? hwDoneAt(h9) || 1 : 0); return { it, o, st, t9, h9 }; }).filter((x) => x && !(x.h9 && x.h9.due === sl.date) && (!x.t9 || dateOf(x.t9) >= sl.date)).slice(0, 4);
     const xRows = U.who === '지원' && sl.date >= '2026-12-13' ? xCore + xRd.map(({ it, o, st, t9 }) => `<div class="li btnlike ${t9 ? 'is-done' : ''}" data-rdcls="${o.key}" data-rdix="${o.i}"><div class="ico">${ic(t9 ? 'ok' : 'bk-mt1')}</div><div class="body"><div class="t">마더텅 고1 독해 · ${RDD_NM[o.key]} ${String(it.no).padStart(2, '0')}번</div><div class="d">${pgD(pgRd(it.id), '단계 풀이')} · ${esc(it.src || '')}${t9 && st.pick != null ? (st.pick === it.answer ? ' · 맞았어요' : ' · 틀렸어요') : ''}</div></div><span class="chev"></span></div>`).join('') : '';
     const all = C.cu.length + C.mq.length, fin = C.cu.filter(({ no }) => jwUDone(no)).length + C.mq.filter(({ k, m }) => nxLast(m.s.id) || cdOk('cl:mq:' + k)).length;
@@ -13705,7 +13705,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701011253'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701011508'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
@@ -14594,7 +14594,7 @@
     // 12/14 «핵심은 어디 있고» → 수업에서 한 천일문 핵심 단원도 하루 한 단원씩 복습 (개념·구조분석·판별 다시)
     if (date >= '2026-12-13' && CORE_BK[0]) { const cd = D.cdone || {}, nd = ((D.nx || {}).done || []);
       const cr = coreBk('천일문 핵심').flatMap((b) => b.units || []).map((u) => +u.unit).filter((k) => (cd['cl:cr:' + k] && dateOf(cd['cl:cr:' + k]) === date) || nd.some((x) => x.id === 'core4:' + k && x.at && dateOf(x.at) === date));
-      cr.forEach((k, i) => { if (has(new RegExp(`^천일문 핵심 Unit ${k} `))) return; const due = days[Math.min(days.length - 1, i + 1)]; const u = coreU(k) || {};
+      cr.forEach((k, i) => { if (has(new RegExp(`^천일문 핵심 Unit ${k} `))) return; const due = cr.length < days.length ? days[i + 1] : days[Math.floor((i * days.length) / cr.length)]; const u = coreU(k) || {};
         add.push({ at, go: { kind: 'core', unit: k, st: 'c' }, id: `jwa${due.slice(5).replace('-', '')}c${k}`, due, memo: `${md(date)} 수업에서 배운 것 · 개념 다시 보고 구조분석·판별 문제 다시 풀기`, subj: '영어', title: `천일문 핵심 Unit ${k} ${u.title || ''} 복습`.replace(/  +/g, ' ').trim(), src: y.id }); }); }
     // 12/10 «다음주부턴 월-금 마더텅 1일차 2일차 + 수업시간에 한 마더텅 문제가 숙제» → 책 두 일차를 월~금 다섯 묶음으로, 수업에서 단계 풀이로 푼 문항은 다시 풀기 한 묶음
     if (RDM.has() && date >= '2026-12-13' && date < '2026-12-20') {  // 12/22 하루 2문제로 바뀌어서 새 묶음은 더 안 넣어요
