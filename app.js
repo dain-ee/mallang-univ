@@ -628,16 +628,17 @@
   // 12/23 «복습할 땐 적어도 3개는 하고 넘어가게»: 복습 숙제는 문장 구조 찾기를 3개 맞힌 뒤에 문제로 넘어가요 (「모르겠어요」로 연 것과 수업 때 한 것은 안 세요)
   // 1/2 «천일문 복습은 문장 5개만 하는 걸 기준으로, 핵심·완성까지 다 하면 너무 많으니까. 문제는 무조건 다 푸는 조건»: 복습 숙제에는 앞의 문장 5개만 나와요 (이미 더 한 문장은 그대로 보여요). 수업에서는 전부 나와요
   // 1/2 «천일문 기준을 애들별로: 정윤이랑 지원이는 완성만 하면 넘어가기, 윤건이는 기본만 하면 넘어가기». 그 책 문장이 없는 유닛은 뒤에 적은 책으로. 정윤은 복습 숙제가 없어서 매일 천일문에 써요
-  const RV_N = 5, RV_BK = { 정윤: ['완성', '핵심', '기본'], 지원: ['완성', '핵심', '기본'] };
+  // 1/2 저녁 «윤건이는 기본 다 하면»: 윤건은 기본 문장 전부
+  const RV_N = () => (U.who === '윤건' ? 99 : 5), RV_BK = { 정윤: ['완성', '핵심', '기본'], 지원: ['완성', '핵심', '기본'] };
   function rvPick(pu) {
     const r = UI.run; if (!r || !pu) return null; let at = 0;
     if (r.kind === 'unit' && r.hwk && String(pu.id).startsWith('gb-')) { const h = (S.hw || []).find((x) => x.id === r.hwk); if (!h || !h.redo) return null; at = h.at || 0; }
     else if (r.kind === 'unit' && r.ref == null && U.who === '정윤' && String(pu.id).startsWith('gb-')) at = 0;
     else if (r.kind === 'core' && r.hwAt && !r.cls && pu.id === 'core-' + r.unit) at = r.hwAt; else return null;
-    const ps = pu.notes.passages[0], key = (i) => `${pu.id}:${ps.letter}:${i}`, T1 = ps.sents.map((x, i) => (x.task && !x.rep ? i : -1)).filter((i) => i >= 0), bk = String(pu.id).startsWith('gb-') && (RV_BK[U.who] || ['기본', '핵심', '완성']).map((b) => T1.filter((i) => String(ps.sents[i].ksrc || '').startsWith(b))).find((L) => L.length), T = bk || T1, A = new Set(T.slice(0, RV_N)), C = S.cfr || {};
+    const ps = pu.notes.passages[0], key = (i) => `${pu.id}:${ps.letter}:${i}`, T1 = ps.sents.map((x, i) => (x.task && !x.rep ? i : -1)).filter((i) => i >= 0), bk = String(pu.id).startsWith('gb-') && (RV_BK[U.who] || ['기본', '핵심', '완성']).map((b) => T1.filter((i) => String(ps.sents[i].ksrc || '').startsWith(b))).find((L) => L.length), T = bk || T1, A = new Set(T.slice(0, RV_N())), C = S.cfr || {};
     for (const i of T1) { const c = C[key(i)]; if (c && (c.at || 0) >= at && !T.includes(i)) A.add(i); }
     for (const i of T) { const c = C[key(i)]; if (c && (c.at || 0) >= at) A.add(i); }
-    const ok = T.filter((i) => { const c = C[key(i)]; return c && c.ok && !c.skip && (c.at == null ? ROLE_T : c.at >= at); }).length, need = Math.min(RV_N, T.length);
+    const ok = T.filter((i) => { const c = C[key(i)]; return c && c.ok && !c.skip && (c.at == null ? ROLE_T : c.at >= at); }).length, need = Math.min(RV_N(), T.length);
     for (const i of T) { const A1 = [...A], open = A1.filter((k) => !C[key(k)]).length; if (ok + open >= need) break; if (!A.has(i)) A.add(i); }  // 「모르겠어요」로 넘긴 문장 대신 다음 문장이 하나 더 나와요
     const more = T1.length - A.size; if (UI.rvMore === pu.id) T1.forEach((i) => A.add(i));
     return { show: T1.filter((i) => A.has(i)), more, need, n: ok, ok: ok >= need || T.every((i) => C[key(i)]), next: T.filter((i) => A.has(i)).map(key).find((k) => !C[k]) };
@@ -3337,7 +3338,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021902" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021942" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3404,7 +3405,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021902${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021942${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3619,7 +3620,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701021902', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701021942', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -13824,7 +13825,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021902'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021942'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
