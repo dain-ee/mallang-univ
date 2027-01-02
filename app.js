@@ -3304,7 +3304,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021730" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021736" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3371,7 +3371,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021730${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021736${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3586,7 +3586,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701021730', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701021736', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -6293,7 +6293,7 @@
         fill: (w) => (wide() ? ov.clientHeight - (w.getBoundingClientRect().top - ov.getBoundingClientRect().top + ov.scrollTop) - (parseFloat(getComputedStyle(ov).paddingBottom) || 0) : 0), bar: () => document.querySelector('.wbk .wb-tool') }; } if (el.classList.contains('mkp-pass')) return { id, W: 514, cap: 1.5, pad: 0, many: 1, bar: () => { const t = document.querySelector('main .mkp-tmr'); if (t) { let h = t.querySelector('.ink-h'); if (!h) { h = document.createElement('div'); h.className = 'ink-h'; t.insertBefore(h, t.children[1] || null); } return h; } let k = document.querySelector('main .ink-stick'); const p = document.querySelector('main .mkp'); if (!k && p) { k = document.createElement('div'); k.className = 'ink-stick'; p.before(k); } return k; } };
       if (el.classList.contains('rdsheet')) { let t = el.querySelector(':scope > .ink-hd > .ink-top'); const src = el.querySelector(':scope > .rdsrc') || ''; if (!t) { t = document.createElement('div'); t.className = 'ink-top'; const x = document.createElement('div'); x.className = 'ink-hd'; el.prepend(x); x.append(src, t); } return { id, head: el.querySelector(':scope > .ink-hd'), W: 560, roll: el, bar: () => t }; }
       if (el.classList.contains('bk-p')) return { id, W: 506, cap: 9, pad: 0, many: 1, bar: () => document.querySelector('main .mfb-top .jr-ib') };
-      if (el.classList.contains('jr-ik')) return { id, W: +el.dataset.ikw || 560, cap: 1, pad: el.dataset.iks ? 28 : 56, many: !!el.dataset.iks, bar: () => document.querySelector('main .jr-ib') };  // 1/2 «주아 거에도 아이패드 필기»: 해설이 펼쳐져도 안 밀리게 문제마다 한 칸
+      if (el.classList.contains('jr-ik')) return { id, W: +el.dataset.ikw || 560, cap: 1, pad: +el.dataset.ikp || (el.dataset.iks ? 28 : 56), many: !!el.dataset.iks, bar: () => document.querySelector('main .jr-ib') };  // 1/2 «주아 거에도 아이패드 필기»: 해설이 펼쳐져도 안 밀리게 문제마다 한 칸
       if (el.classList.contains('xq-ik')) return { id, W: 600, pad: 56, bar: (x) => x.closest('.xq').querySelector('.xq-ib') };
       return { id, head: el.querySelector(':scope > .q-no'), W: U.who === '정윤' ? 400 : 600, pad: 56, bar: (x) => x.querySelector(':scope > .q-no') }; },
   });
@@ -10126,7 +10126,7 @@
     const a = rec(c), nav = (t) => jxFoot(j ? jxPrev(`data-jlj="${j - 1}"`) : '', m === 'words' || m === 'lines' ? jxNext(`data-jlok="${esc(c.k)}"`, t) : a ? (j < W.length - 1 ? jxNext(`data-jlj="${j + 1}"`, '다음 문제 ›') : nxM ? jxNext(`data-jlm="${nxM}"`, `다음 · ${esc(M[nxM])} ›`) : jxNext('data-jlend', '숙제 목록으로')) : '');
     const last = j === W.length - 1, play = (i, t) => `<button type="button" class="jl-play jx-play" data-jlp="${i}">▶ ${t}</button>`;
     let bd = '';
-    if (m === 'words') bd = `<div class="mwt-big rdsx-in">${c.x[2] ? `<span class="jx-em">${c.x[2]}</span>` : ''}<b>${esc(c.t)}</b>${hd && !a ? '<p class="hid" data-jrev>뜻 보기</p>' : `<p>${esc(c.d)}</p>`}<button type="button" class="jx-play" data-jsay="${esc(c.t)}">소리 듣기</button></div>${nav(last ? `알아요 · ${nxM ? esc(M[nxM]) : '끝'} ›` : '알아요 · 다음 단어 ›')}`;
+    if (m === 'words') bd = `<div class="jr-ib jr-iw"></div><div class="jr-ik" data-ikw="510" data-ikp="150" data-ink="jl:${esc(c.k)}"><div class="mwt-big rdsx-in">${c.x[2] ? `<span class="jx-em">${c.x[2]}</span>` : ''}<b>${esc(c.t)}</b>${hd && !a ? '<p class="hid" data-jrev>뜻 보기</p>' : `<p>${esc(c.d)}</p>`}<button type="button" class="jx-play" data-jsay="${esc(c.t)}">소리 듣기</button></div></div>${nav(last ? `알아요 · ${nxM ? esc(M[nxM]) : '끝'} ›` : '알아요 · 다음 단어 ›')}`;
     else if (m === 'lines') bd = `<div class="jx-seg in">${[['both', '영어와 뜻'], ['en', '영어만'], ['none', '듣기만']].map(([k, nm]) => `<button type="button" class="${sh === k ? 'on' : ''}" data-jlshow="${k}">${nm}</button>`).join('')}</div><div class="mwt-big jx-ln rdsx-in">${c.x.who ? `<span class="j-who">${esc(c.x.who)}</span>` : ''}${sh === 'none' ? '<b class="q">잘 들어 봐요</b>' : `<b>${esc(c.t)}</b>`}${sh === 'both' ? `<p>${esc(c.d)}</p>` : ''}${play(c.i, '이 문장 듣기')}</div>${nav(last ? `따라 말했어요 · ${nxM ? esc(M[nxM]) : '끝'} ›` : '따라 말했어요 · 다음 ›')}`;
     else { const l = c.x, pool = [...new Set(u.tracks.flatMap((t) => t.lines.map((y) => y.key).filter(Boolean)))], sd = `${u.unit}:${T.id}:${c.i}`, ops = jSeed([l.key, ...jSeed(pool.filter((x) => x.toLowerCase() !== l.key.toLowerCase()), sd).slice(0, 2)], sd + ':o');
       const rx = new RegExp(`\\b${esc(l.key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`), en = esc(l.en).replace(rx, a ? `<b class="j-got ${a.ok ? '' : 'no'}">${esc(l.key)}</b>` : '<span class="j-gap"></span>');
@@ -10420,7 +10420,7 @@
     if (m === 'words') {
       left = `<div class="mwt-l">${W.map((y, i) => `<button type="button" class="mwt-i t ${i === j ? 'on' : ''} ${jrRec(y) ? 'ok' : ''}" data-jrj="${i}"><b>${esc(y.x.en)}</b><span class="${hd && !jrRec(y) ? 'hid' : ''}">${esc(y.x.ko)}</span>${jrRec(y) ? '<i>알아요</i>' : ''}</button>`).join('')}</div>`;
       re = `<button class="btn sm" data-jrhidew="${hd ? 0 : 1}" type="button">${hd ? '뜻 다 보기' : '뜻 가리기'}</button>`;
-      bd = `<div class="mwt-big rdsx-in"><b>${esc(x.en)}</b>${hd && !a ? '<p class="hid" data-jrev>뜻 보기</p>' : `<p>${esc(x.ko)}</p>`}${x.ex ? `<p class="jx-tip">${esc(x.ex)}</p>` : ''}<button type="button" class="jx-play" data-jsay="${esc(x.en)}">소리 듣기</button></div>${foot(last ? '알아요 · 끝 ›' : '알아요 · 다음 단어 ›')}`;
+      bd = `<div class="jr-ib jr-iw"></div><div class="jr-ik" data-ikw="510" data-ikp="150" data-ink="jr:${u.unit}:w:${x.id}"><div class="mwt-big rdsx-in"><b>${esc(x.en)}</b>${hd && !a ? '<p class="hid" data-jrev>뜻 보기</p>' : `<p>${esc(x.ko)}</p>`}${x.ex ? `<p class="jx-tip">${esc(x.ex)}</p>` : ''}<button type="button" class="jx-play" data-jsay="${esc(x.en)}">소리 듣기</button></div></div>${foot(last ? '알아요 · 끝 ›' : '알아요 · 다음 단어 ›')}`;
     } else if (m === 'chunk') {
       left = jrPages(u).map((p) => `<div class="mwt-g">${p}쪽 <span>${jrSents(u, p).length}문장</span></div>` + W.map((y, i) => (y.x.page === p ? jxRow(`data-jrj="${i}"`, i + 1, esc(y.x.en), '', i === j, !!jrRec(y)) : '')).join('')).join('');
       bd = `<div class="jx-ln2"><p class="jx-tip">앞에서부터 덩어리마다 우리말 뜻을 떠올리고 눌러서 확인해요</p>${jrChunks(x, !r.ko)}</div><div class="rdsx-in">${r.ko ? `<div class="explain">${esc(x.ko)}${x.tip ? `<div class="tiny" style="margin-top:6px">${esc(x.tip)}</div>` : ''}</div>` : '<button class="btn soft" data-jrkoall type="button">해석 보기</button>'}</div>${foot(last ? '읽었어요 · 끝 ›' : '읽었어요 · 다음 문장 ›')}`;
@@ -13767,7 +13767,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021730'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021736'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
