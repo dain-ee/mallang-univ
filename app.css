@@ -8704,3 +8704,4 @@ body:has(> .peek-bar) .toast { bottom: 84px; } @media (max-width: 899px) { body:
 .xq-q > .jr-ik { flex: 1; } .jr-ik { display: block; } .mfb-top .jr-ib { margin: 0; } .bk-p .ink-w { position: absolute; inset: 0; } .bk-p .ink-in { --u: 1px; --fs: var(--fx, 20); position: relative; height: 777px; }
 .jr-ib.jr-iw { justify-content: center; margin: 8px 0 0; }
 .lki-q .lki-b.pw { height: 68px; max-width: 100%; margin: 6px 0; font-size: 22px; } .lki-r .inp.pw { min-height: 84px; font-size: 22px; } .lki-gp { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: #6b7684; }
+.jsq-p { touch-action: none; } @media (any-pointer: coarse) { .jsq-p { gap: 6px; padding: 6px; } .jsq-p button { height: 48px; min-width: 68px; font-size: 16px; } }
