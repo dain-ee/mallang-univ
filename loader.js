@@ -48,6 +48,8 @@ window.__boot = [];
   }
   const gunzip = async (u8) => new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  // 1/2 과외 선생님 화면을 닫았어요: 그 기기에 남은 기록·내용도 지우고 코드 넣는 화면으로
+  if (st.role === 'tutor') { try { for (const k of Object.keys(localStorage)) if (k.startsWith('mallang-univ')) localStorage.removeItem(k); } catch (e) {} st = {}; }
   const q = new URLSearchParams(location.search);
   const msg = (t) => { const m = document.getElementById('boot-msg'); if (m) m.textContent = t; };
 
