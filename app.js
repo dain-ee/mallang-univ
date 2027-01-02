@@ -3304,7 +3304,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021736" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021741" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3371,7 +3371,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021736${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021741${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3586,7 +3586,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701021736', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701021741', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -10486,6 +10486,9 @@
   function lkOk1(f, v, strict) { const n = strict ? lkSq : lkFul, z = (y) => (/[가-힣]/.test(y) ? n(y).replace(/ /g, '') : n(y)); return !!lkSq(v) && f.a.some((a) => lkVar(a).some((y) => z(y) === z(v))); }
   // V: 칸마다 넣은 답
   function lkOk(q, V) { if (q.t === 'multi') return [...V].sort().join() === [...q.a].sort().join(); if (q.t === 'order' || q.t === 'ins') return lkOk1(q, V.join(' '), q.strict); if (q.fix && lkSq(V[0]) === lkSq(q.f[0].l.replace(' →', ''))) return false; return q.f.every((f, i) => lkOk1(f, V[i], q.strict)); }
+  // 1/2 «한 번에 안 쓰면 띄어쓰기가 안 되고 칸이 작아»: 손으로 쓰는 기기는 칸을 크게, 띄어쓰기만 다르면 맞은 걸로 보고 띄어 쓴 답으로 남겨요
+  const lkPen = () => matchMedia('(any-pointer: coarse)').matches;
+  function lkGap(f, v, strict) { const n = strict ? lkSq : lkFul, z = (y) => n(y).replace(/ /g, ''); if (!lkPen() || !lkSq(v) || lkOk1(f, v, strict)) return v; for (const a of f.a) for (const y of lkVar(a)) if (z(y) && z(y) === z(v)) return y; return v; }
   const lkMine = (x) => { const D = UI.jrD = UI.jrD || {}, q = lkIn(x); const k = `${(UI.run || {}).unit}:${x.id}`; if (!D[k]) D[k] = q.t === 'order' || q.t === 'multi' || q.t === 'ins' ? [] : q.f.map(() => q.pre || ''); return D[k]; };
   const lkFull = (x) => { const q = lkIn(x), D = lkMine(x); return q.t === 'multi' ? D.length > 0 : q.t === 'order' || q.t === 'ins' ? D.length === q.w.length : D.every((v) => lkSq(v)) && !(q.pre && lkSq(D[0]) === lkSq(q.pre) && D[0].trim() === q.pre); };
   const lkBank = (x) => { const m = String(x.ins || '').match(/\n\s*보기\s+([\s\S]+)$/); return m ? m[1].split(/\s+·\s+/).map((y) => y.replace(/\s*\(x\d\)\s*$/, '').trim()).filter(Boolean) : []; };
@@ -10493,23 +10496,24 @@
   function lkAsk(x, a) {
     const q = lkIn(x), D = a ? [] : lkMine(x), V = a && a.v != null ? String(a.v).split(' ‖ ') : [], mk = (s) => esc(s).replace(/\{([^}]+)\}/g, '<u>$1</u>'), show = (s) => esc(lkVar(s)[0]), len = (s) => lkVar(s)[0].length;
     const out = (f, v) => { const ok = a.v == null ? !!a.ok : lkOk1(f, v, q.strict); return `<span class="nx-bl-r ${ok ? 'ok' : 'no'}"><b>${show(f.a[0])}</b>${!ok && lkSq(v) ? `<s>${esc(v)}</s>` : ''}</span>`; };
-    const inp = (i, w) => `<input class="nx-bl lki-b" data-lki="${i}" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(D[i] || '')}" ${w ? `style="width:${w}em"` : ''} aria-label="답 ${i + 1}">`;
+    const inp = (i, w) => `<input class="nx-bl lki-b${lkPen() ? ' pw' : ''}" data-lki="${i}" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(D[i] || '')}" ${w ? `style="width:${w}em"` : ''} aria-label="답 ${i + 1}">`;
     const gap = () => { const O = lkPut(q, D), full = D.length >= q.w.length; return `<span class="lki-in">${q.s.map((w, g) => { const n = D.indexOf(g), T = O[g]; return `<span class="lki-w">${n >= 0 ? `<button type="button" class="lki-g on" data-lkx="${n}" aria-label="${esc(T[0])} 빼기">${esc(T[0])}</button>` : full ? '' : `<button type="button" class="lki-g" data-lkg="${g}" aria-label="${esc(w)} 앞에 넣기"></button>`}<span>${esc(T[T.length - 1])}</span></span>`; }).join('')}</span>`; };
-    let k = 0; const stem = q.t === 'ins' ? (a ? esc(q.s.join(' ')) : gap()) : q.t === 'blank' ? mk(x.prompt).replace(lkBl, () => { const i = k++, f = q.f[i]; return a ? out(f, V[i]) : inp(i, Math.max(4, Math.min(18, len(f.a[0]) * .62 + 1.8))); }) : mk(x.prompt);
+    let k = 0; const stem = q.t === 'ins' ? (a ? esc(q.s.join(' ')) : gap()) : q.t === 'blank' ? mk(x.prompt).replace(lkBl, () => { const i = k++, f = q.f[i]; return a ? out(f, V[i]) : inp(i, lkPen() ? Math.max(9, Math.min(22, len(f.a[0]) * .9 + 4)) : Math.max(4, Math.min(18, len(f.a[0]) * .62 + 1.8))); }) : mk(x.prompt);
     let body = '';
-    if (q.t === 'rows') body = `<div class="lki-rs">${q.f.map((f, i) => `<label class="lki-r">${f.l ? `<span>${esc(f.l)}</span>` : ''}${a ? out(f, V[i]) : `<input class="inp" data-lki="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(D[i] || '')}" placeholder="답을 써요" aria-label="${esc(f.l || '답')}">`}</label>`).join('')}</div>`;
+    if (q.t === 'rows') body = `<div class="lki-rs">${q.f.map((f, i) => `<label class="lki-r">${f.l ? `<span>${esc(f.l)}</span>` : ''}${a ? out(f, V[i]) : `<input class="inp${lkPen() ? ' pw' : ''}" data-lki="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(D[i] || '')}" placeholder="답을 써요" aria-label="${esc(f.l || '답')}">`}</label>`).join('')}</div>`;
     else if (q.t === 'ins') body = a ? `<div class="lki-rs"><div class="lki-r">${out({ a: q.a }, V.join(' '))}</div></div>` : '';
     else if (q.t === 'order') body = a ? `<div class="lki-rs"><div class="lki-r">${out({ a: q.a }, V.join(' '))}</div></div>` : `<div class="lki-ln ${D.length ? '' : 'mt'}">${D.length ? D.map((n, i) => `<button type="button" class="lki-t on" data-lkb="${i}">${esc(q.w[n])}</button>`).join('') : '낱말을 차례대로 눌러요'}</div><div class="lki-ts">${q.w.map((w, n) => `<button type="button" class="lki-t" data-lkt="${n}" ${D.includes(n) ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`;
     else if (q.t === 'multi') body = `<div class="lki-ts">${q.n.map((c) => `<button type="button" class="lki-t ${a ? (q.a.includes(c) ? 'ok' : V.includes(c) ? 'no' : '') : D.includes(c) ? 'on' : ''}" data-lkm="${c}" ${a ? 'disabled' : ''}>${c}</button>`).join('')}</div>`;
     const bank = !a && (q.t === 'blank' || q.t === 'rows') ? lkBank(x) : [];
     if (bank.length) body += `<div class="lki-ts">${bank.map((w) => `<button type="button" class="lki-t" data-lkw="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+    if (!a && lkPen() && (q.t === 'blank' || q.t === 'rows') && q.f.some((f) => f.a.some((y) => / /.test(lkVar(y)[0])))) body += '<p class="lki-gp">펜으로 쓸 때 띄어쓰기는 안 돼도 괜찮아요</p>';
     return { stem, body, ins: lkEz(bank.length ? String(x.ins).replace(/\n\s*보기\s+[\s\S]+$/, '') : x.ins, q, D, x.prompt) };
   }
   function lkBind(u, r) { $$('[data-lkgo]').forEach((el) => lkBind1(u, r, el)); }
   function lkBind1(u, r, el) {
     const bx = el.closest('.jrsh-q') || document, x = (UI.run.m === 'spell' ? u.spell : u.questions).find((y) => y.id === el.dataset.lkgo), I = $$('[data-lki]', bx); if (!x) return;
     const D = lkMine(x), chk = () => { el.disabled = !lkFull(x); }; let cur = 0; chk();
-    const go = () => { const was = jGet('jr', jrK(u, 'q', x.id)), re = r.re && r.m === 'spell' && was && (!was.ok || was.h), ht = r.m === 'spell' && (UI.jrHt || {})[x.id] ? 1 : 0; if (el.disabled || (was && !re)) return; const q = lkIn(x), V = q.t === 'order' ? D.map((n) => q.w[n]) : q.t === 'ins' ? [lkPut(q, D).flat().join(' ')] : D.slice(), ok = lkOk(q, V); jSet('jr', jrK(u, 'q', x.id), re ? { ...was, v2: V.join(' ‖ '), fx: ok && !ht ? 1 : 0 } : { v: V.join(' ‖ '), ok: ok ? 1 : 0, ...(ht ? { h: 1 } : {}) }); if (ht) delete UI.jrHt[x.id]; if (re) r.rd = x.id; if (r.m === 'spell') delete UI.jrD[`${r.unit}:${x.id}`]; r.jt = Date.now(); r.jid = x.id; if (document.activeElement) document.activeElement.blur(); jFx(ok, el); jKeep(1); };
+    const go = () => { const was = jGet('jr', jrK(u, 'q', x.id)), re = r.re && r.m === 'spell' && was && (!was.ok || was.h), ht = r.m === 'spell' && (UI.jrHt || {})[x.id] ? 1 : 0; if (el.disabled || (was && !re)) return; const q = lkIn(x), V = q.t === 'order' ? D.map((n) => q.w[n]) : q.t === 'ins' ? [lkPut(q, D).flat().join(' ')] : D.map((v, i) => lkGap(q.f ? q.f[i] : { a: [] }, v, q.strict)), ok = lkOk(q, V); jSet('jr', jrK(u, 'q', x.id), re ? { ...was, v2: V.join(' ‖ '), fx: ok && !ht ? 1 : 0 } : { v: V.join(' ‖ '), ok: ok ? 1 : 0, ...(ht ? { h: 1 } : {}) }); if (ht) delete UI.jrHt[x.id]; if (re) r.rd = x.id; if (r.m === 'spell') delete UI.jrD[`${r.unit}:${x.id}`]; r.jt = Date.now(); r.jid = x.id; if (document.activeElement) document.activeElement.blur(); jFx(ok, el); jKeep(1); };
     I.forEach((e, i) => { e.onfocus = () => { cur = i; }; e.oninput = () => { D[i] = e.value; chk(); }; e.onkeydown = (v) => { if (v.key !== 'Enter' || v.isComposing) return; v.preventDefault(); const n = I.find((y) => !lkSq(y.value)); if (n) n.focus(); else go(); }; });
     $$('[data-lkw]', bx).forEach((b) => (b.onclick = () => { const e = lkSq(I[cur].value) ? I.find((y) => !lkSq(y.value)) || I[cur] : I[cur]; e.value = b.dataset.lkw; D[I.indexOf(e)] = e.value; chk(); }));
     $$('[data-lkt]', bx).forEach((b) => (b.onclick = () => { D.push(+b.dataset.lkt); jKeep(1); }));
@@ -13767,7 +13771,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021736'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021741'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
