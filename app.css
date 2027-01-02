@@ -8696,3 +8696,5 @@ html.mk-dg body .mk-here, html.mk-dg body .mk-here * { -webkit-user-select: text
 
 /* 1/1 선생님이 학생 화면을 볼 때 아래 막대가 알림 글을 가리지 않게 */
 body:has(> .peek-bar) .toast { bottom: 84px; } @media (max-width: 899px) { body:has(> .peek-bar) .toast { bottom: calc(var(--tab-h) + 76px + env(safe-area-inset-bottom)); } }
+
+/* 1/2 국어·사회 창: 회색 바탕 위 닫기 단추 */ .snu-ov.ksv .snu-x { background: #fff; }
