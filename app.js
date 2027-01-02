@@ -3304,7 +3304,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021757" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021808" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3371,7 +3371,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021757${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021808${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3586,7 +3586,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701021757', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701021808', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -9660,8 +9660,12 @@
   const jSet = (k, id, v) => { (S[k] = S[k] || {})[id] = { ...(v || {}), at: Date.now() }; save(k); };
   const jDel = (k, id) => { if ((S[k] || {})[id]) { S[k][id] = { off: 1, at: Date.now() }; save(k); } };
   const jSeed = (arr, seed) => { let h = 7; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 1/2 «능률보카 답이 다 4번»: jSeed 는 곱이 너무 커서 끝자리가 뭉개져 정답이 한 자리로 몰려요. 네 문제마다 1~4번이 한 번씩 오고, 같은 번호가 이어지지 않게 놓아요
+  const jHash = (t) => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^ (h >>> 16)) >>> 0; };
+  const jMix = (A, seed) => A.map((x, i) => [jHash(seed + ':' + i), x]).sort((a, b) => a[0] - b[0]).map((y) => y[1]);
+  const jSpots = (n, seed, z = 4) => { const o = []; for (let b = 0; o.length < n; b++) { let p = jMix([...Array(z).keys()], `${seed}:${b}`); if (o.length && p[0] === o[o.length - 1]) p = [...p.slice(1), p[0]]; o.push(...p); } return o; };
   // 12/26 «주아 책 다 넣어 봐»: 능률 VOCA 는 단어 → 뜻 고르기. 보기는 같은 Day 의 다른 단어 뜻
-  (JUA.reading || []).filter((u) => u.bk === 'nv').forEach((u) => { u.questions = u.words.map((w, i) => { const O = [w.ko], n = u.words.length; for (let k = 1; O.length < 4 && k < n; k++) { const y = u.words[(i + k * 7) % n]; if (y.en !== w.en && !O.includes(y.ko)) O.push(y.ko); } return { id: 'q' + w.id, sec: '', prompt: w.en, answers: [w.ko], choices: jSeed(O, w.id) }; });
+  (JUA.reading || []).filter((u) => u.bk === 'nv').forEach((u) => { const SP = jSpots(u.words.length, 'nv' + u.unit); u.questions = u.words.map((w, i) => { const O = [w.ko], n = u.words.length; for (let k = 1; O.length < 4 && k < n; k++) { const y = u.words[(i + k * 7) % n]; if (y.en !== w.en && !O.includes(y.ko)) O.push(y.ko); } return { id: 'q' + w.id, sec: '', prompt: w.en, answers: [w.ko], choices: (() => { const B = jMix(O.slice(1), w.id); B.splice(Math.min(SP[i], B.length), 0, w.ko); return B; })() }; });
     // 12/29 «학원 시험이 한글 보고 영어로 쓰기»: 같은 낱말이 품사만 다르게 두 번 나오면 하나로 묶어요 (Day 1·2 = 24개씩)
     const M = new Map(); u.words.forEach((w) => { const m = M.get(w.en); if (m) m.prompt += '\n' + w.ko; else M.set(w.en, { id: 's' + w.id, sec: '', prompt: w.ko, answers: [w.en] }); }); u.spell = [...M.values()]; });
   const JX_K = ['jl', 'jr', 'jw', 'lv', 'gram'];
@@ -13775,7 +13779,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021757'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021808'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
