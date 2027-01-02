@@ -629,24 +629,29 @@
   // 1/2 «천일문 복습은 문장 5개만 하는 걸 기준으로, 핵심·완성까지 다 하면 너무 많으니까. 문제는 무조건 다 푸는 조건»: 복습 숙제에는 앞의 문장 5개만 나와요 (이미 더 한 문장은 그대로 보여요). 수업에서는 전부 나와요
   // 1/2 «천일문 기준을 애들별로: 정윤이랑 지원이는 완성만 하면 넘어가기, 윤건이는 기본만 하면 넘어가기». 그 책 문장이 없는 유닛은 뒤에 적은 책으로. 정윤은 복습 숙제가 없어서 매일 천일문에 써요
   // 1/2 저녁 «윤건이는 기본 다 하면»: 윤건은 기본 문장 전부
-  const RV_N = () => (U.who === '윤건' ? 99 : 5), RV_BK = { 정윤: ['완성', '핵심', '기본'], 지원: ['완성', '핵심', '기본'] };
+  // 1/2 밤 «기본보다 너무 적은데, 그거보단 좀 많아야»: 정윤·지원은 8개. 완성이 모자라면 핵심, 그다음 기본으로 채워요
+  const RV_N = () => (U.who === '윤건' ? 99 : 8), RV_BK = { 정윤: ['완성', '핵심', '기본'], 지원: ['완성', '핵심', '기본'] };
   function rvPick(pu) {
     const r = UI.run; if (!r || !pu) return null; let at = 0;
     if (r.kind === 'unit' && r.hwk && String(pu.id).startsWith('gb-')) { const h = (S.hw || []).find((x) => x.id === r.hwk); if (!h || !h.redo) return null; at = h.at || 0; }
     else if (r.kind === 'unit' && r.ref == null && U.who === '정윤' && String(pu.id).startsWith('gb-')) at = 0;
     else if (r.kind === 'core' && r.hwAt && !r.cls && pu.id === 'core-' + r.unit) at = r.hwAt; else return null;
-    const ps = pu.notes.passages[0], key = (i) => `${pu.id}:${ps.letter}:${i}`, T1 = ps.sents.map((x, i) => (x.task && !x.rep ? i : -1)).filter((i) => i >= 0), bk = String(pu.id).startsWith('gb-') && (RV_BK[U.who] || ['기본', '핵심', '완성']).map((b) => T1.filter((i) => String(ps.sents[i].ksrc || '').startsWith(b))).find((L) => L.length), T = bk || T1, A = new Set(T.slice(0, RV_N())), C = S.cfr || {};
-    for (const i of T1) { const c = C[key(i)]; if (c && (c.at || 0) >= at && !T.includes(i)) A.add(i); }
-    for (const i of T) { const c = C[key(i)]; if (c && (c.at || 0) >= at) A.add(i); }
-    const ok = T.filter((i) => { const c = C[key(i)]; return c && c.ok && !c.skip && (c.at == null ? ROLE_T : c.at >= at); }).length, need = Math.min(RV_N(), T.length);
-    for (const i of T) { const A1 = [...A], open = A1.filter((k) => !C[key(k)]).length; if (ok + open >= need) break; if (!A.has(i)) A.add(i); }  // 「모르겠어요」로 넘긴 문장 대신 다음 문장이 하나 더 나와요
-    const more = T1.length - A.size; if (UI.rvMore === pu.id) T1.forEach((i) => A.add(i));
-    return { show: T1.filter((i) => A.has(i)), more, need, n: ok, ok: ok >= need || T.every((i) => C[key(i)]), next: T.filter((i) => A.has(i)).map(key).find((k) => !C[k]) };
+    const ps = pu.notes.passages[0], key = (i) => `${pu.id}:${ps.letter}:${i}`, T1 = ps.sents.map((x, i) => (x.task && !x.rep ? i : -1)).filter((i) => i >= 0), bk = String(pu.id).startsWith('gb-') && ((L) => (RV_BK[U.who] ? L.flat() : L.find((x) => x.length) || []))((RV_BK[U.who] || ['기본', '핵심', '완성']).map((b) => T1.filter((i) => String(ps.sents[i].ksrc || '').startsWith(b)))), T = bk && bk.length ? bk : T1, C = S.cfr || {};
+    // 1/2 밤 «잘 몰라서 기본을 막 8개까지 할 수도 있잖아»: 할 문장(G)을 정해 두고 그것만 세요. 「모르겠어요」로 넘긴 문장 대신 다음 문장이 하나 더 들어와요
+    const tried = (i) => { const c = C[key(i)]; return !!c && (c.at == null || c.at >= at); }, good = (i) => { const c = C[key(i)]; return !!c && c.ok && !c.skip && (c.at == null ? ROLE_T : c.at >= at); };
+    const need = Math.min(RV_N(), T.length), G = []; let w = 0; for (const i of T) { if (w >= need) break; G.push(i); if (good(i) || !tried(i)) w++; }
+    const ok = G.filter(good).length;
+    const BN = [...new Set(G.map((i) => (/^(완성|핵심|기본)/.exec(ps.sents[i].ksrc || '') || [])[1]).filter(Boolean))].join('·');
+    return { G, nm: BN ? BN + ' 문장' : '문장', bk: BN, need, n: ok, ok: ok >= need || G.every(tried), next: G.filter((i) => !tried(i)).map(key)[0] };
   }
   // 문제를 다 푼 복습은 「끝」 표시가 안 남았어도 끝난 것으로 쳐요 (1/2 윤건 Unit 50: 문제를 다 맞혔는데 밀린 숙제로 남아 있었어요). 마지막 답을 적은 때를 돌려줘요
   const rvAllAt = (h) => { if (!h || !h.redo) return 0; const no = cuOf(h.title), un = no && CH_UNITS.find((u) => +u.unit === no), M = un && ((S.eng || {}).ua || {})[uKey(un) + '@' + h.id]; if (!M) return 0; const I = qIds(un); return I.length && I.every((k) => M[k] && !M[k].redo) ? Math.max(1, ...I.map((k) => M[k].at || 0)) : 0; };
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rvmore]'); if (!b) return; UI.rvMore = UI.rvMore === b.dataset.rvmore ? null : b.dataset.rvmore; const y = scrollY; render(); scrollTo(0, y); });
-  const rvNudge = (v) => { toast(`${v.left ? '왼쪽' : '위에'} 있는 문장 문제를 ${v.need - v.n}개 더 풀고 넘어가요`.replace('왼쪽 있는', '왼쪽에 있는')); const b = v.next && document.querySelector(`[data-lt] [data-si="${v.next.split(':').pop()}"]`); if (b) { b.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' }); if (!RM()) setTimeout(() => b.animate([{ backgroundColor: 'rgba(49,130,246,.14)' }, { backgroundColor: 'rgba(49,130,246,0)' }], { duration: 1400 }), 350); } };
+  // 1/2 밤 «화면을 개편하고 싶지 않아, 그 전에 토스트를 띄워서 알려 줘»: 들어오면 몇 개 할지, 안 해도 되는 문장을 누르면 그때 알려 줘요
+  let rvHiT = 0; const rvHi = () => { if (rvHiT || !UI.run || UI.run.rvHi) return; let n = 0; const t = rvHiT = setInterval(() => { const R = UI.run, end = () => { clearInterval(t); rvHiT = 0; }; if (!R || ++n > 240) return end(); if (document.querySelector('[data-cvgo], .mlt-ov') || !document.querySelector('[data-lt] [data-cfskip]')) return; R.rvHi = 1; end(); const pu = rvPu(), v = pu && rvPick(pu); if (v && !v.ok) toast(`${v.nm} ${v.need - v.n}개만 하면 돼요`); }, 500); };
+  const rvPu = () => { const x = document.querySelector('[data-lt][data-mu]'), g = x && SXREG[`${x.dataset.mu}|${x.dataset.lt}`]; return g ? g.u : null; };
+  const rvTold = {};
+  document.addEventListener('click', (e) => { const j = e.target.closest && e.target.closest('[data-si] [data-j], [data-si] [data-cfskip]'), b = j && j.closest('[data-si]'); if (!b) return; const pu = rvPu(), v = pu && rvPick(pu), i = +b.dataset.si; if (!v || v.ok || !v.bk || v.G.includes(i)) return; const k = pu.id + ':' + i; if (rvTold[k]) return; rvTold[k] = 1; const src = ((pu.notes.passages[0].sents[i] || {}).ksrc || '').slice(0, 2); toast(v.bk.includes(src) ? `이 문장은 안 해도 돼요. ${v.nm} ${v.need - v.n}개만 더 해요` : `${src}은 안 해도 돼요. ${v.nm}을 해요`); }, true);
+  const rvNudge = (v) => { toast(`${v.nm}을 ${v.need - v.n}개 더 하고 넘어가요`); const b = v.next && document.querySelector(`[data-lt] [data-si="${v.next.split(':').pop()}"]`); if (b) { b.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' }); if (!RM()) setTimeout(() => b.animate([{ backgroundColor: 'rgba(49,130,246,.14)' }, { backgroundColor: 'rgba(49,130,246,0)' }], { duration: 1400 }), 350); } };
   function rvNeed() {
     const r = UI.run; if (!r || r.kind !== 'unit' || !r.hwk || r.ref == null) return null; const h = (S.hw || []).find((x) => x.id === r.hwk), un = CH_UNITS[r.ref]; if (!h || !h.redo || !un || !(un.sentences || []).length) return null;
     return rvPick(gbPU(un));
@@ -3338,7 +3343,7 @@
     { const x = m3Lof(k); if (x && x.L && UI.tab !== 'exam' && !UI.m3f) UI.m3f = { u: x.u.id, k: x.L.k }; if (UI.tab === 'exam' || rv) UI.m3f = null; }
     const old = document.getElementById('snuOv'); if (old) old.remove();
     const ov = document.createElement('div'); ov.id = 'snuOv'; ov.className = 'snu-ov';
-    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701021942" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    ov.innerHTML = `<iframe src="m3.html?k=${encodeURIComponent(k)}${rv ? `&rv=${UI.tab === 'exam' ? 'c' : 'h'}` : ''}&d=${encodeURIComponent(Object.keys(S.m3x || {}).join(','))}&s=${encodeURIComponent((Object.values(S.jwt || {}).map((j) => (j.mx || []).map(String)).find((m) => m.includes(k)) || []).join(','))}&v=202701022003" title="매3영"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); render(); };
     const onMsg = (e) => { const m = e.data || {}; if (m.k !== k) return;
@@ -3405,7 +3410,7 @@
         ${SUM[g.id] ? `<ul class="snu-sum">${SUM[g.id].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<ul class="snu-sum"><li><b>제한효소</b>는 정해진 글자 자리만 자르는 DNA 가위예요</li><li>고리 DNA를 두 군데 자르면 <b>두 조각</b>이 돼요</li><li><b>전기영동</b>에서는 짧은 조각이 더 멀리 가요</li></ul>`}
         <div class="snu-bt"><button type="button" class="btn o" data-snurv>내가 푼 거 다시 보기</button><button type="button" class="btn o" data-snure>처음부터 다시 풀기</button></div>${rv}
         <button type="button" class="btn p snu-back" data-snuback>숙제 목록으로</button></div><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
-    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701021942${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
+    } else ov.innerHTML = `<iframe src="${g.id}.html?v=202701022003${rvm ? '#rv=' + encodeURIComponent(JSON.stringify(L0)) : ''}" title="서울대 LESEC 준비"></iframe><button type="button" class="snu-x" aria-label="닫기">✕</button>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const close = () => { ov.remove(); document.body.style.overflow = ''; window.removeEventListener('message', onMsg); };
     const back = () => { close(); UI.tab = 'hw'; render(); window.scrollTo(0, 0); };
@@ -3620,7 +3625,7 @@
   const gAll = () => { const L = [...(S.gifts || [])], g = S.gift || {}; if (g.skin && !L.some((x) => x.skin === g.skin)) L.push(g); return L; };
   const gLive = () => gAll().filter((x) => !x.x || x.open);  // x: 선생님이 거둬들인 선물 (지우지 않고 표시만 해야 다른 기기와 합칠 때 안 되살아나요)
   const gPend = () => gLive().filter((x) => x.skin && !x.open && SKINS[x.skin] && !owned().includes(x.skin));
-  const ASSET_V = '202701021942', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
+  const ASSET_V = '202701022003', av = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;  // 펫 그림 주소에 빌드 판을 붙여요 (같은 이름이라 옛 그림이 캐시에 남았어요 10/29)
   const skinPic = (k) => av(k === 'ghost' ? 'assets/ghost/idle.png' : `assets/pets/${k}/idle.png`);
   function giftCard() {
     if (!TEACHER) return '';
@@ -12934,13 +12939,14 @@
     const box = t.closest('[data-si]'), sec = t.closest('[data-lt]'), r = box && sec && SXREG[`${sec.dataset.mu}|${sec.dataset.lt}`], y = scrollY;
     const tp = document.createElement('template'); if (r) tp.innerHTML = m3Struct(r.u, r.ps);
     const nb = r && tp.content.querySelector(`[data-si="${box.dataset.si}"]`); if (!nb) { render(); scrollTo(0, y); return null; }
-    nb.style.animation = 'none'; box.replaceWith(nb); { let pv = null; for (const x of [...tp.content.querySelectorAll('[data-si]')].concat()) { const q = (i) => sec.querySelector(`[data-si="${i}"]`); if (!q(x.dataset.si)) { const prev = pv && q(pv); if (prev) prev.after(x); } pv = x.dataset.si; } const mb = sec.querySelector('[data-rvmore]'), m2 = tp.content.querySelector('[data-rvmore]'); if (mb) { if (m2) mb.textContent = m2.textContent; else mb.remove(); } const no = [...sec.querySelectorAll('[data-si]')]; if (rvPick(r.u)) no.forEach((x, k) => { const n = x.querySelector('.st-ln'), tn = n && [...n.childNodes].find((y) => y.nodeType === 3); if (tn) tn.textContent = k + 1; }); } { const go = document.querySelector('.qz-go[data-nl]'); if (go && rvNeed()) { go.innerHTML = rvGoHtml(+go.dataset.nl); qzGoBind(); } } try { mkApply(); } catch (x) {}  // 문장에 붙은 형광펜·필기도 다시 붙여요
+    nb.style.animation = 'none'; box.replaceWith(nb); { const go = document.querySelector('.qz-go[data-nl]'); if (go && rvNeed()) { go.innerHTML = rvGoHtml(+go.dataset.nl); qzGoBind(); } } try { mkApply(); } catch (x) {}  // 문장에 붙은 형광펜·필기도 다시 붙여요
     if (had) { const k = `${r.u.id}:${r.ps.letter}:${box.dataset.si}`, c = (S.cfr || {})[k], cb = document.querySelector('.core-fcount b'), cs = document.querySelector('.core-fcount span');
       if (c && !had.was && cb) { cb.textContent = cb.textContent.replace(/찾기 (\d+)\//, (m, n) => `찾기 ${+n + 1}/`); if (c.ok && cs && /^맞음 \d+개$/.test(cs.textContent)) cs.textContent = cs.textContent.replace(/\d+/, (n) => +n + 1); } }
     return nb;
   }
   function m3Struct(u, ps) {
     SXREG[`${u.id}|${ps.letter}`] = { u, ps };
+    if (UI.run && !UI.run.rvHi && rvPick(u)) rvHi();
     const rv = UI.m3rv === `m3rv:${u.id}:${ps.letter}`, RS = (ps.sents || []).map((x, i) => (x.star ? i : -1)).filter((i) => i >= 0);
     const hk = (t) => (UI.stHide ? `<button type="button" class="st-k hid" data-stk>${esc(t || '')}</button>` : esc(t || ''));
     const stem = (w) => String(w || '').toLowerCase().replace(/[^a-z' ]/g, '').trim();
@@ -12976,15 +12982,15 @@
         ${st.hint ? `<div class="m3s-r"><b>해석 열쇠</b><span>${esc(st.hint)}</span></div>` : ''}
         ${st.g ? `<div class="m3s-r"><b>문법</b><span>${esc(st.g)}</span></div>` : ''}
         ${(st.ch || []).length ? `<div class="m3s-ch">${st.ch.map((n) => { const cu = CH_UNITS.find((x) => +x.unit === +n); return cu ? `<button type="button" class="m3s-cb" data-chg="${esc(n)}"><small>천일문</small><b>Unit ${esc(n)} ${esc(cu.title || '')}</b><i>›</i></button>` : ''; }).join('')}</div>` : ''}</div>`;
-      return `<div class="sx-s ${st ? 'star' : ''} rdq" data-si="${i}"><span class="st-ln num${cfMk ? ' cf-mk ' + cfMk + (UI.cfJust === sk ? ' just' : '') : ''}">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : PK ? PK.show.indexOf(i) + 1 : i + 1}${cfMk ? CF_MK[cfMk] : ''}</span><div>${sn.rep ? '<span class="cf-src b">대표 예문</span>' : ''}${sn.ksrc ? `<span class="cf-src ${/^핵심/.test(sn.ksrc) ? 'h' : /^완성/.test(sn.ksrc) ? 'w' : 'b'}">천일문 ${esc(sn.ksrc)}</span>` : ''}<p class="sx-en">${h}</p>${ko}${sxOn && sn.kp ? `<div class="cf-kp"><div class="cf-kp-h"><i>★</i><b>${esc(ps.letter)} 주제</b><em>${esc(ps.type || '')}</em></div><p>${esc(sn.kp)}</p></div>` : ''}${sxOn && (sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${sxOn && W.length ? `<div class="sx-w">${W.map((w) => `<span><b>${esc(w.en)}</b> ${esc(w.ko)}</span>`).join('')}</div>` : ''}${sxOn ? star : ''}${m3Inline(u, ps, sn, i)}</div></div>`;
+      return `<div class="sx-s ${st ? 'star' : ''} rdq" data-si="${i}"><span class="st-ln num${cfMk ? ' cf-mk ' + cfMk + (UI.cfJust === sk ? ' just' : '') : ''}">${st ? '<i class="sx-star" aria-label="핵심 문장">★</i>' : i + 1}${cfMk ? CF_MK[cfMk] : ''}</span><div>${sn.rep ? '<span class="cf-src b">대표 예문</span>' : ''}${sn.ksrc ? `<span class="cf-src ${/^핵심/.test(sn.ksrc) ? 'h' : /^완성/.test(sn.ksrc) ? 'w' : 'b'}">천일문 ${esc(sn.ksrc)}</span>` : ''}<p class="sx-en">${h}</p>${ko}${sxOn && sn.kp ? `<div class="cf-kp"><div class="cf-kp-h"><i>★</i><b>${esc(ps.letter)} 주제</b><em>${esc(ps.type || '')}</em></div><p>${esc(sn.kp)}</p></div>` : ''}${sxOn && (sn.pts || []).length ? `<div class="sx-pts"><b>구조 포인트</b><ul>${sn.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${sxOn && W.length ? `<div class="sx-w">${W.map((w) => `<span><b>${esc(w.en)}</b> ${esc(w.ko)}</span>`).join('')}</div>` : ''}${sxOn ? star : ''}${m3Inline(u, ps, sn, i)}</div></div>`;
     };
-    const SN = ps.sents || [], PK = u.subj === 'core' ? rvPick(u) : null, M = m3Memos(u, ps.letter), myN = RS.filter((i) => ((S.m3t || {})[`${u.id}:${ps.letter}:${i}`] || '').trim().length >= 4).length, rvOk = myN >= RS.length;
+    const SN = ps.sents || [], M = m3Memos(u, ps.letter), myN = RS.filter((i) => ((S.m3t || {})[`${u.id}:${ps.letter}:${i}`] || '').trim().length >= 4).length, rvOk = myN >= RS.length;
     const guide = rv ? `<section class="card st-sec m3-rvg"><div class="st-kick">숙제 · ${esc(ps.letter)} 지문 복습</div><h2>★ 핵심 문장 ${RS.length}개를 내 말로 해석해요</h2><ol><li>★ 문장의 <b>속 단어</b>를 먼저 떠올리고, 모르던 건 눌러서 담아요</li><li><i class="sx-cut">/</i> 끊어 읽기와 S·V 표시를 보면서 <b>내 해석</b>을 써요</li><li>스티커를 떼서 내 해석과 비교해요</li><li>밑의 <b>천일문</b> 단추로 그 문법을 다시 봐요</li></ol></section>` : '';
     const board = `<div class="m3b"><div class="m3b-h"><b>${ic('memo')} 필기판</b><span class="tiny">${M.length ? `${M.length}개 · 숙제에서 복습해요` : '글자를 끌어서 고르면 「담기」 단추가 떠요'}</span></div>${M.length ? m3MemoList(M) : ''}</div>`;
     const done = rv ? `<div class="st-next"><button class="btn primary big block" data-m3rvdone="${esc(UI.m3rv)}" type="button" ${rvOk ? '' : 'disabled'}>${nxS().a[UI.m3rv] ? '복습 끝냈어요 ✓' : rvOk ? '복습 끝냈어요' : `★ 문장 ${myN}/${RS.length} 해석했어요`}</button></div>` : '';
     return `${guide}<section class="card st-sec sx" data-mu="${esc(u.id)}" data-lt="${esc(ps.letter)}"><div class="st-kick">문장 구조 · ${esc(ps.source || '')}</div><h2>${esc(ps.letter)}. ${esc(ps.type || '')}</h2>
       <div class="sx-key">${Object.entries(SX_L).map(([k, v]) => `<span class="sx-r sx-${k}"><sup class="sx-l">${k}</sup>${v}</span>`).join('')}<span><i class="sx-p">( )</i> 꾸며 주는 말</span><span><i class="sx-cut">/</i> 끊어 읽기</span></div>
-      ${SN.length ? SN.map((x, i) => (PK && !PK.show.includes(i) ? '' : sent(x, i))).join('') + (PK && PK.more > 0 ? `<button type="button" class="btn sm" style="margin-top:14px" data-rvmore="${esc(u.id)}">${UI.rvMore === u.id ? '나머지 문장 접기' : `나머지 문장 ${PK.more}개도 보기`}</button>` : '') : `<p class="st-pre st-psg nx-ptext">${nxRich(ps.pf || ps.passage || '')}</p>`}
+      ${SN.length ? SN.map(sent).join('') : `<p class="st-pre st-psg nx-ptext">${nxRich(ps.pf || ps.passage || '')}</p>`}
       ${ps.vocabNote || notes.length ? `<div class="st-tipbox"><h3>${ic('memo')} 필기</h3><ul>${notes.map((w) => `<li><b>${esc(w.en)}</b> ${esc(w.ko)}</li>`).join('')}${ps.vocabNote ? `<li>${esc(ps.vocabNote.replace(/\[해설\]\s*해석 참조/, '').trim())}</li>` : ''}</ul></div>` : ''}
       ${ps.translation ? `<details class="sx-all"><summary>전체 해석 보기</summary><p class="st-pre">${esc(ps.translation.replace(/^\[해석\]\s*/, ''))}</p></details>` : ''}</section>${done}`;
   }
@@ -13825,7 +13831,7 @@
     });
   }
   // 리포트 그림: 말랑 리포트(tutoring-report)의 renderer.js 를 그대로 써요 → 카톡으로 공유(휴대폰) · 그림 복사(PC)
-  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701021942'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const loadReport = () => window.Report ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'report.js?v=202701022003'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   async function reportSheet(id) {
     const L = cls().list.find((l) => l.id === id); if (!L) return;
     reportOpen({ name: NM(), L, total: nthTotal(L.date), book: L.book || LS0.book || '', who: LS0.parent || '어머니', sent: () => { L.sent = Date.now(); save('cls'); render(); } });
